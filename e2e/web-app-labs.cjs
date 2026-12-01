@@ -1,5 +1,6 @@
 /* Browser checks for lab UX: live recompute, focus on error, in-place reset/clear, session persistence, share link. */
 const { chromium } = require('playwright');
+const fs = require('node:fs');
 const { spawn } = require('node:child_process');
 const path = require('node:path');
 const PORT = 4177,
@@ -104,6 +105,28 @@ const ok = (c, m) => {
     await p3.goto(BASE + '#/lab/xi-gst');
     await p3.waitForSelector('article[data-tab]');
     ok((await p3.$('[data-draft="hi-lab"]')) === null, 'labs: untranslated labs stay English without a false Hindi banner');
+
+    // ── export the ledger as a file a real accounting tool can open (Ledger / Beancount)
+    const p4 = await ctx.newPage();
+    p4.on('pageerror', e => errors.push('pageerror: ' + e.message));
+    await p4.goto(BASE + '#/ledger');
+    await p4.waitForSelector('.controls');
+    await p4.click('.controls button'); // Play posts the first entry
+    await p4.waitForFunction(() => document.querySelectorAll('.journal-list tbody tr').length >= 2, null, { timeout: 8000 });
+    ok((await p4.$$('#export-ledger, #export-beancount')).length === 2, 'labs: the journal offers Ledger and Beancount downloads');
+    const grab = async sel => {
+      const [dl] = await Promise.all([p4.waitForEvent('download'), p4.click(sel)]);
+      return { name: dl.suggestedFilename(), text: fs.readFileSync(await dl.path(), 'utf8') };
+    };
+    const led = await grab('#export-ledger');
+    ok(led.name === 'journal.ledger', 'labs: Ledger download has a .ledger name');
+    ok(
+      /^; Accounting Universe/.test(led.text) && /Assets:Cash\s+100000\.00 INR/.test(led.text) && /Equity:Capital\s+-100000\.00 INR/.test(led.text),
+      'labs: Ledger file carries the first entry with exact amounts and no ₹ symbol',
+    );
+    const bean = await grab('#export-beancount');
+    ok(bean.name === 'journal.beancount' && /^;; Accounting Universe/m.test(bean.text) && /^2026-04-\d\d \* "" "/m.test(bean.text), 'labs: Beancount file is quoted the way beancount expects');
+    ok(led.text.match(/^2026-/gm).length * 2 === (led.text.match(/ INR$/gm) ?? []).length, 'labs: export keeps one posting per journal line');
   } catch (e) {
     fails.push('exception: ' + e.message);
     console.log(e);

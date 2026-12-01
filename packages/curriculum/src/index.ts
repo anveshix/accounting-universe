@@ -20,4 +20,5 @@ export * from './review';
 export * from './journal';
 export * from './simulators';
 export * from './core-simulators';
+export * from './export';
 export * from './materials';

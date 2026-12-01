@@ -135,3 +135,114 @@ projects could have been vendored but were not needed.
 
 **Non-goals, deliberately:** AI-generated journal entries (the engine computes; the tutor only explains), perpetual
 inventory/GST/multi-currency (outside CBSE 2026-27), cloud accounts (progress stays on the device).
+
+# Phase 2 (2026-11-23): a second sweep for interactive accounting learning — what can actually be blended
+
+Question this round: *which public repositories do interactive accounting **learning** (not just bookkeeping
+software) well enough to improve this app, and what can be taken from each without licence trouble?*
+
+Method: GitHub REST search (`gh api search/repositories`) with queries such as `topic:accounting topic:education`,
+`topic:double-entry`, `accounting game`, `accounting simulator`, `accounting classroom`, `bookkeeping course`,
+`topic:cbse`, plus direct metadata/README/licence checks on every shortlisted repository. All figures below were read
+from the API on **2026-11-23** and will drift. **No third-party code was copied, vendored or executed**; copyleft
+projects are read as behaviour and specification only.
+
+## The honest headline
+
+There is **no open-source interactive accounting-learning product to merge with**. The dedicated education repos are
+starter projects: `aleksfet/LedgerLab` (1★), `Muhammad-Ridhwan-Hanafi/DEKRi-Lab` (0★, Rust, MIT),
+`jiteshoffice1234-star/marcus` (1★, Flutter, "CA Final level"), `GustavoLino728/COMPET-SEFAZ` (2★). None has a question
+bank, a marking scheme or a memory model worth importing. The mature work sits in three **adjacent** categories:
+double-entry engines, local-first data, and plain-text accounting tools. That is where the value is.
+
+That is also why "blend" here means *adopt a small number of libraries and formats*, not *fork an app*.
+
+## Landscape (verified metadata, 2026-11-23)
+
+| Repository | ★ | Stack | Licence | Status | What it is genuinely good at |
+|---|---:|---|---|---|---|
+| `actualbudget/actual` | 30,582 | TypeScript | **MIT** | active | Local-first data, undo, and a real **CRDT** merge package (`packages/crdt`) |
+| `firefly-iii/firefly-iii` | 25,383 | PHP | AGPL-3.0 | active | Split transactions, reconciliation UX |
+| `maybe-finance/maybe` | 54,177 | Ruby | AGPL-3.0 | **archived** 2025-07 | Polished net-worth UI (product shape, not accounting depth) |
+| `midday-ai/midday` | 15,146 | TypeScript | AGPL-3.0 | active | Invoicing/receipts for freelancers |
+| `akaunting/akaunting` | 10,357 | PHP | not OSI-permissive | active | Full accounting suite, multi-currency |
+| `oppia/oppia` | 7,014 | Python | **Apache-2.0** | active | State-based lessons, "answer groups", authoring JSON, a11y-first pages |
+| `beancount/beancount` | 6,221 | Python | GPL-2.0 | active | **Balance assertions** (`beancount/ops/balance.py`), precise errors |
+| `ledger/ledger` | 6,079 | C++ | **BSD-3-Clause** | active | The plain-text journal format and its query language |
+| `frappe/books` | 5,013 | TypeScript | AGPL-3.0 | **archived** 2026-10 | Offline desktop accounting **with India GST**; the voucher/ledger screens to study |
+| `hledgerorg/hledger` | 4,842 | Haskell | GPL-3.0 | active | CSV **rules** format for statement import; fast reports |
+| `django-ledger` | 1,399 | Python | GPL-3.0 | active | Statement/analysis engine structure |
+| `beancount-io` (bex-co) | 808 | TypeScript | **MIT** | active | Mobile plain-text ledger UI |
+| `deb-sig/double-entry-generator` | 741 | Go | **Apache-2.0** | active | Rule-based **bill → journal** importer (providers, rules, account mapping) |
+| `blnkfinance/blnk` | 611 | Go | Apache-2.0 | active | Ledger-as-a-service API design |
+| `rustledger/rustledger` | 442 | Rust | GPL-3.0 | active | Beancount-compatible engine (recent, fast) |
+| `open-spaced-repetition/ts-fsrs` | 897 | TypeScript | **MIT** | active | FSRS scheduler, typed, offline |
+| `Raagaception/…-12STD-CBSE-deck` | 109 | Anki | GPL-3.0 | active | A Class-12 CBSE deck — **content provenance unclear**, see below |
+
+## What is actually blendable, in order of value ÷ effort
+
+### 1. Bank-statement import lab — rules that turn a CSV into entries (effort M)
+`deb-sig/double-entry-generator` (Apache-2.0) proves the model: **parse a bill → classify each row with ordered
+rules → emit a balanced journal entry**. `hledger`'s CSV rules are the clearest specification of those rules
+(date/description/amount columns, `if` conditions, account mapping, skip lines, currency).
+Blend: a new pure module `packages/curriculum/src/import.ts` (parse `Date,Description,Amount` → `DraftEntry[]` with a
+rule list and an "unmatched" bucket), a page `#/import` that shows the statement on the left and the generated journal
+on the right, and a hand-off into the existing **BRS simulator** (`sim-brs`) and the ledger page.
+This is a real skill no CBSE app has: *"the bank sent a file — what entries do you post?"*
+Licence: our own implementation; the *rule shape* is a specification, not copied code.
+
+### 2. Export the journal as Ledger / Beancount text (effort S)
+`ledger/ledger` (BSD-3) and `beancount` (GPL-2.0) define two plain-text formats that teachers, CA-practice students and
+`fava`/`hledger` users actually read. A **writer** is licence-free (formats are facts, and we would write our own code).
+Blend: `packages/curriculum/src/export.ts` — `toLedger(entries, chart)` and `toBeancount(...)` — plus a "Download"
+button on `#/ledger`, `#/cas` and the cycle simulator. Tests: write → re-read with our own tiny reader → the same
+entries, and every exported entry balances. Value: interop credibility, print-ready files, a natural bridge to
+balance assertions.
+
+### 3. FSRS behind the existing review interface (effort S/M)
+`ts-fsrs` (MIT, TypeScript, no native code) is the drop-in upgrade for the SM-2 scheduler in
+`packages/curriculum/src/review.ts` (sm-2 is listed as a known limit in `RELEASE_READINESS.md`). Our `ReviewCard` shape
+already matches (due, interval, ease/lapses); FSRS adds stability/difficulty and a retention target. Either import the
+package or re-implement the small algorithm inside `review.ts` to stay dependency-free (MIT makes both legal).
+Risk: the hand-worked interval oracle in `test/review.test.ts` must be replaced by FSRS's own reference vectors.
+
+### 4. CRDT progress sync for the teacher workflow (effort L, spike first)
+`actualbudget/actual`'s `packages/crdt` (MIT) is the only mature, small, TypeScript answer to *"two offline devices
+edited the same progress"* — which is exactly the current teacher loop (assignment files passed by hand).
+Blend: keep `attempts`/`seen`/`assignments` append-only and give each record a stable id + timestamp, then merge with a
+CRDT (or an append-only set with deterministic ordering, which is enough for our data). Files: `apps/web/src/store.ts`,
+a new `apps/web/src/sync.ts`, teacher dashboard import/export. Do a spike behind a flag; do not ship half a sync.
+
+### 5. GST voucher screens as a reference only (effort S)
+`frappe/books` is **archived** and **AGPL-3.0**: read it for how a GST-inclusive voucher is laid out for an Indian user
+(CGST/SGST split, HSN, tax totals) — do not copy code. Our `xi-gst` lab could borrow the *layout*, not the source.
+
+## What not to blend, and why
+
+- **Whole ERPs** (`firefly-iii`, `akaunting`, `midday`, `maybe`, `ERPNext`): server-first, framework-heavy, and their
+  domain (perpetual inventory, multi-currency, payroll) is outside CBSE 2026-27. Adopting one would replace this app
+  rather than enhance it.
+- **AGPL/GPL code** (`firefly-iii`, `maybe`, `frappe/books`, `beancount`, `hledger`, `django-ledger`, `rustledger`):
+  reading for behaviour is fine; copying into this repository would relicense it. Keep them in the "specification only"
+  column. MIT/Apache/BSD projects (Actual, ts-fsrs, ledger, beancount-io, double-entry-generator, blnk) may be reused
+  with attribution if we ever need to.
+- **The CBSE Anki deck**: 109★ but GPL-3.0 **and** the provenance of the questions is unknown; importing it would put
+  unverified content in front of students. The SRS *idea* is already implemented here.
+- **OpenStax *Principles of Accounting*** (not on GitHub; **CC BY 4.0**) is legally usable with attribution, but it is
+  US GAAP: useful for "why" explanations, wrong for CBSE exam answers. Do not mix it into the question bank.
+- **AI capture / "one sentence → journal"** (`beancount-io`, `moneyhelper`): conflicts with this app's premise that the
+  engine computes and the student decides.
+
+## Ranked next steps (impact ÷ effort)
+
+| # | Step | Why now | Effort | Licence |
+|---|---|---|---|---|
+| 1 | **Ledger/Beancount export** from `#/ledger`, `#/cas`, `sim-cycle` | Small, self-contained, immediately useful to teachers; opens balance assertions later | S | original code |
+| 2 | **Bank-statement import lab** (`import.ts` + `#/import`) | A whole skill the syllabus assumes and no app teaches; feeds `sim-brs` | M | original code (rule shape from Apache-2.0 / GPL specs) |
+| 3 | **FSRS** behind `ReviewCard` | Removes a known limit; the UI does not change | S/M | MIT or re-implementation |
+| 4 | **Balance-assertion exercises** ("state Cash after these entries") | Cheap on top of the engine, very diagnostic | S/M | original code |
+| 5 | **CRDT/spike for teacher sync** | Only after assignments have real volume | L | MIT (Actual) if reused |
+
+**Licence position for this round:** nothing was imported. The two items recommended for code reuse (Actual's CRDT
+package, `ts-fsrs`) are MIT, so reuse would only need a NOTICE entry; everything else is either re-implemented from a
+public specification or deliberately excluded.

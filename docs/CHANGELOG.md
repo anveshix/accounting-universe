@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+### Research sweep + the first blend: export the journal to Ledger / Beancount
+
+- **Phase 2 of the repository research** (`docs/REPOSITORY_RESEARCH.md`): a second, licence-checked sweep for
+  *interactive accounting learning* on GitHub. Headline: there is no credible open-source interactive accounting course
+  to merge with — the dedicated repos are 0–2★ starters. The value is in adjacent, mature projects, ranked by
+  impact ÷ effort: bank-statement import (rule → entry), plain-text export, FSRS, CRDT teacher sync.
+- **The first blend is built**: `packages/curriculum/src/export.ts` writes the books as **Ledger/hledger** and
+  **Beancount** text — plain decimals in `INR`, one posting per journal line, debit positive and credit negative, and
+  account names mapped to `Assets:/Liabilities:/Equity:/Income:/Expenses:` paths. The `#/ledger` page grows
+  *Download Ledger file* and *Download Beancount file*, so a teacher can open a student's journal in `hledger`, `fava`
+  or `beancount-io` — and a CA-practice student can see the format real tools use.
+- The export cannot hide an unbalanced entry: every entry's postings sum to `0.00` (asserted at every step of the cycle
+  simulator); 8 unit tests cover the mapping, amounts, quoting, comments and stability; the labs e2e now also downloads
+  both files and checks their contents.
+- Licence position: nothing was imported. `ledger` is BSD-3 and `beancount` is GPL-2.0, so only their **formats** were
+  read as specifications; `ts-fsrs` and Actual's CRDT package (both MIT) are the only reuse candidates in the backlog.
+
 ### The Play button is back: entry → journal → ledger → trial balance, in one picture
 
 - **A new simulator, `#/sim/sim-cycle`** (Class XI · Accounting Process): Ravi's first week, seven ordinary entries.
