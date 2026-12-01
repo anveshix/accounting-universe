@@ -115,3 +115,11 @@ Progress is stored on the device (IndexedDB, memory fallback). Nothing is upload
 | Smartboard stage state machine | `machines.test.ts`, `web-app-tlm.cjs` | Verified |
 | Error Detective | `detective.test.ts`, `web-app-tlm.cjs` | Verified; teacher review pending |
 | QR-linked activities, Escape Room, Business simulation, Final-accounts journey | — | **Not built** |
+
+## Engagement week 1 (Dec 2026, see docs/ENGAGEMENT_PLAN_2027.md)
+| Feature | Test | Status |
+|---|---|---|
+| Combo meter: +1 XP per consecutive fully-right answer (≤ 15 min apart), capped +5; resets on a wrong answer, never subtracts | `engagement.test.ts` (hand-worked 57, 180+35+10), `web-app-engagement.cjs` (98 XP) | Verified |
+| Streak freeze: one per 7-day run, max 2 banked, bridges exactly one missed day | `engagement.test.ts` | Verified |
+| Daily quests (weak topic ×2, answer 5, 3 clean): fixed per day from earlier attempts, +10 XP each, English + Hindi draft | `engagement.test.ts`, `web-app-engagement.cjs`, `web-app-lang.cjs` | Verified |
+| Progress page: badge text keeps full contrast when not earned; goal bar has an accessible name | `web-app-engagement.cjs` (axe) | Verified |

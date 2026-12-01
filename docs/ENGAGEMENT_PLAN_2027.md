@@ -69,7 +69,7 @@ Nothing found that should replace the exact-money engine or the syllabus data �
 
 ## 5. Delivery order (small vertical slices, each with unit + browser tests)
 
-1. **Week 1** — Combo meter (#2), earned streak freeze (#6), daily quests (#7): all pure functions in `packages/curriculum/src/rewards.ts` / new `quests.ts`, UI in `rewards-ui.ts`.
+1. **Week 1 (DONE, Dec 2026)** — Combo meter (#2), earned streak freeze (#6), daily quests (#7): all pure functions in `packages/curriculum/src/rewards.ts` / new `quests.ts`, UI in `rewards-ui.ts`.
 2. **Week 2** — Daily Ledger Run (#1) as `#/run`, state machine `DAILY_RUN` in `machines.ts`; Home's first button becomes "Start today's run".
 3. **Week 3** — Mystery voucher (#5), chapter boss (#4), QR on TLM sheets (nayuki).
 4. **Week 4–5** — Ledger Kingdom map (#3) on My progress; FSRS migration behind a test that compares schedules.

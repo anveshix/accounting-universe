@@ -1,10 +1,12 @@
-import { BADGES, DAILY_GOAL_XP, LEVELS, SIM_ACHIEVEMENT_BADGES, clauseById, computeRewards, rewardDelta, summariseClauses, summariseCoreSimProgress, type Attempt, type ClassLevel, type RewardInput, type Rewards, type Seen } from '../../../packages/curriculum/src';
+import { QUEST_XP, type Quest, BADGES, DAILY_GOAL_XP, LEVELS, SIM_ACHIEVEMENT_BADGES, clauseById, computeRewards, rewardDelta, summariseClauses, summariseCoreSimProgress, type Attempt, type ClassLevel, type RewardInput, type Rewards, type Seen } from '../../../packages/curriculum/src';
 import { h, mount, reducedMotion, svg } from './dom';
 import { icon } from './icons';
 import { labsOfClause } from './labs';
 import { state } from './state';
 import { attempts, seen } from './store';
 import { announce } from './ui';
+import { en, tr } from './i18n';
+import type { Key } from '../../../packages/curriculum/src/i18n';
 
 const tz = () => -new Date().getTimezoneOffset();
 export async function currentRewards(): Promise<{ r: Rewards; a: Attempt[]; s: Seen[] }> {
@@ -19,8 +21,9 @@ export const hudElement = () => hud;
 export async function drawHud() {
   const { r } = await currentRewards(), L = r.level;
   hud.setAttribute('data-level', String(L.level)); hud.setAttribute('data-xp', String(r.xp)); hud.setAttribute('data-streak', String(r.streak));
-  hud.setAttribute('title', `Lv ${L.level}, ${r.xp} XP, ${r.streak} day streak, ${L.title}`);
-  mount(hud, h('span', { class: 'hud-lv' }, `Lv ${L.level}`), h('span', { class: 'hud-bar', 'aria-hidden': 'true' }, h('i', { style: `width:${Math.floor((100 * L.into) / L.span)}%` })), h('span', { class: 'hud-xp' }, `${r.xp} XP`), h('span', { class: 'hud-streak' + (r.streak ? ' on' : '') }, icon('flame', 14), String(r.streak)));
+  hud.setAttribute('data-combo', String(r.combo)); hud.setAttribute('data-freezes', String(r.freezes));
+  hud.setAttribute('title', `Lv ${L.level}, ${r.xp} XP, ${r.streak} day streak${r.freezes ? `, ${r.freezes} streak freeze${r.freezes > 1 ? 's' : ''} saved` : ''}${r.combo > 1 ? `, combo ×${r.combo}` : ''}, ${L.title}`);
+  mount(hud, h('span', { class: 'hud-lv' }, `Lv ${L.level}`), h('span', { class: 'hud-bar', 'aria-hidden': 'true' }, h('i', { style: `width:${Math.floor((100 * L.into) / L.span)}%` })), h('span', { class: 'hud-xp' }, `${r.xp} XP`), h('span', { class: 'hud-streak' + (r.streak ? ' on' : '') }, icon('flame', 14), String(r.streak)), r.combo > 1 ? h('span', { class: 'hud-combo', 'aria-label': `Combo ${r.combo}` }, `×${r.combo}`) : null);
 }
 
 // ── celebration: toast + confetti, triggered by every recorded attempt ──
@@ -44,7 +47,9 @@ export function initRewards() {
   window.addEventListener('au:attempt', e => {
     const { before, a } = (e as CustomEvent<{ before: { attempts: Attempt[]; seen: Seen[] }; a: Attempt }>).detail;
     const input: RewardInput = { ...before, now: a.t, tzOffsetMin: tz() }, d = rewardDelta(input, a);
-    if (d.xp > 0) toast([h('b', {}, `+${d.xp} XP`), d.comeback ? ' · Comeback bonus! You fixed it.' : a.marks === a.outOf ? ' · Perfect.' : ' · Keep going.'], 'xp');
+    if (d.xp > 0) toast([h('b', {}, `+${d.xp} XP`), d.comeback ? ' · Comeback bonus! You fixed it.' : d.combo > 1 ? ` · Combo ×${d.combo}` : a.marks === a.outOf ? ' · Perfect.' : ' · Keep going.'], 'xp');
+    for (const q of d.questsJustDone) { toast([h('b', {}, 'Quest complete'), ` · ${q.title} (+${QUEST_XP} XP)`], 'goal'); announce(`Quest complete: ${q.title}`); }
+    if (d.freezeEarned) toast([h('b', {}, 'Streak freeze earned'), ' · one missed day will not break your streak.'], 'badge');
     if (d.goalJustMet) { toast([`Daily goal reached (${DAILY_GOAL_XP} XP)`], 'goal'); confetti(24); }
     if (d.levelUp) { toast([h('b', {}, `Level ${d.levelUp.level}`), ` · ${d.levelUp.title}`], 'level'); confetti(40); announce(`Level up! You are now level ${d.levelUp.level}`); }
     for (const b of d.newBadges) { toast([`${b.icon} Badge: `, h('b', {}, b.title)], 'badge'); confetti(30); }
@@ -73,11 +78,29 @@ export function questBoard(r: Rewards, a: readonly Attempt[], s: readonly Seen[]
       h('div', { class: 'quest-stats' },
         h('p', { class: 'stat' }, h('b', {}, icon('flame', 16), ` ${r.streak}`), ` day streak · best ${r.bestStreak}`),
         h('p', { class: 'stat' }, h('b', {}, `${r.xp} XP`), ' total'),
-        h('div', { class: 'goal' }, h('span', {}, r.goalMet ? 'Daily goal done' : `Daily goal: ${r.today} / ${DAILY_GOAL_XP} XP`), h('div', { class: 'bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': goalPct }, h('i', { style: `width:${goalPct}%` }))),
-        h('p', { class: 'hint' }, 'XP rewards correct answers, fewer hints, harder modes and fixing a mistake. Time on the page earns nothing.'))),
+        h('p', { class: 'stat', 'data-freezes': String(r.freezes) }, h('b', {}, String(r.freezes)), ` streak freeze${r.freezes === 1 ? '' : 's'} saved`, r.freezeProtecting ? ' · protecting your streak today: study to keep it' : '', ' · best combo ', h('b', {}, `×${r.bestCombo}`)),
+        h('div', { class: 'goal' }, h('span', {}, r.goalMet ? 'Daily goal done' : `Daily goal: ${r.today} / ${DAILY_GOAL_XP} XP`), h('div', { class: 'bar', role: 'progressbar', 'aria-label': 'Daily goal progress', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': goalPct }, h('i', { style: `width:${goalPct}%` }))),
+        h('p', { class: 'hint' }, `XP rewards correct answers, fewer hints, harder modes, fixing a mistake, combos of right answers and daily quests (+${QUEST_XP} each). Every 7 days in a row earns a streak freeze. Opening pages and time on the page earn nothing.`))),
+    questsPanel(r),
     h('h4', {}, 'Last 14 days'), h('div', { class: 'heat', role: 'img', 'aria-label': `XP per day, last 14 days: ${r.days.map(d => d.xp).join(', ')}` }, ...r.days.map(d => h('span', { class: `heat-c h${shade(d.xp)}`, title: `${d.day}: ${d.xp} XP` }))),
     h('h4', {}, `Badges · ${r.badges.length} of ${BADGES.length}`), h('ul', { class: 'badges' }, ...BADGES.map(b => { const on = r.badges.includes(b.id); return h('li', { class: 'badge' + (on ? ' on' : ''), 'data-badge': b.id, 'data-earned': String(on), title: b.how }, h('span', { class: 'bi', 'aria-hidden': 'true' }, on ? b.icon : icon('lock', 20)), h('b', {}, b.title), h('small', {}, on ? 'Earned' : b.how)); })),
     h('h4', {}, `Simulator Workbench Badges · ${simProg.earnedBadges.length} of ${SIM_ACHIEVEMENT_BADGES.length}`), h('ul', { class: 'badges' }, ...SIM_ACHIEVEMENT_BADGES.map(b => { const on = simProg.earnedBadges.some(eb => eb.id === b.id); return h('li', { class: 'badge' + (on ? ' on' : ''), 'data-sim-badge': b.id, 'data-earned': String(on), title: b.description }, h('span', { class: 'bi', 'aria-hidden': 'true' }, on ? icon('medal', 20) : icon('lock', 20)), h('b', {}, b.title), h('small', {}, on ? 'Earned' : b.description)); })),
     h('h4', {}, `Mastery map · Class ${cls}`), h('div', { class: 'mmap', role: 'list' }, ...sum.map(c => h('a', { role: 'listitem', class: `mcell l${c.level}${c.weak ? ' weak' : ''}`, href: `#/rescue`, 'data-level': String(c.level), title: `${clauseById(c.clause)?.title ?? c.clause}: ${LEVELS[c.level]}${c.weak ? ' (needs attention)' : ''}` }, String(c.level)))),
     h('p', { class: 'hint' }, 'Each tile is one syllabus topic, from 0 (not started) to 5 (independent mastery). Hover a tile for its name; red-edged tiles need attention.'));
+}
+
+// ── today's three quests: picked from the student's own history, fixed for the day ──
+function questText(q: Quest): (Node | string)[] {
+  if (q.id === 'weak') { const c = q.clause ? clauseById(q.clause) : undefined; return [tr(`quest.${q.why ?? 'start'}` as Key, { n: q.target }), ' ', en(c ? c.title : q.clause ?? '')]; }
+  return [tr(`quest.${q.id}` as Key, { n: q.target })];
+}
+export function questsPanel(r: Rewards): HTMLElement {
+  const done = r.quests.filter(q => q.done).length;
+  return h('section', { class: 'panel quests', 'data-quests': String(done), 'aria-labelledby': 'quests-h' },
+    h('div', { class: 'section-head' }, h('h3', { id: 'quests-h', class: 'flush-top' }, tr('quest.head', { done, total: r.quests.length })), h('span', { class: 'hint' }, tr('quest.each', { xp: QUEST_XP }))),
+    h('ul', { class: 'quest-list' }, ...r.quests.map(q => h('li', { class: 'quest-item' + (q.done ? ' done' : ''), 'data-quest': q.id },
+      h('a', { href: q.href }, h('span', { class: 'quest-check', 'aria-hidden': 'true' }, q.done ? icon('check-circle', 18) : icon('target', 18)), h('span', { class: 'quest-title' }, ...questText(q))),
+      h('div', { class: 'bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': q.target, 'aria-valuenow': q.progress, 'aria-label': questText(q).map(x => (typeof x === 'string' ? x : x.textContent)).join('') }, h('i', { style: `width:${Math.floor((100 * q.progress) / q.target)}%` })),
+      h('small', { class: 'hint' }, q.done ? tr('quest.done') : `${q.progress} / ${q.target}`)))),
+    done === r.quests.length ? h('p', { class: 'note good' }, tr('quest.all')) : null);
 }

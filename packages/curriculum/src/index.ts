@@ -16,6 +16,7 @@ export * from './notes';
 export * from './tlm';
 export * from './detective';
 export * from './rewards';
+export * from './quests';
 export * from './review';
 export * from './journal';
 export * from './simulators';

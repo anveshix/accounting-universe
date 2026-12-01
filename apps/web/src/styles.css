@@ -3418,12 +3418,14 @@ td.moved,
   display: grid;
   gap: 0.1rem;
   text-align: center;
-  opacity: 0.6;
-  filter: grayscale(1);
+  border-style: dashed;
+}
+.badge:not(.on) .bi {
+  opacity: 0.45;
+  filter: grayscale(1); /* only the icon is dimmed: the text keeps full contrast (WCAG AA) */
 }
 .badge.on {
-  opacity: 1;
-  filter: none;
+  border-style: solid;
   background: var(--accent-soft);
   border-color: var(--accent);
   animation: pop 0.3s var(--ease);
@@ -6529,4 +6531,45 @@ table.data tfoot td {
   min-height: 2.75rem;
   display: inline-flex;
   align-items: center;
+}
+
+/* ---------- Week 1 engagement: combo chip, daily quests ---------- */
+.hud-combo {
+  padding: 0 0.45rem;
+  border-radius: 99px;
+  background: var(--accent-bg);
+  color: #422006;
+  font-variant-numeric: tabular-nums;
+}
+.quests .section-head {
+  align-items: baseline;
+}
+.quest-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.quest-item a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  color: inherit;
+  text-decoration: none;
+  font-weight: 600;
+}
+.quest-item a:hover .quest-title {
+  text-decoration: underline;
+}
+.quest-check {
+  display: inline-flex;
+  color: var(--muted);
+}
+.quest-item.done .quest-check {
+  color: var(--good);
+}
+.quest-item.done .quest-title {
+  color: var(--muted);
 }
