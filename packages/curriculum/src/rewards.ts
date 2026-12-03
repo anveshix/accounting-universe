@@ -4,6 +4,7 @@
  */
 import type { Attempt, Seen } from './progress';
 import { QUEST_XP, questsFor, type Quest } from './quests';
+import { RUN_LAB, RUN_XP } from './run';
 
 export const DAILY_GOAL_XP = 30;
 const MODE_HALVES = { BEGINNER: 2, PRACTICE: 3, BOARD: 4 } as const;   // x1, x1.5, x2 in halves: integer maths only
@@ -66,6 +67,8 @@ export interface Rewards {
   readonly freezes: number; readonly freezesUsed: number; readonly freezeProtecting: boolean;
   /** Today's three quests, and how many quests were ever completed. */
   readonly quests: readonly Quest[]; readonly questsDone: number;
+  /** Whether today's Daily Ledger Run is complete, and on how many days a run was completed. */
+  readonly runToday: boolean; readonly runsDone: number;
 }
 export interface RewardInput { readonly attempts: readonly Attempt[]; readonly seen: readonly Seen[]; readonly now: number; readonly tzOffsetMin: number; readonly masteredClauses?: number }
 
@@ -90,6 +93,10 @@ export function computeRewards(i: RewardInput): Rewards {
     if (ev.tab === 'example' && (ev.lab.startsWith('sim:') || ev.lab.startsWith('sim-core:')) && !simSolved.has(ev.lab)) simSolved.set(ev.lab, ev.t);
   }
   for (const t of simSolved.values()) events.push({ t, xp: XP_SIM_SOLVED });
+  // Daily Ledger Run: the FIRST completed run of each local day pays RUN_XP (a second run is welcome but pays only its answers)
+  const runDays = new Map<string, number>();
+  for (const ev of [...i.seen].sort((a, b) => a.t - b.t)) if (ev.lab === RUN_LAB && ev.tab === 'example') { const d = dayKey(ev.t, i.tzOffsetMin); if (!runDays.has(d)) runDays.set(d, ev.t); }
+  for (const t of runDays.values()) events.push({ t, xp: RUN_XP });
   // daily quests: each day's quests are fixed by the attempts before it; each one completed pays once, at the answer that completed it
   const byDay = new Map<string, Attempt[]>();
   for (const a of sorted) { const d = dayKey(a.t, i.tzOffsetMin); byDay.set(d, [...(byDay.get(d) ?? []), a]); }
@@ -127,7 +134,7 @@ export function computeRewards(i: RewardInput): Rewards {
     simSolved.size >= SIM_BADGE_AT && 'visual-thinker',
   ].filter((x): x is string => !!x);
   return { xp, level: levelOf(xp), streak, bestStreak: best, today, goalMet: today >= DAILY_GOAL_XP, days, badges: earned, simsSolved: simSolved.size,
-    combo, bestCombo, freezes: streak > 0 ? freezes : 0, freezesUsed, freezeProtecting, quests, questsDone };
+    runToday: runDays.has(dayKey(i.now, i.tzOffsetMin)), runsDone: runDays.size, combo, bestCombo, freezes: streak > 0 ? freezes : 0, freezesUsed, freezeProtecting, quests, questsDone };
 }
 
 export interface Delta { readonly xp: number; readonly comeback: boolean; readonly combo: number; readonly questsJustDone: readonly Quest[]; readonly freezeEarned: boolean; readonly levelUp: LevelInfo | null; readonly newBadges: readonly BadgeDef[]; readonly goalJustMet: boolean }

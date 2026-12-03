@@ -8,7 +8,7 @@ import { state } from '../state';
 import { attempts, seen, setProfile } from '../store';
 import { navigate } from '../router';
 import { en, tr } from '../i18n';
-import { currentRewards, questsPanel } from '../rewards-ui';
+import { currentRewards, questsPanel, runCard } from '../rewards-ui';
 import { todayPanel } from '../review-ui';
 import { renderBalanceBeamSvg } from '../sim-labs/shell';
 
@@ -523,7 +523,7 @@ export function homePage(rerender: () => void): HTMLElement {
   void (async () => {
     try {
       const [a, { r }] = await Promise.all([attempts(), currentRewards()]);
-      mount(todayBox, todayPanel(a, r, Date.now(), cls), questsPanel(r));
+      mount(todayBox, runCard(r), todayPanel(a, r, Date.now(), cls), questsPanel(r));
     } catch {
       /* no stored attempts: the hero already offers a first step */
     }

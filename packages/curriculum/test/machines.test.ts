@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { Machine, toMermaid, validateSpec, targetsOf, type MachineSpec } from '../../engine/src';
-import { TLM_STAGE, AI_ASK, ASYNC_RESOURCE, CARD_CHECK, CAS_VOUCHER, CAS_YEAR, LAB_RUN, LEDGER_PLAYER, MACHINES, NETWORK, PRACTICE_QUESTION, SHARE_LIFECYCLE, STORAGE, TRAINER_ROUND, shareStages, type QuestionCtx } from '../src';
+import { DAILY_RUN, TLM_STAGE, AI_ASK, ASYNC_RESOURCE, CARD_CHECK, CAS_VOUCHER, CAS_YEAR, LAB_RUN, LEDGER_PLAYER, MACHINES, NETWORK, PRACTICE_QUESTION, SHARE_LIFECYCLE, STORAGE, TRAINER_ROUND, shareStages, type QuestionCtx } from '../src';
 
 describe('every machine in the registry', () => {
   it('is well-formed: known targets, reachable states, no dead ends, documented', () => { for (const { spec } of MACHINES) expect(validateSpec(spec as MachineSpec<string, string, unknown>), spec.id).toEqual([]); });
@@ -10,7 +10,7 @@ describe('every machine in the registry', () => {
     let seed = 99; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; };
     const ctxFor: Record<string, () => unknown> = {
       'practice-question': () => ({ mode: (['BEGINNER', 'PRACTICE', 'BOARD'] as const)[Math.floor(rnd() * 3)], hintsLeft: Math.floor(rnd() * 3), stepsLeft: Math.floor(rnd() * 3) }),
-      'trainer-round': () => ({ hasBoth: rnd() < 0.5 }), 'tb-crisis': () => ({ lives: Math.floor(rnd() * 4) }), 'card-check': () => ({ hasChoice: rnd() < 0.5 }), 'ai-ask': () => ({ hasQuestion: rnd() < 0.5 }),
+      'trainer-round': () => ({ hasBoth: rnd() < 0.5 }), 'tb-crisis': () => ({ lives: Math.floor(rnd() * 4) }), 'card-check': () => ({ hasChoice: rnd() < 0.5 }), 'ai-ask': () => ({ hasQuestion: rnd() < 0.5 }), 'daily-run': () => ({ answered: rnd() < 0.5 }),
       'cas-voucher': () => ({ role: (['ACCOUNTANT', 'CHECKER', 'VIEWER'] as const)[Math.floor(rnd() * 3)], yearClosed: rnd() < 0.3 }),
       'cas-year': () => ({ role: (['ACCOUNTANT', 'CHECKER', 'VIEWER'] as const)[Math.floor(rnd() * 3)], pending: Math.floor(rnd() * 3) }),
     };
@@ -151,5 +151,13 @@ describe('docs/STATE_MACHINES.md', () => {
     expect(m.why('REVEAL')).toBe('The answer is already showing.'); expect(m.send('HIDE').to).toBe('PREDICT');
     m.send('REVEAL'); expect(m.send('FINISH').to).toBe('SUMMARY'); expect(m.why('NEXT')).toMatch(/last frame/);
     expect(m.send('BACK').to).toBe('REVEALED'); m.send('FINISH'); expect(m.send('RESTART').to).toBe('PREDICT');
+  });
+  it('daily run: every step must be answered before moving on; the reward step offers one more round', () => {
+    const m = new Machine(DAILY_RUN, { answered: false });
+    expect(m.why('NEXT')).toMatch(/Answer this step first/); expect(m.send('NEXT').ok).toBe(false); expect(m.state).toBe('WARMUP');
+    m.ctx.answered = true; expect(m.send('NEXT').to).toBe('SPEED');
+    m.ctx.answered = false; expect(m.why('NEXT')).toBe('Answer all five cards first.');
+    m.ctx.answered = true; m.send('NEXT'); expect(m.send('NEXT').to).toBe('REWARD');
+    expect(m.why('NEXT')).toMatch(/complete/); expect(m.send('AGAIN').to).toBe('WARMUP');
   });
 });

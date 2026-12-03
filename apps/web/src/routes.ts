@@ -2,7 +2,7 @@
  * The single source of truth for navigation. Pure (no DOM): the router renders from it, the header highlights from it,
  * tests and docs read it. Adding a page = one row here + one factory in main.ts.
  */
-export type RouteId = 'home' | 'class' | 'labs' | 'lab' | 'sims' | 'sim' | 'sim-lab' | 'build' | 'ledger' | 'practice' | 'cards' | 'trainer' | 'crisis' | 'study' | 'paper' | 'about' | 'cas' | 'project' | 'detective' | 'tlm' | 'rescue' | 'assignment' | 'tutor' | 'progress' | 'teacher' | 'notes' | 'materials' | 'notfound';
+export type RouteId = 'home' | 'class' | 'labs' | 'lab' | 'sims' | 'sim' | 'sim-lab' | 'build' | 'ledger' | 'practice' | 'cards' | 'trainer' | 'crisis' | 'study' | 'paper' | 'about' | 'cas' | 'project' | 'detective' | 'tlm' | 'run' | 'rescue' | 'assignment' | 'tutor' | 'progress' | 'teacher' | 'notes' | 'materials' | 'notfound';
 export type NavKey = 'Home' | 'Learn' | 'Explore' | 'Challenge' | 'My progress' | 'Classroom TLM';
 export const NAV: readonly { key: NavKey; hash: string }[] = [
   { key: 'Home', hash: '#/' }, { key: 'Learn', hash: '#/class/XI' }, { key: 'Explore', hash: '#/labs' }, { key: 'Challenge', hash: '#/practice' },
@@ -17,7 +17,7 @@ const ROUTES: readonly { head: string; id: RouteId; nav: NavKey; valid?: (rest: 
   { head: 'study', id: 'study', nav: 'Learn', valid: r => r.length <= 1 && (r[0] === undefined || /^(XI|XII)(\.[A-Za-z0-9-]+){0,2}$/.test(r[0])) },
   { head: 'labs', id: 'labs', nav: 'Explore' }, { head: 'lab', id: 'lab', nav: 'Explore', valid: r => !!r[0] }, { head: 'build', id: 'build', nav: 'Explore', valid: r => r.length === 0 }, { head: 'ledger', id: 'ledger', nav: 'Explore' },
   { head: 'sims', id: 'sims', nav: 'Explore', valid: r => r.length === 0 }, { head: 'sim', id: 'sim', nav: 'Explore', valid: r => r.length === 1 && !!r[0] }, { head: 'sim-lab', id: 'sim-lab', nav: 'Explore', valid: r => r.length === 1 && !!r[0] },
-  { head: 'trainer', id: 'trainer', nav: 'Explore' }, { head: 'crisis', id: 'crisis', nav: 'Challenge' }, { head: 'cas', id: 'cas', nav: 'Explore' }, { head: 'cards', id: 'cards', nav: 'Explore' }, { head: 'detective', id: 'detective', nav: 'Challenge', valid: r => r.length <= 1 }, { head: 'tlm', id: 'tlm', nav: 'Classroom TLM', valid: r => r.length <= 1 }, { head: 'project', id: 'project', nav: 'Explore' },
+  { head: 'trainer', id: 'trainer', nav: 'Explore' }, { head: 'crisis', id: 'crisis', nav: 'Challenge' }, { head: 'cas', id: 'cas', nav: 'Explore' }, { head: 'cards', id: 'cards', nav: 'Explore' }, { head: 'detective', id: 'detective', nav: 'Challenge', valid: r => r.length <= 1 }, { head: 'run', id: 'run', nav: 'Challenge', valid: r => r.length === 0 }, { head: 'tlm', id: 'tlm', nav: 'Classroom TLM', valid: r => r.length <= 1 }, { head: 'project', id: 'project', nav: 'Explore' },
   { head: 'practice', id: 'practice', nav: 'Challenge' }, { head: 'assignment', id: 'assignment', nav: 'Challenge', valid: r => !!r[0] }, { head: 'rescue', id: 'rescue', nav: 'Challenge' },
   { head: 'tutor', id: 'tutor', nav: 'Learn' }, { head: 'about', id: 'about', nav: 'Learn', valid: r => r.length === 0 }, { head: 'progress', id: 'progress', nav: 'My progress' }, { head: 'teacher', id: 'teacher', nav: 'Classroom TLM' }, { head: 'notes', id: 'notes', nav: 'Learn' }, { head: 'materials', id: 'materials', nav: 'Learn', valid: r => r.length <= 1 && (r[0] === undefined || /^(XI|XII)(\.[A-Za-z0-9-]+){0,2}$/.test(r[0])) },
 ];

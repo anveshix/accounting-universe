@@ -193,6 +193,20 @@ export function shareStages(f: ShareFacts): { name: string; state: StageState }[
   ];
 }
 
+// ───────────────────────── Daily Ledger Run: one short session a day ─────────────────────────
+export type DailyRunState = 'WARMUP' | 'SPEED' | 'BOSS' | 'REWARD';
+export type DailyRunEvent = 'NEXT' | 'AGAIN';
+const ANSWER_FIRST = 'Answer this step first. A wrong answer still counts, and you will see the working.';
+export const DAILY_RUN: MachineSpec<DailyRunState, DailyRunEvent, { answered: boolean }> = {
+  id: 'daily-run', doc: 'The Daily Ledger Run: warm-up revision, a five-card speed round, one boss case, then the reward and a stop cue. Each step must be answered before moving on.', initial: 'WARMUP',
+  states: {
+    WARMUP: { doc: 'One revision question: the skill most overdue for review (or the recommended next skill).', on: { NEXT: { to: 'SPEED', guard: c => c.answered, reason: ANSWER_FIRST } }, blocked: { AGAIN: 'Finish this run first.' } },
+    SPEED: { doc: 'Five debit/credit cards in a row; consecutive right answers build a combo.', on: { NEXT: { to: 'BOSS', guard: c => c.answered, reason: 'Answer all five cards first.' } }, blocked: { AGAIN: 'Finish this run first.' } },
+    BOSS: { doc: 'One harder case: an Error Detective case (Class XI) or a Board-mode question (Class XII).', on: { NEXT: { to: 'REWARD', guard: c => c.answered, reason: ANSWER_FIRST } }, blocked: { AGAIN: 'Finish this run first.' } },
+    REWARD: { doc: 'Run complete: XP gained, quests, streak, tomorrow’s focus, and a clear “done for today”.', on: { AGAIN: 'WARMUP' }, blocked: { NEXT: 'Today’s run is complete. Start one more round, or come back tomorrow.' } },
+  },
+};
+
 // ───────────────────────── Classroom TLM: teacher-led smartboard stage ─────────────────────────
 export type TlmStageState = 'PREDICT' | 'REVEALED' | 'SUMMARY';
 export type TlmStageEvent = 'REVEAL' | 'HIDE' | 'NEXT' | 'FINISH' | 'BACK' | 'RESTART';
@@ -213,4 +227,5 @@ export const MACHINES = [
   { spec: APP_BOOT, where: 'apps/web/src/main.ts', kind: 'UI' }, { spec: NETWORK, where: 'apps/web/src/main.ts', kind: 'UI' }, { spec: CAS_VOUCHER, where: 'apps/web/src/pages/cas.ts', kind: 'UI' }, { spec: CAS_YEAR, where: 'apps/web/src/pages/cas.ts', kind: 'UI' },
   { spec: AI_ASK, where: 'apps/web/src/pages/tutor.ts', kind: 'UI' }, { spec: LAB_RUN, where: 'apps/web/src/pages/lab.ts', kind: 'UI' }, { spec: SHARE_LIFECYCLE, where: 'packages/curriculum/src/machines.ts → apps/web/src/labs/company.ts', kind: 'domain' },
   { spec: TLM_STAGE, where: 'apps/web/src/pages/tlm.ts', kind: 'UI' },
+  { spec: DAILY_RUN, where: 'apps/web/src/pages/run.ts', kind: 'UI' },
 ] as const;

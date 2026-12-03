@@ -438,4 +438,26 @@ stateDiagram-v2
 | `REVEALED` | The answer and the reason are on the board. | `HIDE`→`PREDICT`, `NEXT`→`PREDICT`, `FINISH`→`SUMMARY`, `BACK`→`PREDICT` |
 | `SUMMARY` | All frames shown; the ledger balances and the trial balance are on the board. | `RESTART`→`PREDICT`, `BACK`→`REVEALED` |
 
+### `daily-run` — UI
+
+The Daily Ledger Run: warm-up revision, a five-card speed round, one boss case, then the reward and a stop cue. Each step must be answered before moving on.
+
+Implemented in: `apps/web/src/pages/run.ts`
+
+```mermaid
+stateDiagram-v2
+  [*] --> WARMUP
+  WARMUP --> SPEED: NEXT ⚑
+  SPEED --> BOSS: NEXT ⚑
+  BOSS --> REWARD: NEXT ⚑
+  REWARD --> WARMUP: AGAIN
+```
+
+| State | Meaning | Events |
+|---|---|---|
+| `WARMUP` | One revision question: the skill most overdue for review (or the recommended next skill). | `NEXT`→`SPEED` ⚑ |
+| `SPEED` | Five debit/credit cards in a row; consecutive right answers build a combo. | `NEXT`→`BOSS` ⚑ |
+| `BOSS` | One harder case: an Error Detective case (Class XI) or a Board-mode question (Class XII). | `NEXT`→`REWARD` ⚑ |
+| `REWARD` | Run complete: XP gained, quests, streak, tomorrow’s focus, and a clear “done for today”. | `AGAIN`→`WARMUP` |
+
 <!-- END GENERATED -->

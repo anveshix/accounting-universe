@@ -25,7 +25,7 @@ Every reward is derived from stored attempts (pure function, deterministic, test
 ```
 
 * Built from existing parts: `review.ts` (①), trainer templates (②), `detective.ts` / `crisis.ts` (③), `rewards.ts` (④).
-* One run = one daily goal. Finishing it is the main "win" of the day; a second run is allowed but earns half XP (anti-grind).
+* One run = one daily goal. Finishing it is the main "win" of the day; a second run is allowed but earns no second bonus (anti-grind; shipped as: +15 XP once per day, extra rounds pay only normal answer XP).
 
 ## 3. Mechanics backlog (ranked by learning value ÷ effort)
 
@@ -70,7 +70,7 @@ Nothing found that should replace the exact-money engine or the syllabus data �
 ## 5. Delivery order (small vertical slices, each with unit + browser tests)
 
 1. **Week 1 (DONE, Dec 2026)** — Combo meter (#2), earned streak freeze (#6), daily quests (#7): all pure functions in `packages/curriculum/src/rewards.ts` / new `quests.ts`, UI in `rewards-ui.ts`.
-2. **Week 2** — Daily Ledger Run (#1) as `#/run`, state machine `DAILY_RUN` in `machines.ts`; Home's first button becomes "Start today's run".
+2. **Week 2 (DONE, Dec 2026)** — Daily Ledger Run (#1) as `#/run`, state machine `DAILY_RUN` in `machines.ts`; Home's first button becomes "Start today's run".
 3. **Week 3** — Mystery voucher (#5), chapter boss (#4), QR on TLM sheets (nayuki).
 4. **Week 4–5** — Ledger Kingdom map (#3) on My progress; FSRS migration behind a test that compares schedules.
 5. **Week 6–8** — Escape Room (#9), then Run Your Own Business (#8).

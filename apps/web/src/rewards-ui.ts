@@ -104,3 +104,10 @@ export function questsPanel(r: Rewards): HTMLElement {
       h('small', { class: 'hint' }, q.done ? tr('quest.done') : `${q.progress} / ${q.target}`)))),
     done === r.quests.length ? h('p', { class: 'note good' }, tr('quest.all')) : null);
 }
+
+// ── Home: the one big daily action ──
+export function runCard(r: Rewards): HTMLElement {
+  return h('section', { class: 'panel run-card' + (r.runToday ? ' done' : ''), 'data-run-card': r.runToday ? 'done' : 'todo', 'aria-labelledby': 'run-card-h' },
+    h('div', { class: 'run-card-text' }, h('h3', { id: 'run-card-h', class: 'flush-top' }, tr('run.card.t')), h('p', {}, r.runToday ? tr('run.card.done') : tr('run.card.d'))),
+    h('a', { class: 'button' + (r.runToday ? '' : ' primary'), href: '#/run', 'data-run-start': '' }, r.runToday ? tr('run.card.again') : tr('run.card.start')));
+}

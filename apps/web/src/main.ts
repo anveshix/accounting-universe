@@ -39,6 +39,7 @@ import { rescuePage } from './pages/rescue';
 import { assignmentPage } from './pages/assignment';
 import { tlmPage } from './pages/tlm';
 import { detectivePage } from './pages/detective';
+import { runPage } from './pages/run';
 import { animatePageEntrance, syncNavIndicator } from './motion';
 import { CARDS } from '../../../packages/curriculum/src';
 
@@ -152,6 +153,7 @@ function render() {
       case 'assignment': page = assignmentPage(a!); break;
       case 'tlm': page = tlmPage(a); break;
       case 'detective': page = detectivePage(a); break;
+      case 'run': page = runPage(); break;
       case 'tutor': page = tutorPage(); break;
       case 'progress': page = progressPage(); break;
       case 'teacher': page = teacherPage(); break;

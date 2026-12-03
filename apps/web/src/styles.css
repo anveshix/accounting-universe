@@ -6573,3 +6573,115 @@ table.data tfoot td {
 .quest-item.done .quest-title {
   color: var(--muted);
 }
+
+/* ---------- Daily Ledger Run ---------- */
+.run-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-left: 6px solid var(--accent);
+}
+.run-card.done {
+  border-left-color: var(--good);
+}
+.run-card p {
+  margin: 0.25rem 0 0;
+}
+.run-steps {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0 0 1rem;
+}
+.run-steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.75rem 0.3rem 0.3rem;
+  border-radius: 99px;
+  border: 1px solid var(--line-strong);
+  color: var(--muted);
+  font-weight: 600;
+}
+.run-steps li.now {
+  border-color: var(--accent);
+  color: var(--ink);
+  background: var(--accent-soft);
+}
+.run-steps li.done {
+  color: var(--good);
+  border-color: var(--good);
+}
+.run-step-n {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--bg-2);
+  font-size: 0.85rem;
+}
+.run-steps li.now .run-step-n {
+  background: var(--accent);
+  color: #fff;
+}
+.run-stage {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: clamp(1rem, 3vw, 1.5rem);
+}
+.run-next:not(.ready) {
+  opacity: 0.75;
+}
+.speed-meter {
+  display: flex;
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+}
+.speed-meter i {
+  flex: 1;
+  height: 0.4rem;
+  border-radius: 99px;
+  background: var(--line);
+}
+.speed-meter i.done {
+  background: var(--good);
+}
+.speed-meter i.now {
+  background: var(--accent);
+}
+.speed-sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0 1rem;
+}
+.combo-chip {
+  color: var(--accent);
+  font-weight: 700;
+}
+.run-stats {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+  font-size: 1.05rem;
+}
+.run-stop {
+  margin: 1rem 0;
+  padding: 1rem 1.25rem;
+  border-radius: var(--r);
+  background: var(--good-bg);
+  color: var(--good);
+}
+.run-stop p {
+  margin: 0.2rem 0;
+}
+.run-stop-t {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
