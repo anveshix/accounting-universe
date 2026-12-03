@@ -34,5 +34,6 @@ echo "== browser: daily ledger run"; node e2e/web-app-run.cjs
 echo "== browser: mystery voucher, chapter boss, TLM QR"; node e2e/web-app-bonus.cjs
 echo "== browser: Ledger Kingdom"; node e2e/web-app-kingdom.cjs
 echo "== browser: Accounting Escape Room"; node e2e/web-app-escape.cjs
+echo "== browser: Run Your Own Business"; node e2e/web-app-business.cjs
 echo "== browser: legacy";    node e2e/legacy-smoke.cjs && node e2e/legacy-simulator-regression.cjs
 echo "ALL CHECKS PASSED"

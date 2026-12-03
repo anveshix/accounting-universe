@@ -527,4 +527,28 @@ stateDiagram-v2
 | `LOCK5` | Final accounts lock: net profit for the month. | `UNLOCK`→`ESCAPED` ⚑ |
 | `ESCAPED` (final) | All five locks open: the summary and a new room. | — |
 
+### `business-story` — UI
+
+Run Your Own Business: each month the student takes a decision, then journalises every transaction it causes; after month five they count the closing stock and the engine prepares the final accounts.
+
+Implemented in: `apps/web/src/pages/business.ts`
+
+```mermaid
+stateDiagram-v2
+  [*] --> DECIDE
+  DECIDE --> BOOK: CHOOSE
+  BOOK --> BOOK: POST ⚑
+  BOOK --> DECIDE: NEXT_MONTH ⚑
+  BOOK --> COUNT: YEAR_END ⚑
+  COUNT --> CLOSED: COUNT ⚑
+  CLOSED --> [*]
+```
+
+| State | Meaning | Events |
+|---|---|---|
+| `DECIDE` | A new month: the story and two choices. | `CHOOSE`→`BOOK` |
+| `BOOK` | Journalise the month’s transactions, one at a time. | `POST`→`BOOK` ⚑, `NEXT_MONTH`→`DECIDE` ⚑, `YEAR_END`→`COUNT` ⚑ |
+| `COUNT` | Count the notebooks left and value the closing stock at cost. | `COUNT`→`CLOSED` ⚑ |
+| `CLOSED` (final) | The final accounts of the student’s own business. | — |
+
 <!-- END GENERATED -->

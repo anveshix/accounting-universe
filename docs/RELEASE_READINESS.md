@@ -161,3 +161,15 @@ Progress is stored on the device (IndexedDB, memory fallback). Nothing is upload
 | Same room number = same room (class play, shareable link); `#/escape` picks a room and puts its number in the address | `escape.test.ts`, `web-app-escape.cjs` | Verified |
 | Mobile 390 px, no horizontal scroll; axe clean | `web-app-escape.cjs` | Verified |
 | Escape Room text in Hindi | — | Not done: English |
+
+## Engagement weeks 6–8: Run Your Own Business (Dec 2026)
+| Feature | Test | Status |
+|---|---|---|
+| `#/business`: six months of the student's own stationery shop; five decisions (capital, stock, price, helper, collection) change the transactions | `business.test.ts`: three businesses worked by hand; all 32 businesses re-derived with plain integer arithmetic (profit, balance-sheet total, cash and bank never negative, notebooks in = out + left) | Verified |
+| Student journalises every transaction (debit and credit account); wrong entries refused with a specific sentence (swapped sides, half right, same account) via `BUSINESS_STORY` | `business.test.ts`, `machines.test.ts`, `web-app-business.cjs` | Verified |
+| Year end: student values the closing stock at cost; the engine's `finalAccounts` prepares Trading, P&L and Balance Sheet from that ledger | `business.test.ts`, `web-app-business.cjs` (net profit ₹4,000 for the careful shop) | Verified |
+| Live shop panel (cash, bank, notebooks, sales) | `web-app-business.cjs` | Verified |
+| Saved on this device (IndexedDB) and resumes after reload; "Start over" clears it | `web-app-business.cjs` | Verified |
+| Each month = one practice attempt (entries right first time / entries), so mistakes join revision and earn XP | `web-app-business.cjs` | Verified |
+| Mobile 390 px, axe clean | `web-app-business.cjs` | Verified |
+| Business story text in Hindi (only the Home button is translated) | — | Not done: English |

@@ -247,6 +247,27 @@ export const ESCAPE_ROOM: MachineSpec<EscapeRoomState, EscapeRoomEvent, { correc
   },
 };
 
+// ───────────────────────── Run Your Own Business: six months of the student's shop ─────────────────────────
+export type BusinessState = 'DECIDE' | 'BOOK' | 'COUNT' | 'CLOSED';
+export type BusinessEvent = 'CHOOSE' | 'POST' | 'NEXT_MONTH' | 'YEAR_END' | 'COUNT';
+export const BUSINESS_STORY: MachineSpec<BusinessState, BusinessEvent, { correct: boolean; left: number; last: boolean }> = {
+  id: 'business-story', doc: 'Run Your Own Business: each month the student takes a decision, then journalises every transaction it causes; after month five they count the closing stock and the engine prepares the final accounts.', initial: 'DECIDE',
+  states: {
+    DECIDE: { doc: 'A new month: the story and two choices.', on: { CHOOSE: 'BOOK' }, blocked: { POST: 'Take this month’s decision first.', NEXT_MONTH: 'Take this month’s decision first.', YEAR_END: 'Take this month’s decision first.' } },
+    BOOK: {
+      doc: 'Journalise the month’s transactions, one at a time.',
+      on: {
+        POST: { to: 'BOOK', guard: c => c.left > 0 && c.correct, reason: c => (c.left === 0 ? 'Every transaction of this month is posted.' : 'That entry is not right yet. Read the note and try again.') },
+        NEXT_MONTH: { to: 'DECIDE', guard: c => c.left === 0 && !c.last, reason: c => (c.left > 0 ? `Post the ${c.left} remaining transaction${c.left > 1 ? 's' : ''} of this month first.` : 'This was the last month: go to the year end.') },
+        YEAR_END: { to: 'COUNT', guard: c => c.left === 0 && c.last, reason: c => (c.left > 0 ? `Post the ${c.left} remaining transaction${c.left > 1 ? 's' : ''} of this month first.` : 'The year end comes after the last month.') },
+      },
+      blocked: { CHOOSE: 'This month’s decision is already taken.' },
+    },
+    COUNT: { doc: 'Count the notebooks left and value the closing stock at cost.', on: { COUNT: { to: 'CLOSED', guard: c => c.correct, reason: 'That is not the value of the closing stock. Notebooks left × cost price (₹40).' } } },
+    CLOSED: { doc: 'The final accounts of the student’s own business.', final: true, on: {}, blocked: { COUNT: 'The stock is counted. Start a new business to play again.', POST: 'The books are closed.' } },
+  },
+};
+
 // ───────────────────────── Classroom TLM: teacher-led smartboard stage ─────────────────────────
 export type TlmStageState = 'PREDICT' | 'REVEALED' | 'SUMMARY';
 export type TlmStageEvent = 'REVEAL' | 'HIDE' | 'NEXT' | 'FINISH' | 'BACK' | 'RESTART';
@@ -271,4 +292,5 @@ export const MACHINES = [
   { spec: MYSTERY_VOUCHER, where: 'apps/web/src/pages/voucher.ts', kind: 'UI' },
   { spec: CHAPTER_BOSS, where: 'apps/web/src/pages/boss.ts', kind: 'UI' },
   { spec: ESCAPE_ROOM, where: 'apps/web/src/pages/escape.ts', kind: 'UI' },
+  { spec: BUSINESS_STORY, where: 'apps/web/src/pages/business.ts', kind: 'UI' },
 ] as const;

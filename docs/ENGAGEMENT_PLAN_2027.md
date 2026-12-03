@@ -73,7 +73,7 @@ Nothing found that should replace the exact-money engine or the syllabus data �
 2. **Week 2 (DONE, Dec 2026)** — Daily Ledger Run (#1) as `#/run`, state machine `DAILY_RUN` in `machines.ts`; Home's first button becomes "Start today's run".
 3. **Week 3 (DONE, Dec 2026)** — Mystery voucher (#5), chapter boss (#4: shipped as three Board questions, one per typology, instead of one 10-mark question), QR on TLM sheets (nayuki, vendored in `apps/web/src/vendor/`).
 4. **Week 4–5 (DONE, Dec 2026)** — Ledger Kingdom map (#3) on My progress; FSRS migration behind a test that compares schedules (FSRS-6 written in-repo and checked against ts-fsrs reference schedules, so no new dependency).
-5. **Week 6–8** — Escape Room (#9) DONE Dec 2026 as `#/escape/<room>` (five locks: journal, ledger, trial balance, suspense, final accounts; every code computed by the engine; machine `ESCAPE_ROOM`), then Run Your Own Business (#8, next).
+5. **Week 6–8** — Escape Room (#9) DONE Dec 2026 as `#/escape/<room>` (five locks: journal, ledger, trial balance, suspense, final accounts; every code computed by the engine; machine `ESCAPE_ROOM`), then Run Your Own Business (#8) DONE Dec 2026 as `#/business` (six months of the student's stationery shop: a decision each month, the student journalises every transaction, the engine prepares the final accounts from that ledger; machine `BUSINESS_STORY`). Weeks 6–8 complete.
 6. **Term 2** — Class XII arcs (#10), league (#11), exam countdown (#13).
 
 ## 6. How we will know it works (all on-device; nothing leaves the phone)
