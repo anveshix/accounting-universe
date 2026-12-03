@@ -6876,3 +6876,47 @@ a.boss-chip {
   display: inline-grid;
   place-items: center;
 }
+
+/* ── Accounting Escape Room ── */
+.escape-pads {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+}
+.escape-pads li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+}
+.escape-pads li.now {
+  border: 2px solid var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+.escape-pads li.open {
+  border-color: var(--good);
+  background: var(--good-bg);
+}
+.escape-case table {
+  width: 100%;
+}
+.escape-form {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 28rem;
+}
+.escape-stage[data-wrong] .escape-form input {
+  border-color: var(--line-strong);
+}
+.escape-out {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--good);
+}

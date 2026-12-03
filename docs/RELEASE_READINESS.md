@@ -151,3 +151,13 @@ Progress is stored on the device (IndexedDB, memory fallback). Nothing is upload
 | Ledger Kingdom on My progress: one island per unit (route-aware, no project unit), topic tiles glow at level 3+, next island lit by half the tiles glowing or the boss beaten | `kingdom.test.ts`, `web-app-kingdom.cjs` | Verified |
 | Fog never blocks content: every tile and boss link stays live | `web-app-kingdom.cjs` | Verified |
 | Kingdom text in Hindi | — | Not done: English |
+
+## Engagement weeks 6–8: Accounting Escape Room (Dec 2026)
+| Feature | Test | Status |
+|---|---|---|
+| `#/escape/<room>`: five locks (journal → ledger → trial balance → suspense → final accounts), codes are engine amounts (`rectify`, `finalAccounts`) from the room's ten transactions | `escape.test.ts`: room 7 worked by hand; 300 rooms re-derived with plain integer arithmetic; all three posting errors occur; profit always positive | Verified |
+| Lock opens only through the `ESCAPE_ROOM` machine; a wrong code is refused with a sentence; hint on request | `machines.test.ts`, `web-app-escape.cjs` | Verified |
+| Each lock is one practice attempt (full mark only on the first right code), so missed locks join the revision queue and earn XP | `web-app-escape.cjs` | Verified |
+| Same room number = same room (class play, shareable link); `#/escape` picks a room and puts its number in the address | `escape.test.ts`, `web-app-escape.cjs` | Verified |
+| Mobile 390 px, no horizontal scroll; axe clean | `web-app-escape.cjs` | Verified |
+| Escape Room text in Hindi | — | Not done: English |

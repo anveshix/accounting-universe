@@ -501,4 +501,30 @@ stateDiagram-v2
 | `FIGHT` | One question at a time; each must be answered (right or wrong) before the next. | `NEXT`→`FIGHT` ⚑, `FINISH`→`RESULT` ⚑ |
 | `RESULT` | Marks, percentage and whether the unit is stamped. A retry brings three new questions. | `RETRY`→`FIGHT` |
 
+### `escape-room` — UI
+
+The Escape Room: five locks in order (journal, ledger, trial balance, suspense, final accounts). A lock opens only with the right code; wrong codes can be retried.
+
+Implemented in: `apps/web/src/pages/escape.ts`
+
+```mermaid
+stateDiagram-v2
+  [*] --> LOCK1
+  LOCK1 --> LOCK2: UNLOCK ⚑
+  LOCK2 --> LOCK3: UNLOCK ⚑
+  LOCK3 --> LOCK4: UNLOCK ⚑
+  LOCK4 --> LOCK5: UNLOCK ⚑
+  LOCK5 --> ESCAPED: UNLOCK ⚑
+  ESCAPED --> [*]
+```
+
+| State | Meaning | Events |
+|---|---|---|
+| `LOCK1` | Journal lock: total of the entries in which Cash is debited. | `UNLOCK`→`LOCK2` ⚑ |
+| `LOCK2` | Ledger lock: closing balance of the Bank account. | `UNLOCK`→`LOCK3` ⚑ |
+| `LOCK3` | Trial balance lock: total of the debit column. | `UNLOCK`→`LOCK4` ⚑ |
+| `LOCK4` | Suspense lock: the difference one posting error put in Suspense. | `UNLOCK`→`LOCK5` ⚑ |
+| `LOCK5` | Final accounts lock: net profit for the month. | `UNLOCK`→`ESCAPED` ⚑ |
+| `ESCAPED` (final) | All five locks open: the summary and a new room. | — |
+
 <!-- END GENERATED -->

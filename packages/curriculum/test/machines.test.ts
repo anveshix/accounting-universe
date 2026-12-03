@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { Machine, toMermaid, validateSpec, targetsOf, type MachineSpec } from '../../engine/src';
-import { CHAPTER_BOSS, MYSTERY_VOUCHER, DAILY_RUN, TLM_STAGE, AI_ASK, ASYNC_RESOURCE, CARD_CHECK, CAS_VOUCHER, CAS_YEAR, LAB_RUN, LEDGER_PLAYER, MACHINES, NETWORK, PRACTICE_QUESTION, SHARE_LIFECYCLE, STORAGE, TRAINER_ROUND, shareStages, type QuestionCtx } from '../src';
+import { ESCAPE_ROOM, CHAPTER_BOSS, MYSTERY_VOUCHER, DAILY_RUN, TLM_STAGE, AI_ASK, ASYNC_RESOURCE, CARD_CHECK, CAS_VOUCHER, CAS_YEAR, LAB_RUN, LEDGER_PLAYER, MACHINES, NETWORK, PRACTICE_QUESTION, SHARE_LIFECYCLE, STORAGE, TRAINER_ROUND, shareStages, type QuestionCtx } from '../src';
 
 describe('every machine in the registry', () => {
   it('is well-formed: known targets, reachable states, no dead ends, documented', () => { for (const { spec } of MACHINES) expect(validateSpec(spec as MachineSpec<string, string, unknown>), spec.id).toEqual([]); });
@@ -10,7 +10,7 @@ describe('every machine in the registry', () => {
     let seed = 99; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; };
     const ctxFor: Record<string, () => unknown> = {
       'practice-question': () => ({ mode: (['BEGINNER', 'PRACTICE', 'BOARD'] as const)[Math.floor(rnd() * 3)], hintsLeft: Math.floor(rnd() * 3), stepsLeft: Math.floor(rnd() * 3) }),
-      'trainer-round': () => ({ hasBoth: rnd() < 0.5 }), 'tb-crisis': () => ({ lives: Math.floor(rnd() * 4) }), 'card-check': () => ({ hasChoice: rnd() < 0.5 }), 'ai-ask': () => ({ hasQuestion: rnd() < 0.5 }), 'daily-run': () => ({ answered: rnd() < 0.5 }), 'mystery-voucher': () => ({ unlocked: rnd() < 0.5 }), 'chapter-boss': () => ({ answered: rnd() < 0.5, last: rnd() < 0.5 }),
+      'trainer-round': () => ({ hasBoth: rnd() < 0.5 }), 'tb-crisis': () => ({ lives: Math.floor(rnd() * 4) }), 'card-check': () => ({ hasChoice: rnd() < 0.5 }), 'ai-ask': () => ({ hasQuestion: rnd() < 0.5 }), 'daily-run': () => ({ answered: rnd() < 0.5 }), 'mystery-voucher': () => ({ unlocked: rnd() < 0.5 }), 'chapter-boss': () => ({ answered: rnd() < 0.5, last: rnd() < 0.5 }), 'escape-room': () => ({ correct: rnd() < 0.5 }),
       'cas-voucher': () => ({ role: (['ACCOUNTANT', 'CHECKER', 'VIEWER'] as const)[Math.floor(rnd() * 3)], yearClosed: rnd() < 0.3 }),
       'cas-year': () => ({ role: (['ACCOUNTANT', 'CHECKER', 'VIEWER'] as const)[Math.floor(rnd() * 3)], pending: Math.floor(rnd() * 3) }),
     };
@@ -165,6 +165,12 @@ describe('docs/STATE_MACHINES.md', () => {
     expect(m.send('OPEN').ok).toBe(false); expect(m.why('OPEN')).toMatch(/fully right today first/); expect(m.why('ANSWER')).toBe('Open the voucher first.');
     m.ctx.unlocked = true; expect(m.send('OPEN').to).toBe('OPENED'); expect(m.send('ANSWER').to).toBe('DONE');
     expect(m.why('ANSWER')).toMatch(/Only the first answer counts/); expect(m.why('OPEN')).toMatch(/tomorrow/);
+  });
+  it('escape room: a wrong code is refused with a sentence and can be retried; five right codes escape', () => {
+    const m = new Machine(ESCAPE_ROOM, { correct: false });
+    expect(m.send('UNLOCK').ok).toBe(false); expect(m.why('UNLOCK')).toMatch(/does not open this lock/); expect(m.state).toBe('LOCK1');
+    m.ctx.correct = true; for (const s of ['LOCK2', 'LOCK3', 'LOCK4', 'LOCK5', 'ESCAPED']) expect(m.send('UNLOCK').to).toBe(s);
+    expect(m.why('UNLOCK')).toMatch(/already escaped/);
   });
   it('chapter boss: answer each question before the next; finish only on the last; retry gives a new fight', () => {
     const m = new Machine(CHAPTER_BOSS, { answered: false, last: false });

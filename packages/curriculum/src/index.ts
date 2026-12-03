@@ -20,6 +20,7 @@ export * from './quests';
 export * from './run';
 export * from './bonus';
 export * from './kingdom';
+export * from './escape';
 export * from './review';
 export * from './fsrs';
 export * from './journal';

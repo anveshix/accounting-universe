@@ -6,7 +6,7 @@ const OLD_NAV: { label: string; match: (p: string[]) => boolean }[] = [
   { label: 'Home', match: p => p.length === 0 },
   { label: 'Learn', match: p => ['class', 'study', 'notes', 'materials', 'tutor', 'about'].includes(p[0] ?? '') && !(p[0] === 'class' && p[1] !== 'XI' && p[1] !== 'XII') },
   { label: 'Explore', match: p => ['labs', 'lab', 'sims', 'sim', 'sim-lab', 'ledger', 'build', 'trainer', 'cas', 'cards', 'project'].includes(p[0] ?? '') },
-  { label: 'Challenge', match: p => ['practice', 'paper', 'crisis', 'rescue', 'assignment', 'detective', 'run', 'voucher', 'boss'].includes(p[0] ?? '') },
+  { label: 'Challenge', match: p => ['practice', 'paper', 'crisis', 'rescue', 'assignment', 'detective', 'run', 'voucher', 'boss', 'escape'].includes(p[0] ?? '') },
   { label: 'My progress', match: p => p[0] === 'progress' },
   { label: 'Classroom TLM', match: p => p[0] === 'teacher' || p[0] === 'tlm' },
 ];
@@ -127,6 +127,11 @@ describe('route table', () => {
     expect(resolve(['boss', 'XII.C']).id).toBe('boss');
     expect(resolve(['boss', '<script>']).id).toBe('notfound');
     expect(resolve(['boss', 'XI.2', 'x']).id).toBe('notfound');
+    expect(resolve(['escape'])).toEqual({ id: 'escape', nav: 'Challenge', rest: [] });
+    expect(resolve(['escape', '42'])).toEqual({ id: 'escape', nav: 'Challenge', rest: ['42'] });
+    expect(resolve(['escape', '0']).id).toBe('notfound');
+    expect(resolve(['escape', '123456789']).id).toBe('notfound');
+    expect(resolve(['escape', 'abc']).id).toBe('notfound');
   });
   it('every pre-existing URL still resolves to the page it did before the navigation regrouping', () => {
     for (const p of PATHS) expect(resolve(p).id, JSON.stringify(p)).toBe(oldPage(p));

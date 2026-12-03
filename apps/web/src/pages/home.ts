@@ -716,7 +716,12 @@ export function homePage(rerender: () => void): HTMLElement {
         'section',
         { class: 'panel sims-band detective-band', 'aria-labelledby': 'detective-band-title' },
         h('div', {}, h('h3', { id: 'detective-band-title', class: 'flush-top' }, tr('home.detective.t')), h('p', {}, tr('home.detective.body'))),
-        h('a', { class: 'button primary', href: '#/detective', 'data-home-detective': '' }, tr('home.detective.btn')),
+        h(
+          'div',
+          { class: 'actions' },
+          h('a', { class: 'button primary', href: '#/detective', 'data-home-detective': '' }, tr('home.detective.btn')),
+          h('a', { class: 'button', href: '#/escape', 'data-home-escape': '' }, tr('home.escape.btn')),
+        ),
       ),
       h(
         'section',

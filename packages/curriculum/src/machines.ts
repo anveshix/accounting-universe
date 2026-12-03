@@ -231,6 +231,22 @@ export const CHAPTER_BOSS: MachineSpec<ChapterBossState, ChapterBossEvent, { ans
   },
 };
 
+// ───────────────────────── Accounting Escape Room (five locks, codes computed by the engine) ─────────────────────────
+export type EscapeRoomState = 'LOCK1' | 'LOCK2' | 'LOCK3' | 'LOCK4' | 'LOCK5' | 'ESCAPED';
+export type EscapeRoomEvent = 'UNLOCK';
+const WRONG_CODE = 'That code does not open this lock. Check your working, read the hint if you need it, and try again.';
+export const ESCAPE_ROOM: MachineSpec<EscapeRoomState, EscapeRoomEvent, { correct: boolean }> = {
+  id: 'escape-room', doc: 'The Escape Room: five locks in order (journal, ledger, trial balance, suspense, final accounts). A lock opens only with the right code; wrong codes can be retried.', initial: 'LOCK1',
+  states: {
+    LOCK1: { doc: 'Journal lock: total of the entries in which Cash is debited.', on: { UNLOCK: { to: 'LOCK2', guard: c => c.correct, reason: WRONG_CODE } } },
+    LOCK2: { doc: 'Ledger lock: closing balance of the Bank account.', on: { UNLOCK: { to: 'LOCK3', guard: c => c.correct, reason: WRONG_CODE } } },
+    LOCK3: { doc: 'Trial balance lock: total of the debit column.', on: { UNLOCK: { to: 'LOCK4', guard: c => c.correct, reason: WRONG_CODE } } },
+    LOCK4: { doc: 'Suspense lock: the difference one posting error put in Suspense.', on: { UNLOCK: { to: 'LOCK5', guard: c => c.correct, reason: WRONG_CODE } } },
+    LOCK5: { doc: 'Final accounts lock: net profit for the month.', on: { UNLOCK: { to: 'ESCAPED', guard: c => c.correct, reason: WRONG_CODE } } },
+    ESCAPED: { doc: 'All five locks open: the summary and a new room.', final: true, on: {}, blocked: { UNLOCK: 'You have already escaped. Start a new room for new numbers.' } },
+  },
+};
+
 // ───────────────────────── Classroom TLM: teacher-led smartboard stage ─────────────────────────
 export type TlmStageState = 'PREDICT' | 'REVEALED' | 'SUMMARY';
 export type TlmStageEvent = 'REVEAL' | 'HIDE' | 'NEXT' | 'FINISH' | 'BACK' | 'RESTART';
@@ -254,4 +270,5 @@ export const MACHINES = [
   { spec: DAILY_RUN, where: 'apps/web/src/pages/run.ts', kind: 'UI' },
   { spec: MYSTERY_VOUCHER, where: 'apps/web/src/pages/voucher.ts', kind: 'UI' },
   { spec: CHAPTER_BOSS, where: 'apps/web/src/pages/boss.ts', kind: 'UI' },
+  { spec: ESCAPE_ROOM, where: 'apps/web/src/pages/escape.ts', kind: 'UI' },
 ] as const;

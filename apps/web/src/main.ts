@@ -42,6 +42,7 @@ import { detectivePage } from './pages/detective';
 import { runPage } from './pages/run';
 import { voucherPage } from './pages/voucher';
 import { bossPage } from './pages/boss';
+import { escapePage } from './pages/escape';
 import { animatePageEntrance, syncNavIndicator } from './motion';
 import { CARDS } from '../../../packages/curriculum/src';
 
@@ -158,6 +159,7 @@ function render() {
       case 'run': page = runPage(); break;
       case 'voucher': page = voucherPage(); break;
       case 'boss': page = bossPage(a); break;
+      case 'escape': page = escapePage(a); break;
       case 'tutor': page = tutorPage(); break;
       case 'progress': page = progressPage(); break;
       case 'teacher': page = teacherPage(); break;

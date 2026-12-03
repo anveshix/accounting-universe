@@ -180,6 +180,7 @@ export const EN = {
   'home.detective.t': 'Accounting Error Detective',
   'home.detective.body': 'A transaction was recorded wrongly. Name the error, check the trial balance, and pass the fixing entry.',
   'home.detective.btn': 'Start a case',
+  'home.escape.btn': 'Escape Room (5 locks)',
   'home.cover.t': 'What Class {cls} covers',
   'home.cover.line': '{a} of {b} topics have a hands-on lab, {c} have a short theory card, and {d} are not built yet.',
   'home.cover.aria': '{a} of {b} topics have an interactive lab ({pct}%)',
