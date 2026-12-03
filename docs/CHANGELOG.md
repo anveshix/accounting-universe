@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### A student's-eye audit: why the app is not yet useful, measured
+
+`docs/STUDENT_GAP_ANALYSIS.md` answers the uncomfortable question honestly. Measured on the built app, not asserted:
+**116 of 288 practice skills have no Hindi** (while study notes are translated 54/54), **46 of 54 clauses have no
+simulator** and the simulators that exist record **no attempts**, the answer model has **no way to grade a journal
+entry**, **no page has an `<h1>`**, the progress page carries **41 axe violations**, **69 of 112 tap targets** on the
+class page are under 44 px, and the whole app ships as **one 2.4 MB chunk** (627 KB gzip). Board mode has a printed
+"3 hours" and **no clock**. Fix order, benchmarks (`oppia`, `beancount`, `ts-fsrs`, `actualbudget/actual`) and a
+definition of "useful" are in the document.
+
 ### Research sweep + the first blend: export the journal to Ledger / Beancount
 
 - **Phase 2 of the repository research** (`docs/REPOSITORY_RESEARCH.md`): a second, licence-checked sweep for

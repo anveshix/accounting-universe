@@ -136,6 +136,9 @@ projects could have been vendored but were not needed.
 **Non-goals, deliberately:** AI-generated journal entries (the engine computes; the tutor only explains), perpetual
 inventory/GST/multi-currency (outside CBSE 2026-27), cloud accounts (progress stays on the device).
 
+> The audit that follows from this phase — what a student actually gets, measured, and where the app fails them —
+> is `docs/STUDENT_GAP_ANALYSIS.md`.
+
 # Phase 2 (2026-11-23): a second sweep for interactive accounting learning — what can actually be blended
 
 Question this round: *which public repositories do interactive accounting **learning** (not just bookkeeping
