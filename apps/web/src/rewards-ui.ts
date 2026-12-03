@@ -1,4 +1,4 @@
-import { BOSS_XP, QUEST_XP, type Quest, BADGES, DAILY_GOAL_XP, LEVELS, SIM_ACHIEVEMENT_BADGES, clauseById, computeRewards, rewardDelta, summariseClauses, summariseCoreSimProgress, type Attempt, type ClassLevel, type RewardInput, type Rewards, type Seen } from '../../../packages/curriculum/src';
+import { BOSS_XP, GLOW_LEVEL, kingdomFor, QUEST_XP, type Quest, BADGES, DAILY_GOAL_XP, LEVELS, SIM_ACHIEVEMENT_BADGES, clauseById, computeRewards, rewardDelta, summariseClauses, summariseCoreSimProgress, type Attempt, type ClassLevel, type RewardInput, type Rewards, type Seen } from '../../../packages/curriculum/src';
 import { h, mount, reducedMotion, svg } from './dom';
 import { icon } from './icons';
 import { labsOfClause } from './labs';
@@ -90,6 +90,21 @@ export function questBoard(r: Rewards, a: readonly Attempt[], s: readonly Seen[]
     h('h4', {}, `Simulator Workbench Badges · ${simProg.earnedBadges.length} of ${SIM_ACHIEVEMENT_BADGES.length}`), h('ul', { class: 'badges' }, ...SIM_ACHIEVEMENT_BADGES.map(b => { const on = simProg.earnedBadges.some(eb => eb.id === b.id); return h('li', { class: 'badge' + (on ? ' on' : ''), 'data-sim-badge': b.id, 'data-earned': String(on), title: b.description }, h('span', { class: 'bi', 'aria-hidden': 'true' }, on ? icon('medal', 20) : icon('lock', 20)), h('b', {}, b.title), h('small', {}, on ? 'Earned' : b.description)); })),
     h('h4', {}, `Mastery map · Class ${cls}`), h('div', { class: 'mmap', role: 'list' }, ...sum.map(c => h('a', { role: 'listitem', class: `mcell l${c.level}${c.weak ? ' weak' : ''}`, href: `#/rescue`, 'data-level': String(c.level), title: `${clauseById(c.clause)?.title ?? c.clause}: ${LEVELS[c.level]}${c.weak ? ' (needs attention)' : ''}` }, String(c.level)))),
     h('p', { class: 'hint' }, 'Each tile is one syllabus topic, from 0 (not started) to 5 (independent mastery). Hover a tile for its name; red-edged tiles need attention.'));
+}
+
+// ── Ledger Kingdom (Progress page): one island per unit, topic tiles glow at level 3+. The fog is a picture only: every link stays live. ──
+export function kingdomPanel(r: Rewards, a: readonly Attempt[], s: readonly Seen[], cls: ClassLevel): HTMLElement {
+  const isles = kingdomFor({ summaries: summariseClauses(labsOfClause, [...a], [...s], cls), stamps: r.stamps, cls, route: state.profile.route });
+  return h('section', { class: 'panel kingdom', 'data-kingdom': String(isles.filter(i => i.lit).length), 'aria-labelledby': 'kingdom-h' },
+    h('h3', { id: 'kingdom-h' }, `Ledger Kingdom · Class ${cls}`),
+    h('p', { class: 'hint' }, `Each island is a syllabus unit and each tile a topic. Tiles glow from level ${GLOW_LEVEL}. Half the tiles glowing, or the chapter boss beaten, lights the next island. Every topic stays open, even in the fog.`),
+    h('ol', { class: 'islands' }, ...isles.map(i => h('li', { class: 'island ' + (i.stamped ? 'stamped' : i.lit ? 'lit' : 'fog'), 'data-island': i.unitId, 'data-lit': String(i.lit), 'data-stamped': String(i.stamped) },
+      h('div', { class: 'island-head' }, i.stamped ? icon('star', 18) : null, h('h4', { class: 'flush-top' }, `${i.unitId} · ${i.title}`),
+        h('span', { class: 'chip' + (i.stamped ? ' solved' : '') }, i.stamped ? 'Boss beaten' : i.lit ? `${i.glowing} of ${i.tiles.length} glowing` : 'In the fog')),
+      h('div', { class: 'island-tiles', role: 'list', 'aria-label': `${i.title}: ${i.glowing} of ${i.tiles.length} topics at level ${GLOW_LEVEL} or above` },
+        ...i.tiles.map(t => h('a', { role: 'listitem', class: `mcell l${t.level}${t.level >= GLOW_LEVEL ? ' glow' : ''}${t.weak ? ' weak' : ''}`, href: `#/study/${t.clause}`, 'data-tile': t.clause, title: `${t.title}: ${LEVELS[t.level]}` }, String(t.level)))),
+      i.fogReason ? h('p', { class: 'hint island-fog' }, i.fogReason) : null,
+      h('a', { class: 'button', href: `#/boss/${i.unitId}`, 'data-island-boss': i.unitId }, i.stamped ? 'Fight the boss again' : 'Chapter boss')))));
 }
 
 // ── today's three quests: picked from the student's own history, fixed for the day ──

@@ -141,3 +141,13 @@ Progress is stored on the device (IndexedDB, memory fallback). Nothing is upload
 | Chapter boss (`#/boss`, `#/boss/<unit>`): one RU + one AP + one AEC Board question per unit; ≥ 70 % stamps the unit, +25 XP once; retry = fresh set; unfinished try resumes; Option I/II units respected; no boss for project units | `bonus.test.ts` (hand-worked 45 + 26 + 30 + 25), `machines.test.ts`, `web-app-bonus.cjs` (lose and win paths, list, class-page links) | Verified |
 | Real QR code for the student activity link on the TLM page and printed worksheet (not the answer key) | `web-app-bonus.cjs`: finder/timing patterns, BCH-valid format info, both copies agree, encodes the link | Verified structurally — not yet decoded by an independent scanner in CI (needs a decoder dev-dependency, awaiting approval) |
 | Voucher and boss pages in Hindi | — | Not done: page text is English (Home card strings are Hindi drafts) |
+
+## Engagement weeks 4–5: Ledger Kingdom + FSRS (Dec 2026)
+| Feature | Test | Status |
+|---|---|---|
+| Revision schedule now uses FSRS-6 (`packages/curriculum/src/fsrs.ts`, default weights, 90 % retention, no fuzz, no same-day steps) instead of SM-2 | `fsrs.test.ts`: stability, difficulty and interval match reference schedules from ts-fsrs 6.0.1 (run outside the repo) on 6 histories | Verified |
+| Migration check: SM-2 kept as `sm2Cards`; both schedulers compared on the same histories (miss → 1 day, gaps grow when answered on time, lapses and hints never push a skill later) | `review.test.ts` | Verified |
+| Grades from attempts: full marks no hint = Good, ≥ half or a hint = Hard, < half = Again (no Easy: students do not self-rate) | `review.test.ts` | Verified |
+| Ledger Kingdom on My progress: one island per unit (route-aware, no project unit), topic tiles glow at level 3+, next island lit by half the tiles glowing or the boss beaten | `kingdom.test.ts`, `web-app-kingdom.cjs` | Verified |
+| Fog never blocks content: every tile and boss link stays live | `web-app-kingdom.cjs` | Verified |
+| Kingdom text in Hindi | — | Not done: English |

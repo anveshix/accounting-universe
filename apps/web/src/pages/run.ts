@@ -278,6 +278,7 @@ export function questionCard(q: Question, mode: 'PRACTICE' | 'BOARD', onDone: (m
         if (hintBtn) hintBtn.disabled = true;
         const full = marks === q.marks;
         form.setAttribute('data-state', full ? 'RIGHT' : 'REVIEW');
+        form.setAttribute('data-marks', `${marks}/${q.marks}`);
         mount(
           out,
           h('p', { class: 'note ' + (full ? 'good' : 'bad'), role: 'status' }, full ? `✓ Correct. ${marks} / ${q.marks}` : `${marks} / ${q.marks}. Read the working below.`),

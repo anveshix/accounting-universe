@@ -7,7 +7,7 @@ The web app bundles the following third-party code. It keeps its own licence. Th
 | three.js | 0.187.0 (npm, from `package-lock.json`) | `apps/web/src/experience/heroScene.ts` and `balanceScale.ts`, bundled into the site build | MIT (text below) | © 2010–2026 three.js authors |
 | QR Code generator library (TypeScript) | upstream `master`, fetched Dec 2026; SHA-256 of the unmodified file `239c01a99206650266402e8fe5dd34739e7d4e7190df215412fa0d3e2365afa2` | `apps/web/src/vendor/qrcodegen.ts` (verbatim, plus a `// @ts-nocheck` line and one `export` line), used by `apps/web/src/qr.ts` for QR codes on Classroom TLM pages and worksheets | MIT (text below) | © Project Nayuki |
 
-No other third-party code (apart from the vendored QR generator above), fonts or images are committed to this repository. Build-time tools (Vite, TypeScript, Playwright, ESLint and others) are not shipped with the site; their licences are listed in `package-lock.json`.
+The FSRS-6 scheduler in `packages/curriculum/src/fsrs.ts` is this project's own code written from the published algorithm; ts-fsrs (MIT) was used only outside the repository to produce the reference numbers in `packages/curriculum/test/fsrs.test.ts`. No other third-party code (apart from the vendored QR generator above), fonts or images are committed to this repository. Build-time tools (Vite, TypeScript, Playwright, ESLint and others) are not shipped with the site; their licences are listed in `package-lock.json`.
 
 ---
 

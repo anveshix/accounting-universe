@@ -6817,3 +6817,62 @@ a.boss-chip {
 .voucher-envelope.ready {
   color: var(--accent);
 }
+
+/* ── Ledger Kingdom (Progress page) ── */
+.islands {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.75rem;
+}
+.island {
+  border: 2px solid var(--line-strong);
+  border-radius: 18px;
+  padding: 0.75rem 1rem;
+  background: var(--accent-soft);
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+}
+.island.fog {
+  border-style: dashed;
+  background: repeating-linear-gradient(135deg, var(--line-2) 0 8px, transparent 8px 16px);
+}
+.island.stamped {
+  border-color: var(--good);
+  background: var(--good-bg);
+}
+.island-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.island-head h4 {
+  margin: 0;
+  flex: 1 1 10rem;
+}
+.island.stamped .island-head .icon {
+  color: var(--accent);
+}
+.island.stamped .island-head .icon svg {
+  fill: currentColor;
+}
+.island-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.mcell.glow {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.island .button {
+  justify-self: start;
+}
+.island-tiles .mcell {
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+  display: inline-grid;
+  place-items: center;
+}

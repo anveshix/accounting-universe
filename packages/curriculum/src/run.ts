@@ -1,6 +1,6 @@
 /**
  * Daily Ledger Run: one short, complete study session a day (5–8 minutes).
- *   ① warm-up: the skill most overdue for revision (SM-2), else the recommended next skill
+ *   ① warm-up: the skill most overdue for revision (FSRS), else the recommended next skill
  *   ② speed round: RUN_SPEED_COUNT debit/credit cards (combo meter applies)
  *   ③ boss: Class XI → an Error Detective case; Class XII → one Board-mode question on a second skill
  *   ④ reward + stop cue + tomorrow's focus
