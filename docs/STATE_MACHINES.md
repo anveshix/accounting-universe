@@ -460,4 +460,45 @@ stateDiagram-v2
 | `BOSS` | One harder case: an Error Detective case (Class XI) or a Board-mode question (Class XII). | `NEXT`→`REWARD` ⚑ |
 | `REWARD` | Run complete: XP gained, quests, streak, tomorrow’s focus, and a clear “done for today”. | `AGAIN`→`WARMUP` |
 
+### `mystery-voucher` — UI
+
+Today’s mystery voucher: it opens only after a fully-right answer today; inside are one bonus question and a prize. Only the first answer counts.
+
+Implemented in: `apps/web/src/pages/voucher.ts`
+
+```mermaid
+stateDiagram-v2
+  [*] --> SEALED
+  SEALED --> OPENED: OPEN ⚑
+  OPENED --> DONE: ANSWER
+  DONE --> [*]
+```
+
+| State | Meaning | Events |
+|---|---|---|
+| `SEALED` | The envelope is closed. It unlocks after any fully-right answer today. | `OPEN`→`OPENED` ⚑ |
+| `OPENED` | Prize and bonus question are showing. One try only. | `ANSWER`→`DONE` |
+| `DONE` (final) | Answered: the prize is won (fully right) or not. A new voucher comes tomorrow. | — |
+
+### `chapter-boss` — UI
+
+A chapter boss: three Board-mode questions from one unit (one each of RU, AP, AEC). At least 70 % of the marks stamps the unit.
+
+Implemented in: `apps/web/src/pages/boss.ts`
+
+```mermaid
+stateDiagram-v2
+  [*] --> READY
+  READY --> FIGHT: START
+  FIGHT --> FIGHT: NEXT ⚑
+  FIGHT --> RESULT: FINISH ⚑
+  RESULT --> FIGHT: RETRY
+```
+
+| State | Meaning | Events |
+|---|---|---|
+| `READY` | The unit, the rules and the stamp status are shown. | `START`→`FIGHT` |
+| `FIGHT` | One question at a time; each must be answered (right or wrong) before the next. | `NEXT`→`FIGHT` ⚑, `FINISH`→`RESULT` ⚑ |
+| `RESULT` | Marks, percentage and whether the unit is stamped. A retry brings three new questions. | `RETRY`→`FIGHT` |
+
 <!-- END GENERATED -->

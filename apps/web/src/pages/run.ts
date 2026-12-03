@@ -214,7 +214,7 @@ function startRun(root: HTMLElement, history: Awaited<ReturnType<typeof attempts
 }
 
 /** A compact question: one input per part, one check, then marks + the full working. Hints only in PRACTICE mode. */
-function questionCard(q: Question, mode: 'PRACTICE' | 'BOARD', onDone: (marks: number, outOf: number) => void): HTMLElement {
+export function questionCard(q: Question, mode: 'PRACTICE' | 'BOARD', onDone: (marks: number, outOf: number) => void): HTMLElement {
   let hints = 0,
     done = false;
   const inputs = q.parts.map((p, i) =>
@@ -250,6 +250,8 @@ function questionCard(q: Question, mode: 'PRACTICE' | 'BOARD', onDone: (marks: n
     'form',
     {
       class: 'question run-q',
+      'data-skill': q.skill,
+      'data-seed': String(q.seed),
       onsubmit: (e: Event) => {
         e.preventDefault();
         if (done) return;
@@ -279,7 +281,9 @@ function questionCard(q: Question, mode: 'PRACTICE' | 'BOARD', onDone: (marks: n
         mount(
           out,
           h('p', { class: 'note ' + (full ? 'good' : 'bad'), role: 'status' }, full ? `✓ Correct. ${marks} / ${q.marks}` : `${marks} / ${q.marks}. Read the working below.`),
-          ...q.parts.flatMap((p, i) => (checkAnswer(p, inputs[i]!.value) ? [] : [h('p', { class: 'note bad' }, h('b', {}, p.label), ` — answer: ${p.answer}`)])),
+          ...q.parts.flatMap((p, i) =>
+            checkAnswer(p, inputs[i]!.value) ? [] : [h('p', { class: 'note bad', 'data-part': String(i), 'data-answer': p.answer }, h('b', {}, p.label), ` — answer: ${p.answer}`)],
+          ),
           h('ol', { class: 'walk' }, ...q.working.map(w => h('li', {}, w))),
         );
         announce(full ? 'Correct' : 'Not quite');

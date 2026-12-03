@@ -1,4 +1,4 @@
-import { QUEST_XP, type Quest, BADGES, DAILY_GOAL_XP, LEVELS, SIM_ACHIEVEMENT_BADGES, clauseById, computeRewards, rewardDelta, summariseClauses, summariseCoreSimProgress, type Attempt, type ClassLevel, type RewardInput, type Rewards, type Seen } from '../../../packages/curriculum/src';
+import { BOSS_XP, QUEST_XP, type Quest, BADGES, DAILY_GOAL_XP, LEVELS, SIM_ACHIEVEMENT_BADGES, clauseById, computeRewards, rewardDelta, summariseClauses, summariseCoreSimProgress, type Attempt, type ClassLevel, type RewardInput, type Rewards, type Seen } from '../../../packages/curriculum/src';
 import { h, mount, reducedMotion, svg } from './dom';
 import { icon } from './icons';
 import { labsOfClause } from './labs';
@@ -49,6 +49,9 @@ export function initRewards() {
     const input: RewardInput = { ...before, now: a.t, tzOffsetMin: tz() }, d = rewardDelta(input, a);
     if (d.xp > 0) toast([h('b', {}, `+${d.xp} XP`), d.comeback ? ' · Comeback bonus! You fixed it.' : d.combo > 1 ? ` · Combo ×${d.combo}` : a.marks === a.outOf ? ' · Perfect.' : ' · Keep going.'], 'xp');
     for (const q of d.questsJustDone) { toast([h('b', {}, 'Quest complete'), ` · ${q.title} (+${QUEST_XP} XP)`], 'goal'); announce(`Quest complete: ${q.title}`); }
+    if (d.voucherUnlocked) { toast([h('b', {}, 'Mystery voucher unlocked'), ' · open it on Home.'], 'badge'); announce('Mystery voucher unlocked'); }
+    if (d.voucherWon) { toast([h('b', {}, `Voucher prize +${d.voucherWon} XP`), ' · fully right on the first try.'], 'goal'); confetti(24); }
+    if (d.stamped) { toast([h('b', {}, `Chapter boss beaten: ${d.stamped}`), ` · unit stamped (+${BOSS_XP} XP).`], 'level'); confetti(40); announce(`Chapter boss beaten: unit ${d.stamped} stamped`); }
     if (d.freezeEarned) toast([h('b', {}, 'Streak freeze earned'), ' · one missed day will not break your streak.'], 'badge');
     if (d.goalJustMet) { toast([`Daily goal reached (${DAILY_GOAL_XP} XP)`], 'goal'); confetti(24); }
     if (d.levelUp) { toast([h('b', {}, `Level ${d.levelUp.level}`), ` · ${d.levelUp.title}`], 'level'); confetti(40); announce(`Level up! You are now level ${d.levelUp.level}`); }
@@ -103,6 +106,16 @@ export function questsPanel(r: Rewards): HTMLElement {
       h('div', { class: 'bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': q.target, 'aria-valuenow': q.progress, 'aria-label': questText(q).map(x => (typeof x === 'string' ? x : x.textContent)).join('') }, h('i', { style: `width:${Math.floor((100 * q.progress) / q.target)}%` })),
       h('small', { class: 'hint' }, q.done ? tr('quest.done') : `${q.progress} / ${q.target}`)))),
     done === r.quests.length ? h('p', { class: 'note good' }, tr('quest.all')) : null);
+}
+
+// ── Home: today's mystery voucher (opens only after a fully-right answer) ──
+export function voucherCard(r: Rewards): HTMLElement {
+  const v = r.voucherToday, st = v.answered ? (v.won ? 'won' : 'used') : v.unlocked ? 'ready' : 'locked';
+  return h('section', { class: 'panel voucher-card ' + st, 'data-voucher-card': st, 'aria-labelledby': 'voucher-card-h' },
+    h('span', { class: 'voucher-icon' }, icon('gift', 32)),
+    h('div', { class: 'run-card-text' }, h('h3', { id: 'voucher-card-h', class: 'flush-top' }, tr('voucher.t')),
+      h('p', {}, st === 'won' ? tr('voucher.won', { xp: v.won }) : st === 'used' ? tr('voucher.lost') : st === 'ready' ? tr('voucher.ready') : tr('voucher.locked'))),
+    h('a', { class: 'button' + (st === 'ready' ? ' primary' : ''), href: '#/voucher', 'data-voucher-link': '' }, st === 'ready' ? tr('voucher.open') : tr('voucher.see')));
 }
 
 // ── Home: the one big daily action ──

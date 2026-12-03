@@ -207,6 +207,30 @@ export const DAILY_RUN: MachineSpec<DailyRunState, DailyRunEvent, { answered: bo
   },
 };
 
+// ───────────────────────── Mystery voucher (one per day, opens only after real work) ─────────────────────────
+export type MysteryVoucherState = 'SEALED' | 'OPENED' | 'DONE';
+export type MysteryVoucherEvent = 'OPEN' | 'ANSWER';
+export const MYSTERY_VOUCHER: MachineSpec<MysteryVoucherState, MysteryVoucherEvent, { unlocked: boolean }> = {
+  id: 'mystery-voucher', doc: 'Today’s mystery voucher: it opens only after a fully-right answer today; inside are one bonus question and a prize. Only the first answer counts.', initial: 'SEALED',
+  states: {
+    SEALED: { doc: 'The envelope is closed. It unlocks after any fully-right answer today.', on: { OPEN: { to: 'OPENED', guard: c => c.unlocked, reason: 'Get one answer fully right today first. The voucher opens only after real work.' } }, blocked: { ANSWER: 'Open the voucher first.' } },
+    OPENED: { doc: 'Prize and bonus question are showing. One try only.', on: { ANSWER: 'DONE' }, blocked: { OPEN: 'The voucher is already open.' } },
+    DONE: { doc: 'Answered: the prize is won (fully right) or not. A new voucher comes tomorrow.', final: true, on: {}, blocked: { OPEN: 'Today’s voucher is used. A new one appears tomorrow.', ANSWER: 'Today’s voucher is already answered. Only the first answer counts.' } },
+  },
+};
+
+// ───────────────────────── Chapter boss (three Board questions, 70 % stamps the unit) ─────────────────────────
+export type ChapterBossState = 'READY' | 'FIGHT' | 'RESULT';
+export type ChapterBossEvent = 'START' | 'NEXT' | 'FINISH' | 'RETRY';
+export const CHAPTER_BOSS: MachineSpec<ChapterBossState, ChapterBossEvent, { answered: boolean; last: boolean }> = {
+  id: 'chapter-boss', doc: 'A chapter boss: three Board-mode questions from one unit (one each of RU, AP, AEC). At least 70 % of the marks stamps the unit.', initial: 'READY',
+  states: {
+    READY: { doc: 'The unit, the rules and the stamp status are shown.', on: { START: 'FIGHT' }, blocked: { NEXT: 'Start the fight first.', FINISH: 'Start the fight first.', RETRY: 'Start the fight first.' } },
+    FIGHT: { doc: 'One question at a time; each must be answered (right or wrong) before the next.', on: { NEXT: { to: 'FIGHT', guard: c => c.answered && !c.last, reason: 'Answer this question first. A wrong answer still counts, and you will see the working.' }, FINISH: { to: 'RESULT', guard: c => c.answered && c.last, reason: 'Answer all three questions first.' } }, blocked: { START: 'This fight is already on.', RETRY: 'Finish this fight first.' } },
+    RESULT: { doc: 'Marks, percentage and whether the unit is stamped. A retry brings three new questions.', on: { RETRY: 'FIGHT' }, blocked: { START: 'This fight is over. Try again for new questions.', NEXT: 'This fight is over. Try again for new questions.', FINISH: 'This fight is over. Try again for new questions.' } },
+  },
+};
+
 // ───────────────────────── Classroom TLM: teacher-led smartboard stage ─────────────────────────
 export type TlmStageState = 'PREDICT' | 'REVEALED' | 'SUMMARY';
 export type TlmStageEvent = 'REVEAL' | 'HIDE' | 'NEXT' | 'FINISH' | 'BACK' | 'RESTART';
@@ -228,4 +252,6 @@ export const MACHINES = [
   { spec: AI_ASK, where: 'apps/web/src/pages/tutor.ts', kind: 'UI' }, { spec: LAB_RUN, where: 'apps/web/src/pages/lab.ts', kind: 'UI' }, { spec: SHARE_LIFECYCLE, where: 'packages/curriculum/src/machines.ts → apps/web/src/labs/company.ts', kind: 'domain' },
   { spec: TLM_STAGE, where: 'apps/web/src/pages/tlm.ts', kind: 'UI' },
   { spec: DAILY_RUN, where: 'apps/web/src/pages/run.ts', kind: 'UI' },
+  { spec: MYSTERY_VOUCHER, where: 'apps/web/src/pages/voucher.ts', kind: 'UI' },
+  { spec: CHAPTER_BOSS, where: 'apps/web/src/pages/boss.ts', kind: 'UI' },
 ] as const;

@@ -3,6 +3,7 @@
  * One syllabus topic -> smartboard demonstration, prediction questions, printable A4 cards, worksheet and answer key, and a
  * student activity reachable from a link. All content comes from the pure kit builder in packages/curriculum/src/tlm.ts.
  */
+import { qrSvg } from '../qr';
 import { Machine, starterChartClassXI } from '../../../../packages/engine/src';
 import { TLM_STAGE, TLM_TOPICS, buildTlmKit, tlmTopic, type TlmKit, type TlmTopic } from '../../../../packages/curriculum/src';
 import { h, mount } from '../dom';
@@ -144,6 +145,12 @@ function kitPage(kit: TlmKit): HTMLElement {
         h('a', { class: 'button secondary', href: `#/tlm/${kit.topic.id}-s${kit.seed}-play`, target: '_blank', rel: 'noopener' }, 'Preview as a student'),
         copied,
       ),
+      h(
+        'figure',
+        { class: 'tlm-qr', 'data-tlm-qr': '' },
+        qrSvg(link, 'QR code: student activity link'),
+        h('figcaption', { class: 'hint' }, 'Students can scan this from the board or the printed worksheet. It opens the same set, offline once loaded.'),
+      ),
     ),
     h(
       'section',
@@ -182,6 +189,7 @@ function worksheetSheet(kit: TlmKit, mode: TlmKit['topic']['mode'], key: boolean
     { class: 'sheet', 'data-sheet': key ? 'key' : 'worksheet' },
     sheetHead(kit, key ? 'Answer key' : 'Worksheet'),
     key ? null : nameLine(),
+    key ? null : h('figure', { class: 'sheet-qr' }, qrSvg(linkFor(kit, true), 'QR code: do this set online'), h('figcaption', {}, 'Scan to do this set online')),
     h('p', { class: 'sheet-task' }, h('b', {}, key ? 'Answers. ' : 'Task. '), kit.topic.task),
   );
   const T = kit.txns;

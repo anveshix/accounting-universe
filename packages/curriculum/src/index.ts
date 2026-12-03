@@ -18,6 +18,7 @@ export * from './detective';
 export * from './rewards';
 export * from './quests';
 export * from './run';
+export * from './bonus';
 export * from './review';
 export * from './journal';
 export * from './simulators';

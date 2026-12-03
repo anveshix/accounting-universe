@@ -31,5 +31,6 @@ echo "== browser: published site layout (/ and /legacy/)"; node e2e/web-app-site
 echo "== browser: Classroom TLM + Error Detective"; node e2e/web-app-tlm.cjs
 echo "== browser: combo, quests, streak freeze"; node e2e/web-app-engagement.cjs
 echo "== browser: daily ledger run"; node e2e/web-app-run.cjs
+echo "== browser: mystery voucher, chapter boss, TLM QR"; node e2e/web-app-bonus.cjs
 echo "== browser: legacy";    node e2e/legacy-smoke.cjs && node e2e/legacy-simulator-regression.cjs
 echo "ALL CHECKS PASSED"

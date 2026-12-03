@@ -71,7 +71,7 @@ Nothing found that should replace the exact-money engine or the syllabus data �
 
 1. **Week 1 (DONE, Dec 2026)** — Combo meter (#2), earned streak freeze (#6), daily quests (#7): all pure functions in `packages/curriculum/src/rewards.ts` / new `quests.ts`, UI in `rewards-ui.ts`.
 2. **Week 2 (DONE, Dec 2026)** — Daily Ledger Run (#1) as `#/run`, state machine `DAILY_RUN` in `machines.ts`; Home's first button becomes "Start today's run".
-3. **Week 3** — Mystery voucher (#5), chapter boss (#4), QR on TLM sheets (nayuki).
+3. **Week 3 (DONE, Dec 2026)** — Mystery voucher (#5), chapter boss (#4: shipped as three Board questions, one per typology, instead of one 10-mark question), QR on TLM sheets (nayuki, vendored in `apps/web/src/vendor/`).
 4. **Week 4–5** — Ledger Kingdom map (#3) on My progress; FSRS migration behind a test that compares schedules.
 5. **Week 6–8** — Escape Room (#9), then Run Your Own Business (#8).
 6. **Term 2** — Class XII arcs (#10), league (#11), exam countdown (#13).

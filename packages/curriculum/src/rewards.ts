@@ -5,6 +5,7 @@
 import type { Attempt, Seen } from './progress';
 import { QUEST_XP, questsFor, type Quest } from './quests';
 import { RUN_LAB, RUN_XP } from './run';
+import { BOSS_XP, bossRecords, settleVoucher } from './bonus';
 
 export const DAILY_GOAL_XP = 30;
 const MODE_HALVES = { BEGINNER: 2, PRACTICE: 3, BOARD: 4 } as const;   // x1, x1.5, x2 in halves: integer maths only
@@ -69,6 +70,10 @@ export interface Rewards {
   readonly quests: readonly Quest[]; readonly questsDone: number;
   /** Whether today's Daily Ledger Run is complete, and on how many days a run was completed. */
   readonly runToday: boolean; readonly runsDone: number;
+  /** Today's mystery voucher (see bonus.ts) and how many vouchers were ever won. */
+  readonly voucherToday: { readonly unlocked: boolean; readonly answered: boolean; readonly won: number }; readonly vouchersWon: number;
+  /** Units whose chapter boss has been beaten (stamped), in the order they were stamped. */
+  readonly stamps: readonly string[];
 }
 export interface RewardInput { readonly attempts: readonly Attempt[]; readonly seen: readonly Seen[]; readonly now: number; readonly tzOffsetMin: number; readonly masteredClauses?: number }
 
@@ -102,7 +107,14 @@ export function computeRewards(i: RewardInput): Rewards {
   for (const a of sorted) { const d = dayKey(a.t, i.tzOffsetMin); byDay.set(d, [...(byDay.get(d) ?? []), a]); }
   let questsDone = 0;
   for (const [d, list] of byDay) for (const q of questsFor(sorted.filter(a => dayKey(a.t, i.tzOffsetMin) < d), list)) if (q.doneAt !== null) { events.push({ t: q.doneAt, xp: QUEST_XP }); questsDone++; }
+  // mystery voucher: at most one per day, paid at the (first) voucher answer when it was fully right
+  let vouchersWon = 0;
+  for (const [d, list] of byDay) { const v = settleVoucher(d, list); if (v.won && v.answer) { events.push({ t: v.answer.t, xp: v.won }); vouchersWon++; } }
+  // chapter boss: the first passed try of each unit stamps it and pays BOSS_XP once
+  const stampList = [...bossRecords(sorted).values()].filter(b => b.stampedAt !== null).sort((a, b) => a.stampedAt! - b.stampedAt!);
+  for (const b of stampList) events.push({ t: b.stampedAt!, xp: BOSS_XP });
   const todayKey = dayKey(i.now, i.tzOffsetMin);
+  const vt = settleVoucher(todayKey, byDay.get(todayKey) ?? []);
   const quests = questsFor(sorted.filter(a => dayKey(a.t, i.tzOffsetMin) < todayKey), byDay.get(todayKey) ?? []);
   const perDay = new Map<string, number>();
   for (const e of events) { const d = dayKey(e.t, i.tzOffsetMin); perDay.set(d, (perDay.get(d) ?? 0) + e.xp); }
@@ -134,14 +146,18 @@ export function computeRewards(i: RewardInput): Rewards {
     simSolved.size >= SIM_BADGE_AT && 'visual-thinker',
   ].filter((x): x is string => !!x);
   return { xp, level: levelOf(xp), streak, bestStreak: best, today, goalMet: today >= DAILY_GOAL_XP, days, badges: earned, simsSolved: simSolved.size,
-    runToday: runDays.has(dayKey(i.now, i.tzOffsetMin)), runsDone: runDays.size, combo, bestCombo, freezes: streak > 0 ? freezes : 0, freezesUsed, freezeProtecting, quests, questsDone };
+    runToday: runDays.has(dayKey(i.now, i.tzOffsetMin)), runsDone: runDays.size,
+    voucherToday: { unlocked: vt.unlockedAt !== null, answered: vt.answer !== null, won: vt.won }, vouchersWon, stamps: stampList.map(b => b.unitId), combo, bestCombo, freezes: streak > 0 ? freezes : 0, freezesUsed, freezeProtecting, quests, questsDone };
 }
 
-export interface Delta { readonly xp: number; readonly comeback: boolean; readonly combo: number; readonly questsJustDone: readonly Quest[]; readonly freezeEarned: boolean; readonly levelUp: LevelInfo | null; readonly newBadges: readonly BadgeDef[]; readonly goalJustMet: boolean }
+export interface Delta { readonly xp: number; readonly comeback: boolean; readonly combo: number; readonly questsJustDone: readonly Quest[]; readonly freezeEarned: boolean; readonly levelUp: LevelInfo | null; readonly newBadges: readonly BadgeDef[]; readonly goalJustMet: boolean;
+  /** Mystery voucher: just unlocked by this answer / prize just won by this answer (0 if none). Unit just stamped by beating its boss, if any. */
+  readonly voucherUnlocked: boolean; readonly voucherWon: number; readonly stamped: string | null }
 /** What just changed when `a` was recorded. Drives the celebration; null-safe when nothing was gained. */
 export function rewardDelta(before: RewardInput, a: Attempt): Delta {
   const r0 = computeRewards(before), r1 = computeRewards({ ...before, attempts: [...before.attempts, a] });
   return { xp: r1.xp - r0.xp, comeback: attemptXp(a, before.attempts).comeback, combo: r1.combo,
     questsJustDone: r1.quests.filter(q => q.done && !r0.quests.find(o => o.id === q.id)?.done), freezeEarned: r1.freezes > r0.freezes, levelUp: r1.level.level > r0.level.level ? r1.level : null,
-    newBadges: BADGES.filter(b => r1.badges.includes(b.id) && !r0.badges.includes(b.id)), goalJustMet: r1.goalMet && !r0.goalMet };
+    newBadges: BADGES.filter(b => r1.badges.includes(b.id) && !r0.badges.includes(b.id)), goalJustMet: r1.goalMet && !r0.goalMet,
+    voucherUnlocked: r1.voucherToday.unlocked && !r0.voucherToday.unlocked, voucherWon: r0.voucherToday.answered ? 0 : r1.voucherToday.won, stamped: r1.stamps.find(u => !r0.stamps.includes(u)) ?? null };
 }

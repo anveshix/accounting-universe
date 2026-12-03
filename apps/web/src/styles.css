@@ -6685,3 +6685,135 @@ table.data tfoot td {
   font-size: 1.25rem;
   font-weight: 700;
 }
+
+/* ── Mystery voucher + chapter boss (Week 3) ── */
+.voucher-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  border-left: 6px solid var(--line-strong);
+}
+.voucher-card .run-card-text {
+  flex: 1 1 14rem;
+}
+.voucher-card p {
+  margin: 0.25rem 0 0;
+}
+.voucher-card.ready {
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+}
+.voucher-card.won {
+  border-left-color: var(--good);
+}
+.voucher-icon {
+  font-size: 2rem;
+  line-height: 1;
+}
+.voucher-card.locked .voucher-icon {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+.voucher-envelope {
+  font-size: 4rem;
+  text-align: center;
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+.voucher-envelope.ready {
+  filter: none;
+  opacity: 1;
+}
+.voucher-prize {
+  font-size: 1.4rem;
+  text-align: center;
+  padding: 0.75rem;
+  border: 2px dashed var(--accent);
+  border-radius: 12px;
+  background: var(--accent-soft);
+}
+.boss-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.boss-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.boss-item > div {
+  flex: 1 1 12rem;
+  display: grid;
+}
+.boss-item.stamped {
+  border-color: var(--good);
+  background: var(--good-bg);
+}
+.boss-stamp {
+  font-size: 1.6rem;
+  color: var(--accent);
+}
+.boss-result {
+  padding: 1rem;
+  border-radius: 12px;
+  border: 2px solid var(--line-strong);
+  margin: 1rem 0;
+}
+.boss-result.won {
+  border-color: var(--good);
+  background: var(--good-bg);
+}
+.boss-score {
+  font-size: 1.4rem;
+  margin: 0 0 0.25rem;
+}
+a.boss-chip {
+  text-decoration: none;
+}
+.qr {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.tlm-qr {
+  margin: 1rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+.tlm-qr .qr {
+  width: 168px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.tlm-qr figcaption {
+  flex: 1 1 12rem;
+}
+.sheet-qr {
+  float: right;
+  width: 30mm;
+  margin: 0 0 0.5rem 1rem;
+  text-align: center;
+  font-size: 9pt;
+}
+.boss-item .boss-stamp {
+  color: var(--line-strong);
+}
+.boss-item.stamped .boss-stamp {
+  color: var(--accent);
+}
+.boss-item.stamped .boss-stamp svg {
+  fill: currentColor;
+}
+.voucher-card.ready .voucher-icon,
+.voucher-envelope.ready {
+  color: var(--accent);
+}

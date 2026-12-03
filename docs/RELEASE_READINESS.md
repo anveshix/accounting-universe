@@ -132,3 +132,12 @@ Progress is stored on the device (IndexedDB, memory fallback). Nothing is upload
 | +15 XP daily-run bonus once per day; extra rounds earn only normal answer XP (no second bonus) | `run.test.ts`, `web-app-run.cjs` | Verified |
 | Home: “Today’s run” card first on the Today strip, shows done after the run | `web-app-run.cjs` | Verified |
 | Run page in Hindi | — | Not done: page text is English (Home card strings are Hindi drafts) |
+
+## Engagement week 3: mystery voucher, chapter boss, QR on TLM (Dec 2026)
+| Feature | Test | Status |
+|---|---|---|
+| Mystery voucher (`#/voucher`): one per day, opens only after a fully-right answer; prize 5/10/15/20 XP fixed by the date (same for the class); one Board-mode bonus question from the student’s class/route; only the first answer counts | `bonus.test.ts` (hand-worked 18 + 19 + prize), `machines.test.ts`, `web-app-bonus.cjs` (locked refusal, lose path, win path) | Verified |
+| Home voucher card (locked / ready / won / used), toasts on unlock and win | `web-app-bonus.cjs` | Verified |
+| Chapter boss (`#/boss`, `#/boss/<unit>`): one RU + one AP + one AEC Board question per unit; ≥ 70 % stamps the unit, +25 XP once; retry = fresh set; unfinished try resumes; Option I/II units respected; no boss for project units | `bonus.test.ts` (hand-worked 45 + 26 + 30 + 25), `machines.test.ts`, `web-app-bonus.cjs` (lose and win paths, list, class-page links) | Verified |
+| Real QR code for the student activity link on the TLM page and printed worksheet (not the answer key) | `web-app-bonus.cjs`: finder/timing patterns, BCH-valid format info, both copies agree, encodes the link | Verified structurally — not yet decoded by an independent scanner in CI (needs a decoder dev-dependency, awaiting approval) |
+| Voucher and boss pages in Hindi | — | Not done: page text is English (Home card strings are Hindi drafts) |
