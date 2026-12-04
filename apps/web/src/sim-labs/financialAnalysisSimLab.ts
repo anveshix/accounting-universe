@@ -25,8 +25,12 @@ import {
 } from '../../../../packages/engine/src';
 import { h, mount } from '../dom';
 import type { SimShellContext } from './shell';
+import { benchBars, donutChart, pairedBars, rupees, waterfallChart } from './viz';
 
 const R = (m: Money) => m.format();
+/** The numeric value of an exact ratio (numerator ÷ denominator), only ever used to draw a bar. */
+const ratioValue = (r: { readonly numerator: Money; readonly denominator: Money; readonly unit: 'RATIO' | 'TIMES' | 'PERCENT' }): number =>
+  r.denominator.paise === 0n ? 0 : (Number(r.numerator.paise) / Number(r.denominator.paise)) * (r.unit === 'PERCENT' ? 100 : 1);
 
 export function renderFinancialAnalysisLab(stage: HTMLElement, ctx: SimShellContext): void {
   let tab: 'RATIOS' | 'COMP_COMMON' | 'CASH_FLOW' = 'RATIOS';
@@ -110,123 +114,158 @@ export function renderFinancialAnalysisLab(stage: HTMLElement, ctx: SimShellCont
 
     return h(
       'div',
-      { class: 'simlab-grid-2' },
+      { class: 'simlab-stack' },
       h(
-        'section',
-        { class: 'panel simlab-card' },
-        h('p', { class: 'eyebrow' }, 'Interactive Balance Sheet & P&L Sliders · 4 Ratio Families'),
-        h('h3', {}, 'Adjust Financial Drivers & Inspect Ratio Sensitivity'),
+        'div',
+        { class: 'simlab-grid-2' },
         h(
-          'label',
-          { class: 'simlab-slider-row' },
-          h('span', {}, `Current Assets: ${R(ca)}`),
-          h('input', {
-            type: 'range',
-            min: '150000',
-            max: '800000',
-            step: '25000',
-            value: String(caRupees),
-            oninput: (e: Event) => {
-              caRupees = Number((e.target as HTMLInputElement).value);
-              draw();
+          'section',
+          { class: 'panel simlab-card' },
+          h('p', { class: 'eyebrow' }, 'Interactive Balance Sheet & P&L Sliders · 4 Ratio Families'),
+          h('h3', {}, 'Adjust Financial Drivers & Inspect Ratio Sensitivity'),
+          h(
+            'label',
+            { class: 'simlab-slider-row' },
+            h('span', {}, `Current Assets: ${R(ca)}`),
+            h('input', {
+              type: 'range',
+              min: '150000',
+              max: '800000',
+              step: '25000',
+              value: String(caRupees),
+              oninput: (e: Event) => {
+                caRupees = Number((e.target as HTMLInputElement).value);
+                draw();
+              },
+            }),
+          ),
+          h(
+            'label',
+            { class: 'simlab-slider-row' },
+            h('span', {}, `Inventory (inside Current Assets): ${R(inv)}`),
+            h('input', {
+              type: 'range',
+              min: '20000',
+              max: '300000',
+              step: '20000',
+              value: String(invRupees),
+              oninput: (e: Event) => {
+                invRupees = Number((e.target as HTMLInputElement).value);
+                draw();
+              },
+            }),
+          ),
+          h(
+            'label',
+            { class: 'simlab-slider-row' },
+            h('span', {}, `Current Liabilities: ${R(cl)}`),
+            h('input', {
+              type: 'range',
+              min: '50000',
+              max: '500000',
+              step: '25000',
+              value: String(clRupees),
+              oninput: (e: Event) => {
+                clRupees = Number((e.target as HTMLInputElement).value);
+                draw();
+              },
+            }),
+          ),
+          h(
+            'label',
+            { class: 'simlab-slider-row' },
+            h('span', {}, `Long-Term Debt: ${R(debt)} · Shareholders’ Funds: ${R(eq)}`),
+            h('input', {
+              type: 'range',
+              min: '50000',
+              max: '700000',
+              step: '50000',
+              value: String(ltDebtRupees),
+              oninput: (e: Event) => {
+                ltDebtRupees = Number((e.target as HTMLInputElement).value);
+                draw();
+              },
+            }),
+          ),
+          h(
+            'label',
+            { class: 'simlab-slider-row' },
+            h('span', {}, `Revenue from Operations: ${R(rev)}`),
+            h('input', {
+              type: 'range',
+              min: '500000',
+              max: '1600000',
+              step: '50000',
+              value: String(revRupees),
+              oninput: (e: Event) => {
+                revRupees = Number((e.target as HTMLInputElement).value);
+                draw();
+              },
+            }),
+          ),
+          h(
+            'button',
+            {
+              type: 'button',
+              'data-ana-verify': '',
+              onclick: () => {
+                void ctx.completeMission(`Financial Ratios verified: Current ${rCurrent.display}, Quick ${rQuick.display}, Debt-Equity ${rDe.display}, ROI ${rRoi.display}.`);
+              },
             },
-          }),
+            'Verify Ratio Analysis Mission',
+          ),
         ),
-        h(
-          'label',
-          { class: 'simlab-slider-row' },
-          h('span', {}, `Inventory (inside Current Assets): ${R(inv)}`),
-          h('input', {
-            type: 'range',
-            min: '20000',
-            max: '300000',
-            step: '20000',
-            value: String(invRupees),
-            oninput: (e: Event) => {
-              invRupees = Number((e.target as HTMLInputElement).value);
-              draw();
-            },
-          }),
-        ),
-        h(
-          'label',
-          { class: 'simlab-slider-row' },
-          h('span', {}, `Current Liabilities: ${R(cl)}`),
-          h('input', {
-            type: 'range',
-            min: '50000',
-            max: '500000',
-            step: '25000',
-            value: String(clRupees),
-            oninput: (e: Event) => {
-              clRupees = Number((e.target as HTMLInputElement).value);
-              draw();
-            },
-          }),
-        ),
-        h(
-          'label',
-          { class: 'simlab-slider-row' },
-          h('span', {}, `Long-Term Debt: ${R(debt)} · Shareholders’ Funds: ${R(eq)}`),
-          h('input', {
-            type: 'range',
-            min: '50000',
-            max: '700000',
-            step: '50000',
-            value: String(ltDebtRupees),
-            oninput: (e: Event) => {
-              ltDebtRupees = Number((e.target as HTMLInputElement).value);
-              draw();
-            },
-          }),
-        ),
-        h(
-          'label',
-          { class: 'simlab-slider-row' },
-          h('span', {}, `Revenue from Operations: ${R(rev)}`),
-          h('input', {
-            type: 'range',
-            min: '500000',
-            max: '1600000',
-            step: '50000',
-            value: String(revRupees),
-            oninput: (e: Event) => {
-              revRupees = Number((e.target as HTMLInputElement).value);
-              draw();
-            },
-          }),
-        ),
-        h(
-          'button',
-          {
-            type: 'button',
-            'data-ana-verify': '',
-            onclick: () => {
-              void ctx.completeMission(`Financial Ratios verified: Current ${rCurrent.display}, Quick ${rQuick.display}, Debt-Equity ${rDe.display}, ROI ${rRoi.display}.`);
-            },
-          },
-          'Verify Ratio Analysis Mission',
-        ),
-      ),
 
-      h(
-        'section',
-        { class: 'panel simlab-card' },
-        h('p', { class: 'eyebrow' }, 'Liquidity · Solvency · Activity · Profitability Dashboard'),
         h(
-          'div',
-          { class: 'simlab-ratio-grid' },
-          ...allRatios.map(r =>
-            h(
-              'div',
-              { class: 'ratio-card' },
-              h('span', { class: 'badge-pill' }, r.category),
-              h('h4', {}, r.name),
-              h('strong', { class: 'ratio-big' }, r.display),
-              h('small', { class: 'hint' }, r.formula),
-              h('p', { class: 'ratio-read' }, r.reading),
+          'section',
+          { class: 'panel simlab-card' },
+          h('p', { class: 'eyebrow' }, 'Liquidity · Solvency · Activity · Profitability Dashboard'),
+          h(
+            'div',
+            { class: 'simlab-ratio-grid', role: 'group', 'aria-label': 'Ratio dashboard (scrolls)', tabindex: '0' },
+            ...allRatios.map(r =>
+              h(
+                'div',
+                { class: 'ratio-card' },
+                h('span', { class: 'badge-pill' }, r.category),
+                h('h4', {}, r.name),
+                h('strong', { class: 'ratio-big' }, r.display),
+                h('small', { class: 'hint' }, r.formula),
+                h('p', { class: 'ratio-read' }, r.reading),
+              ),
             ),
           ),
+        ),
+      ),
+      h(
+        'section',
+        { class: 'panel simlab-card' },
+        h('p', { class: 'eyebrow' }, 'Visualiser · where the money comes from, and how the ratios read'),
+        h(
+          'div',
+          { class: 'simviz-grid' },
+          donutChart({
+            caption: 'Capital structure (Equity + Debt + Current liabilities = Total assets)',
+            centerLabel: 'Total assets',
+            segments: [
+              { label: 'Shareholders’ funds', value: rupees(eq), tone: 'brand' },
+              { label: 'Long-term debt', value: rupees(debt), tone: 'accent' },
+              { label: 'Current liabilities', value: rupees(cl), tone: 'muted' },
+            ],
+          }),
+          benchBars({
+            caption: 'CBSE reading',
+            rows: [
+              { label: 'Current ratio', value: ratioValue(rCurrent), benchmark: 2, display: rCurrent.display },
+              { label: 'Quick ratio', value: ratioValue(rQuick), benchmark: 1, display: rQuick.display },
+              { label: 'Debt-equity', value: ratioValue(rDe), benchmark: 2, display: rDe.display, higherIsBetter: false },
+            ],
+          }),
+        ),
+        h(
+          'p',
+          { class: 'hint' },
+          'Drag any slider above: the donut changes shape and every bar moves with it. The tick is the CBSE rule of thumb — a bar shorter than its tick is the number to talk about in the viva.',
         ),
       ),
     );
@@ -334,6 +373,15 @@ export function renderFinancialAnalysisLab(stage: HTMLElement, ctx: SimShellCont
         ),
       ),
       h(
+        'div',
+        { class: 'simviz-grid' },
+        pairedBars({
+          caption: 'Comparative statement — previous year against current year',
+          rows: compRows.map(r => ({ label: r.label, prev: rupees(r.previous), cur: rupees(r.current) })),
+          legends: ['Previous year', 'Current year'],
+        }),
+      ),
+      h(
         'button',
         {
           type: 'button',
@@ -422,6 +470,23 @@ export function renderFinancialAnalysisLab(stage: HTMLElement, ctx: SimShellCont
       ),
       h(
         'div',
+        { class: 'simviz-grid' },
+        waterfallChart({
+          caption: 'How profit becomes cash (AS 3 indirect method)',
+          steps: [
+            { label: 'Profit before tax', value: cfNpbt, kind: 'base' },
+            { label: 'Add: depreciation', value: rupees(Money.rupees(cfDep)), kind: 'delta' },
+            { label: 'Working capital', value: rupees(Money.rupees(cfWcDelta)), kind: 'delta' },
+            { label: 'Less: tax paid', value: -rupees(Money.rupees(cfTaxPaid)), kind: 'delta' },
+            { label: 'Cash from operating', value: rupees(cf.cashFromOperating), kind: 'total' },
+            { label: 'Investing', value: rupees(cf.cashFromInvesting), kind: 'delta' },
+            { label: 'Financing', value: rupees(cf.cashFromFinancing), kind: 'delta' },
+            { label: 'Net change in cash', value: rupees(cf.netChange), kind: 'total' },
+          ],
+        }),
+      ),
+      h(
+        'div',
         { class: 'simlab-kpi-row' },
         h('div', { class: 'kpi-tile' }, h('small', {}, 'A. Operating Cash Flow'), h('strong', {}, R(cf.cashFromOperating))),
         h('div', { class: 'kpi-tile' }, h('small', {}, 'B. Investing Cash Flow'), h('strong', {}, R(cf.cashFromInvesting))),
@@ -470,7 +535,7 @@ export function renderFinancialAnalysisLab(stage: HTMLElement, ctx: SimShellCont
         { class: 'simlab-stack' },
         h(
           'div',
-          { class: 'modes simlab-subtabs', role: 'tablist' },
+          { class: 'modes simlab-subtabs', role: 'group', 'aria-label': 'Simulator views' },
           h(
             'button',
             {

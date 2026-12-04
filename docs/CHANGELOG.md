@@ -2,6 +2,34 @@
 
 ## Unreleased
 
+### Simulator & Visualiser: charts that explain, a theme you can force, and honest XP
+
+- **A chart layer for the ten flagship labs** (`apps/web/src/sim-labs/viz.ts`): donut, waterfall, paired bars and
+  ratio-versus-benchmark bars, drawn as plain SVG from numbers the engine has already computed. Every figure carries
+  `role="img"` and an `aria-label` that spells out each value, so the picture is never the only way to read it.
+- **Where the charts are:** Financial Analysis gets a capital-structure donut, four ratios against their CBSE
+  rule-of-thumb ticks, previous-vs-current bars and an AS 3 waterfall (profit before tax → depreciation → working
+  capital → tax → operating → investing → financing → net change); Final Accounts gets the gross → net profit
+  waterfall; the BRS lab gets the reconciliation ladder from the book balance through each timing difference to the
+  reconciled balance. Drag a slider and every bar moves with the number.
+- **Light / Dark / Auto in the Display menu.** The stylesheet still follows the operating system, but a student can now
+  force a theme for this device; the choice is remembered and never leaves the phone. The forced-dark rules are
+  generated copies of the 26 system-dark blocks, so nothing has to be maintained twice by hand.
+- **The Display menu was unusable on a phone.** It was anchored to a 33 px button in a crowded header and opened off
+  the right edge of the screen (measured: panel at x = 156 with a 465 px right edge on a 360 px viewport). It is now
+  viewport-anchored, and the theme buttons are 44 px targets that can actually be tapped.
+- **Accessibility fixes found by the lab's own axe run:** each simulator page and the hub now start at `h1`; five
+  `role="tablist"` groups that contained plain buttons became honest `role="group"` switchers with `aria-pressed`; the
+  scrolling ratio dashboard is focusable. The sim-labs e2e now fails on any serious/critical violation, including these.
+- **No more sideways scrolling at 360 px:** long “previous/next lab” pager labels wrapped instead of widening the page
+  (partner, analysis and company labs measured 416 px on a 360 px screen; now 360).
+- **Honest XP message:** a cleared mission said “+15 XP” while the rewards engine pays `XP_SIM_SOLVED` (10). The toast
+  now reads the constant, so the number a student sees is the number the engine added.
+- **Tests:** 14 new unit tests (`packages/curriculum/test/sim-viz.test.ts`) pin the chart readings — Indian grouping,
+  percentages, negative deltas in the bad tone, lower-is-better ratios (debt-equity), empty data never printing `NaN` —
+  plus the Auto → Light → Dark cycle and storage. The sim-labs e2e grew to 29 checks (charts, slider redraw, theme
+  persistence, 360 px layout).
+
 ### A student's-eye audit: why the app is not yet useful, measured
 
 `docs/STUDENT_GAP_ANALYSIS.md` answers the uncomfortable question honestly. Measured on the built app, not asserted:

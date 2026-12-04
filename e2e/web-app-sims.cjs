@@ -50,7 +50,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     ok((await page.getAttribute('.sims-band a', 'href')) === '#/sims', 'home links to the simulator gallery');
     await go('#/sims');
     ok((await page.textContent('nav a[aria-current="page"]')) === 'Explore', 'the gallery lives under the Explore navigation item');
-    ok((await page.$$eval('.labhead h2', h => h.map(x => x.textContent))).join() === 'Visual simulators', 'gallery heading');
+    ok((await page.$$eval('.labhead h1', h => h.map(x => x.textContent))).join() === 'Visual simulators', 'gallery heading');
     ok((await page.$$eval('.simchapter > .section-head h3', h => h.map(x => x.textContent))).length === 2, 'Class XI gallery is grouped into 2 chapters');
     ok((await page.$$eval('.simcard', c => c.length)) === 4, 'Class XI has 4 chapter simulators');
     ok(/0 of 4 solved/.test(await page.textContent('.simportop b')), 'progress starts at 0 of 4');

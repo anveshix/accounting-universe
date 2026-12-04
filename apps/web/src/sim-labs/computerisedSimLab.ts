@@ -676,7 +676,7 @@ export function renderComputerisedAccountingLab(stage: HTMLElement, ctx: SimShel
         { class: 'simlab-stack' },
         h(
           'div',
-          { class: 'modes simlab-subtabs', role: 'tablist' },
+          { class: 'modes simlab-subtabs', role: 'group', 'aria-label': 'Simulator views' },
           h(
             'button',
             {

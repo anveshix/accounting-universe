@@ -86,6 +86,69 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     await page.waitForSelector('.simlab-win');
     ok(/Mission Verified/.test(await page.textContent('.simlab-win')), 'CAS Lab Maker-Checker flow verifies voucher');
     await axe('cas-lab');
+
+    // 5. The Visualiser layer: charts drawn from engine numbers, not decoration
+    await go('#/sims');
+    ok((await page.$$('.labhead h1')).length === 1, 'Simulator hub has one h1');
+    await go('#/sim-lab/financial-analysis-lab');
+    await page.waitForSelector('[data-core-sim="financial-analysis-lab"]');
+    ok((await page.$$('[data-core-sim="financial-analysis-lab"] h1')).length === 1, 'each simulator page has an h1, not a bare h2');
+    ok((await page.$$('[data-viz]')).length >= 2, 'Financial Analysis Lab draws the capital-structure donut and the ratio bars');
+    const donutLabel = (await page.getAttribute('[data-viz="donut"] svg', 'aria-label')) ?? '';
+    ok(/Capital structure/.test(donutLabel) && /Shareholders’ funds/.test(donutLabel), 'the donut spells out its own values for a screen reader');
+    const barWidth = () =>
+      page.evaluate(() => document.querySelector('[data-viz="bench"] .simviz-svg rect[fill^="var(--good)"], [data-viz="bench"] .simviz-svg rect[fill^="var(--bad)"]')?.getAttribute('width') ?? '');
+    const before = await barWidth();
+    await page.evaluate(() => {
+      const s = document.querySelector('[data-core-sim="financial-analysis-lab"] input[type="range"]');
+      s.value = '150000';
+      s.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await page.waitForTimeout(250);
+    ok(before !== (await barWidth()), 'dragging a slider redraws the ratio bars');
+    await axe('financial-analysis-viz');
+
+    await go('#/sim-lab/cashbook-brs-lab');
+    await page.click('[data-tier="PRACTICE"]');
+    await page.waitForSelector('[data-viz="waterfall"]');
+    ok(/Reconciliation ladder/.test((await page.textContent('[data-viz="waterfall"]')) ?? ''), 'BRS draws the reconciliation ladder start → items → reconciled');
+    await axe('cashbook-brs-viz');
+
+    await go('#/sim-lab/final-accounts-lab');
+    await page.click('[data-tier="PRACTICE"]');
+    await page.waitForSelector('[data-viz="waterfall"]');
+    ok(
+      /Gross profit/.test((await page.textContent('[data-viz="waterfall"] svg')) ?? '') || /Gross profit/.test((await page.getAttribute('[data-viz="waterfall"] svg', 'aria-label')) ?? ''),
+      'Final Accounts draws the gross → net profit waterfall',
+    );
+
+    // 6. Light / Dark / Auto from the Display menu, remembered on this device
+    await go('#/');
+    await page.click('.display-btn');
+    await page.click('[data-theme-mode="dark"]');
+    const darkBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    ok((await page.evaluate(() => document.documentElement.getAttribute('data-theme'))) === 'dark', 'Display menu forces the dark theme');
+    await page.reload();
+    await page.waitForSelector('html[data-app="ready"]');
+    ok((await page.evaluate(() => document.documentElement.getAttribute('data-theme'))) === 'dark', 'the dark choice survives a reload');
+    await page.click('.display-btn');
+    await page.click('[data-theme-mode="light"]');
+    const lightBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    ok(darkBg !== lightBg, 'light and dark really paint differently (not just an attribute)');
+    await page.click('[data-theme-mode="auto"]');
+    ok((await page.evaluate(() => document.documentElement.hasAttribute('data-theme'))) === false, 'Auto hands the choice back to the operating system');
+
+    // 7. A phone at 360 px: no sideways scroll on the hub or any lab we just opened
+    const phone = await browser.newContext({ viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true });
+    const mp = await phone.newPage();
+    for (const hash of ['#/sims', '#/sim-lab/financial-analysis-lab', '#/sim-lab/cashbook-brs-lab', '#/sim-lab/partnership-lab', '#/sim-lab/company-lab']) {
+      await mp.goto(BASE + hash);
+      await mp.waitForSelector('main[data-route]');
+      await mp.waitForTimeout(250);
+      const box = await mp.evaluate(() => ({ s: document.documentElement.scrollWidth, c: document.documentElement.clientWidth }));
+      ok(box.s <= box.c + 1, `no horizontal scroll at 360 px on ${hash} (${box.s} vs ${box.c})`);
+    }
+    await phone.close();
   } catch (e) {
     fails.push('exception: ' + e.message);
     console.log(e);

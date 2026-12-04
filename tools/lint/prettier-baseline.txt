@@ -17,7 +17,6 @@ apps/web/src/labs/xi.ts
 apps/web/src/labs/xi2.ts
 apps/web/src/labs/xii2.ts
 apps/web/src/machine-dom.ts
-apps/web/src/main.ts
 apps/web/src/notes-bodies.ts
 apps/web/src/pages/assignment.ts
 apps/web/src/pages/cards.ts

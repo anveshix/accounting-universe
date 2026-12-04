@@ -5,6 +5,7 @@
 import { Money, finalAccounts, profitByStatementOfAffairs, statementOfAffairs, type Adjustment, type TbLine } from '../../../../packages/engine/src';
 import { h, mount } from '../dom';
 import { renderBalanceBeamSvg, type SimShellContext } from './shell';
+import { rupees, waterfallChart } from './viz';
 
 const R = (m: Money) => m.format();
 
@@ -430,6 +431,14 @@ export function renderFinalAccountsLab(stage: HTMLElement, ctx: SimShellContext)
           h('div', { class: 'kpi-tile' }, h('small', {}, 'Indirect Charges'), h('strong', {}, R(totalIndirectExp))),
           h('div', { class: 'kpi-tile' }, h('small', {}, ctx.term('Net Profit')), h('strong', {}, R(np))),
         ),
+        waterfallChart({
+          caption: 'Gross profit, less every indirect charge, down to net profit',
+          steps: [
+            { label: 'Gross profit', value: rupees(gp), kind: 'base' },
+            { label: 'Indirect expenses', value: -rupees(totalIndirectExp), kind: 'delta' },
+            { label: 'Net profit', value: rupees(np), kind: 'total' },
+          ],
+        }),
         renderBalanceBeamSvg({
           leftLabel: 'Balance Sheet Liabilities',
           leftAmount: R(bs.totalLiabilities),
@@ -608,7 +617,7 @@ export function renderFinalAccountsLab(stage: HTMLElement, ctx: SimShellContext)
         { class: 'simlab-stack' },
         h(
           'div',
-          { class: 'modes simlab-subtabs', role: 'tablist' },
+          { class: 'modes simlab-subtabs', role: 'group', 'aria-label': 'Simulator views' },
           h(
             'button',
             {
