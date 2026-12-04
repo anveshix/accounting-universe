@@ -625,7 +625,7 @@ export function renderPartnershipLab(stage: HTMLElement, ctx: SimShellContext): 
         { class: 'simlab-stack' },
         h(
           'div',
-          { class: 'modes simlab-subtabs', role: 'tablist' },
+          { class: 'modes simlab-subtabs', role: 'group', 'aria-label': 'Simulator views' },
           h(
             'button',
             {

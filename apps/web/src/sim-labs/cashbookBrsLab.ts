@@ -5,6 +5,7 @@
  */
 import { BRS_ITEMS, Money, cashBook, pettyCash, reconcile, type BrsKind, type CashBookKind, type CashBookTxn } from '../../../../packages/engine/src';
 import { h, mount } from '../dom';
+import { rupees, waterfallChart } from './viz';
 import type { SimShellContext } from './shell';
 
 const R = (m: Money) => m.format();
@@ -184,6 +185,20 @@ export function renderCashbookBrsLab(stage: HTMLElement, ctx: SimShellContext): 
             ),
           ),
         ),
+        res.rows.length > 0
+          ? waterfallChart({
+              caption: `Reconciliation ladder: ${startName} → ${endName}`,
+              steps: [
+                { label: 'Balance per books', value: rupees(res.start), kind: 'base' },
+                ...res.rows.map(r => ({
+                  label: r.label,
+                  value: r.effect === 'ADD' ? rupees(r.amount) : -rupees(r.amount),
+                  kind: 'delta' as const,
+                })),
+                { label: 'Reconciled balance', value: rupees(res.end), kind: 'total' },
+              ],
+            })
+          : null,
         h(
           'div',
           { class: 'simlab-action-row' },
@@ -476,14 +491,13 @@ export function renderCashbookBrsLab(stage: HTMLElement, ctx: SimShellContext): 
         { class: 'simlab-stack' },
         h(
           'div',
-          { class: 'modes simlab-subtabs', role: 'tablist', 'aria-label': 'Cash Book and BRS modes' },
+          { class: 'modes simlab-subtabs', role: 'group', 'aria-label': 'Cash Book and BRS modes' },
           h(
             'button',
             {
               type: 'button',
-              role: 'tab',
-              'aria-selected': String(subTab === 'BRS'),
               class: subTab === 'BRS' ? 'on' : 'secondary',
+              'aria-pressed': String(subTab === 'BRS'),
               onclick: () => {
                 subTab = 'BRS';
                 draw();
@@ -495,9 +509,8 @@ export function renderCashbookBrsLab(stage: HTMLElement, ctx: SimShellContext): 
             'button',
             {
               type: 'button',
-              role: 'tab',
-              'aria-selected': String(subTab === 'CASHBOOK'),
               class: subTab === 'CASHBOOK' ? 'on' : 'secondary',
+              'aria-pressed': String(subTab === 'CASHBOOK'),
               onclick: () => {
                 subTab = 'CASHBOOK';
                 draw();
@@ -509,9 +522,8 @@ export function renderCashbookBrsLab(stage: HTMLElement, ctx: SimShellContext): 
             'button',
             {
               type: 'button',
-              role: 'tab',
-              'aria-selected': String(subTab === 'PETTY'),
               class: subTab === 'PETTY' ? 'on' : 'secondary',
+              'aria-pressed': String(subTab === 'PETTY'),
               onclick: () => {
                 subTab = 'PETTY';
                 draw();
