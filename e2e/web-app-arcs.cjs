@@ -113,6 +113,15 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     await page.waitForSelector('[data-machine="story-arc"][data-state="SOLVED"]');
     ok(/हल हो गई/.test(await page.textContent('[data-arc-done]')) && /रोकड़ कहाँ गई/.test(await page.textContent('main h2')), 'Hindi: the solved story switches to Hindi without losing its place');
     await shot('arc-solved-hi');
+    await go('#/arc/debentures/2');
+    await page.waitForSelector('[data-machine="story-arc"][data-state="STEP"]');
+    const rows = await page.$$eval('[data-arc-facts] td', t => t.map(x => x.textContent));
+    const cnt = Number(/वाले ([\d,]+)/.exec(rows[0])[1].replace(/,/g, '')),
+      price = Number(/प्रत्येक ₹(\d+)/.exec(rows[1])[1]);
+    await page.fill('#arc-answer', String(cnt * price));
+    await page.click('[data-arc-try]');
+    await page.waitForSelector('.toast.xp', { timeout: 6000 }).catch(() => {});
+    ok(/एकदम सही|लगे रहिए|लगातार सही|वापसी बोनस/.test((await page.textContent('.toasts').catch(() => '')) || ''), 'Hindi: reward toasts are in Hindi');
     await page.click('[data-lang-toggle]');
     await page.waitForSelector('html[lang="en"]');
     await go('#/arc/ratios');

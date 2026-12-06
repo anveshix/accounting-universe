@@ -190,6 +190,12 @@ Progress is stored on the device (IndexedDB, memory fallback). Nothing is upload
 | Three more arcs (Dec 2026): A partner leaves (retirement on odd stories, death with profit to the date of death and the executor on even stories), Debenture day (issue at a discount, redeemable at a premium as terms only, interest on face value without TDS), Where did the cash go? (indirect method, five steps) | `arcs.test.ts`: story 1 (and death story 2) worked by hand; 300 stories each re-derived from the facts text; `web-app-arcs.cjs` plays each with the hand-worked answers | Verified |
 | Every Class XII Part A/B unit now has a story arc (XII.1 ×2, XII.2 ×2, XII.3, XII.4) | `arcs.test.ts` (clause of its own unit) | Verified |
 
+## Reward toasts in Hindi (Dec 2026)
+| Feature | Test | Status |
+|---|---|---|
+| XP, combo, quest, voucher, boss, freeze, goal, level and badge toasts use `tr()`; quest, level and badge NAMES stay English (marked `lang="en"`) | `web-app-arcs.cjs` (Hindi toast after a right answer), `web-app-engagement.cjs`, `web-app-bonus.cjs` | Verified (draft Hindi) |
+| AI tutor browser suite (mock upstream) | `web-app-tutor.cjs` 8/8, `apps/tutor-proxy` unit tests | Verified (Dec 2026 run) |
+
 ## Term 2: Exam countdown (Dec 2026)
 | Feature | Test | Status |
 |---|---|---|
@@ -211,4 +217,4 @@ Progress is stored on the device (IndexedDB, memory fallback). Nothing is upload
 | Nothing is uploaded: cards travel only as text or QR the student chooses to show | `web-app-league.cjs` (no network code on the page) | Verified |
 | Hindi (DRAFT), mobile 390 px, axe clean | `web-app-league.cjs` | Verified (draft Hindi) |
 | Cards are self-reported; the check letters catch typing slips, not deliberate edits | — | Limitation (stated on the page) |
-| The teacher scans the QR with any phone scanner; the board has no built-in camera reader | — | Not done |
+| Camera scan on the teacher board with the browser's own BarcodeDetector (no library); offered only where the browser has it, otherwise paste | `web-app-league.cjs` (stand-in detector and camera stream) | Verified with a stand-in camera; real-device scan not tested in CI |

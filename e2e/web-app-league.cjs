@@ -144,6 +144,34 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     await page.click('[data-lg-teacher] summary');
     await page.click('[data-lg-clear]');
     ok((await st()) === 'EMPTY' && (await page.$('[data-lg-board]')) === null, 'the board can be cleared');
+    ok((await page.$('[data-lg-scan]')) === null || (await page.evaluate(() => 'BarcodeDetector' in window)), 'no camera button where the browser cannot read QR codes');
+    // camera scan: a stand-in BarcodeDetector and a canvas stream play the camera; the page must add the card it "sees"
+    const fakeCard = card(week, 'HAWK7', 40, 10);
+    const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    await ctx2.addInitScript(code => {
+      window.BarcodeDetector = class {
+        async detect() {
+          return [{ rawValue: code }];
+        }
+      };
+      navigator.mediaDevices.getUserMedia = async () => {
+        const c = document.createElement('canvas');
+        c.width = c.height = 8;
+        return c.captureStream();
+      };
+    }, fakeCard);
+    const p2 = await ctx2.newPage();
+    p2.on('pageerror', e => errors.push('pageerror: ' + e.message));
+    await p2.goto(BASE + '#/league');
+    await p2.waitForSelector('[data-lg-ready]');
+    await p2.click('[data-lg-teacher] summary');
+    await p2.click('[data-lg-scan]');
+    await p2.waitForFunction(c => document.querySelector('#lg-paste').value.includes(c), fakeCard, { timeout: 6000 }).catch(() => {});
+    ok((await p2.inputValue('#lg-paste')).trim() === fakeCard, 'camera scan: a read card is added to the box once');
+    await p2.click('[data-lg-add]');
+    await p2.waitForSelector('[data-lg-board]');
+    ok((await p2.textContent('[data-lg-board] tbody')).includes('HAWK7'), 'the scanned card goes on the board');
+    await ctx2.close();
     await page.setViewportSize({ width: 390, height: 800 });
     await go('#/league');
     await ready();

@@ -47,15 +47,15 @@ export function initRewards() {
   window.addEventListener('au:attempt', e => {
     const { before, a } = (e as CustomEvent<{ before: { attempts: Attempt[]; seen: Seen[] }; a: Attempt }>).detail;
     const input: RewardInput = { ...before, now: a.t, tzOffsetMin: tz() }, d = rewardDelta(input, a);
-    if (d.xp > 0) toast([h('b', {}, `+${d.xp} XP`), d.comeback ? ' · Comeback bonus! You fixed it.' : d.combo > 1 ? ` · Combo ×${d.combo}` : a.marks === a.outOf ? ' · Perfect.' : ' · Keep going.'], 'xp');
-    for (const q of d.questsJustDone) { toast([h('b', {}, 'Quest complete'), ` · ${q.title} (+${QUEST_XP} XP)`], 'goal'); announce(`Quest complete: ${q.title}`); }
-    if (d.voucherUnlocked) { toast([h('b', {}, 'Mystery voucher unlocked'), ' · open it on Home.'], 'badge'); announce('Mystery voucher unlocked'); }
-    if (d.voucherWon) { toast([h('b', {}, `Voucher prize +${d.voucherWon} XP`), ' · fully right on the first try.'], 'goal'); confetti(24); }
-    if (d.stamped) { toast([h('b', {}, `Chapter boss beaten: ${d.stamped}`), ` · unit stamped (+${BOSS_XP} XP).`], 'level'); confetti(40); announce(`Chapter boss beaten: unit ${d.stamped} stamped`); }
-    if (d.freezeEarned) toast([h('b', {}, 'Streak freeze earned'), ' · one missed day will not break your streak.'], 'badge');
-    if (d.goalJustMet) { toast([`Daily goal reached (${DAILY_GOAL_XP} XP)`], 'goal'); confetti(24); }
-    if (d.levelUp) { toast([h('b', {}, `Level ${d.levelUp.level}`), ` · ${d.levelUp.title}`], 'level'); confetti(40); announce(`Level up! You are now level ${d.levelUp.level}`); }
-    for (const b of d.newBadges) { toast([`${b.icon} Badge: `, h('b', {}, b.title)], 'badge'); confetti(30); }
+    if (d.xp > 0) toast([h('b', {}, `+${d.xp} XP`), ' · ', tr(d.comeback ? 'toast.comeback' : d.combo > 1 ? 'toast.combo' : a.marks === a.outOf ? 'toast.perfect' : 'toast.keep', { n: d.combo })], 'xp');
+    for (const q of d.questsJustDone) { toast([h('b', {}, tr('toast.quest')), ' · ', en(q.title), ` (+${QUEST_XP} XP)`], 'goal'); announce(`${tr('toast.quest')}: ${q.title}`); }
+    if (d.voucherUnlocked) { toast([h('b', {}, tr('toast.voucher')), ' · ', tr('toast.voucherWhere')], 'badge'); announce(tr('toast.voucher')); }
+    if (d.voucherWon) { toast([h('b', {}, tr('toast.voucherWon', { n: d.voucherWon })), ' · ', tr('toast.voucherWonWhy')], 'goal'); confetti(24); }
+    if (d.stamped) { toast([h('b', {}, tr('toast.boss', { unit: d.stamped })), ' · ', tr('toast.bossStamp', { n: BOSS_XP })], 'level'); confetti(40); announce(tr('toast.boss', { unit: d.stamped })); }
+    if (d.freezeEarned) toast([h('b', {}, tr('toast.freeze')), ' · ', tr('toast.freezeWhy')], 'badge');
+    if (d.goalJustMet) { toast([tr('toast.goal', { n: DAILY_GOAL_XP })], 'goal'); confetti(24); }
+    if (d.levelUp) { toast([h('b', {}, tr('toast.level', { n: d.levelUp.level })), ' · ', en(d.levelUp.title)], 'level'); confetti(40); announce(tr('toast.levelUp', { n: d.levelUp.level })); }
+    for (const b of d.newBadges) { toast([`${b.icon} ${tr('toast.badge')}: `, h('b', {}, en(b.title))], 'badge'); confetti(30); }
     void drawHud();
   });
 }

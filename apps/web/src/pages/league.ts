@@ -28,6 +28,51 @@ interface Saved {
 const isSaved = (v: unknown): v is Saved => !!v && typeof v === 'object' && typeof (v as Saved).nick === 'string' && Array.isArray((v as Saved).board);
 const fmt = (day: string) => new Date(day + 'T00:00:00Z').toLocaleDateString(isHi() ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
+/** Camera scan with the browser's own BarcodeDetector (no library). Only offered where the browser has it; otherwise the
+ *  teacher scans with any phone scanner and pastes the text. Each code read is added to the paste box. */
+type Detector = { detect(v: HTMLVideoElement): Promise<{ rawValue: string }[]> };
+function scanButton(box: HTMLTextAreaElement): HTMLElement | null {
+  const BD = (window as unknown as { BarcodeDetector?: new (o: { formats: string[] }) => Detector }).BarcodeDetector;
+  if (!BD || !navigator.mediaDevices?.getUserMedia) return null;
+  const btn = h('button', { type: 'button', 'data-lg-scan': '' }, tr('lg.scan'));
+  btn.addEventListener('click', async () => {
+    let stream: MediaStream | null = null;
+    const video = h('video', { class: 'lg-video', playsinline: true, muted: true, 'aria-label': tr('lg.scanAria') });
+    const stop = () => {
+      stream?.getTracks().forEach(t => t.stop());
+      video.remove();
+      done.remove();
+    };
+    const done = h('button', { type: 'button', onclick: stop }, tr('lg.scanStop'));
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    } catch {
+      return announce(tr('lg.scanDenied'));
+    }
+    video.srcObject = stream;
+    btn.after(video, done);
+    void video.play().catch(() => {});
+    const det = new BD({ formats: ['qr_code'] });
+    const seen = new Set(box.value.split(/\s+/));
+    const tick = async () => {
+      if (!video.isConnected) return;
+      try {
+        for (const c of await det.detect(video))
+          if (c.rawValue.startsWith('L1-') && !seen.has(c.rawValue)) {
+            seen.add(c.rawValue);
+            box.value = (box.value.trim() + '\n' + c.rawValue).trim();
+            announce(tr('lg.scanned'));
+          }
+      } catch {
+        /* a frame that cannot be read is skipped */
+      }
+      setTimeout(() => void tick(), 400);
+    };
+    void tick();
+  });
+  return btn;
+}
+
 export function leaguePage(): HTMLElement {
   const today = dayKey(Date.now(), tz()),
     week = weekIndex(today);
@@ -160,7 +205,7 @@ export function leaguePage(): HTMLElement {
         },
         h('label', { for: 'lg-paste' }, tr('lg.paste')),
         box,
-        h('div', { class: 'actions' }, h('button', { type: 'submit', class: 'primary', 'data-lg-add': '' }, tr('lg.add'))),
+        h('div', { class: 'actions' }, h('button', { type: 'submit', class: 'primary', 'data-lg-add': '' }, tr('lg.add')), scanButton(box)),
       ),
       h('div', { 'data-lg-msg': '' }, msg),
       rows.length
