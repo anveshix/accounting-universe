@@ -1,6 +1,6 @@
-import { ChartOfAccounts, EntryValidationError, Ledger, Money, normalSide, validateEntry, type AccountType, type DraftEntry, type DraftLine, type Side } from '../../../../packages/engine/src';
-import { Machine, check } from '../../../../packages/engine/src';
-import { CAS_VOUCHER, CAS_YEAR, type VoucherCtx } from '../../../../packages/curriculum/src';
+import { ChartOfAccounts, EntryValidationError, Ledger, Money, normalSide, validateEntry, type AccountType, type DraftEntry, type DraftLine, type Side } from '@accounting-universe/engine';
+import { Machine, check } from '@accounting-universe/engine';
+import { CAS_VOUCHER, CAS_YEAR, type VoucherCtx } from '@accounting-universe/curriculum';
 import { onDispose, register, setAvailability, unregister } from '../machine-dom';
 import { h, mount } from '../dom';
 import { renderBlock } from '../render';

@@ -3,7 +3,7 @@
  * (`XI.2.cashbook`, `XI.2.subsidiary`, `XI.2.brs`)
  * Powered by `cashBook`, `pettyCash`, and `reconcile` in `packages/engine`.
  */
-import { BRS_ITEMS, Money, cashBook, pettyCash, reconcile, type BrsKind, type CashBookKind, type CashBookTxn } from '../../../../packages/engine/src';
+import { BRS_ITEMS, Money, cashBook, pettyCash, reconcile, type BrsKind, type CashBookKind, type CashBookTxn } from '@accounting-universe/engine';
 import { h, mount } from '../dom';
 import { rupees, waterfallChart } from './viz';
 import type { SimShellContext } from './shell';

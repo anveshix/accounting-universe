@@ -1,9 +1,9 @@
-import { CORE_SIMULATORS, CLAUSES, UNITS, coreSimulatorsFor, summariseCoreSimProgress, titleHiOf, unitById, type ClassLevel } from '../../../../packages/curriculum/src';
+import { CORE_SIMULATORS, CLAUSES, UNITS, coreSimulatorsFor, summariseCoreSimProgress, titleHiOf, unitById, type ClassLevel } from '@accounting-universe/curriculum';
 import { h, mount } from '../dom';
 import { PAGES, ALL_LABS, labsOfClause, hrefOf, titleOf, isCard } from '../labs';
 import { icon, iconForLab } from '../icons';
 import { en, tr } from '../i18n';
-import type { Key } from '../../../../packages/curriculum/src/i18n';
+import type { Key } from '@accounting-universe/curriculum/i18n';
 import { state } from '../state';
 import { seen, setProfile } from '../store';
 

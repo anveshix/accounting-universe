@@ -1,4 +1,4 @@
-import type { Illustration } from '../../../packages/engine/src';
+import type { Illustration } from '@accounting-universe/engine';
 
 /** What a lab's compute() returns: a list of blocks the shared renderer knows how to draw. */
 export type Block =

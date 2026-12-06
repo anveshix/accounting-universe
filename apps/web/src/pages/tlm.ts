@@ -3,8 +3,8 @@
  * One syllabus topic -> smartboard demonstration, prediction questions, printable A4 cards, worksheet and answer key, and a
  * student activity reachable from a link. All content comes from the pure kit builder in packages/curriculum/src/tlm.ts.
  */
-import { Machine, starterChartClassXI } from '../../../../packages/engine/src';
-import { TLM_STAGE, TLM_TOPICS, buildTlmKit, tlmTopic, type TlmKit, type TlmTopic } from '../../../../packages/curriculum/src';
+import { Machine, starterChartClassXI } from '@accounting-universe/engine';
+import { TLM_STAGE, TLM_TOPICS, buildTlmKit, tlmTopic, type TlmKit, type TlmTopic } from '@accounting-universe/curriculum';
 import { h, mount } from '../dom';
 import { onDispose, track, unregister } from '../machine-dom';
 import { recordAttempt } from '../store';

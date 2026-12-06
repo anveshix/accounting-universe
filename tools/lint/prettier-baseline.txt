@@ -40,7 +40,6 @@ apps/web/src/spec.ts
 apps/web/src/store.ts
 apps/web/src/ui.ts
 apps/web/tsconfig.json
-apps/web/vite.config.ts
 e2e/legacy-simulator-regression.cjs
 e2e/legacy-smoke.cjs
 e2e/web-app-accounts.cjs

@@ -11,8 +11,8 @@ import {
   type CoreSimId,
   type CoreSimulatorSpec,
   type SimDifficulty,
-} from '../../../../packages/curriculum/src';
-import { TERM_HI, accountHi } from '../../../../packages/curriculum/src/i18n';
+} from '@accounting-universe/curriculum';
+import { TERM_HI, accountHi } from '@accounting-universe/curriculum/i18n';
 import { h, mount, svg } from '../dom';
 import { icon } from '../icons';
 import { pulseLedgerConfirmation } from '../motion';

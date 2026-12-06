@@ -3,8 +3,8 @@
  * Powered by `issueShares`, `forfeit`, `reissue`, `callsInAdvance`, `shareCapitalNote`,
  * `issueDebentures`, `debentureInterest`, and `writeOffIssueLosses` in `packages/engine`.
  */
-import { Money, callsInAdvance, debentureInterest, forfeit, issueDebentures, issueShares, reissue, shareCapitalNote, writeOffIssueLosses, type Instalment } from '../../../../packages/engine/src';
-import { shareStages } from '../../../../packages/curriculum/src';
+import { Money, callsInAdvance, debentureInterest, forfeit, issueDebentures, issueShares, reissue, shareCapitalNote, writeOffIssueLosses, type Instalment } from '@accounting-universe/engine';
+import { shareStages } from '@accounting-universe/curriculum';
 import { h, mount } from '../dom';
 import type { SimShellContext } from './shell';
 

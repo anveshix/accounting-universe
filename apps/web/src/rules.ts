@@ -1,4 +1,4 @@
-import { normalSide, type ChartOfAccounts, type Side } from '../../../packages/engine/src';
+import { normalSide, type ChartOfAccounts, type Side } from '@accounting-universe/engine';
 export const TYPE_WORD: Record<string, string> = { ASSET: 'Asset', LIABILITY: 'Liability', CAPITAL: 'Capital', REVENUE: 'Income', EXPENSE: 'Expense', DRAWINGS: 'Drawings' };
 /** The rule of debit and credit, as one sentence, for one side of one account. */
 export function ruleText(chart: ChartOfAccounts, accountId: string, side: Side): string {

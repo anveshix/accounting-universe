@@ -1,7 +1,7 @@
 import {
   ExtrasError, Fraction, Money, actDefaults, allocate, appropriate, balanceSheet, callsInAdvance, currentRatio, debtEquityRatio, depreciationSchedule, isBalanced, loanSchedule,
   partnerAccounts, pct, purchaseOfBusiness, quickRatio, reconcile, revaluation, statementOfProfitAndLoss, type Illustration, type RevalItem, type BrsKind,
-} from '../../../../packages/engine/src';
+} from '@accounting-universe/engine';
 import { InputError, type Block, type Field, type Lab } from '../spec';
 import { money, num, optMoney, percent, ratio, whole } from '../inputs';
 import { note, R, names } from './common';

@@ -96,7 +96,18 @@ export interface ProvisionResult {
   readonly debtorsAfterBadDebts: Money; readonly newPdd: Money; readonly newDiscount: Money; readonly netDebtors: Money;
   readonly badDebtsExpense: Money; readonly pddCharge: Money; readonly discountCharge: Money; readonly totalCharge: Money; readonly entries: Illustration[];
 }
-/** PDD on debtors AFTER further bad debts; provision for discount on debtors AFTER bad debts AND after PDD. */
+/**
+ * Provision for doubtful debts (PDD) and provision for discount on debtors — Class XII, final accounts.
+ *
+ * CONVENTION (centralised here so a reviewer can confirm or change it in one place; see
+ * docs/ACCOUNTING_VALIDATION_REPORT.md, which flags it as "to confirm with a teacher"):
+ *   1. Further bad debts are written off FIRST:  debtorsAfterBadDebts = debtors − additionalBadDebts.
+ *   2. PDD is computed ON debtors AFTER further bad debts:      newPdd = after × pddPercent.
+ *   3. Provision for discount is computed ON debtors AFTER bad debts AND after PDD:
+ *                                              newDiscount = (after − newPdd) × discountPercent.
+ * This is the standard CBSE order (bad debts → PDD → discount). If the board intends a different
+ * order, change the two lines below — they are the only place the sequence is decided.
+ */
 export function provisionDoubtful(i: ProvisionInput): ProvisionResult {
   const z = Money.ZERO, add = i.additionalBadDebts ?? z, inBooks = i.badDebtsInBooks ?? z, rec = i.badDebtsRecovered ?? z;
   if (add.cmp(i.debtors) > 0) throw new ExtrasError('Further bad debts cannot be more than the debtors');

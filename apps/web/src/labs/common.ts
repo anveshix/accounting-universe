@@ -1,4 +1,4 @@
-import { Fraction, Money } from '../../../../packages/engine/src';
+import { Fraction, Money } from '@accounting-universe/engine';
 import type { Block } from '../spec';
 import { num } from '../inputs';
 

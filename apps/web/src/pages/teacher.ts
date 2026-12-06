@@ -1,4 +1,4 @@
-import { OUTCOME_MAPPING_STATUS, outcomeCsv, outcomeReport, SKILLS, classReport, clauseById, heatmap, makeAssignment, remedial, reportToCsv, type ClassReport } from '../../../../packages/curriculum/src';
+import { OUTCOME_MAPPING_STATUS, outcomeCsv, outcomeReport, SKILLS, classReport, clauseById, heatmap, makeAssignment, remedial, reportToCsv, type ClassReport } from '@accounting-universe/curriculum';
 import { h, mount } from '../dom';
 import { labsOfClause, hrefOf, titleOf } from '../labs';
 import { download } from './progress';

@@ -1,5 +1,5 @@
-import { CORE_SIMULATORS, coreSimulatorsFor, summariseCoreSimProgress, unitById, type ClassLevel, type CoreSimId } from '../../../../packages/curriculum/src';
-import { Money } from '../../../../packages/engine/src';
+import { CORE_SIMULATORS, coreSimulatorsFor, summariseCoreSimProgress, unitById, type ClassLevel, type CoreSimId } from '@accounting-universe/curriculum';
+import { Money } from '@accounting-universe/engine';
 import { h, mount } from '../dom';
 import { icon, iconForLab } from '../icons';
 import { ALL_LABS, PAGES, coverage } from '../labs';

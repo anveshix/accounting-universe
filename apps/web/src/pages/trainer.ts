@@ -1,9 +1,9 @@
-import { Machine } from '../../../../packages/engine/src';
-import { TRAINER_ROUND } from '../../../../packages/curriculum/src';
-import { migratedTrainerScenes } from '../../../../packages/curriculum/src/questions-v1';
-import { generateTrainerItems, trainerFeedback, trainerSample, type TrainerItem } from '../../../../packages/curriculum/src/trainer';
+import { Machine } from '@accounting-universe/engine';
+import { TRAINER_ROUND } from '@accounting-universe/curriculum';
+import { migratedTrainerScenes } from '@accounting-universe/curriculum/questions-v1';
+import { generateTrainerItems, trainerFeedback, trainerSample, type TrainerItem } from '@accounting-universe/curriculum/trainer';
 import { onDispose, track, unregister } from '../machine-dom';
-import { starterChartClassXI, type Side } from '../../../../packages/engine/src';
+import { starterChartClassXI, type Side } from '@accounting-universe/engine';
 import { h, mount } from '../dom';
 import { recordAttempt, recordSeen } from '../store';
 import { announce } from '../ui';

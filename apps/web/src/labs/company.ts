@@ -3,8 +3,8 @@ import {
   fixedAssetTurnoverRatio, forfeit, grossProfitRatio, interestCoverageRatio, inventoryTurnoverRatio, issueDebentures, issueShares, netAssetTurnoverRatio, netProfitRatio, operatingProfitRatio,
   operatingRatio, payablesTurnoverRatio, profitAfterTax, proprietaryRatio, quickRatio, receivablesTurnoverRatio, reissue, returnOnInvestment, shareCapitalNote, totalAssetsToDebtRatio,
   workingCapitalTurnoverRatio, writeOffIssueLosses, type Instalment, type RatioResult,
-} from '../../../../packages/engine/src';
-import { shareStages } from '../../../../packages/curriculum/src';
+} from '@accounting-universe/engine';
+import { shareStages } from '@accounting-universe/curriculum';
 import { InputError, type Block, type Lab } from '../spec';
 import { money, num, optMoney, percent, whole } from '../inputs';
 import { bar, note, R } from './common';

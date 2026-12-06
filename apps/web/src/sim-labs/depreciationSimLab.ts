@@ -3,7 +3,7 @@
  * Powered by `depreciationSchedule`, `depreciationEntry`, `disposeAsset`, and `pct` in `packages/engine`.
  * Strict CBSE 2026–27 scope: SLM & WDV, Provision for Depreciation, Disposal (excluding change of method).
  */
-import { Money, depreciationEntry, depreciationSchedule, disposeAsset, pct } from '../../../../packages/engine/src';
+import { Money, depreciationEntry, depreciationSchedule, disposeAsset, pct } from '@accounting-universe/engine';
 import { h, mount, svg } from '../dom';
 import type { SimShellContext } from './shell';
 

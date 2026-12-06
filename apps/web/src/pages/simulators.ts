@@ -23,7 +23,7 @@ import {
   type SimControl,
   type Simulator,
   type SimVisual,
-} from '../../../../packages/curriculum/src';
+} from '@accounting-universe/curriculum';
 import { h, mount, reducedMotion } from '../dom';
 import { onDispose } from '../machine-dom';
 import { announce } from '../ui';

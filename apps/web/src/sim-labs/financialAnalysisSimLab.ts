@@ -22,7 +22,7 @@ import {
   quickRatio,
   receivablesTurnoverRatio,
   returnOnInvestment,
-} from '../../../../packages/engine/src';
+} from '@accounting-universe/engine';
 import { h, mount } from '../dom';
 import type { SimShellContext } from './shell';
 import { benchBars, donutChart, pairedBars, rupees, waterfallChart } from './viz';

@@ -1,7 +1,7 @@
-import { Machine } from '../../../../packages/engine/src';
-import { AI_ASK } from '../../../../packages/curriculum/src';
+import { Machine } from '@accounting-universe/engine';
+import { AI_ASK } from '@accounting-universe/curriculum';
 import { onDispose, track, unregister } from '../machine-dom';
-import { CLAUSES, mistakeTally, SKILLS } from '../../../../packages/curriculum/src';
+import { CLAUSES, mistakeTally, SKILLS } from '@accounting-universe/curriculum';
 import { h, mount } from '../dom';
 import { ALL_LABS, LEDGER_LAB } from '../labs';
 import { attempts } from '../store';

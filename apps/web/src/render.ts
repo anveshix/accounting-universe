@@ -1,6 +1,6 @@
 import { h, svg } from './dom';
 import type { Block } from './spec';
-import type { Illustration } from '../../../packages/engine/src';
+import type { Illustration } from '@accounting-universe/engine';
 
 const rs = (n: number) => n; // geometry passthrough, kept for readability
 

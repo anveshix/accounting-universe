@@ -1,11 +1,11 @@
-import { ACCOUNT_TYPES, EntryValidationError, Ledger, LedgerError, Money, chartWithParties, normalSide, type AccountType, type DraftLine, type Side } from '../../../../packages/engine/src';
+import { ACCOUNT_TYPES, EntryValidationError, Ledger, LedgerError, Money, chartWithParties, normalSide, type AccountType, type DraftLine, type Side } from '@accounting-universe/engine';
 import { icon } from '../icons';
 import { h, mount, reducedMotion } from '../dom';
 import { renderBlock } from '../render';
 import { num } from '../inputs';
 import { announce } from '../ui';
-import { Machine } from '../../../../packages/engine/src';
-import { LEDGER_PLAYER, toBeancount, toLedger } from '../../../../packages/curriculum/src';
+import { Machine } from '@accounting-universe/engine';
+import { LEDGER_PLAYER, toBeancount, toLedger } from '@accounting-universe/curriculum';
 import { onDispose, setAvailability, stamp, track, unregister } from '../machine-dom';
 import { TYPE_WORD, ruleText } from '../rules';
 import { recordSeen } from '../store';

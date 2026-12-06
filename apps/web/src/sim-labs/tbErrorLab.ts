@@ -3,7 +3,7 @@
  * Powered by `verifyTrialBalancePlacement`, `rectify`, `provisionDoubtful`, and `AFFECTS_TRIAL_BALANCE` in `packages/engine`.
  * Strict CBSE 2026–27 limit: Trial Balance by Balance Method only.
  */
-import { Money, provisionDoubtful, rectify, verifyTrialBalancePlacement, type AccountType, type RectLine, type Side } from '../../../../packages/engine/src';
+import { Money, provisionDoubtful, rectify, verifyTrialBalancePlacement, type AccountType, type RectLine, type Side } from '@accounting-universe/engine';
 import { h, mount } from '../dom';
 import { renderBalanceBeamSvg, type SimShellContext } from './shell';
 

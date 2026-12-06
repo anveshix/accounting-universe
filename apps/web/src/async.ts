@@ -1,5 +1,5 @@
-import { Machine } from '../../../packages/engine/src';
-import { ASYNC_RESOURCE } from '../../../packages/curriculum/src';
+import { Machine } from '@accounting-universe/engine';
+import { ASYNC_RESOURCE } from '@accounting-universe/curriculum';
 import { h, mount } from './dom';
 import { loading } from './ui';
 import { onDispose, track, unregister } from './machine-dom';
