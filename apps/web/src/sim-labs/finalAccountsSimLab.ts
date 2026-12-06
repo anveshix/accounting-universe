@@ -608,11 +608,13 @@ export function renderFinalAccountsLab(stage: HTMLElement, ctx: SimShellContext)
         { class: 'simlab-stack' },
         h(
           'div',
-          { class: 'modes simlab-subtabs', role: 'tablist' },
+          { class: 'modes simlab-subtabs', role: 'tablist', 'aria-label': 'Lab sections' },
           h(
             'button',
             {
               type: 'button',
+              role: 'tab',
+              'aria-selected': String(tab === 'BUILDER'),
               class: tab === 'BUILDER' ? 'on' : 'secondary',
               onclick: () => {
                 tab = 'BUILDER';
@@ -625,6 +627,8 @@ export function renderFinalAccountsLab(stage: HTMLElement, ctx: SimShellContext)
             'button',
             {
               type: 'button',
+              role: 'tab',
+              'aria-selected': String(tab === 'ADJUSTMENTS'),
               class: tab === 'ADJUSTMENTS' ? 'on' : 'secondary',
               onclick: () => {
                 tab = 'ADJUSTMENTS';
@@ -637,6 +641,8 @@ export function renderFinalAccountsLab(stage: HTMLElement, ctx: SimShellContext)
             'button',
             {
               type: 'button',
+              role: 'tab',
+              'aria-selected': String(tab === 'SOA'),
               class: tab === 'SOA' ? 'on' : 'secondary',
               onclick: () => {
                 tab = 'SOA';

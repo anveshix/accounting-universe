@@ -515,11 +515,13 @@ export function renderTbErrorLab(stage: HTMLElement, ctx: SimShellContext): void
         { class: 'simlab-stack' },
         h(
           'div',
-          { class: 'modes simlab-subtabs', role: 'tablist' },
+          { class: 'modes simlab-subtabs', role: 'tablist', 'aria-label': 'Lab sections' },
           h(
             'button',
             {
               type: 'button',
+              role: 'tab',
+              'aria-selected': String(tab === 'TB_SORT'),
               class: tab === 'TB_SORT' ? 'on' : 'secondary',
               onclick: () => {
                 tab = 'TB_SORT';
@@ -532,6 +534,8 @@ export function renderTbErrorLab(stage: HTMLElement, ctx: SimShellContext): void
             'button',
             {
               type: 'button',
+              role: 'tab',
+              'aria-selected': String(tab === 'ERROR_DETECTIVE'),
               class: tab === 'ERROR_DETECTIVE' ? 'on' : 'secondary',
               onclick: () => {
                 tab = 'ERROR_DETECTIVE';
@@ -544,6 +548,8 @@ export function renderTbErrorLab(stage: HTMLElement, ctx: SimShellContext): void
             'button',
             {
               type: 'button',
+              role: 'tab',
+              'aria-selected': String(tab === 'PROVISIONS'),
               class: tab === 'PROVISIONS' ? 'on' : 'secondary',
               onclick: () => {
                 tab = 'PROVISIONS';

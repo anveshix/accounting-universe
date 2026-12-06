@@ -470,11 +470,13 @@ export function renderFinancialAnalysisLab(stage: HTMLElement, ctx: SimShellCont
         { class: 'simlab-stack' },
         h(
           'div',
-          { class: 'modes simlab-subtabs', role: 'tablist' },
+          { class: 'modes simlab-subtabs', role: 'tablist', 'aria-label': 'Lab sections' },
           h(
             'button',
             {
               type: 'button',
+              role: 'tab',
+              'aria-selected': String(tab === 'RATIOS'),
               class: tab === 'RATIOS' ? 'on' : 'secondary',
               onclick: () => {
                 tab = 'RATIOS';
@@ -487,6 +489,8 @@ export function renderFinancialAnalysisLab(stage: HTMLElement, ctx: SimShellCont
             'button',
             {
               type: 'button',
+              role: 'tab',
+              'aria-selected': String(tab === 'COMP_COMMON'),
               class: tab === 'COMP_COMMON' ? 'on' : 'secondary',
               onclick: () => {
                 tab = 'COMP_COMMON';
@@ -499,6 +503,8 @@ export function renderFinancialAnalysisLab(stage: HTMLElement, ctx: SimShellCont
             'button',
             {
               type: 'button',
+              role: 'tab',
+              'aria-selected': String(tab === 'CASH_FLOW'),
               class: tab === 'CASH_FLOW' ? 'on' : 'secondary',
               onclick: () => {
                 tab = 'CASH_FLOW';

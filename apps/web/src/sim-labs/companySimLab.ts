@@ -386,11 +386,13 @@ export function renderCompanyLab(stage: HTMLElement, ctx: SimShellContext): void
         { class: 'simlab-stack' },
         h(
           'div',
-          { class: 'modes simlab-subtabs', role: 'tablist' },
+          { class: 'modes simlab-subtabs', role: 'tablist', 'aria-label': 'Lab sections' },
           h(
             'button',
             {
               type: 'button',
+              role: 'tab',
+              'aria-selected': String(tab === 'SHARES'),
               class: tab === 'SHARES' ? 'on' : 'secondary',
               onclick: () => {
                 tab = 'SHARES';
@@ -403,6 +405,8 @@ export function renderCompanyLab(stage: HTMLElement, ctx: SimShellContext): void
             'button',
             {
               type: 'button',
+              role: 'tab',
+              'aria-selected': String(tab === 'DEBENTURES'),
               class: tab === 'DEBENTURES' ? 'on' : 'secondary',
               onclick: () => {
                 tab = 'DEBENTURES';

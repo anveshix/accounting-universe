@@ -676,11 +676,13 @@ export function renderComputerisedAccountingLab(stage: HTMLElement, ctx: SimShel
         { class: 'simlab-stack' },
         h(
           'div',
-          { class: 'modes simlab-subtabs', role: 'tablist' },
+          { class: 'modes simlab-subtabs', role: 'tablist', 'aria-label': 'Lab sections' },
           h(
             'button',
             {
               type: 'button',
+              role: 'tab',
+              'aria-selected': String(tab === 'CODIFICATION'),
               class: tab === 'CODIFICATION' ? 'on' : 'secondary',
               onclick: () => {
                 tab = 'CODIFICATION';
@@ -693,6 +695,8 @@ export function renderComputerisedAccountingLab(stage: HTMLElement, ctx: SimShel
             'button',
             {
               type: 'button',
+              role: 'tab',
+              'aria-selected': String(tab === 'VOUCHERS'),
               class: tab === 'VOUCHERS' ? 'on' : 'secondary',
               onclick: () => {
                 tab = 'VOUCHERS';
@@ -705,6 +709,8 @@ export function renderComputerisedAccountingLab(stage: HTMLElement, ctx: SimShel
             'button',
             {
               type: 'button',
+              role: 'tab',
+              'aria-selected': String(tab === 'SPREADSHEET'),
               class: tab === 'SPREADSHEET' ? 'on' : 'secondary',
               onclick: () => {
                 tab = 'SPREADSHEET';
