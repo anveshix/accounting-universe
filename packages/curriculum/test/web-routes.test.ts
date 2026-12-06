@@ -146,6 +146,7 @@ describe('route table', () => {
     expect(resolve(['countdown'])).toEqual({ id: 'countdown', nav: 'Challenge', rest: [] });
     expect(resolve(['countdown', 'x']).id).toBe('notfound');
     expect(resolve(['league'])).toEqual({ id: 'league', nav: 'Challenge', rest: [] });
+    expect(resolve(['erp'])).toEqual({ id: 'erp', nav: 'Explore', rest: [] });
     expect(resolve(['business', 'x']).id).toBe('notfound');
   });
   it('every pre-existing URL still resolves to the page it did before the navigation regrouping', () => {

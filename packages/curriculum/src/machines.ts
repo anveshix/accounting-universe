@@ -321,6 +321,32 @@ export const LEAGUE_BOARD: MachineSpec<LeagueBoardState, LeagueBoardEvent, { pro
   },
 };
 
+// ───────────────────────── Practice accounting software ─────────────────────────
+export type ErpBooksState = 'NO_COMPANY' | 'OPEN';
+export type ErpBooksEvent = 'CREATE' | 'ADD_LEDGER' | 'ACCEPT' | 'SET_STOCK' | 'CLOSE_COMPANY';
+const ERP_FIRST = 'Create the company first: its name and the first day of its financial year.';
+/** `problem` is null when what is being sent (company, ledger, voucher, closing stock) is valid, else the sentence to show. */
+export const ERP_BOOKS: MachineSpec<ErpBooksState, ErpBooksEvent, { problem: string | null }> = {
+  id: 'erp-books', doc: 'The practice accounting software: a company is created, then ledgers (under groups) and vouchers are accepted only when valid; reports are always drawn by the engine from what was accepted.', initial: 'NO_COMPANY',
+  states: {
+    NO_COMPANY: {
+      doc: 'No company yet: the create-company form, or a guided practice company.',
+      on: { CREATE: { to: 'OPEN', guard: c => c.problem === null, reason: c => c.problem ?? '' } },
+      blocked: { ADD_LEDGER: ERP_FIRST, ACCEPT: ERP_FIRST, SET_STOCK: ERP_FIRST, CLOSE_COMPANY: 'There is no company open.' },
+    },
+    OPEN: {
+      doc: 'The company is open: create ledgers, enter vouchers, read the reports.',
+      on: {
+        ADD_LEDGER: { to: 'OPEN', guard: c => c.problem === null, reason: c => c.problem ?? '' },
+        ACCEPT: { to: 'OPEN', guard: c => c.problem === null, reason: c => c.problem ?? '' },
+        SET_STOCK: { to: 'OPEN', guard: c => c.problem === null, reason: c => c.problem ?? '' },
+        CLOSE_COMPANY: 'NO_COMPANY',
+      },
+      blocked: { CREATE: 'A company is already open. Close it first to start another.' },
+    },
+  },
+};
+
 // ───────────────────────── Classroom TLM: teacher-led smartboard stage ─────────────────────────
 export type TlmStageState = 'PREDICT' | 'REVEALED' | 'SUMMARY';
 export type TlmStageEvent = 'REVEAL' | 'HIDE' | 'NEXT' | 'FINISH' | 'BACK' | 'RESTART';
@@ -349,4 +375,5 @@ export const MACHINES = [
   { spec: STORY_ARC, where: 'apps/web/src/pages/arcs.ts', kind: 'UI' },
   { spec: EXAM_COUNTDOWN, where: 'apps/web/src/pages/countdown.ts', kind: 'UI' },
   { spec: LEAGUE_BOARD, where: 'apps/web/src/pages/league.ts', kind: 'UI' },
+  { spec: ERP_BOOKS, where: 'apps/web/src/pages/erp.ts', kind: 'UI' },
 ] as const;

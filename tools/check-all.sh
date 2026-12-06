@@ -38,5 +38,6 @@ echo "== browser: Run Your Own Business"; node e2e/web-app-business.cjs
 echo "== browser: Class XII story arcs"; node e2e/web-app-arcs.cjs
 echo "== browser: exam countdown"; node e2e/web-app-countdown.cjs
 echo "== browser: league"; node e2e/web-app-league.cjs
+echo "== browser: accounts office"; node e2e/web-app-erp.cjs
 echo "== browser: legacy";    node e2e/legacy-smoke.cjs && node e2e/legacy-simulator-regression.cjs
 echo "ALL CHECKS PASSED"

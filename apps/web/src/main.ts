@@ -47,6 +47,7 @@ import { businessPage } from './pages/business';
 import { arcsPage } from './pages/arcs';
 import { countdownPage } from './pages/countdown';
 import { leaguePage } from './pages/league';
+import { erpPage } from './pages/erp';
 import { animatePageEntrance, syncNavIndicator } from './motion';
 import { CARDS } from '../../../packages/curriculum/src';
 
@@ -168,6 +169,7 @@ function render() {
       case 'arc': page = arcsPage(r.rest); break;
       case 'countdown': page = countdownPage(); break;
       case 'league': page = leaguePage(); break;
+      case 'erp': page = erpPage(); break;
       case 'tutor': page = tutorPage(); break;
       case 'progress': page = progressPage(); break;
       case 'teacher': page = teacherPage(); break;

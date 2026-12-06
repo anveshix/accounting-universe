@@ -218,3 +218,16 @@ Progress is stored on the device (IndexedDB, memory fallback). Nothing is upload
 | Hindi (DRAFT), mobile 390 px, axe clean | `web-app-league.cjs` | Verified (draft Hindi) |
 | Cards are self-reported; the check letters catch typing slips, not deliberate edits | — | Limitation (stated on the page) |
 | Camera scan on the teacher board with the browser's own BarcodeDetector (no library); offered only where the browser has it, otherwise paste | `web-app-league.cjs` (stand-in detector and camera stream) | Verified with a stand-in camera; real-device scan not tested in CI |
+
+## Practice accounting software: My Accounts Office (Dec 2026)
+Generic, unbranded computerised-accounting practice for XI (vouchers, ledgers, trial balance, final accounts) and XII Option II (Computerised Accounting). No third-party product's name, look or keys are copied.
+| Feature | Test | Status |
+|---|---|---|
+| `#/erp`: create a company (name, financial year) or open a guided practice company; machine `ERP_BOOKS` refuses everything before a company exists | `erp.test.ts`, `machines.test.ts` (`ERP_BOOKS`), `web-app-erp.cjs` | Verified |
+| Ledgers under 15 groups (capital, drawings, loans, creditors, fixed assets, stock, debtors, cash, bank, current assets, sales, purchases, direct/indirect expenses, indirect incomes) with opening balances; a ledger in the wrong group is refused with the reason | `erp.test.ts`, `web-app-erp.cjs` | Verified |
+| Six voucher types (Contra, Payment, Receipt, Journal, Sales, Purchase) with the textbook rule of each; unbalanced, wrong-type, unknown-ledger, out-of-year vouchers refused with a sentence | `erp.test.ts`, `web-app-erp.cjs` | Verified |
+| Guided year (18 tasks, seed-varied): feedback never reveals the answer; after a right voucher the reason is shown; tasks recorded as practice attempts (XI.2 / XI.3, XII.C for Option II) | `erp.test.ts` (seed 1 worked by hand: GP 45,000, NP 34,000, total assets 3,12,000; 200 seeds balance), `web-app-erp.cjs` (whole year re-derived from task texts) | Verified |
+| Reports drawn only by the engine: day book, ledger account with running balance, trial balance, trading and P&L, balance sheet (with closing stock) | `erp.test.ts`, `web-app-erp.cjs` | Verified |
+| Single-key shortcuts (C P R J S U, L K D A T F G, Esc) when not typing; saved on the device and kept across reload and language switch | `web-app-erp.cjs` | Verified |
+| Hindi (DRAFT), mobile 390 px, axe clean | `web-app-erp.cjs` | Verified (draft Hindi) |
+| GST, inventory items/units, cost centres, bank reconciliation and printing are not included | — | Limitation (outside the CBSE accounting syllabus or deferred) |

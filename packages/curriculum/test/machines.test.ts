@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { Machine, toMermaid, validateSpec, targetsOf, type MachineSpec } from '../../engine/src';
-import { LEAGUE_BOARD, EXAM_COUNTDOWN, STORY_ARC, BUSINESS_STORY, ESCAPE_ROOM, CHAPTER_BOSS, MYSTERY_VOUCHER, DAILY_RUN, TLM_STAGE, AI_ASK, ASYNC_RESOURCE, CARD_CHECK, CAS_VOUCHER, CAS_YEAR, LAB_RUN, LEDGER_PLAYER, MACHINES, NETWORK, PRACTICE_QUESTION, SHARE_LIFECYCLE, STORAGE, TRAINER_ROUND, shareStages, type QuestionCtx } from '../src';
+import { ERP_BOOKS, LEAGUE_BOARD, EXAM_COUNTDOWN, STORY_ARC, BUSINESS_STORY, ESCAPE_ROOM, CHAPTER_BOSS, MYSTERY_VOUCHER, DAILY_RUN, TLM_STAGE, AI_ASK, ASYNC_RESOURCE, CARD_CHECK, CAS_VOUCHER, CAS_YEAR, LAB_RUN, LEDGER_PLAYER, MACHINES, NETWORK, PRACTICE_QUESTION, SHARE_LIFECYCLE, STORAGE, TRAINER_ROUND, shareStages, type QuestionCtx } from '../src';
 
 describe('every machine in the registry', () => {
   it('is well-formed: known targets, reachable states, no dead ends, documented', () => { for (const { spec } of MACHINES) expect(validateSpec(spec as MachineSpec<string, string, unknown>), spec.id).toEqual([]); });
@@ -10,7 +10,7 @@ describe('every machine in the registry', () => {
     let seed = 99; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; };
     const ctxFor: Record<string, () => unknown> = {
       'practice-question': () => ({ mode: (['BEGINNER', 'PRACTICE', 'BOARD'] as const)[Math.floor(rnd() * 3)], hintsLeft: Math.floor(rnd() * 3), stepsLeft: Math.floor(rnd() * 3) }),
-      'trainer-round': () => ({ hasBoth: rnd() < 0.5 }), 'tb-crisis': () => ({ lives: Math.floor(rnd() * 4) }), 'card-check': () => ({ hasChoice: rnd() < 0.5 }), 'ai-ask': () => ({ hasQuestion: rnd() < 0.5 }), 'daily-run': () => ({ answered: rnd() < 0.5 }), 'mystery-voucher': () => ({ unlocked: rnd() < 0.5 }), 'chapter-boss': () => ({ answered: rnd() < 0.5, last: rnd() < 0.5 }), 'escape-room': () => ({ correct: rnd() < 0.5 }), 'story-arc': () => ({ correct: rnd() < 0.5, last: rnd() < 0.3 }), 'exam-countdown': () => ({ problem: rnd() < 0.5 ? null : 'The exam date must be after today.' }), 'league-board': () => ({ problem: rnd() < 0.5 ? null : 'That is not a league card.' }), 'business-story': () => ({ correct: rnd() < 0.5, left: Math.floor(rnd() * 3), last: rnd() < 0.3 }),
+      'trainer-round': () => ({ hasBoth: rnd() < 0.5 }), 'tb-crisis': () => ({ lives: Math.floor(rnd() * 4) }), 'card-check': () => ({ hasChoice: rnd() < 0.5 }), 'ai-ask': () => ({ hasQuestion: rnd() < 0.5 }), 'daily-run': () => ({ answered: rnd() < 0.5 }), 'mystery-voucher': () => ({ unlocked: rnd() < 0.5 }), 'chapter-boss': () => ({ answered: rnd() < 0.5, last: rnd() < 0.5 }), 'escape-room': () => ({ correct: rnd() < 0.5 }), 'story-arc': () => ({ correct: rnd() < 0.5, last: rnd() < 0.3 }), 'exam-countdown': () => ({ problem: rnd() < 0.5 ? null : 'The exam date must be after today.' }), 'league-board': () => ({ problem: rnd() < 0.5 ? null : 'That is not a league card.' }), 'erp-books': () => ({ problem: rnd() < 0.5 ? null : 'The voucher does not balance.' }), 'business-story': () => ({ correct: rnd() < 0.5, left: Math.floor(rnd() * 3), last: rnd() < 0.3 }),
       'cas-voucher': () => ({ role: (['ACCOUNTANT', 'CHECKER', 'VIEWER'] as const)[Math.floor(rnd() * 3)], yearClosed: rnd() < 0.3 }),
       'cas-year': () => ({ role: (['ACCOUNTANT', 'CHECKER', 'VIEWER'] as const)[Math.floor(rnd() * 3)], pending: Math.floor(rnd() * 3) }),
     };
@@ -200,6 +200,14 @@ describe('docs/STATE_MACHINES.md', () => {
     const m = new Machine(LEAGUE_BOARD, { problem: 'That is not a league card.' as string | null });
     expect(m.why('CLEAR')).toMatch(/already empty/); expect(m.send('ADD').ok).toBe(false); expect(m.why('ADD')).toBe('That is not a league card.');
     m.ctx.problem = null; expect(m.send('ADD').to).toBe('RANKED'); expect(m.send('ADD').to).toBe('RANKED'); expect(m.send('CLEAR').to).toBe('EMPTY');
+  });
+  it('practice software: nothing before a company; invalid ledgers and vouchers refused with their sentence; closing returns to start', () => {
+    const m = new Machine(ERP_BOOKS, { problem: null as string | null });
+    expect(m.why('ACCEPT')).toMatch(/Create the company first/); expect(m.why('CLOSE_COMPANY')).toMatch(/no company/);
+    expect(m.send('CREATE').to).toBe('OPEN'); expect(m.why('CREATE')).toMatch(/already open/);
+    m.ctx.problem = 'The voucher does not balance.'; expect(m.send('ACCEPT').ok).toBe(false); expect(m.why('ACCEPT')).toBe('The voucher does not balance.');
+    m.ctx.problem = null; expect(m.send('ADD_LEDGER').to).toBe('OPEN'); expect(m.send('ACCEPT').to).toBe('OPEN'); expect(m.send('SET_STOCK').to).toBe('OPEN');
+    expect(m.send('CLOSE_COMPANY').to).toBe('NO_COMPANY');
   });
   it('chapter boss: answer each question before the next; finish only on the last; retry gives a new fight', () => {
     const m = new Machine(CHAPTER_BOSS, { answered: false, last: false });

@@ -609,4 +609,25 @@ stateDiagram-v2
 | `EMPTY` | No cards yet: a box to paste cards into. | `ADD`→`RANKED` ⚑ |
 | `RANKED` | The ranked board; more cards can be added, or the board cleared for a new week. | `ADD`→`RANKED` ⚑, `CLEAR`→`EMPTY` |
 
+### `erp-books` — UI
+
+The practice accounting software: a company is created, then ledgers (under groups) and vouchers are accepted only when valid; reports are always drawn by the engine from what was accepted.
+
+Implemented in: `apps/web/src/pages/erp.ts`
+
+```mermaid
+stateDiagram-v2
+  [*] --> NO_COMPANY
+  NO_COMPANY --> OPEN: CREATE ⚑
+  OPEN --> OPEN: ADD_LEDGER ⚑
+  OPEN --> OPEN: ACCEPT ⚑
+  OPEN --> OPEN: SET_STOCK ⚑
+  OPEN --> NO_COMPANY: CLOSE_COMPANY
+```
+
+| State | Meaning | Events |
+|---|---|---|
+| `NO_COMPANY` | No company yet: the create-company form, or a guided practice company. | `CREATE`→`OPEN` ⚑ |
+| `OPEN` | The company is open: create ledgers, enter vouchers, read the reports. | `ADD_LEDGER`→`OPEN` ⚑, `ACCEPT`→`OPEN` ⚑, `SET_STOCK`→`OPEN` ⚑, `CLOSE_COMPANY`→`NO_COMPANY` |
+
 <!-- END GENERATED -->
