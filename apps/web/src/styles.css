@@ -5345,12 +5345,14 @@ nav#nav a[aria-current='page'] {
   display: grid;
   grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.98fr);
   gap: 2rem;
-  align-items: center;
+  /* top-aligned: when the ledger preview is taller than the copy, the copy must not float down and leave a gap above it */
+  align-items: start;
   padding: 2.35rem clamp(1.25rem, 3.5vw, 2.6rem);
   border-radius: var(--r-lg);
 }
 .hero-copy {
   min-width: 0;
+  align-self: start;
 }
 .hero-preview {
   min-width: 0;

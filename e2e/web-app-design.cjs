@@ -135,6 +135,21 @@ const ok = (c, m) => {
     const icon = await (await fetch(BASE + 'icon.svg')).text();
     ok(icon.includes('au-person') && icon.includes('au-line'), 'app icon (favicon) is the same student-at-a-computer drawing');
 
+    // ── hero: the copy starts at the top of the card on big screens (no empty band above the eyebrow) ──
+    for (const [w, hh] of [
+      [1280, 900],
+      [1920, 1080],
+    ]) {
+      ({ ctx, page } = await open(w, hh));
+      const gap = await page.$eval('.hero.hero-split', hero => {
+        const top = hero.getBoundingClientRect().top;
+        const first = hero.querySelector('.hero-copy .eyebrow').getBoundingClientRect().top;
+        return Math.round(first - top);
+      });
+      ok(gap < 60, `hero at ${w}px: the eyebrow sits near the top of the card (${gap} px)`);
+      await ctx.close();
+    }
+
     // ── Hindi draft notice is a styled strip, not loose text ──
     ({ ctx, page } = await open(390, 844));
     await page.click('[data-lang-toggle]');
