@@ -51,6 +51,21 @@ const sha = f => nodeCrypto.createHash('sha256').update(fs.readFileSync(f)).dige
     await page.goto(BASE);
     await page.waitForSelector('html[data-app="ready"]');
     ok(/Accounting Universe/.test(await page.title()), 'the root serves the new app');
+    await page.waitForSelector('html[data-app="ready"]');
+    const fonts = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const fams = ['Instrument Serif', 'Instrument Sans', 'JetBrains Mono'];
+      await Promise.all(fams.map(f => document.fonts.load(`16px "${f}"`)));
+      return fams.map(f => [f, document.fonts.check(`16px "${f}"`) && [...document.fonts].some(x => x.family.replace(/["']/g, '') === f && x.status === 'loaded')]);
+    });
+    ok(
+      fonts.every(([, loaded]) => loaded),
+      `the three self-hosted WOFF2 font families load: ${JSON.stringify(fonts)}`,
+    );
+    for (const f of ['InstrumentSerif-OFL.txt', 'InstrumentSans-OFL.txt', 'JetBrainsMono-OFL.txt', 'three-LICENSE.txt']) {
+      const r = await page.request.get(BASE + 'licenses/' + f);
+      ok(r.ok() && /(Open Font License|MIT License)/.test(await r.text()), `licence published with the site: licenses/${f}`);
+    }
     await page.evaluate(() => navigator.serviceWorker.ready.then(() => true)); // the new app's worker is now controlling the origin
     await page.reload();
     await page.waitForSelector('html[data-app="ready"]');
