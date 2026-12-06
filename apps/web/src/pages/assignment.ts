@@ -1,4 +1,4 @@
-import { assignmentProgress, makeQuestion, SKILLS, type Assignment } from '../../../../packages/curriculum/src';
+import { assignmentProgress, makeQuestion, SKILLS, type Assignment } from '@accounting-universe/curriculum';
 import { h, mount } from '../dom';
 import { assignmentsAll, attempts } from '../store';
 import { loadInto } from '../async';

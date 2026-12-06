@@ -1,7 +1,7 @@
 import {
   BRS_ITEMS, Money, depreciationEntry, depreciationSchedule, disposeAsset, finalAccounts, invoice, invoiceEntry, pct, pettyCash,
   profitByStatementOfAffairs, reconcile, rectify, statementOfAffairs, suspenseFromTrialBalance, type Adjustment, type BrsKind, type RectLine, type TbLine,
-} from '../../../../packages/engine/src';
+} from '@accounting-universe/engine';
 import { InputError, type Block, type Lab } from '../spec';
 import { money, moneyList, namedAmounts, num, optMoney, percent, percentExact, whole } from '../inputs';
 import { bar, note, R } from './common';

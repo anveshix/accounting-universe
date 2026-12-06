@@ -2,7 +2,7 @@
  * Experience F — Final Accounts & Adjustments Builder (`XI.3.trading-pl`, `XI.3.balance-sheet`, `XI.3.adjustments`, `XI.3.incomplete`)
  * Powered by `finalAccounts`, `statementOfAffairs`, and `profitByStatementOfAffairs` in `packages/engine`.
  */
-import { Money, finalAccounts, profitByStatementOfAffairs, statementOfAffairs, type Adjustment, type TbLine } from '../../../../packages/engine/src';
+import { Money, finalAccounts, profitByStatementOfAffairs, statementOfAffairs, type Adjustment, type TbLine } from '@accounting-universe/engine';
 import { h, mount } from '../dom';
 import { renderBalanceBeamSvg, type SimShellContext } from './shell';
 import { rupees, waterfallChart } from './viz';

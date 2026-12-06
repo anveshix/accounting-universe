@@ -2,8 +2,8 @@
  * Experience B — Journal & Ledger Posting Lab (`XI.2.journal`, `XI.2.ledger`, `XI.2.vouchers`)
  * Powered by `Ledger`, `ChartOfAccounts`, `starterChartClassXI`, and `validateEntry` in `packages/engine`.
  */
-import { Ledger, Money, starterChartClassXI, validateEntry, type DraftEntry, type DraftLine, type Side } from '../../../../packages/engine/src';
-import type { SimDifficulty } from '../../../../packages/curriculum/src';
+import { Ledger, Money, starterChartClassXI, validateEntry, type DraftEntry, type DraftLine, type Side } from '@accounting-universe/engine';
+import type { SimDifficulty } from '@accounting-universe/curriculum';
 import { h, mount } from '../dom';
 import { createPlaybackBar, type SimShellContext } from './shell';
 

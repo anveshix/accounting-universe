@@ -8,9 +8,9 @@
  * Everything numeric goes through the engine: accounts from the class XI chart, rupees through `Money`, and each
  * account's rule (why it is Dr or Cr) through `ruleText`. Nothing about money is computed here by hand.
  */
-import { Money, type Side } from '../../../../packages/engine/src';
-import { starterChartClassXI, type ChartOfAccounts } from '../../../../packages/engine/src';
-import { JOURNAL_CASES, parseRupees, sameEntry } from '../../../../packages/curriculum/src/journal';
+import { Money, type Side } from '@accounting-universe/engine';
+import { starterChartClassXI, type ChartOfAccounts } from '@accounting-universe/engine';
+import { JOURNAL_CASES, parseRupees, sameEntry } from '@accounting-universe/curriculum/journal';
 import { h, mount } from '../dom';
 import { announce } from '../ui';
 import { ruleText, TYPE_WORD } from '../rules';

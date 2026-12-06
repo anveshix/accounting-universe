@@ -2,8 +2,8 @@
  * Experience A — Accounting Equation & Debit/Credit Rules Lab (`XI.2.equation`, `XI.2.rules`)
  * Powered by `runEquationSteps` & `verifyEquationAnalysis` in `packages/engine`.
  */
-import { Money, runEquationSteps, verifyEquationAnalysis, type EquationBucket, type EquationLineChange, type EquationTransaction } from '../../../../packages/engine/src';
-import type { SimDifficulty } from '../../../../packages/curriculum/src';
+import { Money, runEquationSteps, verifyEquationAnalysis, type EquationBucket, type EquationLineChange, type EquationTransaction } from '@accounting-universe/engine';
+import type { SimDifficulty } from '@accounting-universe/curriculum';
 import { h, mount } from '../dom';
 import { mountBalanceScale, type BalanceHandle } from '../experience/balanceScale';
 import { createPlaybackBar, renderBalanceBeamSvg, type SimShellContext } from './shell';

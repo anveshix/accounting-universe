@@ -1,4 +1,4 @@
-import { buildPaper, markingScheme, type Paper, type PaperClass, type PaperItem, type PaperRoute, type PaperQuestion } from '../../../../packages/curriculum/src';
+import { buildPaper, markingScheme, type Paper, type PaperClass, type PaperItem, type PaperRoute, type PaperQuestion } from '@accounting-universe/curriculum';
 import { h } from '../dom';
 import { en, tr } from '../i18n';
 import { state } from '../state';

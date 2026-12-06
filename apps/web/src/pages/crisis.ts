@@ -1,4 +1,4 @@
-import { Machine, Money } from '../../../../packages/engine/src';
+import { Machine, Money } from '@accounting-universe/engine';
 import {
   CRISIS_KINDS,
   CRISIS_LIVES,
@@ -17,8 +17,8 @@ import {
   type CrisisKind,
   type CrisisState,
   type CrisisStep,
-} from '../../../../packages/curriculum/src';
-import { t, type Key } from '../../../../packages/curriculum/src/i18n';
+} from '@accounting-universe/curriculum';
+import { t, type Key } from '@accounting-universe/curriculum/i18n';
 import { mountBalanceScale, type BalanceHandle } from '../experience/balanceScale';
 import { h, mount } from '../dom';
 import { icon } from '../icons';

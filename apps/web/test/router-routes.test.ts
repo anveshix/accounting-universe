@@ -1,0 +1,71 @@
+import { describe, expect, it } from 'vitest';
+import { parseHash } from '../src/router';
+import { hashFor, NAV, resolve } from '../src/routes';
+
+/** Routing is pure data (routes.ts) plus a thin hash reader (router.ts). These lock the contract the UI depends on. */
+describe('routes.resolve', () => {
+  it('empty path is the home route', () => {
+    const r = resolve([]);
+    expect(r.id).toBe('home');
+    expect(r.nav).toBe('Home');
+    expect(r.rest).toEqual([]);
+  });
+
+  it('known routes resolve to their nav section and rest', () => {
+    const classXI = resolve(['class', 'XI']);
+    expect(classXI.id).toBe('class');
+    expect(classXI.nav).toBe('Learn');
+    expect(classXI.rest).toEqual(['XI']);
+
+    const lab = resolve(['lab', 'depreciation']);
+    expect(lab.id).toBe('lab');
+    expect(lab.nav).toBe('Explore');
+    expect(lab.rest).toEqual(['depreciation']);
+
+    const progress = resolve(['progress']);
+    expect(progress.id).toBe('progress');
+    expect(progress.nav).toBe('My progress');
+  });
+
+  it('structurally invalid paths become notfound (but keep the header highlight where it applies)', () => {
+    expect(resolve(['class', 'X']).id).toBe('notfound'); // only XI / XII
+    expect(resolve(['lab']).id).toBe('notfound'); // lab needs an id
+    expect(resolve(['paper', 'XII', 'I']).id).toBe('notfound'); // paper needs a seed
+    expect(resolve(['paper', 'XII', 'I', '123']).id).toBe('paper');
+    expect(resolve(['study', 'not a topic']).id).toBe('notfound');
+    expect(resolve(['unknown']).id).toBe('notfound');
+    expect(resolve(['unknown']).nav).toBeNull();
+  });
+
+  it('NAV is non-empty and every entry has a hash', () => {
+    expect(NAV.length).toBeGreaterThan(0);
+    for (const n of NAV) expect(n.hash.startsWith('#/')).toBe(true);
+  });
+});
+
+describe('hashFor', () => {
+  it('joins and encodes segments', () => {
+    expect(hashFor('class', 'XI')).toBe('#/class/XI');
+    expect(hashFor('lab', 'a b')).toBe('#/lab/a%20b');
+  });
+});
+
+describe('router.parseHash', () => {
+  // parseHash reads location.hash; stub it so the pure function can be tested without a browser.
+  const stub = (hash: string) => {
+    (globalThis as { location?: unknown }).location = { hash };
+  };
+
+  it('splits and decodes the hash into path segments', () => {
+    stub('#/class/XI');
+    expect(parseHash().path).toEqual(['class', 'XI']);
+    stub('#/lab/depreciation');
+    expect(parseHash().path).toEqual(['lab', 'depreciation']);
+    stub('#/paper/XII/I/12345');
+    expect(parseHash().path).toEqual(['paper', 'XII', 'I', '12345']);
+    stub('#/');
+    expect(parseHash().path).toEqual([]);
+    stub('#/study/XI.2.journal');
+    expect(parseHash().path).toEqual(['study', 'XI.2.journal']);
+  });
+});

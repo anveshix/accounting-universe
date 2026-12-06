@@ -28,6 +28,8 @@ XII.1.goodwill | | | https://docs.google.com/presentation/d/…/edit
 
 Kind and title may be left empty. The file must be shared as **Anyone with the link**. Google Docs, Slides and Sheets links are exported as DOCX, PPTX and XLSX. Folder links cannot be fetched: share the files one by one.
 
+`drive-links.txt` is a queue, not a ledger: after a successful ingest the workflow strips the processed lines (keeping the header comment), so the file does not grow. Anything refused is reported in the pull request — fix it and add the link again.
+
 ## What happens next
 
 1. The workflow runs `node tools/materials/cli.mjs incoming`. Files that pass are moved to `apps/web/public/materials/<chapter>/` with a record of who/when/checksum; files that fail stay here, with the reason in the pull request.

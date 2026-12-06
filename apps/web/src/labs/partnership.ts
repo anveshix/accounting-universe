@@ -1,7 +1,7 @@
 import {
   Fraction, Money, admission, allocate, appropriate, averageProfit, dissolve, executorSchedule, exitSettlement, goodwillAverageProfit, goodwillCapitalisation, goodwillOnRatioChange,
   goodwillSuperProfit, newSharesAfterExit, ratioChange, type Partner,
-} from '../../../../packages/engine/src';
+} from '@accounting-universe/engine';
 import { InputError, type Block, type Lab } from '../spec';
 import { fraction, frac, money, moneyList, num, optMoney, percent, ratio, whole } from '../inputs';
 import { bar, names, note, R, sh } from './common';

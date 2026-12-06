@@ -56,4 +56,19 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    // The web app parses and carries money too. The same guard applies to its money-handling
+    // modules (a test scans them); display-only modules that use Number for chart geometry are
+    // intentionally left out of this scope.
+    files: ['apps/web/src/inputs.ts', 'apps/web/src/facts.ts'],
+    rules: {
+      'no-restricted-globals': ['error', { name: 'parseFloat', message: 'Money is never a float: use Money/Fraction.' }],
+      'no-restricted-properties': [
+        'error',
+        { object: 'Math', property: 'round', message: 'Use Money/Fraction with an explicit rounding mode.' },
+        { property: 'toFixed', message: 'Use Money.format() / Fraction, not Number#toFixed.' },
+        { object: 'Number', property: 'parseFloat', message: 'Money is never a float.' },
+      ],
+    },
+  },
 );

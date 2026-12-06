@@ -1,4 +1,4 @@
-import { CLAUSES, LEVELS, clauseById, rescueOrder, rescuePlan, summariseClauses } from '../../../../packages/curriculum/src';
+import { CLAUSES, LEVELS, clauseById, rescueOrder, rescuePlan, summariseClauses } from '@accounting-universe/curriculum';
 import { h, mount } from '../dom';
 import { attempts, seen } from '../store';
 import { state } from '../state';

@@ -3,8 +3,8 @@
  * mode, blocked storage) we fall back to memory so the app still works — and say so in the UI via `storageMode`.
  * Nothing here ever leaves the device.
  */
-import { Machine } from '../../../packages/engine/src';
-import { STORAGE, mergeAttempts, mergeProfile, mergeSeen, restoreSummary, type Attempt, type Export, type Profile, type RestoreSummary, type Seen } from '../../../packages/curriculum/src';
+import { Machine } from '@accounting-universe/engine';
+import { STORAGE, mergeAttempts, mergeProfile, mergeSeen, restoreSummary, type Attempt, type Export, type Profile, type RestoreSummary, type Seen } from '@accounting-universe/curriculum';
 import { register } from './machine-dom';
 export type { Attempt, Export, Profile, Seen };
 

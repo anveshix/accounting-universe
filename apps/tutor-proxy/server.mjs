@@ -20,7 +20,9 @@ export const SYSTEM = (chapter, mode, lang) => `You are a patient CBSE Class XI/
 4. Keep it under 150 words. Be encouraging. ${lang === 'hi' ? 'Reply in simple Hinglish (Hindi written in Roman letters) mixed with the standard English accounting terms.' : 'Reply in simple English.'}
 5. If asked anything unrelated to accounting, politely decline.`;
 
-const clip = (s, n) => String(s ?? '').slice(0, n);
+/** The chapter is the ONLY free text placed in the SYSTEM prompt, so it is the one injection surface: keep just characters that cannot break out of the quoted context (no quotes, angle brackets, backticks, control chars, newlines), collapse whitespace, and cap the length. Everything else is stripped, so a crafted chapter cannot rewrite the tutor's rules. */
+const SAFE_CHAPTER = /[^\p{L}\p{N}\p{Zs}.,()'/&-]/gu;
+export function sanitizeChapter(s) { return String(s ?? '').replace(SAFE_CHAPTER, '').replace(/\s+/g, ' ').trim().slice(0, LIMITS.chapter); }
 export function validate(body) {
   if (!body || typeof body !== 'object') return 'Send a JSON object.';
   if (typeof body.question !== 'string' || !body.question.trim()) return 'Missing question.';
@@ -28,6 +30,7 @@ export function validate(body) {
   if (!Array.isArray(body.facts) || body.facts.length === 0) return 'Missing engine facts — the tutor only explains what the engine computed.';
   if (body.facts.length > LIMITS.factLines || body.facts.some(f => typeof f !== 'string' || f.length > LIMITS.factLen)) return 'Facts too large.';
   if (typeof body.chapter !== 'string' || !body.chapter.trim() || body.chapter.length > LIMITS.chapter) return 'Missing chapter.';
+  if (!sanitizeChapter(body.chapter)) return 'The chapter name has no usable characters.';
   if (!['hint', 'explain'].includes(body.mode)) return 'mode must be "hint" or "explain".';
   return null;
 }
@@ -52,7 +55,7 @@ export function createServer(env = process.env, fetchImpl = fetch) {
       const gate = limiter.check(req.socket.remoteAddress ?? 'x');           // per-IP hourly limit + global daily ceiling
       if (!gate.ok) return send(res, gate.status, { error: gate.error });
       const up = await fetchImpl(`${base}/v1/messages`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-        body: JSON.stringify({ model, max_tokens: maxTokens, system: SYSTEM(clip(body.chapter, LIMITS.chapter), body.mode, body.lang === 'hi' ? 'hi' : 'en'),
+          body: JSON.stringify({ model, max_tokens: maxTokens, system: SYSTEM(sanitizeChapter(body.chapter), body.mode, body.lang === 'hi' ? 'hi' : 'en'),
           messages: [{ role: 'user', content: `FACTS from the accounting engine (authoritative):\n${body.facts.map(f => `- ${f}`).join('\n')}\n\nStudent's question: ${body.question}` }] }) });
       if (!up.ok) return send(res, 502, { error: 'The tutor is unavailable right now.' });
       const data = await up.json();

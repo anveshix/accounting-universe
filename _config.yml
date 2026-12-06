@@ -1,4 +1,7 @@
-# GitHub Pages (Jekyll) settings. The site is the static index.html at the repo root; everything else is source code and tooling.
+# GitHub Pages (Jekyll) settings — legacy. The site is NOT built from the repo root by Jekyll:
+# the supported deployment uses GitHub Actions (.github/workflows/deploy-pages.yml) to publish
+# apps/web/dist at the site root, with the old single-file app served under /legacy/.
+# Everything else here is source code and tooling.
 # The symlink packages/curriculum/node_modules points at ../engine/node_modules, which does not exist on the Pages build machine
 # and made Jekyll fail with "No such file or directory @ rb_check_realpath_internal" — so it (and all node_modules) are excluded.
 # The symlink has since been removed (D9); the excludes stay as a safety net.

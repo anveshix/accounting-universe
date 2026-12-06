@@ -1,4 +1,4 @@
-import type { TrainerItem } from '../../../packages/curriculum/src/trainer';
+import type { TrainerItem } from '@accounting-universe/curriculum/trainer';
 
 export const TRAINER_EXAMPLES: readonly TrainerItem[] = [
   { text: 'The owner starts the business by putting in ₹1,00,000 cash.', dr: 'cash', cr: 'capital', why: 'Cash (asset) comes in; the owner’s claim (capital) rises.' },

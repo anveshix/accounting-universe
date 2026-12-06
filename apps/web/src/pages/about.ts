@@ -1,4 +1,4 @@
-import { CLAUSES, SKILLS, STUDY_STATUS } from '../../../../packages/curriculum/src';
+import { CLAUSES, SKILLS, STUDY_STATUS } from '@accounting-universe/curriculum';
 import { h } from '../dom';
 import { ALL_LABS, PAGES } from '../labs';
 

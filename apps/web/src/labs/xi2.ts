@@ -1,4 +1,4 @@
-import { ExtrasError, Money, cashBook, openingEntry, provisionDoubtful, reserveTransfer, subsidiaryBooks, type BookKind, type BookLine, type CashBookKind } from '../../../../packages/engine/src';
+import { ExtrasError, Money, cashBook, openingEntry, provisionDoubtful, reserveTransfer, subsidiaryBooks, type BookKind, type BookLine, type CashBookKind } from '@accounting-universe/engine';
 import { InputError, type Block, type Field, type Lab } from '../spec';
 import { money, namedAmounts, num, optMoney, whole } from '../inputs';
 import { note, R } from './common';

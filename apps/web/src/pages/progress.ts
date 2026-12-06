@@ -1,9 +1,9 @@
-import { LEVELS, assignmentProgress, clauseById, mistakeTally, nextSkill, parseAssignment, SKILLS, summariseClauses, type Assignment } from '../../../../packages/curriculum/src';
+import { LEVELS, assignmentProgress, clauseById, mistakeTally, nextSkill, parseAssignment, SKILLS, summariseClauses, type Assignment } from '@accounting-universe/curriculum';
 import { h, mount } from '../dom';
 import { type Attempt, type Seen, assignmentsAll, exportAll, importProgress, resetAll, saveAssignment, setProfile, storageMode } from '../store';
 import { state } from '../state';
 import { labsOfClause } from '../labs';
-import { parseExport } from '../../../../packages/curriculum/src';
+import { parseExport } from '@accounting-universe/curriculum';
 import { announce } from '../ui';
 import { loadInto } from '../async';
 import { currentRewards, questBoard } from '../rewards-ui';

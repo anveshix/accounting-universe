@@ -1,5 +1,5 @@
 import { h } from './dom';
-import { HINDI_REVIEWED, t, type Key } from '../../../packages/curriculum/src/i18n';
+import { HINDI_REVIEWED, t, type Key } from '@accounting-universe/curriculum/i18n';
 import { state } from './state';
 
 /** Look up a UI string in the language chosen in the header (English or Hindi). `{name}` placeholders come from `vars`. */

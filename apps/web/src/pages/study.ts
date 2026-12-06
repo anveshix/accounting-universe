@@ -1,5 +1,5 @@
-import { CLAUSES, SKILLS, STUDY_STATUS, UNITS, outcomesOf, OUTCOME_MAPPING_STATUS, studyOf, studyHiOf, titleHiOf, type ClassLevel } from '../../../../packages/curriculum/src';
-import type { Key } from '../../../../packages/curriculum/src/i18n';
+import { CLAUSES, SKILLS, STUDY_STATUS, UNITS, outcomesOf, OUTCOME_MAPPING_STATUS, studyOf, studyHiOf, titleHiOf, type ClassLevel } from '@accounting-universe/curriculum';
+import type { Key } from '@accounting-universe/curriculum/i18n';
 import { h, mount } from '../dom';
 import { en, tr } from '../i18n';
 import { icon } from '../icons';

@@ -15,7 +15,7 @@ import {
   goodwillAverageProfit,
   goodwillCapitalisation,
   goodwillSuperProfit,
-} from '../../../../packages/engine/src';
+} from '@accounting-universe/engine';
 import { h, mount } from '../dom';
 import type { SimShellContext } from './shell';
 

@@ -6,7 +6,7 @@
  * Pure view code: every number arrives from `review.ts` / `rewards.ts`; nothing is stored here. Inspired by the review
  * queues of Anki (ts-fsrs, MIT) and Duolingo's daily loop, scaled down to one honest panel each.
  */
-import { clauseById, dueReviews, relativeDay, reviewSummary, skillTitle, upcomingReviews, type Attempt, type ClassLevel, type Rewards } from '../../../packages/curriculum/src';
+import { clauseById, dueReviews, relativeDay, reviewSummary, skillTitle, upcomingReviews, type Attempt, type ClassLevel, type Rewards } from '@accounting-universe/curriculum';
 import { h } from './dom';
 import { icon } from './icons';
 import { state } from './state';
