@@ -34,10 +34,13 @@ function confetti(n: number) {
   for (let i = 0; i < n; i++) layer.appendChild(h('i', { style: `left:${(i * 37) % 100}%;background:${colors[i % colors.length]};animation-delay:${(i % 8) * 60}ms;--dx:${((i * 53) % 120) - 60}px` }));
   document.body.appendChild(layer); setTimeout(() => layer.remove(), 1800);
 }
+const TOAST_MAX = 3;
 let toastBox: HTMLElement | null = null;
 function toast(lines: (Node | string)[], cls: string) {
   if (!toastBox) { toastBox = h('div', { class: 'toasts', role: 'status', 'aria-live': 'polite' }); document.body.appendChild(toastBox); }
   const t = h('div', { class: 'toast ' + cls }, ...lines); toastBox.appendChild(t); setTimeout(() => t.remove(), 4200);
+  // At most TOAST_MAX on screen (quick answers once stacked 17 down a phone): drop the oldest plain XP toast first, so level-ups and badges stay.
+  while (toastBox.children.length > TOAST_MAX) (toastBox.querySelector('.toast.xp') ?? toastBox.firstElementChild)?.remove();
 }
 /** A one-off celebration outside the attempt flow (e.g. a simulator badge). */
 export const notify = (text: string) => toast([text], 'badge');

@@ -207,6 +207,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
       if ((await taskNo()) === no) ok(false, `task ${no} accepted (${await refusal().catch(() => '')})`);
     }
     ok(/voucher/i.test(await page.textContent('[data-erp-why]')), 'after a right voucher the reason is shown');
+    ok((await page.$$('.toasts .toast')).length <= 3, 'quick vouchers never stack more than three reward toasts');
     // closing stock
     t = await taskText();
     const closing = rupees(t);
