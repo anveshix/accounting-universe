@@ -23,6 +23,7 @@ import { ledgerPage } from './pages/ledger';
 import { practicePage } from './pages/practice';
 import { progressPage } from './pages/progress';
 import { hudElement, initRewards } from './rewards-ui';
+import { logoElement } from './logo';
 import { materialsPage } from './pages/materials';
 import { notesPage } from './pages/notes';
 import { teacherPage } from './pages/teacher';
@@ -368,7 +369,7 @@ const notFound = () => h('div', { class: 'panel' }, h('h2', {}, 'Page not found'
 
 function brandMark(): HTMLElement {
   const m = h('span', { class: 'brand-mark', 'aria-hidden': 'true' });
-  m.innerHTML = '<svg viewBox="0 0 64 64" width="22" height="22"><path d="M14 46h36M20 46V26m12 20V16m12 30V32" stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none"/></svg>';
+  m.appendChild(logoElement(44));
   return m;
 }
 function siteFooter(): HTMLElement {

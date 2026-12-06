@@ -7958,3 +7958,268 @@ a.study-link {
     min-height: 2.75rem;
   }
 }
+
+/* ==========================================================================
+   Logo: a student doing accounting on a computer inside a small universe (src/logo.ts).
+   6 s story: ledger lines are written Dr / Cr, a tick shows the entry balances,
+   a ₹ coin rises out of the screen and becomes a new star.
+   ========================================================================== */
+header.top .brand-mark,
+.projector .brand-mark {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+.au-logo {
+  display: block;
+  overflow: visible;
+}
+.au-logo .au-line,
+.au-logo .au-check,
+.au-logo .au-coin,
+.au-logo .au-head,
+.au-logo .au-newstar {
+  transform-box: fill-box;
+}
+.au-logo .au-line {
+  transform-origin: left center;
+}
+.au-logo .au-w1 {
+  animation: au-w1 6s infinite;
+}
+.au-logo .au-w2 {
+  animation: au-w2 6s infinite;
+}
+.au-logo .au-w3 {
+  animation: au-w3 6s infinite;
+}
+.au-logo .au-w4 {
+  animation: au-w4 6s infinite;
+}
+.au-logo .au-w5 {
+  animation: au-w5 6s infinite;
+}
+.au-logo .au-w6 {
+  animation: au-w6 6s infinite;
+}
+@keyframes au-w1 {
+  0% {
+    transform: scaleX(0);
+  }
+  7%,
+  86% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  94%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+@keyframes au-w2 {
+  0%,
+  8% {
+    transform: scaleX(0);
+  }
+  15%,
+  86% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  94%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+@keyframes au-w3 {
+  0%,
+  16% {
+    transform: scaleX(0);
+  }
+  23%,
+  86% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  94%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+@keyframes au-w4 {
+  0%,
+  24% {
+    transform: scaleX(0);
+  }
+  31%,
+  86% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  94%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+@keyframes au-w5 {
+  0%,
+  32% {
+    transform: scaleX(0);
+  }
+  39%,
+  86% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  94%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+@keyframes au-w6 {
+  0%,
+  40% {
+    transform: scaleX(0);
+  }
+  47%,
+  86% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  94%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+.au-logo .au-check {
+  transform-origin: center;
+  animation: au-pop 6s infinite;
+}
+@keyframes au-pop {
+  0%,
+  50% {
+    transform: scale(0);
+  }
+  55% {
+    transform: scale(1.25);
+  }
+  59%,
+  86% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  94%,
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+.au-logo .au-coin {
+  transform-origin: center;
+  animation: au-coin 6s infinite;
+}
+@keyframes au-coin {
+  0%,
+  58% {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 0;
+  }
+  63% {
+    transform: translate(0, -2px) scale(1.1);
+    opacity: 1;
+  }
+  82% {
+    transform: translate(-15px, -10px) scale(0.6);
+    opacity: 1;
+  }
+  88%,
+  100% {
+    transform: translate(-20px, -13px) scale(0.2);
+    opacity: 0;
+  }
+}
+.au-logo .au-newstar {
+  transform-origin: center;
+  animation: au-newstar 6s infinite;
+}
+@keyframes au-newstar {
+  0%,
+  84% {
+    transform: scale(0);
+  }
+  89% {
+    transform: scale(1.6) rotate(45deg);
+  }
+  95% {
+    transform: scale(1) rotate(90deg);
+  }
+  100% {
+    transform: scale(0) rotate(90deg);
+  }
+}
+.au-logo .au-arm {
+  animation: au-type 0.32s ease-in-out infinite alternate;
+}
+@keyframes au-type {
+  to {
+    transform: translate(0.4px, -0.8px);
+  }
+}
+.au-logo .au-head {
+  transform-origin: 30% 100%;
+  animation: au-nod 3s ease-in-out infinite;
+}
+@keyframes au-nod {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+.au-logo .au-orbit {
+  animation: au-orbit 9s linear infinite;
+}
+@keyframes au-orbit {
+  to {
+    stroke-dashoffset: -50;
+  }
+}
+.au-logo .au-star {
+  animation: au-twinkle 2.6s ease-in-out infinite;
+}
+.au-logo .au-s2 {
+  animation-delay: -0.9s;
+}
+.au-logo .au-s3 {
+  animation-delay: -1.7s;
+}
+@keyframes au-twinkle {
+  50% {
+    opacity: 0.25;
+  }
+}
+.brand:hover .au-logo .au-arm {
+  animation-duration: 0.16s;
+}
+/* reduce motion: the finished picture, standing still (full ledger, tick, new star; no coin in mid-air) */
+@media (prefers-reduced-motion: reduce) {
+  .au-logo *,
+  .au-logo .au-newstar {
+    animation: none !important;
+  }
+  .au-logo .au-coin {
+    opacity: 0;
+  }
+}

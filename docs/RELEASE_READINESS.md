@@ -242,3 +242,4 @@ Generic, unbranded computerised-accounting practice for XI (vouchers, ledgers, t
 | Lab "Learn" tab in two columns on wide screens (idea + syllabus reference) | `web-app-design.cjs` | Verified |
 | Hindi draft notice is a styled strip; Hindi start button wraps as one line of text | `web-app-design.cjs`, `web-app-lang.cjs` | Verified |
 | Touch targets: topic pills, chips and kingdom tiles ≥ 36 px (44 px on touch screens); Accounts office menu one swipe strip on phones; Labs index wraps, heading counts the workbenches shown | `web-app-design.cjs` (21 checks), `web-app-polish.cjs` | Verified |
+| Animated logo (`apps/web/src/logo.ts`): a student doing accounting on a computer inside a small universe. Ledger lines are written Dr / Cr, a tick shows the entry balances, a ₹ coin rises and becomes a new star; still under "reduce motion"; same drawing as the app icon | `web-app-design.cjs` | Verified |

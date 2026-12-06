@@ -112,6 +112,29 @@ const ok = (c, m) => {
     ok(strip.wrap === 'nowrap' && strip.h < 80, `Accounts office on a phone: the menu is one swipeable strip (${Math.round(strip.h)} px tall)`);
     await ctx.close();
 
+    // ── logo: a student at a computer, animated; still under "reduce motion" ──
+    ({ ctx, page } = await open(1280, 900));
+    const logo = await page.$eval('header .brand-mark svg.au-logo', s => ({
+      person: !!s.querySelector('.au-person .au-head') && !!s.querySelector('.au-arm'),
+      ledger: s.querySelectorAll('.au-line').length,
+      anims: s.getAnimations({ subtree: true }).length,
+      hidden: s.getAttribute('aria-hidden'),
+    }));
+    ok(logo.person && logo.ledger === 6, 'logo: a person typing at a computer whose screen holds a Dr/Cr ledger');
+    ok(logo.anims >= 10 && logo.hidden === 'true', `logo: animated (${logo.anims} animations) and decorative for screen readers`);
+    await ctx.close();
+    {
+      const still = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+      const p2 = await still.newPage();
+      await p2.goto(BASE);
+      await p2.waitForSelector('header .au-logo');
+      const n = await p2.$eval('header .au-logo', s => s.getAnimations({ subtree: true }).length);
+      ok(n === 0, `logo: no animation when the device asks for reduced motion (${n})`);
+      await still.close();
+    }
+    const icon = await (await fetch(BASE + 'icon.svg')).text();
+    ok(icon.includes('au-person') && icon.includes('au-line'), 'app icon (favicon) is the same student-at-a-computer drawing');
+
     // ── Hindi draft notice is a styled strip, not loose text ──
     ({ ctx, page } = await open(390, 844));
     await page.click('[data-lang-toggle]');
