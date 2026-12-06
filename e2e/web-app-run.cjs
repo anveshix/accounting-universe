@@ -148,6 +148,26 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     ok(/सही/.test(fb) && !/[A-Za-z]{3,}/.test(fb.replace(/Dr\.|Cr\./g, '')), `Hindi: feedback in Hindi (“${fb}”)`);
     await shot('run-speed-hi');
     await axe('run speed (Hindi)');
+    // the rest of the daily loop in Hindi: progress and rescue
+    await go('#/progress');
+    await page.waitForSelector('.progress table');
+    const prog = await page.textContent('main');
+    ok(
+      /मेरी प्रगति/.test(prog) && /कक्षा XI/.test(prog) && /अगला सबसे अच्छा कदम/.test(prog) && /स्वतंत्र दक्षता/.test(prog) && /लेखांकन के नियम|लेखांकन/.test(prog),
+      'Hindi: progress page, levels and topic titles in Hindi',
+    );
+    // earned badges fade in (opacity 0 → 1); judge contrast on the settled page, not mid-animation
+    await page.waitForFunction(() => document.getAnimations().every(a => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity), null, { timeout: 3000 }).catch(() => {});
+    await axe('progress (Hindi)');
+    await go('#/rescue');
+    await page.waitForSelector('.rescue .labhead');
+    ok(/कहाँ से शुरू करें/.test(await page.textContent('main h2')), 'Hindi: rescue index');
+    await go('#/rescue/XI.2.journal');
+    await page.waitForSelector('.rescue-steps');
+    const steps = await page.textContent('.rescue-steps');
+    ok(/स्तर 1 · समझें/.test(steps) && /स्तर 5 · स्वतंत्र दक्षता/.test(steps) && !/[A-Za-z]{4,}/.test(steps), `Hindi: rescue steps fully Hindi`);
+    await axe('rescue plan (Hindi)');
+    await shot('rescue-hi');
     await page.click('[data-lang-toggle]');
     await page.waitForSelector('html[lang="en"]');
   } catch (e) {

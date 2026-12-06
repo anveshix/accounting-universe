@@ -174,7 +174,7 @@ const ALLOWED = new Set(['CBSE', 'depreciation', 'goodwill', 'ratio', 'XI', 'XII
     // ── pages that are not translated yet say so, and are marked English for screen readers
     for (const [hash, name] of [
       ['#/ledger', 'ledger'],
-      ['#/progress', 'progress'],
+      ['#/cards', 'concept cards'],
       ['#/teacher', 'teacher'],
       ['#/lab/xi-depreciation', 'a lab'],
       ['#/tutor', 'help'],
@@ -185,6 +185,10 @@ const ALLOWED = new Set(['CBSE', 'depreciation', 'goodwill', 'ratio', 'XI', 'XII
     }
     await go('#/crisis/7');
     ok((await page.$eval('main', e => e.getAttribute('lang'))) === null, 'crisis: main is not forced to English (it is translated)');
+    for (const r of ['#/run', '#/progress', '#/rescue', '#/boss', '#/voucher']) {
+      await go(r);
+      ok((await page.$eval('main', e => e.getAttribute('lang'))) === null && !(await page.isVisible('[data-english-only]')), `${r}: translated (no English-only notice)`);
+    }
 
     // ── the choice is remembered
     await go('#/');

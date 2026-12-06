@@ -29,6 +29,8 @@ export const HINDI_PAGES: ReadonlySet<string> = new Set([
   'run',
   'voucher',
   'boss',
+  'rescue',
+  'progress',
 ]);
 
 /** The one "Hindi is a draft" notice for the whole app (decision D10: a qualified reviewer must sign the Hindi off before it goes). */
