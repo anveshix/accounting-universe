@@ -126,6 +126,38 @@ const ALLOWED = new Set(['CBSE', 'depreciation', 'goodwill', 'ratio', 'XI', 'XII
     await page.selectOption('#skillsel', 'ledger-balance');
     ok(DEV.test(await page.textContent('.question .stem')) && DEV.test(await page.textContent('.question button[type=submit]')), 'Hindi practice: a V1 question and its Check button are Hindi');
     await axe('practice (HI)');
+    await checkPage('#/escape/7', 'escape room');
+    ok(
+      DEV.test(await page.textContent('#escape-task')) && (await page.$$eval('[data-escape-case] tbody td:nth-child(3)', e => e.every(x => /[ऀ-ॿ]/.test(x.textContent)))),
+      'Hindi escape room: task and all ten transactions are Hindi',
+    );
+    await page.fill('#escape-code', '1');
+    await page.click('[data-escape-try]');
+    ok(DEV.test(await page.textContent('[data-escape-refused]')), 'Hindi escape room: a wrong code is refused in Hindi');
+    await page.click('[data-escape-hint]');
+    ok((await leftovers()).length === 0, 'Hindi escape room: refusal and hint leave no English: ' + (await leftovers()).slice(0, 4).join('; '));
+    await axe('escape room (HI)');
+    await checkPage('#/business', 'business');
+    ok(DEV.test(await page.textContent('.biz-stage h3')) && DEV.test(await page.textContent('[data-biz-choice="0"]')), 'Hindi business: month and choices are Hindi');
+    await page.click('[data-biz-choice="0"]');
+    await page.waitForSelector('#biz-dr');
+    ok(
+      DEV.test(await page.textContent('[data-biz-txn]')) && (await page.$$eval('#biz-dr option', o => o.every(x => /[ऀ-ॿ]/.test(x.textContent)))),
+      'Hindi business: transaction and account names are Hindi',
+    );
+    await page.selectOption('#biz-dr', 'capital');
+    await page.selectOption('#biz-cr', 'cash');
+    await page.click('[data-biz-post]');
+    ok(/पक्ष उलटे/.test(await page.textContent('[data-biz-refused]')), 'Hindi business: a swapped entry is refused in Hindi');
+    await page.selectOption('#biz-dr', 'cash');
+    await page.selectOption('#biz-cr', 'capital');
+    await page.click('[data-biz-post]');
+    await page.waitForSelector('[data-biz-journal]');
+    ok(
+      (await leftovers()).length === 0 && /खाता नाम/.test(await page.textContent('[data-biz-journal]')),
+      'Hindi business: journal lines are Hindi, no English left: ' + (await leftovers()).slice(0, 4).join('; '),
+    );
+    await axe('business (HI)');
     await go('#/crisis/7');
     ok((await page.$$eval('[data-hindi-draft]', e => e.length)) === 1, 'crisis: one draft notice, not one per block');
 

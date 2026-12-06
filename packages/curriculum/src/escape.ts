@@ -11,6 +11,17 @@
 import { Money, finalAccounts, rectify, type RectLine, type TbKind, type TbLine } from '../../engine/src';
 import { buildTlmKit, type TlmKit } from './tlm';
 import { Rng } from './rng';
+import { accountHi } from './i18n/glossary-hi';
+
+/** Hindi wording of a lock (DRAFT, see i18n/glossary-hi.ts). */
+export interface EscapeLockHi {
+  readonly title: string;
+  readonly task: string;
+  readonly hint: string;
+  readonly working: readonly string[];
+}
+const nameHi = (n: string) => (n === 'Suspense A/c' ? 'उचंत खाता' : accountHi(n));
+const sideHi = (s: string) => (s === 'DR' ? 'नाम' : 'जमा');
 
 export type LockId = 'journal' | 'ledger' | 'tb' | 'rectify' | 'final';
 export interface EscapeLock {
@@ -23,13 +34,14 @@ export interface EscapeLock {
   readonly code: Money;
   /** The worked solution, shown once the lock is open. */
   readonly working: readonly string[];
+  readonly hi: EscapeLockHi;
 }
 export type EscapeErrorKind = 'omitted-debtor' | 'rent-wrong-side' | 'furniture-zero-dropped';
 export interface EscapeRoom {
   readonly seed: number;
   readonly kit: TlmKit;
   readonly closingStock: Money;
-  readonly error: { readonly kind: EscapeErrorKind; readonly text: string };
+  readonly error: { readonly kind: EscapeErrorKind; readonly text: string; readonly hi: string };
   readonly locks: readonly EscapeLock[];
 }
 
@@ -65,6 +77,12 @@ export function buildEscapeRoom(seed: number): EscapeRoom {
     hint: 'Cash is debited when cash comes IN (capital brought in, cash sales). Money paid out of cash is a credit to Cash.',
     code: Money.sum(cashDr.map(t => t.amount)),
     working: [...cashDr.map(t => `Transaction ${t.no}: ${t.dr.name} Dr ${t.amount.format()} — ${t.why}`), `Total = ${Money.sum(cashDr.map(t => t.amount)).format()}`],
+    hi: {
+      title: 'रोज़नामचा ताला',
+      task: 'दसों लेन-देनों की रोज़नामचा प्रविष्टियाँ कीजिए। कोड: उन सभी प्रविष्टियों की राशियों का योग जिनमें रोकड़ खाता नाम किया गया है।',
+      hint: 'रोकड़ तब नाम होती है जब नकद आता है (पूँजी लाना, नकद विक्रय)। रोकड़ से किया गया भुगतान रोकड़ खाते में जमा होता है।',
+      working: [...cashDr.map(t => `लेन-देन ${t.no}: ${nameHi(t.dr.name)} नाम ${t.amount.format()} — ${t.whyHi}`), `योग = ${Money.sum(cashDr.map(t => t.amount)).format()}`],
+    },
   };
 
   // 2 · ledger: Bank account balance
@@ -81,6 +99,15 @@ export function buildEscapeRoom(seed: number): EscapeRoom {
       ...bank.rows.map(x => `${x.side === 'DR' ? 'Dr' : 'Cr'} · To/By ${x.particulars} ${x.amount.format()} (transaction ${x.no})`),
       `Debit total ${bank.totalDr.format()} − credit total ${bank.totalCr.format()} = ${bank.balance.format()} (${bank.balanceSide === 'DR' ? 'debit' : 'credit'} balance)`,
     ],
+    hi: {
+      title: 'खाता बही ताला',
+      task: 'रोज़नामचे से बैंक खाते में खतौनी कीजिए और उसका शेष निकालिए। कोड: बैंक खाते का अंतिम शेष (शेष आगे ले गए)।',
+      hint: 'नाम पक्ष: बैंक में आई राशि (जमा की गई नकदी, मिले हुए चेक)। जमा पक्ष: आपके द्वारा दिए गए चेक। शेष = बड़ा पक्ष − छोटा पक्ष।',
+      working: [
+        ...bank.rows.map(x => `${sideHi(x.side)} · ${nameHi(x.particulars)} ${x.amount.format()} (लेन-देन ${x.no})`),
+        `नाम योग ${bank.totalDr.format()} − जमा योग ${bank.totalCr.format()} = ${bank.balance.format()} (${sideHi(bank.balanceSide)} शेष)`,
+      ],
+    },
   };
 
   // 3 · trial balance
@@ -97,6 +124,15 @@ export function buildEscapeRoom(seed: number): EscapeRoom {
       ...tb.rows.map(x => `${x.account.name}: ${x.debit.isZero() ? `credit ${x.credit.format()}` : `debit ${x.debit.format()}`}`),
       `Debit total ${tb.totalDr.format()} = credit total ${tb.totalCr.format()}`,
     ],
+    hi: {
+      title: 'तलपट ताला',
+      task: 'प्रत्येक खाते का शेष निकालकर तलपट (शेष विधि) बनाइए। कोड: नाम स्तंभ का योग।',
+      hint: 'परिसंपत्तियों, व्ययों और आहरण के शेष नाम होते हैं; पूँजी, देयताओं और आय के शेष जमा। दोनों स्तंभों के योग बराबर होने चाहिए।',
+      working: [
+        ...tb.rows.map(x => `${nameHi(x.account.name)}: ${x.debit.isZero() ? `जमा ${x.credit.format()}` : `नाम ${x.debit.format()}`}`),
+        `नाम योग ${tb.totalDr.format()} = जमा योग ${tb.totalCr.format()}`,
+      ],
+    },
   };
 
   // 4 · rectification: one posting error, computed by the engine's rectify()
@@ -105,7 +141,7 @@ export function buildEscapeRoom(seed: number): EscapeRoom {
   const sale = T.find(t => t.dr.id === 'debtors')!,
     rent = T.find(t => t.dr.id === 'rent')!,
     furn = T.find(t => t.dr.id === 'furniture')!;
-  let wrong: RectLine[], right: RectLine[], text: string;
+  let wrong: RectLine[], right: RectLine[], text: string, textHi: string;
   if (kind === 'omitted-debtor') {
     right = [
       { account: 'Debtors', side: 'DR', amount: sale.amount },
@@ -113,6 +149,7 @@ export function buildEscapeRoom(seed: number): EscapeRoom {
     ];
     wrong = [{ account: 'Sales', side: 'CR', amount: sale.amount }];
     text = `Transaction ${sale.no} (credit sale, ${sale.amount.format()}) was posted to the Sales account but never posted to the customer’s (debtor’s) account.`;
+    textHi = `लेन-देन ${sale.no} (उधार विक्रय, ${sale.amount.format()}) की खतौनी विक्रय खाते में तो हुई, पर ग्राहक (देनदार) के खाते में नहीं हुई।`;
   } else if (kind === 'rent-wrong-side') {
     right = [
       { account: 'Rent', side: 'DR', amount: rent.amount },
@@ -123,6 +160,7 @@ export function buildEscapeRoom(seed: number): EscapeRoom {
       { account: 'Cash', side: 'CR', amount: rent.amount },
     ];
     text = `In transaction ${rent.no}, rent of ${rent.amount.format()} was posted to the CREDIT side of the Rent account. Cash was posted correctly.`;
+    textHi = `लेन-देन ${rent.no} में ${rent.amount.format()} किराये की खतौनी किराया खाते के जमा पक्ष में कर दी गई। रोकड़ की खतौनी सही हुई।`;
   } else {
     const posted = Money.fromPaise(furn.amount.paise / 10n);
     right = [
@@ -134,6 +172,7 @@ export function buildEscapeRoom(seed: number): EscapeRoom {
       { account: 'Bank', side: 'CR', amount: furn.amount },
     ];
     text = `In transaction ${furn.no}, the Furniture account was debited with ${posted.format()} instead of ${furn.amount.format()} (a zero was dropped). Bank was posted correctly.`;
+    textHi = `लेन-देन ${furn.no} में फ़र्नीचर खाते को ${furn.amount.format()} के स्थान पर ${posted.format()} से नाम किया गया (एक शून्य छूट गया)। बैंक की खतौनी सही हुई।`;
   }
   const fix = rectify(wrong, right);
   const susp = fix.lines.find(l => l.account === 'Suspense A/c');
@@ -147,6 +186,12 @@ export function buildEscapeRoom(seed: number): EscapeRoom {
     hint: 'Ask: by how much is one side of the trial balance short? An amount missing from one side shows once; an amount posted to the wrong side shows twice.',
     code: susp.amount,
     working: [`Rectifying entry: ${fix.lines.map(l => `${l.account} ${l.side === 'DR' ? 'Dr' : 'Cr'} ${l.amount.format()}`).join(' · ')}`, `Suspense: ${susp.amount.format()}`],
+    hi: {
+      title: 'उचंत ताला',
+      task: `दुकान के लिपिक ने खतौनी में एक गलती की, इसलिए तलपट नहीं मिला और अंतर उचंत खाते में डाल दिया गया। ${textHi} कोड: उचंत खाते की राशि।`,
+      hint: 'सोचिए: तलपट का कौन-सा पक्ष कितना कम है? किसी एक पक्ष से छूटी राशि एक बार दिखती है; गलत पक्ष में लिखी राशि दोगुनी दिखती है।',
+      working: [`सुधार प्रविष्टि: ${fix.lines.map(l => `${nameHi(l.account)} ${sideHi(l.side)} ${l.amount.format()}`).join(' · ')}`, `उचंत: ${susp.amount.format()}`],
+    },
   };
 
   // 5 · final accounts from the (correct) trial balance + closing stock, by the engine's finalAccounts()
@@ -175,8 +220,18 @@ export function buildEscapeRoom(seed: number): EscapeRoom {
       `Net profit = gross profit − rent = ${fa.profitLoss.netProfit.format()}`,
       `Balance sheet totals agree: ${fa.balanceSheet.totalAssets.format()}`,
     ],
+    hi: {
+      title: 'अंतिम खाते ताला',
+      task: `माह के अंत में अंतिम स्टॉक ${closingStock.format()} है। सही तलपट से व्यापार खाता तथा लाभ-हानि खाता बनाइए। कोड: शुद्ध लाभ।`,
+      hint: 'सकल लाभ = विक्रय + अंतिम स्टॉक − क्रय। शुद्ध लाभ = सकल लाभ − अप्रत्यक्ष व्यय (यहाँ: किराया)। आहरण व्यय नहीं है।',
+      working: [
+        `सकल लाभ = ${fa.trading.grossProfit.format()}`,
+        `शुद्ध लाभ = सकल लाभ − किराया = ${fa.profitLoss.netProfit.format()}`,
+        `तुलन-पत्र के दोनों योग बराबर: ${fa.balanceSheet.totalAssets.format()}`,
+      ],
+    },
   };
-  return { seed, kit, closingStock, error: { kind, text }, locks: [lock1, lock2, lock3, lock4, lock5] };
+  return { seed, kit, closingStock, error: { kind, text, hi: textHi }, locks: [lock1, lock2, lock3, lock4, lock5] };
 }
 
 /** Attempt seed recorded for a lock of a room (an ordinary practice seed, under 1 000 000 000). */

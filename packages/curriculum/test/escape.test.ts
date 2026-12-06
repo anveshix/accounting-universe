@@ -58,3 +58,22 @@ describe('Escape Room: every room, re-derived independently from its transaction
     }
   });
 });
+
+describe('Escape Room: Hindi (draft) wording', () => {
+  const DEV = /[ऀ-ॿ]/;
+  const LATIN = /[A-Za-z]{3,}/;
+  it('every lock, hint, working line, error and transaction has Devanagari text with no English words left', () => {
+    for (const seed of [1, 7, 11, 42, 99, 123]) {
+      const r = buildEscapeRoom(seed);
+      const texts = [r.error.hi, ...r.kit.txns.flatMap(t => [t.hi, t.whyHi]), ...r.locks.flatMap(l => [l.hi.title, l.hi.task, l.hi.hint, ...l.hi.working])];
+      for (const x of texts) {
+        expect(x, x).toMatch(DEV);
+        expect(x, x).not.toMatch(LATIN);
+      }
+    }
+  });
+  it('Hindi and English give the same amounts', () => {
+    const r = buildEscapeRoom(7);
+    for (const l of r.locks) expect(l.hi.task.match(/₹[\d,]+\.\d\d/g) ?? []).toEqual(l.task.match(/₹[\d,]+\.\d\d/g) ?? []);
+  });
+});

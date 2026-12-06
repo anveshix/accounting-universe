@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BUSINESS_MONTHS, BUSINESS_SEED_BASE, VOUCHER_SEED_BASE, businessAttemptSeed, businessMonthTxns, businessTxns, businessYearEnd, checkBusinessEntry } from '../src';
+import { BUSINESS_ACCOUNTS, BUSINESS_MONTHS, BUSINESS_SEED_BASE, VOUCHER_SEED_BASE, businessAttemptSeed, businessMonthTxns, businessTxns, businessYearEnd, checkBusinessEntry } from '../src';
 
 const all = Array.from({ length: 32 }, (_, n) => [0, 1, 2, 3, 4].map(k => (n >> k) & 1));
 
@@ -95,5 +95,33 @@ describe('Run Your Own Business: notebooks', () => {
         sold = (d[2] ? 400 : 300) + (d[3] ? 100 : 0);
       expect(units).toBe(bought - sold);
     }
+  });
+});
+
+describe('Run Your Own Business: Hindi (draft) wording', () => {
+  const DEV = /[ऀ-ॿ]/;
+  const LATIN = /[A-Za-z]{3,}/;
+  const clean = (x: string) => {
+    expect(x, x).toMatch(DEV);
+    expect(x, x).not.toMatch(LATIN);
+  };
+  it('every month, choice, transaction, account and refusal is Devanagari with no English words left', () => {
+    for (const m of BUSINESS_MONTHS) [m.hi.month, m.hi.title, m.hi.story, m.hi.question, ...m.hi.choices.flatMap(c => [c.label.replace(/^₹[\d,]+$/, 'राशि'), c.detail])].forEach(clean);
+    for (const a of BUSINESS_ACCOUNTS) clean(a.hi);
+    for (const d of all) for (const t of businessTxns(d)) [t.hi, t.whyHi].forEach(clean);
+    const t = businessMonthTxns(1, [0])[0]!;
+    for (const [dr, cr] of [
+      ['', 'cash'],
+      ['cash', 'cash'],
+      ['capital', 'cash'],
+      ['cash', 'sales'],
+      ['bank', 'capital'],
+      ['rent', 'sales'],
+    ])
+      clean(checkBusinessEntry(t, dr!, cr!, 'hi')!);
+  });
+  it('Hindi and English transactions carry the same amounts', () => {
+    const amt = (x: string) => (x.match(/₹[\d,]+/g) ?? []).sort();
+    for (const d of all) for (const t of businessTxns(d)) expect(amt(t.hi), t.text).toEqual(amt(t.text));
   });
 });

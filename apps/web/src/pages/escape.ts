@@ -11,7 +11,14 @@ import { onDispose, track, unregister } from '../machine-dom';
 import { recordAttempt } from '../store';
 import { announce } from '../ui';
 import { icon } from '../icons';
+import { tr } from '../i18n';
+import { state } from '../state';
 
+/** The lock's wording in the language chosen in the header (Hindi is a DRAFT). */
+const W = (l: EscapeRoom['locks'][number]) => (state.lang === 'hi' ? l.hi : l);
+
+/** Locks opened per room during this visit, so switching language (which redraws the page) does not lock the room again. */
+const opened = new Map<number, { open: number; stats: { wrong: number; hint: boolean }[] }>();
 const newRoom = () => 1 + Math.floor(Math.random() * 99_999);
 
 export function escapePage(arg?: string): HTMLElement {
@@ -26,8 +33,12 @@ export function escapePage(arg?: string): HTMLElement {
     unsub();
     unregister(m);
   });
-  const stats = room.locks.map(() => ({ wrong: 0, hint: false }));
-  const pads = h('ol', { class: 'escape-pads', 'aria-label': 'Locks' });
+  const kept = opened.get(seed);
+  const stats = kept?.stats ?? room.locks.map(() => ({ wrong: 0, hint: false }));
+  m.ctx.correct = true;
+  for (let k = 0; k < (kept?.open ?? 0); k++) m.send('UNLOCK');
+  m.ctx.correct = false;
+  const pads = h('ol', { class: 'escape-pads', 'aria-label': tr('escape.locks') });
 
   function drawPads(at: number) {
     mount(
@@ -37,7 +48,7 @@ export function escapePage(arg?: string): HTMLElement {
           'li',
           { class: k < at ? 'open' : k === at ? 'now' : '', 'data-lock': l.id, 'data-lock-state': k < at ? 'open' : 'locked', ...(k === at ? { 'aria-current': 'step' } : {}) },
           icon(k < at ? 'check-circle' : 'lock', 22),
-          h('span', {}, `${l.no}. ${l.title.replace(/^The | lock$/g, '')}`),
+          h('span', {}, `${l.no}. ${W(l).title.replace(/^The | lock$| ताला$/g, '')}`),
         ),
       ),
     );
@@ -49,9 +60,9 @@ export function escapePage(arg?: string): HTMLElement {
     if (m.is('ESCAPED')) return mount(stage, ...summary(room, stats));
     const lock = room.locks[at]!,
       st = stats[at]!;
-    const input = h('input', { id: 'escape-code', type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: 'amount in ₹', 'aria-describedby': 'escape-task' });
+    const input = h('input', { id: 'escape-code', type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: tr('escape.placeholder'), 'aria-describedby': 'escape-task' });
     const msg = h('div', { 'aria-live': 'polite' });
-    const hintBox = h('p', { class: 'note info', hidden: !st.hint, 'data-escape-hint-text': '' }, lock.hint);
+    const hintBox = h('p', { class: 'note info', hidden: !st.hint, 'data-escape-hint-text': '' }, W(lock).hint);
     const form = h(
       'form',
       {
@@ -59,7 +70,7 @@ export function escapePage(arg?: string): HTMLElement {
         onsubmit: (e: Event) => {
           e.preventDefault();
           if (!input.value.trim()) {
-            mount(msg, h('p', { class: 'note warn', role: 'alert' }, 'Type the code (an amount in rupees) first.'));
+            mount(msg, h('p', { class: 'note warn', role: 'alert' }, tr('escape.empty')));
             return;
           }
           m.ctx.correct = checkAnswer({ label: lock.title, kind: 'MONEY', answer: lock.code.toString(), marks: 1 }, input.value);
@@ -67,7 +78,10 @@ export function escapePage(arg?: string): HTMLElement {
           if (!r.ok) {
             st.wrong++;
             stage.setAttribute('data-wrong', String(st.wrong));
-            mount(msg, h('p', { class: 'note bad', role: 'alert', 'data-escape-refused': '' }, r.reason ?? '', st.wrong >= 2 && !st.hint ? ' Stuck? Open the hint.' : ''));
+            mount(
+              msg,
+              h('p', { class: 'note bad', role: 'alert', 'data-escape-refused': '' }, state.lang === 'hi' ? tr('escape.wrong') : (r.reason ?? ''), st.wrong >= 2 && !st.hint ? tr('escape.stuck') : ''),
+            );
             input.select();
             return;
           }
@@ -85,24 +99,25 @@ export function escapePage(arg?: string): HTMLElement {
             correctParts: first ? 1 : 0,
             parts: 1,
           });
-          announce(`Lock ${lock.no} open`);
+          opened.set(room.seed, { open: lock.no, stats });
+          announce(tr('escape.opened', { n: lock.no }));
           draw();
         },
       },
-      h('label', { for: 'escape-code' }, 'Code'),
+      h('label', { for: 'escape-code' }, tr('escape.code')),
       input,
       h(
         'div',
         { class: 'actions' },
-        h('button', { type: 'submit', class: 'primary', 'data-escape-try': '' }, 'Try the code'),
-        h('button', { type: 'button', 'data-escape-hint': '', onclick: () => ((st.hint = true), (hintBox.hidden = false)) }, 'Show a hint'),
+        h('button', { type: 'submit', class: 'primary', 'data-escape-try': '' }, tr('escape.try')),
+        h('button', { type: 'button', 'data-escape-hint': '', onclick: () => ((st.hint = true), (hintBox.hidden = false)) }, tr('escape.hint')),
       ),
     );
     mount(
       stage,
-      h('p', { class: 'eyebrow' }, `Lock ${lock.no} of ${room.locks.length}`),
-      h('h3', { id: 'escape-lock-h', class: 'flush-top' }, lock.title),
-      h('p', { id: 'escape-task', class: 'lead' }, lock.task),
+      h('p', { class: 'eyebrow' }, tr('escape.lockOf', { n: lock.no, total: room.locks.length })),
+      h('h3', { id: 'escape-lock-h', class: 'flush-top' }, W(lock).title),
+      h('p', { id: 'escape-task', class: 'lead' }, W(lock).task),
       form,
       hintBox,
       msg,
@@ -110,8 +125,8 @@ export function escapePage(arg?: string): HTMLElement {
         ? h(
             'details',
             { class: 'escape-solved' },
-            h('summary', {}, 'Working for the locks you opened'),
-            ...room.locks.slice(0, at).map(l => h('div', {}, h('b', {}, l.title), h('ul', {}, ...l.working.map(w => h('li', {}, w))))),
+            h('summary', {}, tr('escape.solved')),
+            ...room.locks.slice(0, at).map(l => h('div', {}, h('b', {}, W(l).title), h('ul', {}, ...W(l).working.map(w => h('li', {}, w))))),
           )
         : null,
     );
@@ -120,17 +135,7 @@ export function escapePage(arg?: string): HTMLElement {
 
   mount(
     root,
-    h(
-      'header',
-      { class: 'labhead' },
-      h('p', { class: 'eyebrow' }, `Room ${room.seed} · Class XI`),
-      h('h2', {}, 'Accounting Escape Room'),
-      h(
-        'p',
-        { class: 'lead' },
-        'You are locked in the accounts office of a small shop. Five locks stand between you and the door, one for each stage of the accounting cycle. Each code is an amount you work out from the case file.',
-      ),
-    ),
+    h('header', { class: 'labhead' }, h('p', { class: 'eyebrow' }, tr('escape.eyebrow', { room: room.seed })), h('h2', {}, tr('escape.title')), h('p', { class: 'lead' }, tr('escape.lead'))),
     pads,
     caseFile(room),
     stage,
@@ -143,13 +148,13 @@ function caseFile(room: EscapeRoom): HTMLElement {
   return h(
     'details',
     { class: 'panel escape-case', open: true, 'data-escape-case': '' },
-    h('summary', {}, h('b', {}, 'Case file: the first month of trading (April)')),
-    h('p', { class: 'hint' }, 'Work in your notebook. Every amount you need is here; the same room number always gives the same case.'),
+    h('summary', {}, h('b', {}, tr('escape.case'))),
+    h('p', { class: 'hint' }, tr('escape.caseHint')),
     h(
       'table',
       { class: 'sheet-table' },
-      h('thead', {}, h('tr', {}, h('th', {}, 'No.'), h('th', {}, 'Date'), h('th', {}, 'Transaction'))),
-      h('tbody', {}, ...room.kit.txns.map(t => h('tr', {}, h('td', {}, String(t.no)), h('td', {}, t.date), h('td', {}, t.text)))),
+      h('thead', {}, h('tr', {}, h('th', {}, tr('escape.no')), h('th', {}, tr('escape.date')), h('th', {}, tr('escape.txn')))),
+      h('tbody', {}, ...room.kit.txns.map(t => h('tr', {}, h('td', {}, String(t.no)), h('td', {}, t.date), h('td', {}, state.lang === 'hi' ? t.hi : t.text)))),
     ),
   );
 }
@@ -159,21 +164,21 @@ function summary(room: EscapeRoom, stats: { wrong: number; hint: boolean }[]): (
     hints = stats.filter(s => s.hint).length;
   const link = `${location.href.split('#')[0]}#/escape/${room.seed}`;
   return [
-    h('div', { class: 'escape-out', 'data-escaped': String(firstTry), role: 'status' }, icon('check-circle', 28), h('h3', { class: 'flush-top' }, 'You escaped!')),
-    h('p', {}, `Opened on the first try: ${firstTry} of ${room.locks.length} locks · hints used: ${hints}. Locks you missed come back in your revision queue.`),
+    h('div', { class: 'escape-out', 'data-escaped': String(firstTry), role: 'status' }, icon('check-circle', 28), h('h3', { class: 'flush-top' }, tr('escape.out'))),
+    h('p', {}, tr('escape.summary', { first: firstTry, total: room.locks.length, hints })),
     h(
       'details',
       {},
-      h('summary', {}, 'Full working for all five locks'),
-      ...room.locks.map(l => h('div', {}, h('b', {}, `${l.no}. ${l.title}: ${l.code.format()}`), h('ul', {}, ...l.working.map(w => h('li', {}, w))))),
+      h('summary', {}, tr('escape.full')),
+      ...room.locks.map(l => h('div', {}, h('b', {}, `${l.no}. ${W(l).title}: ${l.code.format()}`), h('ul', {}, ...W(l).working.map(w => h('li', {}, w))))),
     ),
-    h('p', { class: 'hint' }, 'Play the same room with friends or your class: share this link.'),
-    h('input', { class: 'tlm-link', type: 'text', readonly: true, value: link, 'aria-label': 'Link to this room', 'data-escape-link': '' }),
+    h('p', { class: 'hint' }, tr('escape.share')),
+    h('input', { class: 'tlm-link', type: 'text', readonly: true, value: link, 'aria-label': tr('escape.link'), 'data-escape-link': '' }),
     h(
       'div',
       { class: 'actions' },
-      h('a', { class: 'button primary', href: `#/escape/${1 + Math.floor(Math.random() * 99_999)}`, 'data-escape-new': '' }, 'New room'),
-      h('a', { class: 'button', href: '#/' }, 'Home'),
+      h('a', { class: 'button primary', href: `#/escape/${1 + Math.floor(Math.random() * 99_999)}`, 'data-escape-new': '' }, tr('escape.new')),
+      h('a', { class: 'button', href: '#/' }, tr('escape.home')),
     ),
   ];
 }

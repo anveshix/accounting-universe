@@ -92,6 +92,12 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     await page.waitForFunction(x => Number(document.querySelector('.hud')?.getAttribute('data-xp')) > x, xp0, { timeout: 6000 }).catch(() => {});
     ok(Number(await xp()) > xp0, 'opening locks first time earns XP (recorded as practice attempts)');
     await shot('escape-escaped');
+    await page.click('[data-lang-toggle]');
+    await page.waitForSelector('html[lang="hi"]');
+    ok(/बाहर निकल आए/.test(await page.textContent('[data-escaped]')), 'Hindi: the escape summary switches to Hindi');
+    await shot('escape-escaped-hi');
+    await page.click('[data-lang-toggle]');
+    await page.waitForSelector('html[lang="en"]');
     await axe('escape summary');
     // a new room gets a number in the address bar
     await go('#/escape');

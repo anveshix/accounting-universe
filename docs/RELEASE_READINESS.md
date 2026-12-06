@@ -160,7 +160,7 @@ Progress is stored on the device (IndexedDB, memory fallback). Nothing is upload
 | Each lock is one practice attempt (full mark only on the first right code), so missed locks join the revision queue and earn XP | `web-app-escape.cjs` | Verified |
 | Same room number = same room (class play, shareable link); `#/escape` picks a room and puts its number in the address | `escape.test.ts`, `web-app-escape.cjs` | Verified |
 | Mobile 390 px, no horizontal scroll; axe clean | `web-app-escape.cjs` | Verified |
-| Escape Room text in Hindi | — | Not done: English |
+| Escape Room in Hindi (DRAFT, unreviewed per D10): locks, hints, working, posting error, case-file transactions (TLM kit now carries Hindi text), page chrome; progress survives the language switch | `escape.test.ts` (Devanagari, no English words, same amounts), `web-app-lang.cjs`, `web-app-escape.cjs` | Verified (draft Hindi) |
 
 ## Engagement weeks 6–8: Run Your Own Business (Dec 2026)
 | Feature | Test | Status |
@@ -172,4 +172,7 @@ Progress is stored on the device (IndexedDB, memory fallback). Nothing is upload
 | Saved on this device (IndexedDB) and resumes after reload; "Start over" clears it | `web-app-business.cjs` | Verified |
 | Each month = one practice attempt (entries right first time / entries), so mistakes join revision and earn XP | `web-app-business.cjs` | Verified |
 | Mobile 390 px, axe clean | `web-app-business.cjs` | Verified |
-| Business story text in Hindi (only the Home button is translated) | — | Not done: English |
+| Business story in Hindi (DRAFT, unreviewed per D10): months, choices, transactions, refusals, account names, journal lines, final-account labels | `business.test.ts` (all 32 businesses: Devanagari, no English words, same amounts), `web-app-lang.cjs`, `web-app-business.cjs` | Verified (draft Hindi) |
+| Trading and P&L tables show the balancing rows (gross profit c/d, net profit to capital), so every side adds up to its total | `web-app-business.cjs` | Verified |
+| Reload or language switch at the year end keeps the final accounts (restore fix) | `web-app-business.cjs` | Verified |
+| Reward toasts (XP, quests, level) in Hindi | — | Not done: English (app-wide rewards UI) |

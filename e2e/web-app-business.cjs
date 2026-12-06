@@ -118,6 +118,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     ok((await page.textContent('[data-biz-stock]')) === '500', 'shop panel: 500 notebooks on the shelf after May');
     await page.click('[data-biz-next]');
     // the story is saved on the device: reload and carry on from June
+    await page.waitForSelector('[data-biz-saved="2:decide:0"]');
     await page.reload();
     await page.waitForSelector('[data-machine="business-story"][data-state="DECIDE"]');
     ok((await page.getAttribute('.biz-months li.now', 'data-month')) === '3', 'reload: the story resumes at June');
@@ -143,6 +144,33 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     ok(Number(await xp()) > xp0, 'months booked earn XP (recorded as practice attempts)');
     await shot('business-closed');
     await axe('business final accounts');
+    // each side of the Trading and P&L accounts adds up to its total (gross and net profit are the balancing rows)
+    ok(
+      await page.$$eval('.biz-fa', ts =>
+        ts.slice(0, 4).every(t => {
+          const n = x => Number(x.replace(/[₹,]/g, ''));
+          const rows = [...t.querySelectorAll('tbody td.num')].reduce((a, td) => a + n(td.textContent), 0);
+          return Math.abs(rows - n(t.querySelector('tfoot th.num').textContent)) < 0.001;
+        }),
+      ),
+      'Trading and P&L: every side adds up to its total',
+    );
+    // the same final accounts in Hindi
+    await page.click('[data-lang-toggle]');
+    await page.waitForSelector('html[lang="hi"]');
+    await page.waitForSelector('[data-machine="business-story"][data-state="CLOSED"]');
+    const left = await page.evaluate(() => {
+      const out = [];
+      const w = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+      for (let n = w.nextNode(); n; n = w.nextNode())
+        if (!n.parentElement.closest('[lang="en"]')) for (const m of n.textContent.matchAll(/[A-Za-z]{3,}/g)) if (!['CBSE', 'XI'].includes(m[0])) out.push(m[0]);
+      return out;
+    });
+    ok(left.length === 0, 'Hindi: final accounts page has no English left — ' + left.slice(0, 6).join(', '));
+    ok((await page.getAttribute('[data-biz-profit]', 'data-biz-profit')) === '4000.00' && /शुद्ध लाभ/.test(await page.textContent('.biz-results')), 'Hindi: same net profit, Hindi labels');
+    await shot('business-closed-hi');
+    await page.click('[data-lang-toggle]');
+    await page.waitForSelector('html[lang="en"]');
     await page.click('.biz-stage [data-biz-restart]');
     await page.waitForSelector('[data-machine="business-story"][data-state="DECIDE"]');
     ok((await page.getAttribute('.biz-months li.now', 'data-month')) === '1' && (await page.textContent('[data-biz-cash]')) === '₹0.00', 'start a new business: back to April with an empty shop');
