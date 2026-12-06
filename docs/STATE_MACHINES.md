@@ -570,4 +570,43 @@ stateDiagram-v2
 | `STEP` | One step of the story: a task, a hint on request, an answer box. | `ANSWER`→`STEP` ⚑, `FINISH`→`SOLVED` ⚑ |
 | `SOLVED` (final) | Every step answered: the summary, the working and a new story. | — |
 
+### `exam-countdown` — UI
+
+The exam countdown: the student enters the date of their first board paper (from the official date sheet); then the days left, one practice paper a week and self-marked scores. Nothing is counted toward mastery.
+
+Implemented in: `apps/web/src/pages/countdown.ts`
+
+```mermaid
+stateDiagram-v2
+  [*] --> NO_DATE
+  NO_DATE --> COUNTING: SET_DATE ⚑
+  COUNTING --> COUNTING: SET_DATE ⚑
+  COUNTING --> NO_DATE: CLEAR
+  COUNTING --> COUNTING: LOG_SCORE ⚑
+```
+
+| State | Meaning | Events |
+|---|---|---|
+| `NO_DATE` | No exam date yet: the date box and a link to the official date sheet. | `SET_DATE`→`COUNTING` ⚑ |
+| `COUNTING` | Days left, this week’s paper, the error-pattern report and the self-marked scores. | `SET_DATE`→`COUNTING` ⚑, `CLEAR`→`NO_DATE`, `LOG_SCORE`→`COUNTING` ⚑ |
+
+### `league-board` — UI
+
+The class league board on the teacher’s device: students’ league cards are pasted in (nothing is uploaded) and ranked by improvement over each student’s own last week.
+
+Implemented in: `apps/web/src/pages/league.ts`
+
+```mermaid
+stateDiagram-v2
+  [*] --> EMPTY
+  EMPTY --> RANKED: ADD ⚑
+  RANKED --> RANKED: ADD ⚑
+  RANKED --> EMPTY: CLEAR
+```
+
+| State | Meaning | Events |
+|---|---|---|
+| `EMPTY` | No cards yet: a box to paste cards into. | `ADD`→`RANKED` ⚑ |
+| `RANKED` | The ranked board; more cards can be added, or the board cleared for a new week. | `ADD`→`RANKED` ⚑, `CLEAR`→`EMPTY` |
+
 <!-- END GENERATED -->

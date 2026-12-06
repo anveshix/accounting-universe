@@ -45,6 +45,8 @@ import { bossPage } from './pages/boss';
 import { escapePage } from './pages/escape';
 import { businessPage } from './pages/business';
 import { arcsPage } from './pages/arcs';
+import { countdownPage } from './pages/countdown';
+import { leaguePage } from './pages/league';
 import { animatePageEntrance, syncNavIndicator } from './motion';
 import { CARDS } from '../../../packages/curriculum/src';
 
@@ -164,6 +166,8 @@ function render() {
       case 'escape': page = escapePage(a); break;
       case 'business': page = businessPage(); break;
       case 'arc': page = arcsPage(r.rest); break;
+      case 'countdown': page = countdownPage(); break;
+      case 'league': page = leaguePage(); break;
       case 'tutor': page = tutorPage(); break;
       case 'progress': page = progressPage(); break;
       case 'teacher': page = teacherPage(); break;

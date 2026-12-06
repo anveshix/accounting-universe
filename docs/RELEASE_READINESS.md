@@ -188,3 +188,26 @@ Progress is stored on the device (IndexedDB, memory fallback). Nothing is upload
 | Hindi (DRAFT): stories, facts, tasks, hints, working, page; the place is kept across a language switch | `arcs.test.ts`, `web-app-lang.cjs`, `web-app-arcs.cjs` | Verified (draft Hindi) |
 | Same story number = same story (shareable link); mobile 390 px; axe clean | `web-app-arcs.cjs` | Verified |
 | Arcs for retirement/death, debentures, cash flow | — | Not done (next candidates) |
+
+## Term 2: Exam countdown (Dec 2026)
+| Feature | Test | Status |
+|---|---|---|
+| `#/countdown`: the student enters the date of their first board paper; the app never invents a date and points to the official CBSE website | `web-app-countdown.cjs` | Verified |
+| Past, impossible or over-a-year-away dates refused with a sentence (English and draft Hindi); calendar arithmetic (Monday weeks, leap years, days left) | `countdown.test.ts` (dates worked by hand), `web-app-countdown.cjs` | Verified |
+| One board-pattern paper per week: the same seed for every student in that Monday-to-Sunday week, for the student's class and route | `countdown.test.ts`, `web-app-countdown.cjs` | Verified |
+| Error-pattern report from this device's attempts: marks % by unit for the last 28 days against the 28 days before, fully-right and hint rates, repeated mistakes, two focus units (linked to that unit's boss) | `countdown.test.ts` (hand-made attempts with known percentages), `web-app-countdown.cjs` (report from a real story arc) | Verified |
+| Self-marked paper scores: whole marks within the paper total, stored in the `countdown` project on the device, never as attempts, so mastery is unchanged | `countdown.test.ts`, `web-app-countdown.cjs` (reload keeps them) | Verified |
+| `EXAM_COUNTDOWN` machine: no score before a date; bad dates and scores refused with their sentence; the date can be removed | `machines.test.ts`, `web-app-countdown.cjs` | Verified |
+| Hindi (DRAFT), mobile 390 px, axe clean | `web-app-countdown.cjs` | Verified (draft Hindi) |
+| Scores are typed in by the student; the app does not check them against the marking scheme | — | Limitation (by design) |
+
+## Term 2: League (Dec 2026)
+| Feature | Test | Status |
+|---|---|---|
+| `#/league`: this week's XP against last week's (Monday weeks), a fair pace check (last week up to the same weekday), XP still needed | `league.test.ts` (weeks worked by hand), `web-app-league.cjs` | Verified |
+| League card: student-chosen nickname (2–12 letters/digits, never the name), this week's and last week's XP, two check letters; shown as a code and a QR | `league.test.ts` (check letters worked by hand), `web-app-league.cjs` (code re-derived independently) | Verified |
+| Teacher board on the teacher's own device: paste many cards at once; mistyped cards and other weeks' cards left out, each with its sentence; one row per nickname; ranked by gain over each student's own last week; ties share a rank; kept on that device; can be cleared | `league.test.ts`, `machines.test.ts` (`LEAGUE_BOARD`), `web-app-league.cjs` | Verified |
+| Nothing is uploaded: cards travel only as text or QR the student chooses to show | `web-app-league.cjs` (no network code on the page) | Verified |
+| Hindi (DRAFT), mobile 390 px, axe clean | `web-app-league.cjs` | Verified (draft Hindi) |
+| Cards are self-reported; the check letters catch typing slips, not deliberate edits | — | Limitation (stated on the page) |
+| The teacher scans the QR with any phone scanner; the board has no built-in camera reader | — | Not done |

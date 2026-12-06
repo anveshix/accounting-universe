@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { Machine, toMermaid, validateSpec, targetsOf, type MachineSpec } from '../../engine/src';
-import { STORY_ARC, BUSINESS_STORY, ESCAPE_ROOM, CHAPTER_BOSS, MYSTERY_VOUCHER, DAILY_RUN, TLM_STAGE, AI_ASK, ASYNC_RESOURCE, CARD_CHECK, CAS_VOUCHER, CAS_YEAR, LAB_RUN, LEDGER_PLAYER, MACHINES, NETWORK, PRACTICE_QUESTION, SHARE_LIFECYCLE, STORAGE, TRAINER_ROUND, shareStages, type QuestionCtx } from '../src';
+import { LEAGUE_BOARD, EXAM_COUNTDOWN, STORY_ARC, BUSINESS_STORY, ESCAPE_ROOM, CHAPTER_BOSS, MYSTERY_VOUCHER, DAILY_RUN, TLM_STAGE, AI_ASK, ASYNC_RESOURCE, CARD_CHECK, CAS_VOUCHER, CAS_YEAR, LAB_RUN, LEDGER_PLAYER, MACHINES, NETWORK, PRACTICE_QUESTION, SHARE_LIFECYCLE, STORAGE, TRAINER_ROUND, shareStages, type QuestionCtx } from '../src';
 
 describe('every machine in the registry', () => {
   it('is well-formed: known targets, reachable states, no dead ends, documented', () => { for (const { spec } of MACHINES) expect(validateSpec(spec as MachineSpec<string, string, unknown>), spec.id).toEqual([]); });
@@ -10,7 +10,7 @@ describe('every machine in the registry', () => {
     let seed = 99; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; };
     const ctxFor: Record<string, () => unknown> = {
       'practice-question': () => ({ mode: (['BEGINNER', 'PRACTICE', 'BOARD'] as const)[Math.floor(rnd() * 3)], hintsLeft: Math.floor(rnd() * 3), stepsLeft: Math.floor(rnd() * 3) }),
-      'trainer-round': () => ({ hasBoth: rnd() < 0.5 }), 'tb-crisis': () => ({ lives: Math.floor(rnd() * 4) }), 'card-check': () => ({ hasChoice: rnd() < 0.5 }), 'ai-ask': () => ({ hasQuestion: rnd() < 0.5 }), 'daily-run': () => ({ answered: rnd() < 0.5 }), 'mystery-voucher': () => ({ unlocked: rnd() < 0.5 }), 'chapter-boss': () => ({ answered: rnd() < 0.5, last: rnd() < 0.5 }), 'escape-room': () => ({ correct: rnd() < 0.5 }), 'story-arc': () => ({ correct: rnd() < 0.5, last: rnd() < 0.3 }), 'business-story': () => ({ correct: rnd() < 0.5, left: Math.floor(rnd() * 3), last: rnd() < 0.3 }),
+      'trainer-round': () => ({ hasBoth: rnd() < 0.5 }), 'tb-crisis': () => ({ lives: Math.floor(rnd() * 4) }), 'card-check': () => ({ hasChoice: rnd() < 0.5 }), 'ai-ask': () => ({ hasQuestion: rnd() < 0.5 }), 'daily-run': () => ({ answered: rnd() < 0.5 }), 'mystery-voucher': () => ({ unlocked: rnd() < 0.5 }), 'chapter-boss': () => ({ answered: rnd() < 0.5, last: rnd() < 0.5 }), 'escape-room': () => ({ correct: rnd() < 0.5 }), 'story-arc': () => ({ correct: rnd() < 0.5, last: rnd() < 0.3 }), 'exam-countdown': () => ({ problem: rnd() < 0.5 ? null : 'The exam date must be after today.' }), 'league-board': () => ({ problem: rnd() < 0.5 ? null : 'That is not a league card.' }), 'business-story': () => ({ correct: rnd() < 0.5, left: Math.floor(rnd() * 3), last: rnd() < 0.3 }),
       'cas-voucher': () => ({ role: (['ACCOUNTANT', 'CHECKER', 'VIEWER'] as const)[Math.floor(rnd() * 3)], yearClosed: rnd() < 0.3 }),
       'cas-year': () => ({ role: (['ACCOUNTANT', 'CHECKER', 'VIEWER'] as const)[Math.floor(rnd() * 3)], pending: Math.floor(rnd() * 3) }),
     };
@@ -187,6 +187,19 @@ describe('docs/STATE_MACHINES.md', () => {
     m.ctx.correct = true; expect(m.why('FINISH')).toMatch(/more steps/); expect(m.send('ANSWER').to).toBe('STEP');
     m.ctx.last = true; expect(m.why('ANSWER')).toMatch(/last step/); expect(m.send('FINISH').to).toBe('SOLVED');
     expect(m.why('ANSWER')).toMatch(/already|solved/);
+  });
+  it('exam countdown: a bad date is refused with its sentence; scores only after a date; clearing goes back', () => {
+    const m = new Machine(EXAM_COUNTDOWN, { problem: 'The exam date must be after today.' as string | null });
+    expect(m.why('LOG_SCORE')).toMatch(/exam date first/); expect(m.why('CLEAR')).toMatch(/no exam date/);
+    expect(m.send('SET_DATE').ok).toBe(false); expect(m.why('SET_DATE')).toBe('The exam date must be after today.');
+    m.ctx.problem = null; expect(m.send('SET_DATE').to).toBe('COUNTING');
+    m.ctx.problem = 'The paper is out of 80, so you cannot score more than 80.'; expect(m.send('LOG_SCORE').ok).toBe(false); expect(m.state).toBe('COUNTING');
+    m.ctx.problem = null; expect(m.send('LOG_SCORE').to).toBe('COUNTING'); expect(m.send('CLEAR').to).toBe('NO_DATE');
+  });
+  it('league board: a bad card is refused with its sentence; good cards rank; the board can be cleared', () => {
+    const m = new Machine(LEAGUE_BOARD, { problem: 'That is not a league card.' as string | null });
+    expect(m.why('CLEAR')).toMatch(/already empty/); expect(m.send('ADD').ok).toBe(false); expect(m.why('ADD')).toBe('That is not a league card.');
+    m.ctx.problem = null; expect(m.send('ADD').to).toBe('RANKED'); expect(m.send('ADD').to).toBe('RANKED'); expect(m.send('CLEAR').to).toBe('EMPTY');
   });
   it('chapter boss: answer each question before the next; finish only on the last; retry gives a new fight', () => {
     const m = new Machine(CHAPTER_BOSS, { answered: false, last: false });

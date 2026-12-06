@@ -286,6 +286,41 @@ export const STORY_ARC: MachineSpec<StoryArcState, StoryArcEvent, { correct: boo
   },
 };
 
+// ───────────────────────── Exam countdown ─────────────────────────
+export type ExamCountdownState = 'NO_DATE' | 'COUNTING';
+export type ExamCountdownEvent = 'SET_DATE' | 'CLEAR' | 'LOG_SCORE';
+/** `problem` is null when the date (or the self-marked score) being sent is usable, else the sentence to show. */
+export const EXAM_COUNTDOWN: MachineSpec<ExamCountdownState, ExamCountdownEvent, { problem: string | null }> = {
+  id: 'exam-countdown', doc: 'The exam countdown: the student enters the date of their first board paper (from the official date sheet); then the days left, one practice paper a week and self-marked scores. Nothing is counted toward mastery.', initial: 'NO_DATE',
+  states: {
+    NO_DATE: {
+      doc: 'No exam date yet: the date box and a link to the official date sheet.',
+      on: { SET_DATE: { to: 'COUNTING', guard: c => c.problem === null, reason: c => c.problem ?? '' } },
+      blocked: { CLEAR: 'There is no exam date to clear.', LOG_SCORE: 'Set your exam date first; the weekly papers count down to it.' },
+    },
+    COUNTING: {
+      doc: 'Days left, this week’s paper, the error-pattern report and the self-marked scores.',
+      on: {
+        SET_DATE: { to: 'COUNTING', guard: c => c.problem === null, reason: c => c.problem ?? '' },
+        CLEAR: 'NO_DATE',
+        LOG_SCORE: { to: 'COUNTING', guard: c => c.problem === null, reason: c => c.problem ?? '' },
+      },
+    },
+  },
+};
+
+// ───────────────────────── League: anonymous class board ─────────────────────────
+export type LeagueBoardState = 'EMPTY' | 'RANKED';
+export type LeagueBoardEvent = 'ADD' | 'CLEAR';
+/** `problem` is null when the pasted card(s) can go on the board, else the sentence to show. */
+export const LEAGUE_BOARD: MachineSpec<LeagueBoardState, LeagueBoardEvent, { problem: string | null }> = {
+  id: 'league-board', doc: 'The class league board on the teacher’s device: students’ league cards are pasted in (nothing is uploaded) and ranked by improvement over each student’s own last week.', initial: 'EMPTY',
+  states: {
+    EMPTY: { doc: 'No cards yet: a box to paste cards into.', on: { ADD: { to: 'RANKED', guard: c => c.problem === null, reason: c => c.problem ?? '' } }, blocked: { CLEAR: 'The board is already empty.' } },
+    RANKED: { doc: 'The ranked board; more cards can be added, or the board cleared for a new week.', on: { ADD: { to: 'RANKED', guard: c => c.problem === null, reason: c => c.problem ?? '' }, CLEAR: 'EMPTY' } },
+  },
+};
+
 // ───────────────────────── Classroom TLM: teacher-led smartboard stage ─────────────────────────
 export type TlmStageState = 'PREDICT' | 'REVEALED' | 'SUMMARY';
 export type TlmStageEvent = 'REVEAL' | 'HIDE' | 'NEXT' | 'FINISH' | 'BACK' | 'RESTART';
@@ -312,4 +347,6 @@ export const MACHINES = [
   { spec: ESCAPE_ROOM, where: 'apps/web/src/pages/escape.ts', kind: 'UI' },
   { spec: BUSINESS_STORY, where: 'apps/web/src/pages/business.ts', kind: 'UI' },
   { spec: STORY_ARC, where: 'apps/web/src/pages/arcs.ts', kind: 'UI' },
+  { spec: EXAM_COUNTDOWN, where: 'apps/web/src/pages/countdown.ts', kind: 'UI' },
+  { spec: LEAGUE_BOARD, where: 'apps/web/src/pages/league.ts', kind: 'UI' },
 ] as const;
