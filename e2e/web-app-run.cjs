@@ -121,6 +121,35 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     await page.waitForSelector('[data-machine="daily-run"]');
     ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'mobile: run page has no horizontal scroll');
     await shot('run-mobile');
+    await page.setViewportSize({ width: 1280, height: 900 });
+    // Hindi (draft): the whole loop in Hindi; English left only where a question has no Hindi yet, and then marked lang="en"
+    await page.click('[data-lang-toggle]');
+    await page.waitForSelector('html[lang="hi"]');
+    await page.waitForSelector('[data-machine="daily-run"][data-state="WARMUP"]');
+    ok(/दैनिक खाता रन/.test(await page.textContent('main h2')) && /वार्म-अप/.test(await page.textContent('.run-steps')), 'Hindi: title and steps in Hindi');
+    await page.click('[data-run-next]');
+    ok(/पहले इस चरण का उत्तर दीजिए/.test(await page.textContent('.run-stage')), 'Hindi: skipping is refused in Hindi');
+    const stemHi = await page.$eval('.run-q .stem', el => ({ t: el.textContent, en: !!el.querySelector('[lang="en"]') }));
+    ok(/[\u0900-\u097F]/.test(stemHi.t) || (stemHi.en && (await page.$('.run-q [data-run-english]')) !== null), 'Hindi: warm-up question is Hindi, or marked English with a notice');
+    await answerAll('.run-q');
+    await page.click('.run-q button[type=submit]');
+    await page.waitForSelector('.run-q[data-state]');
+    await page.click('[data-run-next]');
+    await page.waitForSelector('[data-machine="daily-run"][data-state="SPEED"]');
+    const card = await page.textContent('[data-speed] .stem');
+    ok(/[\u0900-\u097F]/.test(card) && !/[A-Za-z]/.test(card), `Hindi: speed card fully Hindi (“${card}”)`);
+    const names = await page.$$eval('#sdr option', o => o.map(x => x.textContent));
+    ok(names.includes('रोकड़') && names.filter(n => /[A-Za-z]/.test(n)).length === 0, `Hindi: every account name in Hindi (English left: ${names.filter(n => /[A-Za-z]/.test(n)).join(', ')})`);
+    ok(/कार्ड 1 \/ 5/.test(await page.textContent('[data-speed] .eyebrow')), 'Hindi: card counter');
+    await page.selectOption('#sdr', { index: 1 });
+    await page.selectOption('#scr', { index: 1 });
+    await page.click('[data-speed] button[type=submit]');
+    const fb = await page.textContent('[data-speed] [role=status]');
+    ok(/सही/.test(fb) && !/[A-Za-z]{3,}/.test(fb.replace(/Dr\.|Cr\./g, '')), `Hindi: feedback in Hindi (“${fb}”)`);
+    await shot('run-speed-hi');
+    await axe('run speed (Hindi)');
+    await page.click('[data-lang-toggle]');
+    await page.waitForSelector('html[lang="en"]');
   } catch (e) {
     fails.push('crash: ' + ((e && e.stack) || e));
   }

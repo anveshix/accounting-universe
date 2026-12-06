@@ -131,7 +131,7 @@ Progress is stored on the device (IndexedDB, memory fallback). Nothing is upload
 | `DAILY_RUN` state machine: Next refused until the step is answered (sentence shown); extra round only after the reward | `machines.test.ts`, `web-app-run.cjs` | Verified |
 | +15 XP daily-run bonus once per day; extra rounds earn only normal answer XP (no second bonus) | `run.test.ts`, `web-app-run.cjs` | Verified |
 | Home: “Today’s run” card first on the Today strip, shows done after the run | `web-app-run.cjs` | Verified |
-| Run page in Hindi | — | Not done: page text is English (Home card strings are Hindi drafts) |
+| Run page in Hindi | `trainer-generated.test.ts` (Hindi cards keep the amount and name, no English left), `web-app-run.cjs` (title, steps, refusal, speed cards, Hindi account names, feedback, axe) | Verified (draft Hindi). The warm-up and boss question is Hindi where the skill has a Hindi version, otherwise English with a notice; the Error Detective boss case is still English, with a notice |
 
 ## Engagement week 3: mystery voucher, chapter boss, QR on TLM (Dec 2026)
 | Feature | Test | Status |

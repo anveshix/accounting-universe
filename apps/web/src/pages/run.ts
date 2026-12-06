@@ -5,6 +5,9 @@
  */
 import { DAILY_RUN, RUN_LAB, RUN_XP, checkAnswer, clauseById, dayKey, makeQuestion, planRun, skillTitle, type Question, type RunPlan } from '@accounting-universe/curriculum';
 import { Machine, starterChartClassXI } from '@accounting-universe/engine';
+import { titleHiOf } from '@accounting-universe/curriculum';
+import { accountHi, t } from '@accounting-universe/curriculum/i18n';
+import { tr } from '../i18n';
 import { h, mount } from '../dom';
 import { onDispose, track, unregister } from '../machine-dom';
 import { loadInto } from '../async';
@@ -15,12 +18,11 @@ import { currentRewards, drawHud, notify, questsPanel } from '../rewards-ui';
 import { detectiveCard } from './detective';
 
 const tz = () => -new Date().getTimezoneOffset();
-const STEPS = [
-  ['WARMUP', 'Warm-up'],
-  ['SPEED', 'Speed round'],
-  ['BOSS', 'Boss case'],
-  ['REWARD', 'Reward'],
-] as const;
+const STEPS = ['WARMUP', 'SPEED', 'BOSS', 'REWARD'] as const;
+const hiOn = () => state.lang === 'hi';
+/** Text that has no Hindi yet stays English and is marked so (screen readers switch voice). */
+const enText = (x: string): HTMLElement | string => (hiOn() ? h('span', { lang: 'en' }, x) : x);
+const acct = (name: string) => (hiOn() ? accountHi(name) : name);
 
 export function runPage(): HTMLElement {
   const root = h('div', { class: 'run' });
@@ -28,7 +30,7 @@ export function runPage(): HTMLElement {
     root,
     async () => ({ a: await attempts(), r0: (await currentRewards()).r }),
     ({ a, r0 }) => startRun(root, a, r0.xp, r0.runToday),
-    'your daily run',
+    tr('run.loading'),
   );
   return root;
 }
@@ -61,14 +63,14 @@ function startRun(root: HTMLElement, history: Awaited<ReturnType<typeof attempts
         const r = m.send('NEXT');
         if (!r.ok) {
           msg.hidden = false;
-          msg.textContent = r.reason ?? '';
+          msg.textContent = hiOn() ? tr(m.is('SPEED') ? 'run.answerCards' : 'run.answerFirst') : (r.reason ?? '');
           return;
         }
         m.ctx.answered = false;
         draw();
       },
     },
-    'Next step →',
+    tr('run.next'),
   );
   const answered = () => {
     m.ctx.answered = true;
@@ -78,12 +80,12 @@ function startRun(root: HTMLElement, history: Awaited<ReturnType<typeof attempts
   };
 
   function stepper(): HTMLElement {
-    const at = STEPS.findIndex(([s]) => s === m.state);
+    const at = STEPS.findIndex(s => s === m.state);
     return h(
       'ol',
-      { class: 'run-steps', 'aria-label': 'Run progress' },
-      ...STEPS.map(([, label], k) =>
-        h('li', { class: k < at ? 'done' : k === at ? 'now' : '', ...(k === at ? { 'aria-current': 'step' } : {}) }, h('span', { class: 'run-step-n' }, String(k + 1)), label),
+      { class: 'run-steps', 'aria-label': tr('run.progress') },
+      ...STEPS.map((step, k) =>
+        h('li', { class: k < at ? 'done' : k === at ? 'now' : '', ...(k === at ? { 'aria-current': 'step' } : {}) }, h('span', { class: 'run-step-n' }, String(k + 1)), tr(`run.step.${step}`)),
       ),
     );
   }
@@ -97,8 +99,8 @@ function startRun(root: HTMLElement, history: Awaited<ReturnType<typeof attempts
       body = h(
         'div',
         {},
-        h('h3', {}, plan.warmup.why === 'due' ? 'Warm-up: due for revision' : 'Warm-up'),
-        h('p', { class: 'hint' }, `${skillTitle(q.skill)} · ${clauseById(q.clause)?.title ?? q.clause}`),
+        h('h3', {}, tr(plan.warmup.why === 'due' ? 'run.warmDue' : 'run.warm')),
+        h('p', { class: 'hint' }, enText(skillTitle(q.skill)), ' · ', (hiOn() && titleHiOf(q.clause)) || enText(clauseById(q.clause)?.title ?? q.clause)),
         questionCard(q, 'PRACTICE', (marks, outOf) => {
           score.warm = marks === outOf ? 1 : 0;
           answered();
@@ -108,8 +110,8 @@ function startRun(root: HTMLElement, history: Awaited<ReturnType<typeof attempts
       body = h(
         'div',
         {},
-        h('h3', {}, 'Speed round: 5 debit/credit cards'),
-        h('p', { class: 'hint' }, 'Right answers in a row build a combo (+1 XP each, up to +5). A wrong one only resets the combo.'),
+        h('h3', {}, tr('run.speedT', { n: plan.speed.length })),
+        h('p', { class: 'hint' }, tr('run.speedHint')),
         speedRound(plan, n => {
           score.speed = n;
           answered();
@@ -130,12 +132,13 @@ function startRun(root: HTMLElement, history: Awaited<ReturnType<typeof attempts
       body = h(
         'div',
         {},
-        h('h3', {}, b.kind === 'detective' ? 'Boss case: Error Detective' : 'Boss case: board-style question'),
-        h('p', { class: 'hint' }, b.kind === 'detective' ? 'Name the error, decide if the trial balance notices, and fix it.' : 'Exam conditions: no hints. Read the working afterwards.'),
-        card,
+        h('h3', {}, tr(b.kind === 'detective' ? 'run.bossDet' : 'run.bossBoard')),
+        h('p', { class: 'hint' }, tr(b.kind === 'detective' ? 'run.bossDetHint' : 'run.bossBoardHint')),
+        b.kind === 'detective' && hiOn() ? h('p', { class: 'note warn', 'data-run-english': '' }, tr('run.detEnglish')) : null,
+        b.kind === 'detective' && hiOn() ? h('div', { lang: 'en' }, card) : card,
       );
     } else {
-      body = h('div', { class: 'run-reward', 'data-run-reward': '' }, h('p', {}, 'Adding up your run…'));
+      body = h('div', { class: 'run-reward', 'data-run-reward': '' }, h('p', {}, tr('run.adding')));
       void finish(body);
     }
     mount(
@@ -143,9 +146,9 @@ function startRun(root: HTMLElement, history: Awaited<ReturnType<typeof attempts
       h(
         'header',
         { class: 'labhead' },
-        h('p', { class: 'eyebrow' }, `Class ${state.profile.cls} · ${plan.round === 0 ? 'Today’s run' : `Extra round ${plan.round}`}`),
-        h('h2', {}, 'Daily Ledger Run'),
-        h('p', { class: 'lead' }, 'Five to eight minutes: one revision question, five quick cards, one boss case. Then you are done for today.'),
+        h('p', { class: 'eyebrow' }, plan.round === 0 ? tr('run.eyebrow', { cls: state.profile.cls }) : tr('run.eyebrowExtra', { cls: state.profile.cls, n: plan.round })),
+        h('h2', {}, tr('run.title')),
+        h('p', { class: 'lead' }, tr('run.lead')),
       ),
       stepper(),
       stage,
@@ -158,33 +161,37 @@ function startRun(root: HTMLElement, history: Awaited<ReturnType<typeof attempts
     const { r } = await currentRewards();
     void drawHud();
     const firstToday = plan.round === 0 && !alreadyDone;
-    if (firstToday) notify(`Daily run complete · +${RUN_XP} XP`);
+    if (firstToday) notify(tr('run.toast', { n: RUN_XP }));
     const total = 1 + plan.speed.length + 1,
       right = score.warm + score.speed + score.boss;
     mount(
       box,
-      h('h3', {}, right === total ? 'Perfect run ✓' : 'Run complete ✓'),
+      h('h3', {}, tr(right === total ? 'run.perfect' : 'run.complete')),
       h(
         'ul',
         { class: 'run-stats' },
-        h('li', { 'data-run-right': String(right) }, h('b', {}, `${right} / ${total}`), ' fully right'),
-        h('li', { 'data-run-xp': String(r.xp - xpBefore) }, h('b', {}, `+${r.xp - xpBefore} XP`), ' this session', firstToday ? ` (includes the +${RUN_XP} daily-run bonus)` : ''),
-        h('li', {}, h('b', {}, `${r.streak} day${r.streak === 1 ? '' : 's'}`), ' streak', r.freezes ? ` · ${r.freezes} freeze${r.freezes > 1 ? 's' : ''} saved` : ''),
+        h('li', { 'data-run-right': String(right) }, h('b', {}, `${right} / ${total}`), tr('run.right')),
+        h('li', { 'data-run-xp': String(r.xp - xpBefore) }, h('b', {}, `+${r.xp - xpBefore} XP`), tr('run.session'), firstToday ? tr('run.bonus', { n: RUN_XP }) : ''),
+        h(
+          'li',
+          {},
+          h('b', {}, r.streak === 1 ? tr('run.day1') : tr('run.days', { n: r.streak })),
+          tr('run.streak'),
+          r.freezes ? (r.freezes > 1 ? tr('run.freezes', { n: r.freezes }) : tr('run.freeze1')) : '',
+        ),
       ),
-      score.speed < plan.speed.length || !score.warm || !score.boss
-        ? h('p', { class: 'hint' }, 'The questions you missed come back in your revision queue in a day or two. Fixing one earns the Comeback bonus.')
-        : null,
+      score.speed < plan.speed.length || !score.warm || !score.boss ? h('p', { class: 'hint' }, tr('run.missed')) : null,
       questsPanel(r),
       h(
         'div',
         { class: 'run-stop', 'data-run-stop': '' },
-        h('p', { class: 'run-stop-t' }, 'That is enough for today.'),
-        h('p', {}, 'Short daily practice beats a long session before the exam. Tomorrow’s focus: ', h('b', {}, plan.tomorrow.title), '.'),
+        h('p', { class: 'run-stop-t' }, tr('run.enough')),
+        h('p', {}, tr('run.tomorrow'), h('b', {}, (hiOn() && titleHiOf(plan.tomorrow.clause)) || enText(plan.tomorrow.title)), hiOn() ? '।' : '.'),
       ),
       h(
         'div',
         { class: 'actions' },
-        h('a', { class: 'button primary', href: '#/' }, 'Back to Home'),
+        h('a', { class: 'button primary', href: '#/' }, tr('run.home')),
         h(
           'button',
           {
@@ -204,11 +211,11 @@ function startRun(root: HTMLElement, history: Awaited<ReturnType<typeof attempts
               });
             },
           },
-          'One more round (no extra bonus)',
+          tr('run.again'),
         ),
       ),
     );
-    announce('Run complete');
+    announce(tr('run.done'));
   }
   draw();
 }
@@ -217,20 +224,27 @@ function startRun(root: HTMLElement, history: Awaited<ReturnType<typeof attempts
 export function questionCard(q: Question, mode: 'PRACTICE' | 'BOARD', onDone: (marks: number, outOf: number) => void): HTMLElement {
   let hints = 0,
     done = false;
+  // Draft Hindi when chosen and the question has it; otherwise its own text stays English and is marked so.
+  const hi = hiOn() && q.hi ? q.hi : null,
+    fb = hiOn() && !hi;
+  const qt = (x: string) => (fb ? h('span', { lang: 'en' }, x) : x);
+  const optLabel = (k: number, o: string) => hi?.options?.[k]?.[q.parts[k]!.options?.indexOf(o) ?? -1] ?? o;
+  const hintsT = hi ? hi.hints : q.hints,
+    workingT = hi ? hi.working : q.working;
   const inputs = q.parts.map((p, i) =>
     p.kind === 'CHOICE'
-      ? h('select', { id: `rq-${i}` }, h('option', { value: '' }, '— choose —'), ...(p.options ?? []).map(o => h('option', { value: o }, o)))
+      ? h('select', { id: `rq-${i}` }, h('option', { value: '' }, tr('run.choose')), ...(p.options ?? []).map(o => h('option', { value: o }, optLabel(i, o))))
       : h('input', {
           id: `rq-${i}`,
           type: 'text',
           autocomplete: 'off',
           inputmode: p.kind === 'FRACTION' || p.kind === 'TEXT' ? 'text' : 'decimal',
-          placeholder: p.kind === 'FRACTION' ? 'e.g. 3/10' : p.kind === 'TEXT' ? 'type your answer' : 'amount in ₹',
+          placeholder: tr(p.kind === 'FRACTION' ? 'run.phFrac' : p.kind === 'TEXT' ? 'run.phText' : 'run.phAmt'),
         }),
   );
   const out = h('div', { 'aria-live': 'polite' }),
     hintBox = h('div', { class: 'hintbox' });
-  const submit = h('button', { type: 'submit', class: 'primary' }, 'Check');
+  const submit = h('button', { type: 'submit', class: 'primary' }, tr('run.check'));
   const hintBtn =
     mode === 'PRACTICE' && q.hints.length
       ? h(
@@ -238,12 +252,12 @@ export function questionCard(q: Question, mode: 'PRACTICE' | 'BOARD', onDone: (m
           {
             type: 'button',
             onclick: () => {
-              if (done || hints >= q.hints.length) return;
+              if (done || hints >= hintsT.length) return;
               hints++;
-              mount(hintBox, h('ol', { class: 'hintlist' }, ...q.hints.slice(0, hints).map(x => h('li', {}, x))));
+              mount(hintBox, h('ol', { class: 'hintlist' }, ...hintsT.slice(0, hints).map(x => h('li', {}, qt(x)))));
             },
           },
-          'Hint (−2 XP)',
+          tr('run.hint'),
         )
       : null;
   const form = h(
@@ -256,7 +270,7 @@ export function questionCard(q: Question, mode: 'PRACTICE' | 'BOARD', onDone: (m
         e.preventDefault();
         if (done) return;
         if (inputs.some(i => !i.value.trim())) {
-          mount(out, h('p', { class: 'note warn', role: 'alert' }, 'Answer every part first.'));
+          mount(out, h('p', { class: 'note warn', role: 'alert' }, tr('run.allParts')));
           return;
         }
         done = true;
@@ -281,19 +295,22 @@ export function questionCard(q: Question, mode: 'PRACTICE' | 'BOARD', onDone: (m
         form.setAttribute('data-marks', `${marks}/${q.marks}`);
         mount(
           out,
-          h('p', { class: 'note ' + (full ? 'good' : 'bad'), role: 'status' }, full ? `✓ Correct. ${marks} / ${q.marks}` : `${marks} / ${q.marks}. Read the working below.`),
+          h('p', { class: 'note ' + (full ? 'good' : 'bad'), role: 'status' }, tr(full ? 'run.correctMarks' : 'run.reviewMarks', { m: marks, n: q.marks })),
           ...q.parts.flatMap((p, i) =>
-            checkAnswer(p, inputs[i]!.value) ? [] : [h('p', { class: 'note bad', 'data-part': String(i), 'data-answer': p.answer }, h('b', {}, p.label), ` — answer: ${p.answer}`)],
+            checkAnswer(p, inputs[i]!.value)
+              ? []
+              : [h('p', { class: 'note bad', 'data-part': String(i), 'data-answer': p.answer }, h('b', {}, hi?.parts[i] ?? qt(p.label)), tr('run.answer', { a: optLabel(i, p.answer) }))],
           ),
-          h('ol', { class: 'walk' }, ...q.working.map(w => h('li', {}, w))),
+          h('ol', { class: 'walk' }, ...workingT.map(w => h('li', {}, qt(w)))),
         );
-        announce(full ? 'Correct' : 'Not quite');
+        announce(tr(full ? 'run.correct' : 'run.notQuite'));
         onDone(marks, q.marks);
       },
     },
-    h('p', { class: 'stem' }, q.stem),
+    fb ? h('p', { class: 'note warn', 'data-run-english': '' }, t('hi', 'practice.noHindi')) : null,
+    h('p', { class: 'stem' }, hi ? hi.stem : qt(q.stem)),
     ...q.parts.map((p, i) =>
-      h('div', { class: 'field' }, h('label', { for: `rq-${i}` }, p.label, ' ', h('span', { class: 'marks' }, `[${p.marks}]`)), inputs[i]!, p.unit ? h('small', {}, p.unit) : null),
+      h('div', { class: 'field' }, h('label', { for: `rq-${i}` }, hi?.parts[i] ?? qt(p.label), ' ', h('span', { class: 'marks' }, `[${p.marks}]`)), inputs[i]!, p.unit ? h('small', {}, p.unit) : null),
     ),
     h('div', { class: 'actions' }, submit, hintBtn),
     hintBox,
@@ -311,7 +328,7 @@ function speedRound(plan: RunPlan, onDone: (right: number) => void): HTMLElement
     right = 0,
     combo = 0;
   const opts = (sel: HTMLSelectElement) => {
-    sel.append(h('option', { value: '' }, '— choose —'), ...list.map(a => h('option', { value: a.id }, a.name)));
+    sel.append(h('option', { value: '' }, tr('run.choose')), ...list.map(a => h('option', { value: a.id }, acct(a.name))));
     return sel;
   };
   function card() {
@@ -319,7 +336,7 @@ function speedRound(plan: RunPlan, onDone: (right: number) => void): HTMLElement
     const dr = opts(h('select', { id: 'sdr' })),
       cr = opts(h('select', { id: 'scr' })),
       out = h('div', { 'aria-live': 'polite' });
-    const submit = h('button', { type: 'submit', class: 'primary' }, 'Check');
+    const submit = h('button', { type: 'submit', class: 'primary' }, tr('run.check'));
     const cont = h(
       'button',
       {
@@ -333,17 +350,13 @@ function speedRound(plan: RunPlan, onDone: (right: number) => void): HTMLElement
           else {
             mount(
               box,
-              h(
-                'p',
-                { class: 'note ' + (right === plan.speed.length ? 'good' : 'info'), role: 'status', 'data-speed-done': String(right) },
-                `Speed round done: ${right} of ${plan.speed.length} right.`,
-              ),
+              h('p', { class: 'note ' + (right === plan.speed.length ? 'good' : 'info'), role: 'status', 'data-speed-done': String(right) }, tr('run.speedDone', { r: right, n: plan.speed.length })),
             );
             onDone(right);
           }
         },
       },
-      k + 1 < plan.speed.length ? 'Next card' : 'Finish the round',
+      tr(k + 1 < plan.speed.length ? 'run.nextCard' : 'run.finishRound'),
     );
     const form = h(
       'form',
@@ -352,7 +365,7 @@ function speedRound(plan: RunPlan, onDone: (right: number) => void): HTMLElement
           e.preventDefault();
           if (submit.disabled) return;
           if (!dr.value || !cr.value) {
-            mount(out, h('p', { class: 'note warn', role: 'alert' }, 'Choose an account for both the debit and the credit side.'));
+            mount(out, h('p', { class: 'note warn', role: 'alert' }, tr('run.bothSides')));
             return;
           }
           const ok = dr.value === item.dr && cr.value === item.cr;
@@ -360,9 +373,14 @@ function speedRound(plan: RunPlan, onDone: (right: number) => void): HTMLElement
             right++;
             combo++;
           } else combo = 0;
+          // recorded in English (teacher reports read the same words); shown in the page language
           const msgs = [
             dr.value !== item.dr ? `Debit ${chart.get(item.dr).name}, not ${chart.get(dr.value).name}.` : '',
             cr.value !== item.cr ? `Credit ${chart.get(item.cr).name}, not ${chart.get(cr.value).name}.` : '',
+          ].filter(Boolean);
+          const shown = [
+            dr.value !== item.dr ? tr('run.drNot', { a: acct(chart.get(item.dr).name), b: acct(chart.get(dr.value).name) }) : '',
+            cr.value !== item.cr ? tr('run.crNot', { a: acct(chart.get(item.cr).name), b: acct(chart.get(cr.value).name) }) : '',
           ].filter(Boolean);
           void recordAttempt({
             t: Date.now(),
@@ -381,17 +399,26 @@ function speedRound(plan: RunPlan, onDone: (right: number) => void): HTMLElement
           cont.hidden = false;
           mount(
             out,
-            h('p', { class: 'note ' + (ok ? 'good' : 'bad'), role: 'status' }, ok ? (combo > 1 ? `✓ Correct · combo ×${combo}` : '✓ Correct') : `Not quite. ${msgs.join(' ')}`),
-            h('p', { class: 'hint' }, item.why),
+            h(
+              'p',
+              { class: 'note ' + (ok ? 'good' : 'bad'), role: 'status' },
+              ok ? (combo > 1 ? tr('run.correctCombo', { n: combo }) : `✓ ${tr('run.correct')}`) : tr('run.notQuiteMsg', { m: shown.join(' ') }),
+            ),
+            h('p', { class: 'hint' }, hiOn() && item.hi ? item.hi.why : item.why),
           );
-          announce(ok ? (combo > 1 ? `Correct, combo ${combo}` : 'Correct') : 'Not quite');
+          announce(ok ? (combo > 1 ? tr('run.comboAnnounce', { n: combo }) : tr('run.correct')) : tr('run.notQuite'));
           cont.focus();
         },
       },
       h('div', { class: 'speed-meter', 'aria-hidden': 'true' }, ...plan.speed.map((_, i) => h('i', { class: i < k ? 'done' : i === k ? 'now' : '' }))),
-      h('p', { class: 'eyebrow' }, `Card ${k + 1} of ${plan.speed.length}`, combo > 1 ? h('span', { class: 'combo-chip', 'data-combo': String(combo) }, ` · combo ×${combo}`) : null),
-      h('p', { class: 'stem' }, item.text),
-      h('div', { class: 'speed-sides' }, h('div', { class: 'field' }, h('label', { for: 'sdr' }, 'Debit (Dr.)'), dr), h('div', { class: 'field' }, h('label', { for: 'scr' }, 'Credit (Cr.)'), cr)),
+      h(
+        'p',
+        { class: 'eyebrow' },
+        tr('run.cardOf', { k: k + 1, n: plan.speed.length }),
+        combo > 1 ? h('span', { class: 'combo-chip', 'data-combo': String(combo) }, tr('run.combo', { n: combo })) : null,
+      ),
+      h('p', { class: 'stem' }, hiOn() && item.hi ? item.hi.text : item.text),
+      h('div', { class: 'speed-sides' }, h('div', { class: 'field' }, h('label', { for: 'sdr' }, tr('run.dr')), dr), h('div', { class: 'field' }, h('label', { for: 'scr' }, tr('run.cr')), cr)),
       h('div', { class: 'actions' }, submit, cont),
       out,
     );
