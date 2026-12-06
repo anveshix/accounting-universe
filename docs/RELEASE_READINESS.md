@@ -52,7 +52,7 @@ One switch for the whole app is in and tested. Hindi pages: header, navigation, 
 ## Not done / not verified (read before releasing)
 * **AI tutor is not live.** Code, guard and tests exist (`apps/tutor-proxy`) but it was never run against the real API, is not deployed, and needs your API key and a host (D4). The app works fully without it.
 * **No accounts, sync or central teacher view** (D5): teachers work from files students hand over. By design, nothing about minors leaves the device.
-* **CI is written but unobserved** — `.github/workflows/ci.yml` (D12) mirrors `tools/check-all.sh`; it has not yet been seen running on GitHub. 
+* **CI runs on GitHub** (observed Dec 2026). `main` went red on 2026-12-06 because a file became Prettier-clean but stayed in the baseline; fixed by the merge on this branch. Since Dec 2026 CI runs every browser suite (it had skipped 17).
 * **Practice paper** (`#/paper`) is built and tested against the Class XII blueprint (34 questions, 20×1/6×3/3×4/5×6, unit marks, typology 32/24/24, internal choice in six). Every 6-mark question is now a single multi-step problem (16 step-wise generators in `questions-v4.ts`, each re-worked by hand in `questions-v4.test.ts`); some 3- and 4-mark questions are still *sets of linked smaller generated questions*, and some units repeat a question type with different numbers (the report counts both). The Class XI paper uses the official unit marks with the Class XII pattern and is labelled not official (D7). Marking scheme = engine answers, not an official CBSE scheme.
 * **Dissolution** is a calculator, not a step-by-step realisation simulation. Animation controls exist only on the ledger page.
 * **Directive items deliberately not done:** debenture *redemption* entries (not prescribed in 2026-27, D2); segment reports (listed only as a project aspect).
@@ -114,4 +114,132 @@ Progress is stored on the device (IndexedDB, memory fallback). Nothing is upload
 | Classroom TLM kits (hand-worked set 7 + 1,000-seed independent re-aggregation) | `tlm.test.ts`, `web-app-tlm.cjs` (incl. A4 print visibility) | Verified; teacher review pending |
 | Smartboard stage state machine | `machines.test.ts`, `web-app-tlm.cjs` | Verified |
 | Error Detective | `detective.test.ts`, `web-app-tlm.cjs` | Verified; teacher review pending |
-| QR-linked activities, Escape Room, Business simulation, Final-accounts journey | — | **Not built** |
+| QR-linked activities, Escape Room, Business simulation, Final-accounts journey | `web-app-bonus.cjs` (TLM QR), `web-app-escape.cjs`, `web-app-business.cjs`, `web-app-erp.cjs` (guided year to final accounts) | Built later (Dec 2026); see the sections below |
+
+## Engagement week 1 (Dec 2026, see docs/ENGAGEMENT_PLAN_2027.md)
+| Feature | Test | Status |
+|---|---|---|
+| Combo meter: +1 XP per consecutive fully-right answer (≤ 15 min apart), capped +5; resets on a wrong answer, never subtracts | `engagement.test.ts` (hand-worked 57, 180+35+10), `web-app-engagement.cjs` (98 XP) | Verified |
+| Streak freeze: one per 7-day run, max 2 banked, bridges exactly one missed day | `engagement.test.ts` | Verified |
+| Daily quests (weak topic ×2, answer 5, 3 clean): fixed per day from earlier attempts, +10 XP each, English + Hindi draft | `engagement.test.ts`, `web-app-engagement.cjs`, `web-app-lang.cjs` | Verified |
+| Progress page: badge text keeps full contrast when not earned; goal bar has an accessible name | `web-app-engagement.cjs` (axe) | Verified |
+
+## Engagement week 2: Daily Ledger Run (Dec 2026)
+| Feature | Test | Status |
+|---|---|---|
+| `#/run` (Challenge): warm-up (due revision skill, else next skill) → 5 Dr/Cr cards with combo → boss (XI: Error Detective case; XII: a non-RU board question, Option II excludes XII.3/XII.4) → reward + stop cue + tomorrow’s focus | `run.test.ts`, `web-app-run.cjs` | Verified |
+| `DAILY_RUN` state machine: Next refused until the step is answered (sentence shown); extra round only after the reward | `machines.test.ts`, `web-app-run.cjs` | Verified |
+| +15 XP daily-run bonus once per day; extra rounds earn only normal answer XP (no second bonus) | `run.test.ts`, `web-app-run.cjs` | Verified |
+| Home: “Today’s run” card first on the Today strip, shows done after the run | `web-app-run.cjs` | Verified |
+| Run page in Hindi | `trainer-generated.test.ts` (Hindi cards keep the amount and name, no English left), `web-app-run.cjs` (title, steps, refusal, speed cards, Hindi account names, feedback, axe) | Verified (draft Hindi). The warm-up and boss question is Hindi where the skill has a Hindi version, otherwise English with a notice; the Error Detective boss case is still English, with a notice |
+
+## Engagement week 3: mystery voucher, chapter boss, QR on TLM (Dec 2026)
+| Feature | Test | Status |
+|---|---|---|
+| Mystery voucher (`#/voucher`): one per day, opens only after a fully-right answer; prize 5/10/15/20 XP fixed by the date (same for the class); one Board-mode bonus question from the student’s class/route; only the first answer counts | `bonus.test.ts` (hand-worked 18 + 19 + prize), `machines.test.ts`, `web-app-bonus.cjs` (locked refusal, lose path, win path) | Verified |
+| Home voucher card (locked / ready / won / used), toasts on unlock and win | `web-app-bonus.cjs` | Verified |
+| Chapter boss (`#/boss`, `#/boss/<unit>`): one RU + one AP + one AEC Board question per unit; ≥ 70 % stamps the unit, +25 XP once; retry = fresh set; unfinished try resumes; Option I/II units respected; no boss for project units | `bonus.test.ts` (hand-worked 45 + 26 + 30 + 25), `machines.test.ts`, `web-app-bonus.cjs` (lose and win paths, list, class-page links) | Verified |
+| Real QR code for the student activity link on the TLM page and printed worksheet (not the answer key) | `web-app-bonus.cjs`: finder/timing patterns, BCH-valid format info, both copies agree, encodes the link | Verified structurally — not yet decoded by an independent scanner in CI (needs a decoder dev-dependency, awaiting approval) |
+| Voucher and boss pages in Hindi | `web-app-bonus.cjs` (boss list, unit titles, stamp, fight counter, CBSE types, refusal, voucher result, axe) | Verified (draft Hindi); questions follow the run page rule (Hindi where the skill has it, else English with a notice) |
+| Progress and rescue pages in Hindi | `extras.test.ts` (every rescue step’s instruction key exists in both languages and matches the English), `web-app-run.cjs` (progress, rescue index and steps, axe) | Verified (draft Hindi). Quest board and kingdom panels are Hindi too (badge names and their how-to stay English, marked lang="en"). Not yet Hindi: the review panel and mistake notes (recorded in English) |
+
+## Engagement weeks 4–5: Ledger Kingdom + FSRS (Dec 2026)
+| Feature | Test | Status |
+|---|---|---|
+| Revision schedule now uses FSRS-6 (`packages/curriculum/src/fsrs.ts`, default weights, 90 % retention, no fuzz, no same-day steps) instead of SM-2 | `fsrs.test.ts`: stability, difficulty and interval match reference schedules from ts-fsrs 6.0.1 (run outside the repo) on 6 histories | Verified |
+| Migration check: SM-2 kept as `sm2Cards`; both schedulers compared on the same histories (miss → 1 day, gaps grow when answered on time, lapses and hints never push a skill later) | `review.test.ts` | Verified |
+| Grades from attempts: full marks no hint = Good, ≥ half or a hint = Hard, < half = Again (no Easy: students do not self-rate) | `review.test.ts` | Verified |
+| Ledger Kingdom on My progress: one island per unit (route-aware, no project unit), topic tiles glow at level 3+, next island lit by half the tiles glowing or the boss beaten | `kingdom.test.ts`, `web-app-kingdom.cjs` | Verified |
+| Fog never blocks content: every tile and boss link stays live | `web-app-kingdom.cjs` | Verified |
+| Kingdom text in Hindi | `web-app-run.cjs` (kingdom panel, unit titles, fog sentences, boss links; no English in the panel chrome) | Verified (draft Hindi) |
+
+## Engagement weeks 6–8: Accounting Escape Room (Dec 2026)
+| Feature | Test | Status |
+|---|---|---|
+| `#/escape/<room>`: five locks (journal → ledger → trial balance → suspense → final accounts), codes are engine amounts (`rectify`, `finalAccounts`) from the room's ten transactions | `escape.test.ts`: room 7 worked by hand; 300 rooms re-derived with plain integer arithmetic; all three posting errors occur; profit always positive | Verified |
+| Lock opens only through the `ESCAPE_ROOM` machine; a wrong code is refused with a sentence; hint on request | `machines.test.ts`, `web-app-escape.cjs` | Verified |
+| Each lock is one practice attempt (full mark only on the first right code), so missed locks join the revision queue and earn XP | `web-app-escape.cjs` | Verified |
+| Same room number = same room (class play, shareable link); `#/escape` picks a room and puts its number in the address | `escape.test.ts`, `web-app-escape.cjs` | Verified |
+| Mobile 390 px, no horizontal scroll; axe clean | `web-app-escape.cjs` | Verified |
+| Escape Room in Hindi (DRAFT, unreviewed per D10): locks, hints, working, posting error, case-file transactions (TLM kit now carries Hindi text), page chrome; progress survives the language switch | `escape.test.ts` (Devanagari, no English words, same amounts), `web-app-lang.cjs`, `web-app-escape.cjs` | Verified (draft Hindi) |
+
+## Engagement weeks 6–8: Run Your Own Business (Dec 2026)
+| Feature | Test | Status |
+|---|---|---|
+| `#/business`: six months of the student's own stationery shop; five decisions (capital, stock, price, helper, collection) change the transactions | `business.test.ts`: three businesses worked by hand; all 32 businesses re-derived with plain integer arithmetic (profit, balance-sheet total, cash and bank never negative, notebooks in = out + left) | Verified |
+| Student journalises every transaction (debit and credit account); wrong entries refused with a specific sentence (swapped sides, half right, same account) via `BUSINESS_STORY` | `business.test.ts`, `machines.test.ts`, `web-app-business.cjs` | Verified |
+| Year end: student values the closing stock at cost; the engine's `finalAccounts` prepares Trading, P&L and Balance Sheet from that ledger | `business.test.ts`, `web-app-business.cjs` (net profit ₹4,000 for the careful shop) | Verified |
+| Live shop panel (cash, bank, notebooks, sales) | `web-app-business.cjs` | Verified |
+| Saved on this device (IndexedDB) and resumes after reload; "Start over" clears it | `web-app-business.cjs` | Verified |
+| Each month = one practice attempt (entries right first time / entries), so mistakes join revision and earn XP | `web-app-business.cjs` | Verified |
+| Mobile 390 px, axe clean | `web-app-business.cjs` | Verified |
+| Business story in Hindi (DRAFT, unreviewed per D10): months, choices, transactions, refusals, account names, journal lines, final-account labels | `business.test.ts` (all 32 businesses: Devanagari, no English words, same amounts), `web-app-lang.cjs`, `web-app-business.cjs` | Verified (draft Hindi) |
+| Trading and P&L tables show the balancing rows (gross profit c/d, net profit to capital), so every side adds up to its total | `web-app-business.cjs` | Verified |
+| Reload or language switch at the year end keeps the final accounts (restore fix) | `web-app-business.cjs` | Verified |
+| Reward toasts (XP, quests, level) in Hindi | `web-app-arcs.cjs` (a Hindi toast after a Hindi answer) | Verified (draft Hindi; quest, level and badge names stay English) |
+
+## Term 2: Class XII story arcs (Dec 2026)
+| Feature | Test | Status |
+|---|---|---|
+| `#/arc`: three seeded stories, four steps each. Admission (goodwill by super profit, AS 26 premium, revaluation, new partner's capital), Share issue (application money, pro-rata allotment, calls in arrears without interest, forfeiture), Ratio detective (current, quick, debt-equity, gross profit ratio). Every answer from engine functions | `arcs.test.ts`: story 1 of each worked by hand; 300 stories of each re-derived with integer arithmetic from the facts text the student reads | Verified |
+| Every step names a Class XII syllabus clause of its unit; nothing outside the matrix (no interest on arrears, prescribed goodwill methods only) | `arcs.test.ts` | Verified |
+| Ratio answers accepted as "2.25", "2.25 : 1", ".5", "40%" | `arcs.test.ts`, `web-app-arcs.cjs` | Verified |
+| `STORY_ARC` machine: wrong answers refused with a sentence and retried; the last right answer solves the story | `machines.test.ts`, `web-app-arcs.cjs` | Verified |
+| Each step = one practice attempt (full mark only on the first right answer), XP, revision queue | `web-app-arcs.cjs` | Verified |
+| Hindi (DRAFT): stories, facts, tasks, hints, working, page; the place is kept across a language switch | `arcs.test.ts`, `web-app-lang.cjs`, `web-app-arcs.cjs` | Verified (draft Hindi) |
+| Same story number = same story (shareable link); mobile 390 px; axe clean | `web-app-arcs.cjs` | Verified |
+| Three more arcs (Dec 2026): A partner leaves (retirement on odd stories, death with profit to the date of death and the executor on even stories), Debenture day (issue at a discount, redeemable at a premium as terms only, interest on face value without TDS), Where did the cash go? (indirect method, five steps) | `arcs.test.ts`: story 1 (and death story 2) worked by hand; 300 stories each re-derived from the facts text; `web-app-arcs.cjs` plays each with the hand-worked answers | Verified |
+| Every Class XII Part A/B unit now has a story arc (XII.1 ×2, XII.2 ×2, XII.3, XII.4) | `arcs.test.ts` (clause of its own unit) | Verified |
+
+## Reward toasts in Hindi (Dec 2026)
+| Feature | Test | Status |
+|---|---|---|
+| XP, combo, quest, voucher, boss, freeze, goal, level and badge toasts use `tr()`; quest, level and badge NAMES stay English (marked `lang="en"`) | `web-app-arcs.cjs` (Hindi toast after a right answer), `web-app-engagement.cjs`, `web-app-bonus.cjs` | Verified (draft Hindi) |
+| AI tutor browser suite (mock upstream) | `web-app-tutor.cjs` 8/8, `apps/tutor-proxy` unit tests | Verified (Dec 2026 run) |
+
+## Term 2: Exam countdown (Dec 2026)
+| Feature | Test | Status |
+|---|---|---|
+| `#/countdown`: the student enters the date of their first board paper; the app never invents a date and points to the official CBSE website | `web-app-countdown.cjs` | Verified |
+| Past, impossible or over-a-year-away dates refused with a sentence (English and draft Hindi); calendar arithmetic (Monday weeks, leap years, days left) | `countdown.test.ts` (dates worked by hand), `web-app-countdown.cjs` | Verified |
+| One board-pattern paper per week: the same seed for every student in that Monday-to-Sunday week, for the student's class and route | `countdown.test.ts`, `web-app-countdown.cjs` | Verified |
+| Error-pattern report from this device's attempts: marks % by unit for the last 28 days against the 28 days before, fully-right and hint rates, repeated mistakes, two focus units (linked to that unit's boss) | `countdown.test.ts` (hand-made attempts with known percentages), `web-app-countdown.cjs` (report from a real story arc) | Verified |
+| Self-marked paper scores: whole marks within the paper total, stored in the `countdown` project on the device, never as attempts, so mastery is unchanged | `countdown.test.ts`, `web-app-countdown.cjs` (reload keeps them) | Verified |
+| `EXAM_COUNTDOWN` machine: no score before a date; bad dates and scores refused with their sentence; the date can be removed | `machines.test.ts`, `web-app-countdown.cjs` | Verified |
+| Hindi (DRAFT), mobile 390 px, axe clean | `web-app-countdown.cjs` | Verified (draft Hindi) |
+| Scores are typed in by the student; the app does not check them against the marking scheme | — | Limitation (by design) |
+
+## Term 2: League (Dec 2026)
+| Feature | Test | Status |
+|---|---|---|
+| `#/league`: this week's XP against last week's (Monday weeks), a fair pace check (last week up to the same weekday), XP still needed | `league.test.ts` (weeks worked by hand), `web-app-league.cjs` | Verified |
+| League card: student-chosen nickname (2–12 letters/digits, never the name), this week's and last week's XP, two check letters; shown as a code and a QR | `league.test.ts` (check letters worked by hand), `web-app-league.cjs` (code re-derived independently) | Verified |
+| Teacher board on the teacher's own device: paste many cards at once; mistyped cards and other weeks' cards left out, each with its sentence; one row per nickname; ranked by gain over each student's own last week; ties share a rank; kept on that device; can be cleared | `league.test.ts`, `machines.test.ts` (`LEAGUE_BOARD`), `web-app-league.cjs` | Verified |
+| Nothing is uploaded: cards travel only as text or QR the student chooses to show | `web-app-league.cjs` (no network code on the page) | Verified |
+| Hindi (DRAFT), mobile 390 px, axe clean | `web-app-league.cjs` | Verified (draft Hindi) |
+| Cards are self-reported; the check letters catch typing slips, not deliberate edits | — | Limitation (stated on the page) |
+| Camera scan on the teacher board with the browser's own BarcodeDetector (no library); offered only where the browser has it, otherwise paste | `web-app-league.cjs` (stand-in detector and camera stream) | Verified with a stand-in camera; real-device scan not tested in CI |
+
+## Practice accounting software: My Accounts Office (Dec 2026)
+Generic, unbranded computerised-accounting practice for XI (vouchers, ledgers, trial balance, final accounts) and XII Option II (Computerised Accounting). No third-party product's name, look or keys are copied.
+| Feature | Test | Status |
+|---|---|---|
+| `#/erp`: create a company (name, financial year) or open a guided practice company; machine `ERP_BOOKS` refuses everything before a company exists | `erp.test.ts`, `machines.test.ts` (`ERP_BOOKS`), `web-app-erp.cjs` | Verified |
+| Ledgers under 15 groups (capital, drawings, loans, creditors, fixed assets, stock, debtors, cash, bank, current assets, sales, purchases, direct/indirect expenses, indirect incomes) with opening balances; a ledger in the wrong group is refused with the reason | `erp.test.ts`, `web-app-erp.cjs` | Verified |
+| Six voucher types (Contra, Payment, Receipt, Journal, Sales, Purchase) with the textbook rule of each; unbalanced, wrong-type, unknown-ledger, out-of-year vouchers refused with a sentence | `erp.test.ts`, `web-app-erp.cjs` | Verified |
+| Guided year (18 tasks, seed-varied): feedback never reveals the answer; after a right voucher the reason is shown; tasks recorded as practice attempts (XI.2 / XI.3, XII.C for Option II) | `erp.test.ts` (seed 1 worked by hand: GP 45,000, NP 34,000, total assets 3,12,000; 200 seeds balance), `web-app-erp.cjs` (whole year re-derived from task texts) | Verified |
+| Reports drawn only by the engine: day book, ledger account with running balance, trial balance, trading and P&L, balance sheet (with closing stock) | `erp.test.ts`, `web-app-erp.cjs` | Verified |
+| Single-key shortcuts (C P R J S U, L K D A T F G, Esc) when not typing; saved on the device and kept across reload and language switch | `web-app-erp.cjs` | Verified |
+| Hindi (DRAFT), mobile 390 px, axe clean | `web-app-erp.cjs` | Verified (draft Hindi) |
+| GST, inventory items/units, cost centres, bank reconciliation and printing are not included | — | Limitation (outside the CBSE accounting syllabus or deferred) |
+
+## Classroom-ready design, slice D1 (Dec 2026, see docs/DESIGN_CRITIQUE_2026_12.md)
+| Feature | Evidence | Status |
+|---|---|---|
+| Type and page width grow with the screen (16 px at 1280, ≥ 19 px at 1920; projector ≥ 22 px), so a smart board is readable from the back of the room | `web-app-design.cjs` | Verified |
+| Projector mode: header buttons visible (were white on white), page no longer squeezed to 1100 px | `web-app-design.cjs` | Verified |
+| Home: one Today hub (run, voucher, review, quests), orphan-free workbench grid, icon tiles for play and practise (Accounts office first), duplicate lab list removed; 4,547 → ~3,600 px | `web-app-design.cjs`, every suite that clicks a Home button | Verified |
+| Lab "Learn" tab in two columns on wide screens (idea + syllabus reference) | `web-app-design.cjs` | Verified |
+| Hindi draft notice is a styled strip; Hindi start button wraps as one line of text | `web-app-design.cjs`, `web-app-lang.cjs` | Verified |
+| Touch targets: topic pills, chips and kingdom tiles ≥ 36 px (44 px on touch screens); Accounts office menu one swipe strip on phones; Labs index wraps, heading counts the workbenches shown | `web-app-design.cjs` (21 checks), `web-app-polish.cjs` | Verified |
+| Animated logo (`apps/web/src/logo.ts`): a student doing accounting on a computer inside a small universe. Ledger lines are written Dr / Cr, a tick shows the entry balances, a ₹ coin rises and becomes a new star; still under "reduce motion"; same drawing as the app icon | `web-app-design.cjs` | Verified |

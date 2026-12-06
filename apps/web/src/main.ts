@@ -23,6 +23,7 @@ import { ledgerPage } from './pages/ledger';
 import { practicePage } from './pages/practice';
 import { progressPage } from './pages/progress';
 import { hudElement, initRewards } from './rewards-ui';
+import { logoElement } from './logo';
 import { materialsPage } from './pages/materials';
 import { notesPage } from './pages/notes';
 import { teacherPage } from './pages/teacher';
@@ -40,6 +41,15 @@ import { rescuePage } from './pages/rescue';
 import { assignmentPage } from './pages/assignment';
 import { tlmPage } from './pages/tlm';
 import { detectivePage } from './pages/detective';
+import { runPage } from './pages/run';
+import { voucherPage } from './pages/voucher';
+import { bossPage } from './pages/boss';
+import { escapePage } from './pages/escape';
+import { businessPage } from './pages/business';
+import { arcsPage } from './pages/arcs';
+import { countdownPage } from './pages/countdown';
+import { leaguePage } from './pages/league';
+import { erpPage } from './pages/erp';
 import { animatePageEntrance, syncNavIndicator } from './motion';
 import { CARDS } from '@accounting-universe/curriculum';
 
@@ -290,6 +300,33 @@ function render() {
       case 'detective':
         page = detectivePage(a);
         break;
+      case 'run':
+        page = runPage();
+        break;
+      case 'voucher':
+        page = voucherPage();
+        break;
+      case 'boss':
+        page = bossPage(a);
+        break;
+      case 'escape':
+        page = escapePage(a);
+        break;
+      case 'business':
+        page = businessPage();
+        break;
+      case 'arc':
+        page = arcsPage(r.rest);
+        break;
+      case 'countdown':
+        page = countdownPage();
+        break;
+      case 'league':
+        page = leaguePage();
+        break;
+      case 'erp':
+        page = erpPage();
+        break;
       case 'tutor':
         page = tutorPage();
         break;
@@ -332,7 +369,7 @@ const notFound = () => h('div', { class: 'panel' }, h('h2', {}, 'Page not found'
 
 function brandMark(): HTMLElement {
   const m = h('span', { class: 'brand-mark', 'aria-hidden': 'true' });
-  m.innerHTML = '<svg viewBox="0 0 64 64" width="22" height="22"><path d="M14 46h36M20 46V26m12 20V16m12 30V32" stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none"/></svg>';
+  m.appendChild(logoElement(44));
   return m;
 }
 function siteFooter(): HTMLElement {

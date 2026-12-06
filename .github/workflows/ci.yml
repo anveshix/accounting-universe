@@ -69,7 +69,41 @@ jobs:
         run: NODE_PATH="$(npm root -g)" node e2e/web-app-materials.cjs
       - name: Browser - published site layout (/ and /legacy/)
         run: NODE_PATH="$(npm root -g)" node e2e/web-app-site.cjs
+      - name: Browser - design guarantees (big screen, projector, Home grids, lab layout)
+        run: NODE_PATH="$(npm root -g)" node e2e/web-app-design.cjs
       - name: Browser - visual simulators (chapter-wise)
         run: NODE_PATH="$(npm root -g)" node e2e/web-app-sims.cjs
+      - name: Browser - ledger accounts (search, own accounts)
+        run: NODE_PATH="$(npm root -g)" node e2e/web-app-accounts.cjs
+      - name: Browser - notes library
+        run: NODE_PATH="$(npm root -g)" node e2e/web-app-notes.cjs
+      - name: Browser - chapter-wise questions
+        run: NODE_PATH="$(npm root -g)" node e2e/web-app-questions.cjs
+      - name: Browser - rewards (HUD, XP toast, quests)
+        run: NODE_PATH="$(npm root -g)" node e2e/web-app-rewards.cjs
+      - name: Browser - simulation labs
+        run: NODE_PATH="$(npm root -g)" node e2e/web-app-sim-labs.cjs
+      - name: Browser - Classroom TLM + Error Detective
+        run: NODE_PATH="$(npm root -g)" node e2e/web-app-tlm.cjs
+      - name: Browser - combo, quests, streak freeze
+        run: NODE_PATH="$(npm root -g)" node e2e/web-app-engagement.cjs
+      - name: Browser - daily ledger run
+        run: NODE_PATH="$(npm root -g)" node e2e/web-app-run.cjs
+      - name: Browser - mystery voucher, chapter boss, TLM QR
+        run: NODE_PATH="$(npm root -g)" node e2e/web-app-bonus.cjs
+      - name: Browser - Ledger Kingdom
+        run: NODE_PATH="$(npm root -g)" node e2e/web-app-kingdom.cjs
+      - name: Browser - Accounting Escape Room
+        run: NODE_PATH="$(npm root -g)" node e2e/web-app-escape.cjs
+      - name: Browser - Run Your Own Business
+        run: NODE_PATH="$(npm root -g)" node e2e/web-app-business.cjs
+      - name: Browser - Class XII story arcs
+        run: NODE_PATH="$(npm root -g)" node e2e/web-app-arcs.cjs
+      - name: Browser - exam countdown
+        run: NODE_PATH="$(npm root -g)" node e2e/web-app-countdown.cjs
+      - name: Browser - league
+        run: NODE_PATH="$(npm root -g)" node e2e/web-app-league.cjs
+      - name: Browser - accounts office (practice software)
+        run: NODE_PATH="$(npm root -g)" node e2e/web-app-erp.cjs
       - name: Browser - legacy app
         run: NODE_PATH="$(npm root -g)" node e2e/legacy-smoke.cjs && NODE_PATH="$(npm root -g)" node e2e/legacy-simulator-regression.cjs

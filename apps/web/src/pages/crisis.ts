@@ -19,7 +19,7 @@ import {
   type CrisisStep,
 } from '@accounting-universe/curriculum';
 import { t, type Key } from '@accounting-universe/curriculum/i18n';
-import { mountBalanceScale, type BalanceHandle } from '../experience/balanceScale';
+import { mountBalanceScale, type BalanceHandle } from '../experience/scale';
 import { h, mount } from '../dom';
 import { icon } from '../icons';
 import { onDispose, track, unregister } from '../machine-dom';

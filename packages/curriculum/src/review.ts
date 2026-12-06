@@ -1,20 +1,20 @@
 /**
  * Spaced review — WHEN to practise a skill again, derived from the attempt history.
  *
- * The app already stores every attempt; nothing extra is written. This module replays that history through a
- * SuperMemo-2 (SM-2) scheduler and answers three questions the UI asks:
+ * The app already stores every attempt; nothing extra is written. This module replays that history through the FSRS-6
+ * memory model (./fsrs.ts, checked against the reference implementation ts-fsrs) and answers three questions the UI asks:
  *   • which skills are due for revision now?          `dueReviews`
  *   • when will the rest come back?                   `upcomingReviews`
  *   • how much is scheduled / how many are overdue?   `reviewSummary`
  *
- * Why SM-2 and not FSRS? SM-2 is small enough to audit line by line (this repo's rule: pure logic with tests and an
- * independent oracle) and needs no model weights. The open-source `open-spaced-repetition/ts-fsrs` (MIT) is the
- * reference for the richer DSR model; adopting it is a later, deliberate upgrade — see docs/ENHANCEMENT_RESEARCH.md.
+ * Until Dec 2026 the schedule came from SuperMemo-2. SM-2 is kept as `sm2Cards` so `test/review.test.ts` can compare the
+ * two schedules on the same histories (the migration test); nothing in the app uses it any more.
  *
  * No floats touch money: this file only counts days and scores, never rupees.
  */
 import type { Attempt } from './progress';
 import { SKILLS } from './questions';
+import { fsrsInterval, fsrsStep, type FsrsGrade, type MemoryState } from './fsrs';
 
 export const DAY_MS = 86_400_000;
 /** SM-2 ease factor bounds. 2.5 is the classic starting ease; below 1.3 a card is "hard" forever. */
@@ -23,6 +23,66 @@ export const MIN_EASE = 1.3,
   START_EASE = 2.5;
 
 export interface ReviewCard {
+  readonly skill: string;
+  readonly clause: string;
+  /** When this skill should next be practised (epoch ms). */
+  readonly dueAt: number;
+  /** Gap in whole days between the last attempt and `dueAt`. */
+  readonly intervalDays: number;
+  /** FSRS memory state after the last attempt. */
+  readonly stability: number;
+  readonly difficulty: number;
+  /** FSRS grade the last attempt earned (1 Again, 2 Hard, 3 Good). */
+  readonly grade: FsrsGrade;
+  /** Consecutive non-Again answers; an Again resets it to 0. */
+  readonly reps: number;
+  readonly lapses: number;
+  readonly lastAt: number;
+  /** Marks / outOf on the last attempt, 0..1. */
+  readonly lastScore: number;
+}
+
+/**
+ * FSRS grade from one attempt (students never self-rate, so Easy is never given):
+ *   Good (3) = full marks with no hints · Hard (2) = at least half the marks, or full marks with a hint · Again (1) = less than half.
+ */
+export function fsrsGrade(a: Attempt): FsrsGrade {
+  if (a.outOf <= 0) return 1;
+  if (a.marks === a.outOf && a.hintsUsed === 0) return 3;
+  return 2 * a.marks >= a.outOf ? 2 : 1;
+}
+
+/**
+ * Replay every attempt (oldest first) into one card per skill. Elapsed time is counted in whole days (a second attempt the
+ * same day changes difficulty but not stability, as in FSRS without short-term steps). Deterministic and order-independent.
+ */
+export function reviewCards(attempts: readonly Attempt[]): ReviewCard[] {
+  const ordered = attempts.map((a, i) => ({ a, i })).sort((x, y) => x.a.t - y.a.t || x.i - y.i);
+  const bySkill = new Map<string, ReviewCard>();
+  for (const { a } of ordered) {
+    const prev = bySkill.get(a.skill);
+    const g = fsrsGrade(a);
+    const mem: MemoryState = fsrsStep(prev ? { stability: prev.stability, difficulty: prev.difficulty } : null, prev ? Math.max(0, Math.floor((a.t - prev.lastAt) / DAY_MS)) : 0, g);
+    const intervalDays = fsrsInterval(mem.stability);
+    bySkill.set(a.skill, {
+      skill: a.skill,
+      clause: a.clause,
+      dueAt: a.t + intervalDays * DAY_MS,
+      intervalDays,
+      stability: mem.stability,
+      difficulty: mem.difficulty,
+      grade: g,
+      reps: g === 1 ? 0 : (prev?.reps ?? 0) + 1,
+      lapses: (prev?.lapses ?? 0) + (g === 1 ? 1 : 0),
+      lastAt: a.t,
+      lastScore: a.outOf > 0 ? a.marks / a.outOf : 0,
+    });
+  }
+  return [...bySkill.values()];
+}
+
+/** The former SuperMemo-2 card, kept only for the migration comparison test. */
+export interface Sm2Card {
   readonly skill: string;
   readonly clause: string;
   /** When this skill should next be practised (epoch ms). */
@@ -57,13 +117,10 @@ function intervalFor(reps: number, previousDays: number, ease: number): number {
   return Math.max(1, Math.round(previousDays * ease));
 }
 
-/**
- * Replay every attempt (oldest first) into one card per skill. Deterministic: the same attempts in any order give the
- * same cards, because the replay sorts by time (ties keep their input order via a stable sort on the index).
- */
-export function reviewCards(attempts: readonly Attempt[]): ReviewCard[] {
+/** SM-2 replay (former scheduler): one card per skill. Deterministic and order-independent. */
+export function sm2Cards(attempts: readonly Attempt[]): Sm2Card[] {
   const ordered = attempts.map((a, i) => ({ a, i })).sort((x, y) => x.a.t - y.a.t || x.i - y.i);
-  const bySkill = new Map<string, ReviewCard>();
+  const bySkill = new Map<string, Sm2Card>();
   for (const { a } of ordered) {
     const prev = bySkill.get(a.skill);
     const q = gradeOf(a);

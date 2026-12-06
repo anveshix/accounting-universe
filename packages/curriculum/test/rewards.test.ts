@@ -45,7 +45,7 @@ describe('badges and delta', () => {
   it('rewardDelta reports xp, level-up and new badge on the attempt that crosses the line', () => {
     const base = { attempts: [at({ t: T0 - 1, mode: 'BOARD' })], seen: [], now: T0, tzOffsetMin: 0 };   // 45 xp, level 1
     const d = rewardDelta(base, at({ mode: 'PRACTICE', t: T0 }));                                          // +35 -> 80 -> level 2
-    expect(d.xp).toBe(35); expect(d.levelUp?.level).toBe(2); expect(d.newBadges).toEqual([]); expect(d.goalJustMet).toBe(false);
+    expect(d.xp).toBe(36);   // 35 + 1 combo: two fully-right answers 1 ms apart expect(d.levelUp?.level).toBe(2); expect(d.newBadges).toEqual([]); expect(d.goalJustMet).toBe(false);
     expect(rewardDelta({ ...base, attempts: [] }, at()).newBadges.map(b => b.id)).toEqual(['first-entry']);
   });
 });

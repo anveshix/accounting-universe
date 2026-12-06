@@ -6,6 +6,8 @@ export interface TrainerItem {
   readonly dr: string;
   readonly cr: string;
   readonly why: string;
+  /** Draft Hindi of the same card (same names and amount); generated cards always have it. */
+  readonly hi?: { readonly text: string; readonly why: string };
 }
 
 /** Fisher–Yates sample without replacement; the optional RNG makes the selection testable. */
@@ -67,15 +69,48 @@ export const TRAINER_TEMPLATES: readonly Tpl[] = [
   T((_, a) => `Salary of ₹${a} for the month is still unpaid at the year end.`, 'salary', 'outstanding-salary', 'The expense belongs to this year (debit); the unpaid amount is a liability.', 2000, 30000),
   T((_, a) => `Insurance of ₹${a} was paid in advance for next year.`, 'prepaid-insurance', 'bank', 'The advance payment is an asset (prepaid), not this year’s expense.', 500, 15000),
 ];
+const PEOPLE_HI = ['रमेश', 'सुनीता', 'इमरान', 'कविता', 'अर्जुन', 'मीना', 'विक्रम', 'पूजा', 'दिनेश', 'नेहा', 'हरीश', 'आशा', 'नवीन', 'दिव्या', 'संजय', 'रेखा'];
+/** Draft Hindi of TRAINER_TEMPLATES, same order (a test checks the count and that each keeps the amount and the name). */
+export const TRAINER_HI: readonly { readonly t: (p: string, a: string) => string; readonly why: string }[] = [
+  { t: (_, a) => `मालिक ₹${a} नकद से व्यापार शुरू करता है।`, why: 'रोकड़ (परिसंपत्ति) आती है; मालिक का दावा (पूँजी) बढ़ता है।' },
+  { t: (_, a) => `मालिक व्यापार के बैंक खाते में ₹${a} लाता है।`, why: 'बैंक (परिसंपत्ति) बढ़ता है; पूँजी बढ़ती है।' },
+  { t: (_, a) => `₹${a} की मशीनरी नकद खरीदी।`, why: 'मशीनरी स्थायी परिसंपत्ति है, बेचने के लिए माल नहीं।' },
+  { t: (_, a) => `₹${a} का फर्नीचर खरीदा और चेक से भुगतान किया।`, why: 'फर्नीचर स्थायी परिसंपत्ति है; चेक से बैंक शेष घटता है।' },
+  { t: (_, a) => `₹${a} का भवन खरीदा और चेक से भुगतान किया।`, why: 'भवन स्थायी परिसंपत्ति है; बैंक घटता है।' },
+  { t: (p, a) => `${p} से ₹${a} का माल उधार खरीदा।`, why: 'बेचने के लिए माल क्रय खाते में जाता है; आपूर्तिकर्ता लेनदार है।' },
+  { t: (_, a) => `₹${a} का माल नकद खरीदा।`, why: 'क्रय बढ़ता है (नाम); रोकड़ घटती है (जमा)।' },
+  { t: (p, a) => `${p} को ₹${a} का माल उधार बेचा।`, why: 'ग्राहक हमारा देनदार है (परिसंपत्ति); विक्रय आय है।' },
+  { t: (_, a) => `₹${a} का माल नकद बेचा।`, why: 'रोकड़ बढ़ती है; विक्रय (आय) जमा होता है।' },
+  { t: (_, a) => `₹${a} किराया नकद चुकाया।`, why: 'किराया व्यय है (नाम); रोकड़ घटती है (जमा)।' },
+  { t: (_, a) => `₹${a} वेतन चेक से चुकाया।`, why: 'वेतन व्यय है; बैंक घटता है।' },
+  { t: (_, a) => `₹${a} मज़दूरी नकद चुकाई।`, why: 'मज़दूरी व्यय है; रोकड़ घटती है।' },
+  { t: (_, a) => `₹${a} बिजली बिल नकद चुकाया।`, why: 'बिजली व्यय है; रोकड़ घटती है।' },
+  { t: (_, a) => `₹${a} बीमा प्रीमियम चेक से चुकाया।`, why: 'बीमा व्यय है; बैंक घटता है।' },
+  { t: (p, a) => `देनदार ${p} से ₹${a} नकद प्राप्त किए।`, why: 'रोकड़ बढ़ती है; देनदार का शेष (परिसंपत्ति) घटता है।' },
+  { t: (p, a) => `लेनदार ${p} को ₹${a} नकद चुकाए।`, why: 'देयता घटती है (नाम); रोकड़ घटती है (जमा)।' },
+  { t: (p, a) => `देनदार ${p} से ₹${a} का चेक मिला और बैंक में जमा किया।`, why: 'बैंक बढ़ता है; देनदार का शेष घटता है।' },
+  { t: (p, a) => `लेनदार ${p} को ₹${a} चेक से चुकाए।`, why: 'देयता घटती है (नाम); बैंक घटता है (जमा)।' },
+  { t: (_, a) => `मालिक ने निजी उपयोग के लिए ₹${a} नकद निकाले।`, why: 'निजी निकासी आहरण है, व्यापार का व्यय नहीं।' },
+  { t: (_, a) => `₹${a} नकद बैंक में जमा किए।`, why: 'एक परिसंपत्ति (बैंक) बढ़ती है, दूसरी (रोकड़) घटती है।' },
+  { t: (_, a) => `कार्यालय के उपयोग के लिए बैंक से ₹${a} निकाले।`, why: 'रोकड़ बढ़ती है; बैंक घटता है।' },
+  { t: (_, a) => `₹${a} का बैंक ऋण लिया; राशि बैंक खाते में जमा हुई।`, why: 'बैंक (परिसंपत्ति) बढ़ता है; ऋण देयता है।' },
+  { t: (_, a) => `₹${a} ब्याज नकद प्राप्त हुआ।`, why: 'प्राप्त ब्याज आय है; रोकड़ बढ़ती है।' },
+  { t: (_, a) => `₹${a} कमीशन नकद प्राप्त हुआ।`, why: 'प्राप्त कमीशन आय है; रोकड़ बढ़ती है।' },
+  { t: (_, a) => `मशीनरी पर ₹${a} ह्रास लगाया।`, why: 'ह्रास व्यय है; परिसंपत्ति का मूल्य घटता है।' },
+  { t: (p, a) => `देनदार ${p} भुगतान नहीं कर सका; ₹${a} डूबत ऋण के रूप में अपलिखित।`, why: 'डूबत ऋण व्यय है; देनदार (परिसंपत्ति) घटता है।' },
+  { t: (_, a) => `महीने का ₹${a} वेतन वर्ष के अंत तक बकाया है।`, why: 'व्यय इसी वर्ष का है (नाम); बकाया राशि देयता है।' },
+  { t: (_, a) => `अगले वर्ष का ₹${a} बीमा अग्रिम चुकाया।`, why: 'अग्रिम भुगतान परिसंपत्ति (पूर्वदत्त) है, इस वर्ष का व्यय नहीं।' },
+];
 /** `count` distinct questions, reproducible from `seed`. Names and amounts vary; the accounting does not. */
 export function generateTrainerItems(count: number, seed = 1): TrainerItem[] {
   let s = seed >>> 0; const next = () => { s = (s + 0x6d2b79f5) >>> 0; let t = Math.imul(s ^ (s >>> 15), s | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const out: TrainerItem[] = [], seen = new Set<string>();
   for (let guard = 0; out.length < count && guard < count * 20; guard++) {
-    const tp = TRAINER_TEMPLATES[Math.floor(next() * TRAINER_TEMPLATES.length)]!;
+    const ti = Math.floor(next() * TRAINER_TEMPLATES.length), tp = TRAINER_TEMPLATES[ti]!, th = TRAINER_HI[ti]!;
     const amount = (Math.floor(tp.lo / 500) + Math.floor(next() * (Math.floor(tp.hi / 500) - Math.floor(tp.lo / 500) + 1))) * 500;
-    const text = tp.t(PEOPLE[Math.floor(next() * PEOPLE.length)]!, amount.toLocaleString('en-IN'));
-    if (!seen.has(text)) { seen.add(text); out.push({ text, dr: tp.dr, cr: tp.cr, why: tp.why }); }
+    const pi = Math.floor(next() * PEOPLE.length), a = amount.toLocaleString('en-IN');
+    const text = tp.t(PEOPLE[pi]!, a);
+    if (!seen.has(text)) { seen.add(text); out.push({ text, dr: tp.dr, cr: tp.cr, why: tp.why, hi: { text: th.t(PEOPLE_HI[pi]!, a), why: th.why } }); }
   }
   return out;
 }

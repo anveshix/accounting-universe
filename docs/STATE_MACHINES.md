@@ -438,4 +438,196 @@ stateDiagram-v2
 | `REVEALED` | The answer and the reason are on the board. | `HIDE`→`PREDICT`, `NEXT`→`PREDICT`, `FINISH`→`SUMMARY`, `BACK`→`PREDICT` |
 | `SUMMARY` | All frames shown; the ledger balances and the trial balance are on the board. | `RESTART`→`PREDICT`, `BACK`→`REVEALED` |
 
+### `daily-run` — UI
+
+The Daily Ledger Run: warm-up revision, a five-card speed round, one boss case, then the reward and a stop cue. Each step must be answered before moving on.
+
+Implemented in: `apps/web/src/pages/run.ts`
+
+```mermaid
+stateDiagram-v2
+  [*] --> WARMUP
+  WARMUP --> SPEED: NEXT ⚑
+  SPEED --> BOSS: NEXT ⚑
+  BOSS --> REWARD: NEXT ⚑
+  REWARD --> WARMUP: AGAIN
+```
+
+| State | Meaning | Events |
+|---|---|---|
+| `WARMUP` | One revision question: the skill most overdue for review (or the recommended next skill). | `NEXT`→`SPEED` ⚑ |
+| `SPEED` | Five debit/credit cards in a row; consecutive right answers build a combo. | `NEXT`→`BOSS` ⚑ |
+| `BOSS` | One harder case: an Error Detective case (Class XI) or a Board-mode question (Class XII). | `NEXT`→`REWARD` ⚑ |
+| `REWARD` | Run complete: XP gained, quests, streak, tomorrow’s focus, and a clear “done for today”. | `AGAIN`→`WARMUP` |
+
+### `mystery-voucher` — UI
+
+Today’s mystery voucher: it opens only after a fully-right answer today; inside are one bonus question and a prize. Only the first answer counts.
+
+Implemented in: `apps/web/src/pages/voucher.ts`
+
+```mermaid
+stateDiagram-v2
+  [*] --> SEALED
+  SEALED --> OPENED: OPEN ⚑
+  OPENED --> DONE: ANSWER
+  DONE --> [*]
+```
+
+| State | Meaning | Events |
+|---|---|---|
+| `SEALED` | The envelope is closed. It unlocks after any fully-right answer today. | `OPEN`→`OPENED` ⚑ |
+| `OPENED` | Prize and bonus question are showing. One try only. | `ANSWER`→`DONE` |
+| `DONE` (final) | Answered: the prize is won (fully right) or not. A new voucher comes tomorrow. | — |
+
+### `chapter-boss` — UI
+
+A chapter boss: three Board-mode questions from one unit (one each of RU, AP, AEC). At least 70 % of the marks stamps the unit.
+
+Implemented in: `apps/web/src/pages/boss.ts`
+
+```mermaid
+stateDiagram-v2
+  [*] --> READY
+  READY --> FIGHT: START
+  FIGHT --> FIGHT: NEXT ⚑
+  FIGHT --> RESULT: FINISH ⚑
+  RESULT --> FIGHT: RETRY
+```
+
+| State | Meaning | Events |
+|---|---|---|
+| `READY` | The unit, the rules and the stamp status are shown. | `START`→`FIGHT` |
+| `FIGHT` | One question at a time; each must be answered (right or wrong) before the next. | `NEXT`→`FIGHT` ⚑, `FINISH`→`RESULT` ⚑ |
+| `RESULT` | Marks, percentage and whether the unit is stamped. A retry brings three new questions. | `RETRY`→`FIGHT` |
+
+### `escape-room` — UI
+
+The Escape Room: five locks in order (journal, ledger, trial balance, suspense, final accounts). A lock opens only with the right code; wrong codes can be retried.
+
+Implemented in: `apps/web/src/pages/escape.ts`
+
+```mermaid
+stateDiagram-v2
+  [*] --> LOCK1
+  LOCK1 --> LOCK2: UNLOCK ⚑
+  LOCK2 --> LOCK3: UNLOCK ⚑
+  LOCK3 --> LOCK4: UNLOCK ⚑
+  LOCK4 --> LOCK5: UNLOCK ⚑
+  LOCK5 --> ESCAPED: UNLOCK ⚑
+  ESCAPED --> [*]
+```
+
+| State | Meaning | Events |
+|---|---|---|
+| `LOCK1` | Journal lock: total of the entries in which Cash is debited. | `UNLOCK`→`LOCK2` ⚑ |
+| `LOCK2` | Ledger lock: closing balance of the Bank account. | `UNLOCK`→`LOCK3` ⚑ |
+| `LOCK3` | Trial balance lock: total of the debit column. | `UNLOCK`→`LOCK4` ⚑ |
+| `LOCK4` | Suspense lock: the difference one posting error put in Suspense. | `UNLOCK`→`LOCK5` ⚑ |
+| `LOCK5` | Final accounts lock: net profit for the month. | `UNLOCK`→`ESCAPED` ⚑ |
+| `ESCAPED` (final) | All five locks open: the summary and a new room. | — |
+
+### `business-story` — UI
+
+Run Your Own Business: each month the student takes a decision, then journalises every transaction it causes; after month five they count the closing stock and the engine prepares the final accounts.
+
+Implemented in: `apps/web/src/pages/business.ts`
+
+```mermaid
+stateDiagram-v2
+  [*] --> DECIDE
+  DECIDE --> BOOK: CHOOSE
+  BOOK --> BOOK: POST ⚑
+  BOOK --> DECIDE: NEXT_MONTH ⚑
+  BOOK --> COUNT: YEAR_END ⚑
+  COUNT --> CLOSED: COUNT ⚑
+  CLOSED --> [*]
+```
+
+| State | Meaning | Events |
+|---|---|---|
+| `DECIDE` | A new month: the story and two choices. | `CHOOSE`→`BOOK` |
+| `BOOK` | Journalise the month’s transactions, one at a time. | `POST`→`BOOK` ⚑, `NEXT_MONTH`→`DECIDE` ⚑, `YEAR_END`→`COUNT` ⚑ |
+| `COUNT` | Count the notebooks left and value the closing stock at cost. | `COUNT`→`CLOSED` ⚑ |
+| `CLOSED` (final) | The final accounts of the student’s own business. | — |
+
+### `story-arc` — UI
+
+A Class XII story arc: four steps in order; a step is passed only with the right answer (wrong answers can be retried); the right answer on the last step solves the story.
+
+Implemented in: `apps/web/src/pages/arcs.ts`
+
+```mermaid
+stateDiagram-v2
+  [*] --> STEP
+  STEP --> STEP: ANSWER ⚑
+  STEP --> SOLVED: FINISH ⚑
+  SOLVED --> [*]
+```
+
+| State | Meaning | Events |
+|---|---|---|
+| `STEP` | One step of the story: a task, a hint on request, an answer box. | `ANSWER`→`STEP` ⚑, `FINISH`→`SOLVED` ⚑ |
+| `SOLVED` (final) | Every step answered: the summary, the working and a new story. | — |
+
+### `exam-countdown` — UI
+
+The exam countdown: the student enters the date of their first board paper (from the official date sheet); then the days left, one practice paper a week and self-marked scores. Nothing is counted toward mastery.
+
+Implemented in: `apps/web/src/pages/countdown.ts`
+
+```mermaid
+stateDiagram-v2
+  [*] --> NO_DATE
+  NO_DATE --> COUNTING: SET_DATE ⚑
+  COUNTING --> COUNTING: SET_DATE ⚑
+  COUNTING --> NO_DATE: CLEAR
+  COUNTING --> COUNTING: LOG_SCORE ⚑
+```
+
+| State | Meaning | Events |
+|---|---|---|
+| `NO_DATE` | No exam date yet: the date box and a link to the official date sheet. | `SET_DATE`→`COUNTING` ⚑ |
+| `COUNTING` | Days left, this week’s paper, the error-pattern report and the self-marked scores. | `SET_DATE`→`COUNTING` ⚑, `CLEAR`→`NO_DATE`, `LOG_SCORE`→`COUNTING` ⚑ |
+
+### `league-board` — UI
+
+The class league board on the teacher’s device: students’ league cards are pasted in (nothing is uploaded) and ranked by improvement over each student’s own last week.
+
+Implemented in: `apps/web/src/pages/league.ts`
+
+```mermaid
+stateDiagram-v2
+  [*] --> EMPTY
+  EMPTY --> RANKED: ADD ⚑
+  RANKED --> RANKED: ADD ⚑
+  RANKED --> EMPTY: CLEAR
+```
+
+| State | Meaning | Events |
+|---|---|---|
+| `EMPTY` | No cards yet: a box to paste cards into. | `ADD`→`RANKED` ⚑ |
+| `RANKED` | The ranked board; more cards can be added, or the board cleared for a new week. | `ADD`→`RANKED` ⚑, `CLEAR`→`EMPTY` |
+
+### `erp-books` — UI
+
+The practice accounting software: a company is created, then ledgers (under groups) and vouchers are accepted only when valid; reports are always drawn by the engine from what was accepted.
+
+Implemented in: `apps/web/src/pages/erp.ts`
+
+```mermaid
+stateDiagram-v2
+  [*] --> NO_COMPANY
+  NO_COMPANY --> OPEN: CREATE ⚑
+  OPEN --> OPEN: ADD_LEDGER ⚑
+  OPEN --> OPEN: ACCEPT ⚑
+  OPEN --> OPEN: SET_STOCK ⚑
+  OPEN --> NO_COMPANY: CLOSE_COMPANY
+```
+
+| State | Meaning | Events |
+|---|---|---|
+| `NO_COMPANY` | No company yet: the create-company form, or a guided practice company. | `CREATE`→`OPEN` ⚑ |
+| `OPEN` | The company is open: create ledgers, enter vouchers, read the reports. | `ADD_LEDGER`→`OPEN` ⚑, `ACCEPT`→`OPEN` ⚑, `SET_STOCK`→`OPEN` ⚑, `CLOSE_COMPANY`→`NO_COMPANY` |
+
 <!-- END GENERATED -->

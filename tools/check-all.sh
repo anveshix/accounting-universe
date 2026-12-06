@@ -28,5 +28,23 @@ echo "== browser: progress backup and restore"; node e2e/web-app-restore.cjs
 echo "== browser: Bloom practice"; node e2e/web-app-bloom.cjs
 echo "== browser: chapter materials"; node e2e/web-app-materials.cjs
 echo "== browser: published site layout (/ and /legacy/)"; node e2e/web-app-site.cjs
+echo "== browser: design guarantees (big screen, projector, Home, lab layout)"; node e2e/web-app-design.cjs
+echo "== browser: Classroom TLM + Error Detective"; node e2e/web-app-tlm.cjs
+echo "== browser: combo, quests, streak freeze"; node e2e/web-app-engagement.cjs
+echo "== browser: daily ledger run"; node e2e/web-app-run.cjs
+echo "== browser: mystery voucher, chapter boss, TLM QR"; node e2e/web-app-bonus.cjs
+echo "== browser: Ledger Kingdom"; node e2e/web-app-kingdom.cjs
+echo "== browser: Accounting Escape Room"; node e2e/web-app-escape.cjs
+echo "== browser: Run Your Own Business"; node e2e/web-app-business.cjs
+echo "== browser: Class XII story arcs"; node e2e/web-app-arcs.cjs
+echo "== browser: exam countdown"; node e2e/web-app-countdown.cjs
+echo "== browser: league"; node e2e/web-app-league.cjs
+echo "== browser: accounts office"; node e2e/web-app-erp.cjs
+echo "== browser: ledger accounts (search, own accounts)"; node e2e/web-app-accounts.cjs
+echo "== browser: notes library"; node e2e/web-app-notes.cjs
+echo "== browser: chapter-wise questions"; node e2e/web-app-questions.cjs
+echo "== browser: rewards (HUD, XP toast, quests)"; node e2e/web-app-rewards.cjs
+echo "== browser: simulation labs"; node e2e/web-app-sim-labs.cjs
+echo "== browser: visual simulators (chapter-wise)"; node e2e/web-app-sims.cjs
 echo "== browser: legacy";    node e2e/legacy-smoke.cjs && node e2e/legacy-simulator-regression.cjs
 echo "ALL CHECKS PASSED"

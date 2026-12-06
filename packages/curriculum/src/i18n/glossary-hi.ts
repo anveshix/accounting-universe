@@ -23,7 +23,7 @@ const A: Record<string, string> = {
   'Discount Allowed': 'दिया गया बट्टा', 'Discount Received': 'प्राप्त बट्टा', 'Bad Debts': 'डूबत ऋण', 'Bad Debts Recovered': 'डूबत ऋण की वसूली', Depreciation: 'मूल्यह्रास',
   Insurance: 'बीमा', 'Insurance Premium': 'बीमा प्रीमियम', Electricity: 'बिजली', Advertisement: 'विज्ञापन', 'Advertisement Exp.': 'विज्ञापन व्यय',
   'Carriage Inwards': 'आवक गाड़ी-भाड़ा', 'Carriage Outwards': 'जावक गाड़ी-भाड़ा', 'Sales Return': 'विक्रय वापसी', 'Sales Returns': 'विक्रय वापसी', 'Purchase Return': 'क्रय वापसी', 'Purchase Returns': 'क्रय वापसी',
-  'Outstanding Salary': 'अदत्त वेतन', 'Outstanding Salaries': 'अदत्त वेतन', 'Prepaid Rent': 'पूर्वदत्त किराया', 'Prepaid Salary': 'पूर्वदत्त वेतन', 'Prepaid Expenses': 'पूर्वदत्त व्यय',
+  'Outstanding Salary': 'अदत्त वेतन', 'Outstanding Salaries': 'अदत्त वेतन', 'Prepaid Rent': 'पूर्वदत्त किराया', 'Prepaid Insurance': 'पूर्वदत्त बीमा', 'Prepaid Salary': 'पूर्वदत्त वेतन', 'Prepaid Expenses': 'पूर्वदत्त व्यय',
   'Accrued Income': 'उपार्जित आय', 'Accrued Interest': 'उपार्जित ब्याज', 'Accrued Commission': 'उपार्जित कमीशन', 'Unearned Income': 'अनुपार्जित आय', 'Unearned Commission': 'अनुपार्जित कमीशन', 'Unearned Rent': 'अनुपार्जित किराया',
   'Advance from Customer': 'ग्राहक से अग्रिम', 'Advance Income': 'अग्रिम प्राप्त आय', Investments: 'निवेश', Goodwill: 'ख्याति', Patents: 'पेटेंट', Repairs: 'मरम्मत', Stationery: 'लेखन सामग्री',
   Charity: 'दान', 'Loss by Fire': 'आग से हानि', 'Loss by Theft': 'चोरी से हानि', 'Interest on Capital': 'पूँजी पर ब्याज', 'Interest on Drawings': 'आहरण पर ब्याज',

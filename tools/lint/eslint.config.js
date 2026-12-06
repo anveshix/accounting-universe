@@ -19,6 +19,8 @@ export default tseslint.config(
       '**/*.html',
       // Generated bank of legacy questions (data, not hand-written code).
       '**/legacy-v1.ts',
+      // Third-party code vendored verbatim (see THIRD_PARTY_NOTICES.md): never restyled, replaced whole to update.
+      '**/vendor/**',
       // Legacy scripts: the shipped single-file app, generated banks and the old test harnesses.
       // AGENTS.md: do not refactor them, so they are excluded instead of restyled.
       '**/*.js',

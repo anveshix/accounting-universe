@@ -40,6 +40,9 @@ export interface TlmTxn {
   readonly dr: TlmAccount;
   readonly cr: TlmAccount;
   readonly why: string;
+  /** Hindi text and reason (DRAFT). */
+  readonly hi: string;
+  readonly whyHi: string;
 }
 export interface TlmLedgerRow {
   readonly no: number;
@@ -80,6 +83,20 @@ export interface TlmKit {
 const NATURE: Record<string, string> = { ASSET: 'Asset', LIABILITY: 'Liability', CAPITAL: 'Capital', REVENUE: 'Income', EXPENSE: 'Expense', DRAWINGS: 'Drawings' };
 const PEOPLE = ['Ramesh', 'Sunita', 'Imran', 'Kavita', 'Arjun', 'Meena', 'Vikram', 'Pooja', 'Dinesh', 'Neha', 'Harish', 'Asha'];
 const inr = (n: number) => n.toLocaleString('en-IN');
+const PEOPLE_HI: Record<string, string> = {
+  Ramesh: 'रमेश',
+  Sunita: 'सुनीता',
+  Imran: 'इमरान',
+  Kavita: 'कविता',
+  Arjun: 'अर्जुन',
+  Meena: 'मीना',
+  Vikram: 'विक्रम',
+  Pooja: 'पूजा',
+  Dinesh: 'दिनेश',
+  Neha: 'नेहा',
+  Harish: 'हरीश',
+  Asha: 'आशा',
+};
 
 interface Spec {
   readonly text: string;
@@ -87,6 +104,9 @@ interface Spec {
   readonly cr: string;
   readonly why: string;
   readonly amount: number;
+  /** Hindi (DRAFT, see i18n/glossary-hi.ts) */
+  readonly hi: string;
+  readonly whyHi: string;
 }
 /** A fixed, sensible first month of a small trader. Only the amounts and the two names vary with the seed. */
 function script(seed: number): Spec[] {
@@ -103,7 +123,21 @@ function script(seed: number): Spec[] {
     H = r.multiple(10000, G, 5000);
   const I = r.multiple(10000, Math.min(D, B - C + H), 5000),
     J = r.multiple(1000, 5000, 500);
-  return [
+  const sH = PEOPLE_HI[supplier]!,
+    cH = PEOPLE_HI[customer]!;
+  const HI: [string, string][] = [
+    [`मालिक ने ₹${inr(A)} नकद लगाकर व्यापार आरंभ किया।`, 'रोकड़ (परिसंपत्ति) आई; मालिक का दावा (पूँजी) बढ़ा।'],
+    [`₹${inr(B)} नकद बैंक में जमा किए।`, 'एक परिसंपत्ति (बैंक) बढ़ी, दूसरी (रोकड़) घटी।'],
+    [`₹${inr(C)} का फ़र्नीचर खरीदा और भुगतान चेक से किया।`, 'फ़र्नीचर स्थायी परिसंपत्ति है; चेक से बैंक शेष घटता है।'],
+    [`${sH} से ₹${inr(D)} का माल उधार खरीदा।`, 'फिर से बेचने के लिए लाया गया माल क्रय खाते में जाता है; आपूर्तिकर्ता लेनदार है।'],
+    [`₹${inr(E)} का माल नकद बेचा।`, 'रोकड़ बढ़ी; विक्रय (आय) खाता जमा हुआ।'],
+    [`₹${inr(F)} किराया नकद चुकाया।`, 'किराया व्यय है (नाम); रोकड़ घटी (जमा)।'],
+    [`${cH} को ₹${inr(G)} का माल उधार बेचा।`, 'ग्राहक हमारा देनदार है (परिसंपत्ति); विक्रय आय है।'],
+    [`देनदार ${cH} से ₹${inr(H)} का चेक मिला और बैंक में जमा किया।`, 'बैंक बढ़ा; देनदार का शेष घटा।'],
+    [`लेनदार ${sH} को ₹${inr(I)} का भुगतान चेक से किया।`, 'देयता घटी (नाम); बैंक घटा (जमा)।'],
+    [`मालिक ने निजी उपयोग के लिए ₹${inr(J)} नकद निकाले।`, 'निजी उपयोग के लिए निकाली गई राशि आहरण है, व्यापार का व्यय नहीं।'],
+  ];
+  const en: Omit<Spec, 'hi' | 'whyHi'>[] = [
     { amount: A, text: `The owner started the business with ₹${inr(A)} in cash.`, dr: 'cash', cr: 'capital', why: 'Cash (asset) comes in; the owner’s claim (capital) rises.' },
     { amount: B, text: `Deposited ₹${inr(B)} cash into the bank.`, dr: 'bank', cr: 'cash', why: 'One asset rises (bank) while another falls (cash).' },
     { amount: C, text: `Bought furniture for ₹${inr(C)} and paid by cheque.`, dr: 'furniture', cr: 'bank', why: 'Furniture is a fixed asset; the cheque reduces the bank balance.' },
@@ -115,6 +149,7 @@ function script(seed: number): Spec[] {
     { amount: I, text: `Paid ₹${inr(I)} to ${supplier}, a creditor, by cheque.`, dr: 'creditors', cr: 'bank', why: 'The liability falls (debit); bank falls (credit).' },
     { amount: J, text: `The owner withdrew ₹${inr(J)} cash for personal use.`, dr: 'drawings', cr: 'cash', why: 'Personal withdrawals are Drawings, not a business expense.' },
   ];
+  return en.map((x, k) => ({ ...x, hi: HI[k]![0], whyHi: HI[k]![1] }));
 }
 
 export function buildTlmKit(topicId: TlmTopic, seed: number): TlmKit {
@@ -137,7 +172,7 @@ export function buildTlmKit(topicId: TlmTopic, seed: number): TlmKit {
         { accountId: s.cr, side: 'CR', amount },
       ],
     });
-    return { no: k + 1, date, text: s.text, amount, dr: acct(s.dr), cr: acct(s.cr), why: s.why };
+    return { no: k + 1, date, text: s.text, amount, dr: acct(s.dr), cr: acct(s.cr), why: s.why, hi: s.hi, whyHi: s.whyHi };
   });
   // validation: a kit that fails any of these is never shown
   for (const id of ['cash', 'bank']) if (ledger.balance(id).isNegative()) throw new Error(`Kit invalid: ${id} would go negative (seed ${seed}).`);

@@ -20,6 +20,7 @@ const mustBeIgnored = [
   'archive/legacy-html/accounting_universe_backup.html',
   'packages/curriculum/src/banks/legacy-v1.ts',
   'e2e/coverage/index.html',
+  'apps/web/src/vendor/qrcodegen.ts',
 ];
 
 // Real sources: always linted.

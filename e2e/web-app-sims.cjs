@@ -47,7 +47,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
 
     // ── discoverable from home and from the labs index, and it highlights Visual labs
     await go('#/');
-    ok((await page.getAttribute('.sims-band a', 'href')) === '#/sims', 'home links to the simulator gallery');
+    ok((await page.getAttribute('[data-home-sims]', 'href')) === '#/sims', 'home links to the simulator gallery');
     await go('#/sims');
     ok((await page.textContent('nav a[aria-current="page"]')) === 'Explore', 'the gallery lives under the Explore navigation item');
     ok((await page.$$eval('.labhead h1', h => h.map(x => x.textContent))).join() === 'Visual simulators', 'gallery heading');

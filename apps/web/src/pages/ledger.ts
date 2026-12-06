@@ -9,7 +9,7 @@ import { LEDGER_PLAYER, toBeancount, toLedger } from '@accounting-universe/curri
 import { onDispose, setAvailability, stamp, track, unregister } from '../machine-dom';
 import { TYPE_WORD, ruleText } from '../rules';
 import { recordSeen } from '../store';
-import { mountBalanceScale, type BalanceHandle } from '../experience/balanceScale';
+import { mountBalanceScale, type BalanceHandle } from '../experience/scale';
 import { download } from './progress';
 
 interface Step { narration: string; lines: { a: string; s: Side; amt: string }[] }

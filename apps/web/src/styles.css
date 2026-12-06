@@ -11,70 +11,70 @@
    - JetBrains Mono: Voucher codes, account folios, Dr/Cr columns & ₹ figures */
 @font-face {
   font-family: 'Instrument Serif';
-  src: url('./fonts/InstrumentSerif-Regular.ttf') format('truetype');
+  src: url('./fonts/InstrumentSerif-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'Instrument Serif';
-  src: url('./fonts/InstrumentSerif-Italic.ttf') format('truetype');
+  src: url('./fonts/InstrumentSerif-Italic.woff2') format('woff2');
   font-weight: 400;
   font-style: italic;
   font-display: swap;
 }
 @font-face {
   font-family: 'Instrument Sans';
-  src: url('./fonts/InstrumentSans-Regular.ttf') format('truetype');
+  src: url('./fonts/InstrumentSans-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'Instrument Sans';
-  src: url('./fonts/InstrumentSans-Regular.ttf') format('truetype');
+  src: url('./fonts/InstrumentSans-Regular.woff2') format('woff2');
   font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'Instrument Sans';
-  src: url('./fonts/InstrumentSans-Bold.ttf') format('truetype');
+  src: url('./fonts/InstrumentSans-Bold.woff2') format('woff2');
   font-weight: 600;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'Instrument Sans';
-  src: url('./fonts/InstrumentSans-Bold.ttf') format('truetype');
+  src: url('./fonts/InstrumentSans-Bold.woff2') format('woff2');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'JetBrains Mono';
-  src: url('./fonts/JetBrainsMono-Regular.ttf') format('truetype');
+  src: url('./fonts/JetBrainsMono-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'JetBrains Mono';
-  src: url('./fonts/JetBrainsMono-Regular.ttf') format('truetype');
+  src: url('./fonts/JetBrainsMono-Regular.woff2') format('woff2');
   font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'JetBrains Mono';
-  src: url('./fonts/JetBrainsMono-Bold.ttf') format('truetype');
+  src: url('./fonts/JetBrainsMono-Bold.woff2') format('woff2');
   font-weight: 600;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'JetBrains Mono';
-  src: url('./fonts/JetBrainsMono-Bold.ttf') format('truetype');
+  src: url('./fonts/JetBrainsMono-Bold.woff2') format('woff2');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -2372,7 +2372,6 @@ table.inputs td {
   --shadow-1: none;
   --shadow-2: none;
   --shadow-hero: none;
-  font-size: 17px;
 }
 .projector body {
   background: #ffffff !important;
@@ -3437,12 +3436,14 @@ td.moved,
   display: grid;
   gap: 0.1rem;
   text-align: center;
-  opacity: 0.6;
-  filter: grayscale(1);
+  border-style: dashed;
+}
+.badge:not(.on) .bi {
+  opacity: 0.45;
+  filter: grayscale(1); /* only the icon is dimmed: the text keeps full contrast (WCAG AA) */
 }
 .badge.on {
-  opacity: 1;
-  filter: none;
+  border-style: solid;
   background: var(--accent-soft);
   border-color: var(--accent);
   animation: pop 0.3s var(--ease);
@@ -3455,7 +3456,7 @@ td.moved,
 }
 .mmap {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(1.9rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(2.5rem, 1fr));
   gap: 4px;
   max-width: 42rem;
 }
@@ -5974,16 +5975,27 @@ table.data tfoot td {
   padding: 0.95rem 1.15rem;
   border-top: 3px solid var(--accent);
 }
+/* phones: one swipeable row (keeps the page short); wider screens: a wrapping grid, nothing cut off at the edge */
 .labs-wb-grid {
   display: flex;
   overflow-x: auto;
-  gap: 0.65rem;
+  gap: 0.75rem;
   margin-top: 0.65rem;
   padding-bottom: 0.35rem;
   scroll-snap-type: x proximity;
 }
+.labs-wb-grid > .labs-wb-tile {
+  flex: 0 0 min(16.5rem, 80%);
+}
+@media (min-width: 640px) {
+  .labs-wb-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+    overflow: visible;
+  }
+}
 .labs-wb-tile {
-  flex: 0 0 16.5rem;
+  min-width: 0;
   scroll-snap-align: start;
   display: flex;
   flex-direction: column;
@@ -6558,6 +6570,817 @@ table.data tfoot td {
   align-items: center;
 }
 
+/* ---------- Week 1 engagement: combo chip, daily quests ---------- */
+.hud-combo {
+  padding: 0 0.45rem;
+  border-radius: 99px;
+  background: var(--accent-bg);
+  color: #422006;
+  font-variant-numeric: tabular-nums;
+}
+.quests .section-head {
+  align-items: baseline;
+}
+.quest-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.quest-item a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  color: inherit;
+  text-decoration: none;
+  font-weight: 600;
+}
+.quest-item a:hover .quest-title {
+  text-decoration: underline;
+}
+.quest-check {
+  display: inline-flex;
+  color: var(--muted);
+}
+.quest-item.done .quest-check {
+  color: var(--good);
+}
+.quest-item.done .quest-title {
+  color: var(--muted);
+}
+
+/* ---------- Daily Ledger Run ---------- */
+.run-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-left: 6px solid var(--accent);
+}
+.run-card.done {
+  border-left-color: var(--good);
+}
+.run-card p {
+  margin: 0.25rem 0 0;
+}
+.run-steps {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0 0 1rem;
+}
+.run-steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.75rem 0.3rem 0.3rem;
+  border-radius: 99px;
+  border: 1px solid var(--line-strong);
+  color: var(--muted);
+  font-weight: 600;
+}
+.run-steps li.now {
+  border-color: var(--accent);
+  color: var(--ink);
+  background: var(--accent-soft);
+}
+.run-steps li.done {
+  color: var(--good);
+  border-color: var(--good);
+}
+.run-step-n {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--bg-2);
+  font-size: 0.85rem;
+}
+.run-steps li.now .run-step-n {
+  background: var(--accent);
+  color: #fff;
+}
+.run-stage {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: clamp(1rem, 3vw, 1.5rem);
+}
+.run-next:not(.ready) {
+  opacity: 0.75;
+}
+.speed-meter {
+  display: flex;
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+}
+.speed-meter i {
+  flex: 1;
+  height: 0.4rem;
+  border-radius: 99px;
+  background: var(--line);
+}
+.speed-meter i.done {
+  background: var(--good);
+}
+.speed-meter i.now {
+  background: var(--accent);
+}
+.speed-sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0 1rem;
+}
+.combo-chip {
+  color: var(--accent);
+  font-weight: 700;
+}
+.run-stats {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+  font-size: 1.05rem;
+}
+.run-stop {
+  margin: 1rem 0;
+  padding: 1rem 1.25rem;
+  border-radius: var(--r);
+  background: var(--good-bg);
+  color: var(--good);
+}
+.run-stop p {
+  margin: 0.2rem 0;
+}
+.run-stop-t {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+/* ── Mystery voucher + chapter boss (Week 3) ── */
+.voucher-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  border-left: 6px solid var(--line-strong);
+}
+.voucher-card .run-card-text {
+  flex: 1 1 14rem;
+}
+.voucher-card p {
+  margin: 0.25rem 0 0;
+}
+.voucher-card.ready {
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+}
+.voucher-card.won {
+  border-left-color: var(--good);
+}
+.voucher-icon {
+  font-size: 2rem;
+  line-height: 1;
+}
+.voucher-card.locked .voucher-icon {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+.voucher-envelope {
+  font-size: 4rem;
+  text-align: center;
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+.voucher-envelope.ready {
+  filter: none;
+  opacity: 1;
+}
+.voucher-prize {
+  font-size: 1.4rem;
+  text-align: center;
+  padding: 0.75rem;
+  border: 2px dashed var(--accent);
+  border-radius: 12px;
+  background: var(--accent-soft);
+}
+.boss-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.boss-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.boss-item > div {
+  flex: 1 1 12rem;
+  display: grid;
+}
+.boss-item.stamped {
+  border-color: var(--good);
+  background: var(--good-bg);
+}
+.boss-stamp {
+  font-size: 1.6rem;
+  color: var(--accent);
+}
+.boss-result {
+  padding: 1rem;
+  border-radius: 12px;
+  border: 2px solid var(--line-strong);
+  margin: 1rem 0;
+}
+.boss-result.won {
+  border-color: var(--good);
+  background: var(--good-bg);
+}
+.boss-score {
+  font-size: 1.4rem;
+  margin: 0 0 0.25rem;
+}
+a.boss-chip {
+  text-decoration: none;
+}
+.qr {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.tlm-qr {
+  margin: 1rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+.tlm-qr .qr {
+  width: 168px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.tlm-qr figcaption {
+  flex: 1 1 12rem;
+}
+.sheet-qr {
+  float: right;
+  width: 30mm;
+  margin: 0 0 0.5rem 1rem;
+  text-align: center;
+  font-size: 9pt;
+}
+.boss-item .boss-stamp {
+  color: var(--line-strong);
+}
+.boss-item.stamped .boss-stamp {
+  color: var(--accent);
+}
+.boss-item.stamped .boss-stamp svg {
+  fill: currentColor;
+}
+.voucher-card.ready .voucher-icon,
+.voucher-envelope.ready {
+  color: var(--accent);
+}
+
+/* ── Ledger Kingdom (Progress page) ── */
+.islands {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.75rem;
+}
+.island {
+  border: 2px solid var(--line-strong);
+  border-radius: 18px;
+  padding: 0.75rem 1rem;
+  background: var(--accent-soft);
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+}
+.island.fog {
+  border-style: dashed;
+  background: repeating-linear-gradient(135deg, var(--line-2) 0 8px, transparent 8px 16px);
+}
+.island.stamped {
+  border-color: var(--good);
+  background: var(--good-bg);
+}
+.island-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.island-head h4 {
+  margin: 0;
+  flex: 1 1 10rem;
+}
+.island.stamped .island-head .icon {
+  color: var(--accent);
+}
+.island.stamped .island-head .icon svg {
+  fill: currentColor;
+}
+.island-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mcell.glow {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.island .button {
+  justify-self: start;
+}
+.island-tiles .mcell {
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  display: inline-grid;
+  place-items: center;
+}
+
+/* ── Accounting Escape Room ── */
+.escape-pads {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+}
+.escape-pads li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+}
+.escape-pads li.now {
+  border: 2px solid var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+.escape-pads li.open {
+  border-color: var(--good);
+  background: var(--good-bg);
+}
+.escape-case table {
+  width: 100%;
+}
+.escape-form {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 28rem;
+}
+.escape-stage[data-wrong] .escape-form input {
+  border-color: var(--line-strong);
+}
+.escape-out {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--good);
+}
+
+/* ── Run Your Own Business ── */
+.biz-months {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+}
+.biz-months li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 0.92rem;
+}
+.biz-months li.now {
+  border: 2px solid var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+.biz-months li.done {
+  border-color: var(--good);
+  background: var(--good-bg);
+}
+.biz-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15rem;
+  gap: 1rem;
+  align-items: start;
+}
+@media (max-width: 760px) {
+  .biz-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.biz-shop {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+}
+.biz-shop div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.35rem;
+}
+.biz-shop dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.biz-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.75rem;
+}
+.biz-choice {
+  display: grid;
+  gap: 0.25rem;
+  text-align: left;
+  padding: 0.9rem 1rem;
+  min-height: 4.5rem;
+}
+.biz-choice span {
+  font-weight: 400;
+}
+.biz-txn {
+  font-size: 1.08rem;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 0.4rem;
+}
+.biz-picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+}
+.biz-pick {
+  display: grid;
+  gap: 0.25rem;
+}
+.biz-journal {
+  width: 100%;
+  margin-top: 1rem;
+}
+.biz-journal .biz-cr {
+  padding-left: 2rem;
+}
+.biz-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+.biz-results div {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.5rem;
+}
+.biz-results b {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+.biz-fa-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem;
+}
+.biz-fa-grid caption {
+  text-align: left;
+  font-weight: 600;
+  padding-bottom: 0.25rem;
+}
+.biz-fa-grid table {
+  width: 100%;
+}
+
+/* ── Class XII story arcs ── */
+.arc-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+.arc-card {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+}
+.arc-card .button {
+  justify-self: start;
+}
+.arc-story .escape-case th {
+  text-align: left;
+  font-weight: 500;
+}
+
+/* exam countdown */
+.cd-stage,
+.cd-report {
+  margin-bottom: 1rem;
+}
+.cd-days {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.cd-days [data-cd-days] {
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.cd-days h3 {
+  margin: 0;
+}
+.cd-week {
+  border-top: 1px solid var(--line, #ccc);
+  margin-top: 1rem;
+  padding-top: 1rem;
+}
+.cd-units td,
+.cd-units th {
+  white-space: nowrap;
+}
+.cd-report .sheet-table {
+  display: block;
+  overflow-x: auto;
+}
+
+/* league */
+.league > .panel,
+.lg-teacher {
+  margin-bottom: 1rem;
+}
+.lg-row {
+  display: grid;
+  grid-template-columns: minmax(8rem, 14rem) 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.5rem 0;
+}
+.lg-row .meter {
+  margin: 0;
+}
+.meterfill.lg-last {
+  opacity: 0.45;
+}
+.lg-qr {
+  float: none;
+  width: auto;
+  margin: 0.75rem 0;
+  text-align: start;
+  font-size: 0.85rem;
+}
+.lg-qr svg {
+  width: 10rem;
+  max-width: 100%;
+  height: auto;
+  background: #fff;
+}
+.lg-board .sheet-table {
+  display: block;
+  overflow-x: auto;
+}
+@media (max-width: 30rem) {
+  .lg-row {
+    grid-template-columns: 1fr auto;
+  }
+  .lg-row .meter {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+.lg-video {
+  display: block;
+  width: 100%;
+  max-width: 22rem;
+  margin: 0.5rem 0;
+  border-radius: 8px;
+}
+
+/* practice accounting software */
+.erp-start {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 1rem;
+}
+.erp-shell {
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface, #fff);
+}
+.erp-start .panel {
+  margin: 0;
+}
+.erp-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  align-items: center;
+  padding: 0.6rem 1rem;
+  background: #12355b;
+  color: #fff;
+}
+.erp-mode {
+  margin-left: auto;
+  font-size: 0.85rem;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+}
+.erp-body {
+  display: grid;
+  grid-template-columns: 15rem 1fr;
+  min-height: 28rem;
+}
+.erp-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.75rem;
+  background: #eef4fa;
+  border-right: 1px solid var(--line);
+}
+.erp-mh {
+  margin: 0.6rem 0 0.2rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #3a4a5c;
+}
+.erp-mi {
+  text-align: start;
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 0.35rem 0.5rem;
+  border-radius: 6px;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.erp-mi:hover,
+.erp-mi.on {
+  background: #fff;
+  border-color: var(--line-strong);
+}
+.erp-mi kbd,
+.erp-type kbd {
+  display: inline-block;
+  min-width: 1.4em;
+  text-align: center;
+  font:
+    700 0.8rem ui-monospace,
+    monospace;
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: #fff;
+  color: #12355b;
+}
+.erp-work {
+  padding: 1rem 1.25rem;
+  min-width: 0;
+}
+.erp-work .sheet-table {
+  display: block;
+  overflow-x: auto;
+}
+.erp-task {
+  margin-bottom: 1rem;
+}
+.erp-task-text {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 0.25rem 0;
+}
+.erp-progress {
+  height: 6px;
+  background: var(--line);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.erp-progress > div {
+  height: 100%;
+  background: #1f7a4d;
+}
+.erp-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+}
+.erp-type {
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.erp-type.on {
+  background: #12355b;
+  color: #fff;
+}
+.erp-types .hint {
+  flex-basis: 100%;
+  margin: 0;
+}
+.erp-line {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr 9rem 2.5rem;
+  gap: 0.4rem;
+  margin-bottom: 0.4rem;
+}
+.erp-lh {
+  font-weight: 600;
+  margin: 0.5rem 0 0.25rem;
+}
+.erp-vno {
+  font-size: 0.9rem;
+  color: #3a4a5c;
+}
+.erp-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+.erp-big {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.erp-stats {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+}
+.erp-stats dd {
+  margin: 0;
+  font-weight: 700;
+}
+@media (max-width: 48rem) {
+  .erp-body {
+    grid-template-columns: 1fr;
+  }
+  /* phones: the menu is one swipeable strip, so the work area starts near the top of the screen */
+  .erp-menu {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    align-items: center;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    scroll-snap-type: x proximity;
+  }
+  .erp-mh {
+    flex: none;
+    margin: 0 0.15rem 0 0.4rem;
+  }
+  .erp-mi {
+    flex: none;
+    min-height: 2.75rem;
+    white-space: nowrap;
+    scroll-snap-align: start;
+  }
+  .erp-sides {
+    grid-template-columns: 1fr;
+  }
+  .erp-line {
+    grid-template-columns: 4.5rem 1fr 6.5rem 2.25rem;
+  }
+}
+
 /* ---------- Forced dark theme (Display menu) ----------
    The blocks above follow the operating system. When a student forces Dark, these copies do the same job
    through [data-theme="dark"] on <html> — for a phone whose system theme is light, or a projector in a bright
@@ -6874,4 +7697,529 @@ nav.simnav a {
 }
 h1 {
   font-size: clamp(1.85rem, 3.6vw, 2.55rem);
+}
+
+/* ==========================================================================
+   Big screens and classroom display (design critique D1/D2, Dec 2026)
+   Type and page width grow with the screen, so a smart board or projector at the
+   back of a room shows readable text instead of a narrow column with empty margins.
+   1280 px and below are unchanged (16 px base).
+   ========================================================================== */
+html {
+  font-size: clamp(16px, calc(16px + (100vw - 1280px) * 0.0055), 21px);
+}
+body {
+  font-size: 1rem;
+}
+main {
+  max-width: min(100%, 84rem);
+}
+.projector {
+  font-size: clamp(18px, calc(18px + (100vw - 1280px) * 0.0075), 26px);
+}
+html[data-lang='hi'] nav a {
+  font-size: 0.95rem;
+}
+
+/* Today hub: run, voucher, review and quests as one block of tiles, not four stacked bands */
+.today-hub:not(:empty) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+.today-hub > * {
+  margin: 0 !important;
+  min-width: 0;
+}
+
+/* Workbench grid: 1 / 2 / 4 columns; .wide cards fill what would be empty slots */
+.home-workbench-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.home-workbench-grid > *,
+.tile {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 640px) {
+  .home-workbench-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .home-workbench-grid > .wide {
+    grid-column: span 2;
+  }
+}
+@media (min-width: 1100px) {
+  .home-workbench-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Play and practise tiles */
+.home-explore {
+  margin: 2rem 0;
+}
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+@media (min-width: 900px) {
+  .tile-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.tile {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 0.35rem;
+  min-height: 9.5rem;
+  padding: 1.1rem 1.15rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  box-shadow: var(--shadow-1);
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    transform var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease),
+    box-shadow var(--t-fast) var(--ease);
+}
+.tile:hover,
+.tile:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--brand);
+  box-shadow: var(--shadow-2);
+}
+.tile-icon {
+  width: 3rem;
+  height: 3rem;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-sm);
+  background: var(--info-bg);
+  color: var(--brand);
+}
+.tile-icon .icon svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+.tile-title {
+  font-size: 1.08rem;
+  line-height: 1.3;
+}
+.tile-sub {
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+.tile-feature {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--brand-ink);
+}
+.tile-feature .tile-icon {
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--brand-ink);
+}
+.tile-feature .tile-sub {
+  color: rgba(255, 255, 255, 0.86);
+}
+.tile-feature:hover,
+.tile-feature:focus-visible {
+  border-color: var(--accent);
+}
+@media (max-width: 520px) {
+  .tile {
+    min-height: 0;
+    padding: 0.9rem;
+  }
+  .tile-sub {
+    font-size: 0.85rem;
+  }
+}
+
+/* Teachers + coverage side by side at the foot of Home */
+.home-foot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+.home-foot-grid > .panel {
+  margin: 0;
+}
+.section-head .actions.flush {
+  margin: 0;
+}
+
+/* Hindi draft notice: a slim strip inside the page width, Hindi first, English small */
+.draft-banner:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.2rem 0.6rem;
+  padding: 0.35rem 1rem;
+  background: var(--accent-soft);
+  border-bottom: 1px solid var(--accent-bg);
+  color: var(--ink-2);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  text-align: center;
+}
+.draft-banner b {
+  color: var(--accent-2);
+}
+.draft-banner span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+/* Lab "Learn" tab: idea and the syllabus reference side by side on wide screens */
+.learn-grid {
+  display: grid;
+  gap: 1.25rem 2rem;
+}
+@media (min-width: 1000px) {
+  .learn-grid {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+.learn-grid .prose {
+  max-width: none;
+}
+.learn-grid .prose p {
+  font-size: 1.05rem;
+}
+.learn-grid .real-world {
+  padding: 0.8rem 1rem;
+  border-left: 4px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+}
+.learn-aside {
+  padding: 1.1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--brand);
+  border-radius: var(--r);
+  font-size: 0.95rem;
+}
+@media (min-width: 1000px) {
+  .learn-aside {
+    position: sticky;
+    top: 5.5rem;
+  }
+}
+
+/* Projector: the header is white, so its buttons need ink, not white text */
+.projector .top .display-btn,
+.projector .top .lang,
+.projector .top .menu,
+.projector .top .hud {
+  background: #ffffff;
+  color: var(--brand);
+  border: 2px solid var(--brand);
+}
+.projector .top .hud * {
+  color: var(--brand);
+}
+.projector main {
+  max-width: min(100%, 84rem);
+}
+
+/* The start button's label and lab name are two spans: let them flow as one line of text when it wraps */
+.hero-actions [data-start] {
+  display: inline-block;
+  text-align: center;
+}
+@media (max-width: 520px) {
+  .hero-actions [data-start] {
+    width: 100%;
+  }
+}
+
+/* Touch targets: topic pills and chips are at least 36 px tall, 44 px on touch screens */
+a.pill,
+a.chip,
+a.study-link {
+  min-height: 2.25rem;
+  display: inline-flex;
+  align-items: center;
+}
+@media (pointer: coarse) {
+  a.pill,
+  a.chip,
+  a.study-link {
+    min-height: 2.75rem;
+  }
+}
+
+/* ==========================================================================
+   Logo: a student doing accounting on a computer inside a small universe (src/logo.ts).
+   6 s story: ledger lines are written Dr / Cr, a tick shows the entry balances,
+   a ₹ coin rises out of the screen and becomes a new star.
+   ========================================================================== */
+header.top .brand-mark,
+.projector .brand-mark {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+.au-logo {
+  display: block;
+  overflow: visible;
+}
+.au-logo .au-line,
+.au-logo .au-check,
+.au-logo .au-coin,
+.au-logo .au-head,
+.au-logo .au-newstar {
+  transform-box: fill-box;
+}
+.au-logo .au-line {
+  transform-origin: left center;
+}
+.au-logo .au-w1 {
+  animation: au-w1 6s infinite;
+}
+.au-logo .au-w2 {
+  animation: au-w2 6s infinite;
+}
+.au-logo .au-w3 {
+  animation: au-w3 6s infinite;
+}
+.au-logo .au-w4 {
+  animation: au-w4 6s infinite;
+}
+.au-logo .au-w5 {
+  animation: au-w5 6s infinite;
+}
+.au-logo .au-w6 {
+  animation: au-w6 6s infinite;
+}
+@keyframes au-w1 {
+  0% {
+    transform: scaleX(0);
+  }
+  7%,
+  86% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  94%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+@keyframes au-w2 {
+  0%,
+  8% {
+    transform: scaleX(0);
+  }
+  15%,
+  86% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  94%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+@keyframes au-w3 {
+  0%,
+  16% {
+    transform: scaleX(0);
+  }
+  23%,
+  86% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  94%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+@keyframes au-w4 {
+  0%,
+  24% {
+    transform: scaleX(0);
+  }
+  31%,
+  86% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  94%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+@keyframes au-w5 {
+  0%,
+  32% {
+    transform: scaleX(0);
+  }
+  39%,
+  86% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  94%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+@keyframes au-w6 {
+  0%,
+  40% {
+    transform: scaleX(0);
+  }
+  47%,
+  86% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  94%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+.au-logo .au-check {
+  transform-origin: center;
+  animation: au-pop 6s infinite;
+}
+@keyframes au-pop {
+  0%,
+  50% {
+    transform: scale(0);
+  }
+  55% {
+    transform: scale(1.25);
+  }
+  59%,
+  86% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  94%,
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+.au-logo .au-coin {
+  transform-origin: center;
+  animation: au-coin 6s infinite;
+}
+@keyframes au-coin {
+  0%,
+  58% {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 0;
+  }
+  63% {
+    transform: translate(0, -2px) scale(1.1);
+    opacity: 1;
+  }
+  82% {
+    transform: translate(-15px, -10px) scale(0.6);
+    opacity: 1;
+  }
+  88%,
+  100% {
+    transform: translate(-20px, -13px) scale(0.2);
+    opacity: 0;
+  }
+}
+.au-logo .au-newstar {
+  transform-origin: center;
+  animation: au-newstar 6s infinite;
+}
+@keyframes au-newstar {
+  0%,
+  84% {
+    transform: scale(0);
+  }
+  89% {
+    transform: scale(1.6) rotate(45deg);
+  }
+  95% {
+    transform: scale(1) rotate(90deg);
+  }
+  100% {
+    transform: scale(0) rotate(90deg);
+  }
+}
+.au-logo .au-arm {
+  animation: au-type 0.32s ease-in-out infinite alternate;
+}
+@keyframes au-type {
+  to {
+    transform: translate(0.4px, -0.8px);
+  }
+}
+.au-logo .au-head {
+  transform-origin: 30% 100%;
+  animation: au-nod 3s ease-in-out infinite;
+}
+@keyframes au-nod {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+.au-logo .au-orbit {
+  animation: au-orbit 9s linear infinite;
+}
+@keyframes au-orbit {
+  to {
+    stroke-dashoffset: -50;
+  }
+}
+.au-logo .au-star {
+  animation: au-twinkle 2.6s ease-in-out infinite;
+}
+.au-logo .au-s2 {
+  animation-delay: -0.9s;
+}
+.au-logo .au-s3 {
+  animation-delay: -1.7s;
+}
+@keyframes au-twinkle {
+  50% {
+    opacity: 0.25;
+  }
+}
+.brand:hover .au-logo .au-arm {
+  animation-duration: 0.16s;
+}
+/* reduce motion: the finished picture, standing still (full ledger, tick, new star; no coin in mid-air) */
+@media (prefers-reduced-motion: reduce) {
+  .au-logo *,
+  .au-logo .au-newstar {
+    animation: none !important;
+  }
+  .au-logo .au-coin {
+    opacity: 0;
+  }
 }

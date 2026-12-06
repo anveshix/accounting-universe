@@ -44,6 +44,12 @@ describe('rescue plan', () => {
     const p = rescuePlan({ clause: 'XI.2.depreciation', labs, attempts: [], seen: [] });
     expect(p.currentLevel).toBe(0); expect(p.next!.level).toBe(1); expect(p.next!.href).toBe('#/lab/xi-depreciation');
   });
+  it('every step of every topic says its instruction through a key that both languages have, matching the English text', async () => {
+    const { EN: en } = await import('../src/i18n/en'); const { HI: hi } = await import('../src/i18n/hi');
+    for (const c of CLAUSES) for (const st of rescuePlan({ clause: c.id, labs, attempts: [], seen: [] }).steps) {
+      expect(en[st.say as keyof typeof en], `${c.id} ${st.say}`).toBe(st.instruction); expect(typeof hi[st.say as keyof typeof hi]).toBe('string');
+    }
+  });
   it('advances level by level and ends with Board mode', () => {
     const seen = [{ lab: 'xi-depreciation', tab: 'learn' as const, t: 1 }, { lab: 'xi-depreciation', tab: 'example' as const, t: 2 }];
     let p = rescuePlan({ clause: 'XI.2.depreciation', labs, attempts: [], seen });

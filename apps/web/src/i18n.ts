@@ -1,6 +1,7 @@
 import { h } from './dom';
 import { HINDI_REVIEWED, t, type Key } from '@accounting-universe/curriculum/i18n';
 import { state } from './state';
+import { clauseById, titleHiOf } from '@accounting-universe/curriculum';
 
 /** Look up a UI string in the language chosen in the header (English or Hindi). `{name}` placeholders come from `vars`. */
 export const tr = (key: Key, vars?: Record<string, string | number>): string => t(state.lang, key, vars);
@@ -12,7 +13,26 @@ export const tr = (key: Key, vars?: Record<string, string | number>): string => 
 export const en = (text: string): HTMLElement | string => (state.lang === 'hi' ? h('span', { lang: 'en' }, text) : text);
 
 /** Pages whose own text is fully available in Hindi. Every other page is shown in English with a notice (see main.ts). */
-export const HINDI_PAGES: ReadonlySet<string> = new Set(['home', 'class', 'labs', 'practice', 'crisis', 'study', 'paper']);
+export const HINDI_PAGES: ReadonlySet<string> = new Set([
+  'home',
+  'class',
+  'labs',
+  'practice',
+  'crisis',
+  'study',
+  'paper',
+  'escape',
+  'business',
+  'arc',
+  'countdown',
+  'league',
+  'erp',
+  'run',
+  'voucher',
+  'boss',
+  'rescue',
+  'progress',
+]);
 
 /** The one "Hindi is a draft" notice for the whole app (decision D10: a qualified reviewer must sign the Hindi off before it goes). */
 export function hindiBanner(): HTMLElement {
@@ -23,3 +43,8 @@ export function hindiBanner(): HTMLElement {
     h('span', { lang: 'en' }, t('en', 'draft.body')),
   );
 }
+
+/** Syllabus topic title in the page language (the official English title where no Hindi exists yet). */
+export const topicTitle = (id: string): string => (state.lang === 'hi' && titleHiOf(id)) || (clauseById(id)?.title ?? id);
+/** Syllabus unit title in the page language. */
+export const unitTitle = (u: { id: string; title: string }): string => (state.lang === 'hi' ? t('hi', `unit.${u.id}` as Key) : u.title);

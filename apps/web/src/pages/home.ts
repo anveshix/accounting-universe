@@ -8,7 +8,7 @@ import { state } from '../state';
 import { attempts, seen, setProfile } from '../store';
 import { navigate } from '../router';
 import { en, tr } from '../i18n';
-import { currentRewards } from '../rewards-ui';
+import { currentRewards, questsPanel, runCard, voucherCard } from '../rewards-ui';
 import { todayPanel } from '../review-ui';
 import { renderBalanceBeamSvg } from '../sim-labs/shell';
 
@@ -519,11 +519,11 @@ export function homePage(rerender: () => void): HTMLElement {
 
   // TODAY: what is due for revision right now. Filled asynchronously so the hero paints immediately, and silent if
   // storage is unavailable (the rest of the page must still work in private mode).
-  const todayBox = h('div', { class: 'today-slot' });
+  const todayBox = h('div', { class: 'today-slot today-hub' });
   void (async () => {
     try {
       const [a, { r }] = await Promise.all([attempts(), currentRewards()]);
-      mount(todayBox, todayPanel(a, r, Date.now(), cls));
+      mount(todayBox, runCard(r), voucherCard(r), todayPanel(a, r, Date.now(), cls), questsPanel(r));
     } catch {
       /* no stored attempts: the hero already offers a first step */
     }
@@ -535,17 +535,19 @@ export function homePage(rerender: () => void): HTMLElement {
   const workbenchSpecs = [...coreSims, ...xiExposure];
   const workbenchGrid = h('div', { class: 'cards home-workbench-grid' });
 
+  // On the 4-column layout the first few cards span two columns so the last row is never left with empty slots.
+  const wideCount = (4 - (workbenchSpecs.length % 4)) % 4;
   const renderWorkbenches = (completedSet: ReadonlySet<string>) => {
     mount(
       workbenchGrid,
-      ...workbenchSpecs.map(cs => {
+      ...workbenchSpecs.map((cs, i) => {
         const cleared = cs.missions.filter(m => completedSet.has(`${cs.id}:${m.tier}`)).length;
         const unitTitle = unitById(cs.unit)?.title ?? cs.unit;
         const titleNode = state.lang === 'hi' ? cs.titleHi : cs.title;
         return h(
           'a',
           {
-            class: 'card home-workbench-card',
+            class: 'card home-workbench-card' + (i < wideCount ? ' wide' : ''),
             href: `#/sim-lab/${cs.id}`,
             'data-home-workbench': cs.id,
           },
@@ -579,15 +581,6 @@ export function homePage(rerender: () => void): HTMLElement {
   const first = cls === 'XI' ? PAGES.find(p => p.id === 'xi-ledger') : route === 'OPTION_II_COMPUTERISED' ? PAGES.find(p => p.id === 'xii-cas') : ALL_LABS.find(l => l.cls === 'XII' && !l.route);
   const firstHref = first ? ('href' in first ? first.href : `#/lab/${first.id}`) : `#/class/${cls}`;
   const firstTitle = first ? first.title : `Class ${cls} syllabus`;
-
-  const starterItems = [
-    ...PAGES.filter(p => p.cls === cls && (!p.route || route === p.route))
-      .slice(0, 2)
-      .map(p => ({ id: p.id, href: p.href, title: p.title, summary: p.summary, cls: p.cls })),
-    ...ALL_LABS.filter(l => l.cls === cls && (!l.route || route === l.route))
-      .slice(0, 4)
-      .map(l => ({ id: l.id, href: `#/lab/${l.id}`, title: l.title, summary: l.summary, cls: l.cls })),
-  ];
 
   return h(
     'div',
@@ -673,7 +666,12 @@ export function homePage(rerender: () => void): HTMLElement {
         'div',
         { class: 'section-head' },
         h('div', {}, h('h3', { id: 'home-workbenches-title' }, tr('home.workbenches.t', { cls })), h('p', { class: 'muted-line flush-bottom' }, tr('home.workbenches.sub'))),
-        h('a', { class: 'button small primary', href: '#/sims' }, tr('home.workbenches.all')),
+        h(
+          'div',
+          { class: 'actions flush' },
+          h('a', { class: 'button small', href: '#/labs' }, tr('home.allLabs')),
+          h('a', { class: 'button small primary', href: '#/sims' }, tr('home.workbenches.all')),
+        ),
       ),
       workbenchGrid,
     ),
@@ -681,43 +679,35 @@ export function homePage(rerender: () => void): HTMLElement {
     // INSTANT DOUBLE-ENTRY DRILL — Hands-on interactive verification right on Home
     buildQuickDrillWidget(cls),
 
-    h('div', { class: 'section-head' }, h('h3', {}, tr('home.popular', { cls })), h('a', { class: 'button small', href: '#/labs' }, tr('home.allLabs'))),
+    // PLAY AND PRACTISE: one tile per activity, each with an icon and one line, in an even grid (no orphan gaps)
     h(
       'section',
-      { class: 'cards folio-grid' },
-      ...starterItems.map((item, idx) =>
-        h(
-          'a',
-          { class: 'card folio-card', href: item.href },
-          h(
-            'div',
-            { class: 'folio-card-head' },
-            h('div', { class: 'card-icon' }, icon(iconForLab(item.id, item.title), 20)),
-            h('span', { class: 'folio-index', 'aria-hidden': 'true' }, `0${idx + 1}`),
-          ),
-          h('h3', {}, en(item.title)),
-          h('p', {}, en(item.summary)),
-          h('span', { class: 'chip' }, tr('ui.class', { cls: item.cls })),
+      { class: 'home-explore', 'aria-labelledby': 'home-explore-title' },
+      h('div', { class: 'section-head' }, h('div', {}, h('h3', { id: 'home-explore-title' }, tr('home.explore.t')), h('p', { class: 'muted-line flush-bottom' }, tr('home.explore.sub')))),
+      h(
+        'div',
+        { class: 'tile-grid' },
+        ...(
+          [
+            ['#/erp', 'data-home-erp', 'monitor', 'home.erp.btn', 'home.erp.d', ' tile-feature'],
+            ['#/sims', 'data-home-sims', 'layers', 'home.sims.t', 'home.sims.body', ''],
+            ['#/detective', 'data-home-detective', 'search', 'home.detective.t', 'home.detective.d', ''],
+            ['#/escape', 'data-home-escape', 'lock', 'home.escape.btn', 'home.escape.d', ''],
+            ['#/business', 'data-home-business', 'wallet', 'home.business.btn', 'home.business.d', ''],
+            ['#/arc', 'data-home-arcs', 'book', 'home.arcs.btn', 'home.arcs.d', ''],
+            ['#/countdown', 'data-home-countdown', 'clock', 'home.countdown.btn', 'home.countdown.d', ''],
+            ['#/league', 'data-home-league', 'medal', 'home.league.btn', 'home.league.d', ''],
+          ] as const
+        ).map(([href, data, ic, t, d, extra]) =>
+          h('a', { class: 'tile' + extra, href, [data]: '' }, h('span', { class: 'tile-icon' }, icon(ic, 26)), h('b', { class: 'tile-title' }, tr(t)), h('span', { class: 'tile-sub' }, tr(d))),
         ),
       ),
     ),
 
-    // VISUAL ACCOUNTING & CLASSROOM DOORS: Editorial Two-Column Ledger Dispatch
+    // TEACHERS + COVERAGE side by side: the last things on the page, both short
     h(
       'div',
-      { class: 'editorial-dispatch-grid' },
-      h(
-        'section',
-        { class: 'panel sims-band', 'aria-labelledby': 'sims-band-title' },
-        h('div', {}, h('h3', { id: 'sims-band-title', class: 'flush-top' }, tr('home.sims.t')), h('p', {}, tr('home.sims.body'))),
-        h('a', { class: 'button primary', href: '#/sims' }, tr('home.sims.btn')),
-      ),
-      h(
-        'section',
-        { class: 'panel sims-band detective-band', 'aria-labelledby': 'detective-band-title' },
-        h('div', {}, h('h3', { id: 'detective-band-title', class: 'flush-top' }, tr('home.detective.t')), h('p', {}, tr('home.detective.body'))),
-        h('a', { class: 'button primary', href: '#/detective', 'data-home-detective': '' }, tr('home.detective.btn')),
-      ),
+      { class: 'home-foot-grid' },
       h(
         'section',
         { class: 'panel teacher-band', 'aria-labelledby': 'teacher-band-title' },
@@ -730,16 +720,15 @@ export function homePage(rerender: () => void): HTMLElement {
           h('a', { class: 'button', href: '#/tlm', 'data-home-tlm': '' }, tr('home.tlm.btn')),
         ),
       ),
-    ),
-
-    // WHAT IS COVERED: Audited Syllabus Coverage Ledger Bar
-    h(
-      'section',
-      { class: 'panel coverage-folio' },
-      h('h3', { class: 'flush-top' }, tr('home.cover.t', { cls })),
-      h('p', { class: 'muted-line' }, tr('home.cover.line', { a: cov.interactive, b: cov.total, c: cov.cardsOnly, d: cov.none })),
-      h('div', { class: 'meter', role: 'img', 'aria-label': tr('home.cover.aria', { a: cov.interactive, b: cov.total, pct }) }, h('div', { class: 'meterfill', style: `width:${pct}%` })),
-      h('div', { class: 'actions' }, h('a', { class: 'button', href: '#/cards' }, tr('home.cards')), h('a', { class: 'button', href: '#/rescue' }, tr('home.rescue'))),
+      // WHAT IS COVERED: Audited Syllabus Coverage Ledger Bar
+      h(
+        'section',
+        { class: 'panel coverage-folio' },
+        h('h3', { class: 'flush-top' }, tr('home.cover.t', { cls })),
+        h('p', { class: 'muted-line' }, tr('home.cover.line', { a: cov.interactive, b: cov.total, c: cov.cardsOnly, d: cov.none })),
+        h('div', { class: 'meter', role: 'img', 'aria-label': tr('home.cover.aria', { a: cov.interactive, b: cov.total, pct }) }, h('div', { class: 'meterfill', style: `width:${pct}%` })),
+        h('div', { class: 'actions' }, h('a', { class: 'button', href: '#/cards' }, tr('home.cards')), h('a', { class: 'button', href: '#/rescue' }, tr('home.rescue'))),
+      ),
     ),
   );
 }
