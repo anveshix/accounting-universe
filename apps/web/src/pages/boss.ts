@@ -27,14 +27,11 @@ import { attempts } from '../store';
 import { state } from '../state';
 import { questionCard } from './run';
 import { icon } from '../icons';
-import { tr } from '../i18n';
-import type { Key } from '@accounting-universe/curriculum/i18n';
+import { tr, unitTitle } from '../i18n';
 
 const PASS_PCT = (100 * BOSS_PASS_NUM) / BOSS_PASS_DEN;
 const TYPOLOGY: Record<Typology, string> = { RU: 'Remembering & understanding', AP: 'Applying', AEC: 'Analysing, evaluating, creating' };
 const typologyName = (t: Typology) => (state.lang === 'hi' ? tr(`typology.${t}`) : TYPOLOGY[t]);
-/** Unit title in the page language (the syllabus data keeps the official English title). */
-const unitTitle = (u: { id: string; title: string }) => (state.lang === 'hi' ? tr(`unit.${u.id}` as Key) : u.title);
 const pct = (m: number, o: number) => (o === 0 ? 0 : Math.floor((100 * m) / o));
 
 export function bossPage(unitArg?: string): HTMLElement {

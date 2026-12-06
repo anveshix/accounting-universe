@@ -141,7 +141,7 @@ Progress is stored on the device (IndexedDB, memory fallback). Nothing is upload
 | Chapter boss (`#/boss`, `#/boss/<unit>`): one RU + one AP + one AEC Board question per unit; ≥ 70 % stamps the unit, +25 XP once; retry = fresh set; unfinished try resumes; Option I/II units respected; no boss for project units | `bonus.test.ts` (hand-worked 45 + 26 + 30 + 25), `machines.test.ts`, `web-app-bonus.cjs` (lose and win paths, list, class-page links) | Verified |
 | Real QR code for the student activity link on the TLM page and printed worksheet (not the answer key) | `web-app-bonus.cjs`: finder/timing patterns, BCH-valid format info, both copies agree, encodes the link | Verified structurally — not yet decoded by an independent scanner in CI (needs a decoder dev-dependency, awaiting approval) |
 | Voucher and boss pages in Hindi | `web-app-bonus.cjs` (boss list, unit titles, stamp, fight counter, CBSE types, refusal, voucher result, axe) | Verified (draft Hindi); questions follow the run page rule (Hindi where the skill has it, else English with a notice) |
-| Progress and rescue pages in Hindi | `extras.test.ts` (every rescue step’s instruction key exists in both languages and matches the English), `web-app-run.cjs` (progress, rescue index and steps, axe) | Verified (draft Hindi). Not yet Hindi: the quest board, kingdom and review panels on the progress page, and mistake notes (recorded in English) |
+| Progress and rescue pages in Hindi | `extras.test.ts` (every rescue step’s instruction key exists in both languages and matches the English), `web-app-run.cjs` (progress, rescue index and steps, axe) | Verified (draft Hindi). Quest board and kingdom panels are Hindi too (badge names and their how-to stay English, marked lang="en"). Not yet Hindi: the review panel and mistake notes (recorded in English) |
 
 ## Engagement weeks 4–5: Ledger Kingdom + FSRS (Dec 2026)
 | Feature | Test | Status |
@@ -151,7 +151,7 @@ Progress is stored on the device (IndexedDB, memory fallback). Nothing is upload
 | Grades from attempts: full marks no hint = Good, ≥ half or a hint = Hard, < half = Again (no Easy: students do not self-rate) | `review.test.ts` | Verified |
 | Ledger Kingdom on My progress: one island per unit (route-aware, no project unit), topic tiles glow at level 3+, next island lit by half the tiles glowing or the boss beaten | `kingdom.test.ts`, `web-app-kingdom.cjs` | Verified |
 | Fog never blocks content: every tile and boss link stays live | `web-app-kingdom.cjs` | Verified |
-| Kingdom text in Hindi | — | Not done: English |
+| Kingdom text in Hindi | `web-app-run.cjs` (kingdom panel, unit titles, fog sentences, boss links; no English in the panel chrome) | Verified (draft Hindi) |
 
 ## Engagement weeks 6–8: Accounting Escape Room (Dec 2026)
 | Feature | Test | Status |

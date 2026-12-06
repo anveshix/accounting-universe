@@ -1,11 +1,11 @@
-import { BOSS_XP, GLOW_LEVEL, kingdomFor, QUEST_XP, type Quest, BADGES, DAILY_GOAL_XP, LEVELS, SIM_ACHIEVEMENT_BADGES, clauseById, computeRewards, rewardDelta, summariseClauses, summariseCoreSimProgress, type Attempt, type ClassLevel, type RewardInput, type Rewards, type Seen } from '@accounting-universe/curriculum';
+import { BOSS_XP, GLOW_LEVEL, kingdomFor, QUEST_XP, type Quest, BADGES, DAILY_GOAL_XP, SIM_ACHIEVEMENT_BADGES, clauseById, computeRewards, rewardDelta, summariseClauses, summariseCoreSimProgress, type Attempt, type ClassLevel, type RewardInput, type Rewards, type Seen } from '@accounting-universe/curriculum';
 import { h, mount, reducedMotion, svg } from './dom';
 import { icon } from './icons';
 import { labsOfClause } from './labs';
 import { state } from './state';
 import { attempts, seen } from './store';
 import { announce } from './ui';
-import { en, tr } from './i18n';
+import { en, topicTitle, tr, unitTitle } from './i18n';
 import type { Key } from '../../../packages/curriculum/src/i18n';
 
 const tz = () => -new Date().getTimezoneOffset();
@@ -66,7 +66,7 @@ export function initRewards() {
 // ── quest board (Progress page): level ring, streak, 14-day heat strip, badge shelf, mastery map ──
 function ring(pct: number, label: string, sub: string): SVGElement {
   const R = 44, C = 2 * Math.PI * R;
-  return svg('svg', { viewBox: '0 0 110 110', class: 'ring', role: 'img', 'aria-label': `${label}, ${pct}% to next level` },
+  return svg('svg', { viewBox: '0 0 110 110', class: 'ring', role: 'img', 'aria-label': `${label}, ${pct}%` },
     svg('circle', { cx: 55, cy: 55, r: R, class: 'ring-bg' }), svg('circle', { cx: 55, cy: 55, r: R, class: 'ring-fg', 'stroke-dasharray': `${(C * pct) / 100} ${C}`, transform: 'rotate(-90 55 55)' }),
     svg('text', { x: 55, y: 55, class: 'ring-n', 'text-anchor': 'middle' }, label), svg('text', { x: 55, y: 72, class: 'ring-s', 'text-anchor': 'middle' }, sub));
 }
@@ -78,41 +78,44 @@ export function questBoard(r: Rewards, a: readonly Attempt[], s: readonly Seen[]
   const sum = summariseClauses(labsOfClause, [...a], [...s], cls);
   const simProg = summariseCoreSimProgress(s, state.profile.route);
   return h('section', { class: 'panel quest', 'data-quest': '', 'aria-labelledby': 'quest-h' },
-    h('h3', { id: 'quest-h' }, 'Quest board'),
+    h('h3', { id: 'quest-h' }, tr('qb.head')),
     h('div', { class: 'quest-top' },
-      h('div', { class: 'quest-lv' }, ring(pct, `Lv ${L.level}`, L.title), h('p', { class: 'note' }, `${left} XP to level ${L.level + 1}`)),
+      h('div', { class: 'quest-lv' }, ring(pct, `Lv ${L.level}`, L.title), h('p', { class: 'note' }, tr('qb.toLevel', { n: left, l: L.level + 1 }))),
       h('div', { class: 'quest-stats' },
-        h('p', { class: 'stat' }, h('b', {}, icon('flame', 16), ` ${r.streak}`), ` day streak · best ${r.bestStreak}`),
-        h('p', { class: 'stat' }, h('b', {}, `${r.xp} XP`), ' total'),
-        h('p', { class: 'stat', 'data-freezes': String(r.freezes) }, h('b', {}, String(r.freezes)), ` streak freeze${r.freezes === 1 ? '' : 's'} saved`, r.freezeProtecting ? ' · protecting your streak today: study to keep it' : '', ' · best combo ', h('b', {}, `×${r.bestCombo}`)),
-        h('div', { class: 'goal' }, h('span', {}, r.goalMet ? 'Daily goal done' : `Daily goal: ${r.today} / ${DAILY_GOAL_XP} XP`), h('div', { class: 'bar', role: 'progressbar', 'aria-label': 'Daily goal progress', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': goalPct }, h('i', { style: `width:${goalPct}%` }))),
-        h('p', { class: 'hint' }, `XP rewards correct answers, fewer hints, harder modes, fixing a mistake, combos of right answers and daily quests (+${QUEST_XP} each). Every 7 days in a row earns a streak freeze. Opening pages and time on the page earn nothing.`))),
+        h('p', { class: 'stat' }, h('b', {}, icon('flame', 16), ` ${r.streak}`), tr('qb.streak', { b: r.bestStreak })),
+        h('p', { class: 'stat' }, h('b', {}, `${r.xp} XP`), tr('qb.total')),
+        h('p', { class: 'stat', 'data-freezes': String(r.freezes) }, h('b', {}, String(r.freezes)), tr(r.freezes === 1 ? 'qb.freeze1' : 'qb.freezes'), r.freezeProtecting ? tr('qb.protecting') : '', tr('qb.bestCombo'), h('b', {}, `×${r.bestCombo}`)),
+        h('div', { class: 'goal' }, h('span', {}, r.goalMet ? tr('qb.goalDone') : tr('qb.goal', { t: r.today, g: DAILY_GOAL_XP })), h('div', { class: 'bar', role: 'progressbar', 'aria-label': tr('qb.goalLabel'), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': goalPct }, h('i', { style: `width:${goalPct}%` }))),
+        h('p', { class: 'hint' }, tr('qb.how', { q: QUEST_XP })))),
     questsPanel(r),
-    h('h4', {}, 'Last 14 days'), h('div', { class: 'heat', role: 'img', 'aria-label': `XP per day, last 14 days: ${r.days.map(d => d.xp).join(', ')}` }, ...r.days.map(d => h('span', { class: `heat-c h${shade(d.xp)}`, title: `${d.day}: ${d.xp} XP` }))),
-    h('h4', {}, `Badges · ${r.badges.length} of ${BADGES.length}`), h('ul', { class: 'badges' }, ...BADGES.map(b => { const on = r.badges.includes(b.id); return h('li', { class: 'badge' + (on ? ' on' : ''), 'data-badge': b.id, 'data-earned': String(on), title: b.how }, h('span', { class: 'bi', 'aria-hidden': 'true' }, on ? b.icon : icon('lock', 20)), h('b', {}, b.title), h('small', {}, on ? 'Earned' : b.how)); })),
-    h('h4', {}, `Simulator Workbench Badges · ${simProg.earnedBadges.length} of ${SIM_ACHIEVEMENT_BADGES.length}`), h('ul', { class: 'badges' }, ...SIM_ACHIEVEMENT_BADGES.map(b => { const on = simProg.earnedBadges.some(eb => eb.id === b.id); return h('li', { class: 'badge' + (on ? ' on' : ''), 'data-sim-badge': b.id, 'data-earned': String(on), title: b.description }, h('span', { class: 'bi', 'aria-hidden': 'true' }, on ? icon('medal', 20) : icon('lock', 20)), h('b', {}, b.title), h('small', {}, on ? 'Earned' : b.description)); })),
-    h('h4', {}, `Mastery map · Class ${cls}`), h('div', { class: 'mmap', role: 'list' }, ...sum.map(c => h('a', { role: 'listitem', class: `mcell l${c.level}${c.weak ? ' weak' : ''}`, href: `#/rescue`, 'data-level': String(c.level), title: `${clauseById(c.clause)?.title ?? c.clause}: ${LEVELS[c.level]}${c.weak ? ' (needs attention)' : ''}` }, String(c.level)))),
-    h('p', { class: 'hint' }, 'Each tile is one syllabus topic, from 0 (not started) to 5 (independent mastery). Hover a tile for its name; red-edged tiles need attention.'));
+    h('h4', {}, tr('qb.days')), h('div', { class: 'heat', role: 'img', 'aria-label': tr('qb.daysLabel', { list: r.days.map(d => d.xp).join(', ') }) }, ...r.days.map(d => h('span', { class: `heat-c h${shade(d.xp)}`, title: `${d.day}: ${d.xp} XP` }))),
+    h('h4', {}, tr('qb.badges', { n: r.badges.length, t: BADGES.length })), h('ul', { class: 'badges' }, ...BADGES.map(b => { const on = r.badges.includes(b.id); return h('li', { class: 'badge' + (on ? ' on' : ''), 'data-badge': b.id, 'data-earned': String(on), title: b.how }, h('span', { class: 'bi', 'aria-hidden': 'true' }, on ? b.icon : icon('lock', 20)), h('b', {}, en(b.title)), h('small', {}, on ? tr('qb.earned') : en(b.how))); })),
+    h('h4', {}, tr('qb.simBadges', { n: simProg.earnedBadges.length, t: SIM_ACHIEVEMENT_BADGES.length })), h('ul', { class: 'badges' }, ...SIM_ACHIEVEMENT_BADGES.map(b => { const on = simProg.earnedBadges.some(eb => eb.id === b.id); return h('li', { class: 'badge' + (on ? ' on' : ''), 'data-sim-badge': b.id, 'data-earned': String(on), title: b.description }, h('span', { class: 'bi', 'aria-hidden': 'true' }, on ? icon('medal', 20) : icon('lock', 20)), h('b', {}, en(b.title)), h('small', {}, on ? tr('qb.earned') : en(b.description))); })),
+    h('h4', {}, tr('qb.map', { cls })), h('div', { class: 'mmap', role: 'list' }, ...sum.map(c => h('a', { role: 'listitem', class: `mcell l${c.level}${c.weak ? ' weak' : ''}`, href: `#/rescue`, 'data-level': String(c.level), title: `${topicTitle(c.clause)}: ${tr(`lvl.${c.level}` as Key)}${c.weak ? tr('qb.attention') : ''}` }, String(c.level)))),
+    h('p', { class: 'hint' }, tr('qb.mapHint')));
 }
 
 // ── Ledger Kingdom (Progress page): one island per unit, topic tiles glow at level 3+. The fog is a picture only: every link stays live. ──
 export function kingdomPanel(r: Rewards, a: readonly Attempt[], s: readonly Seen[], cls: ClassLevel): HTMLElement {
   const isles = kingdomFor({ summaries: summariseClauses(labsOfClause, [...a], [...s], cls), stamps: r.stamps, cls, route: state.profile.route });
   return h('section', { class: 'panel kingdom', 'data-kingdom': String(isles.filter(i => i.lit).length), 'aria-labelledby': 'kingdom-h' },
-    h('h3', { id: 'kingdom-h' }, `Ledger Kingdom · Class ${cls}`),
-    h('p', { class: 'hint' }, `Each island is a syllabus unit and each tile a topic. Tiles glow from level ${GLOW_LEVEL}. Half the tiles glowing, or the chapter boss beaten, lights the next island. Every topic stays open, even in the fog.`),
-    h('ol', { class: 'islands' }, ...isles.map(i => h('li', { class: 'island ' + (i.stamped ? 'stamped' : i.lit ? 'lit' : 'fog'), 'data-island': i.unitId, 'data-lit': String(i.lit), 'data-stamped': String(i.stamped) },
-      h('div', { class: 'island-head' }, i.stamped ? icon('star', 18) : null, h('h4', { class: 'flush-top' }, `${i.unitId} · ${i.title}`),
-        h('span', { class: 'chip' + (i.stamped ? ' solved' : '') }, i.stamped ? 'Boss beaten' : i.lit ? `${i.glowing} of ${i.tiles.length} glowing` : 'In the fog')),
-      h('div', { class: 'island-tiles', role: 'list', 'aria-label': `${i.title}: ${i.glowing} of ${i.tiles.length} topics at level ${GLOW_LEVEL} or above` },
-        ...i.tiles.map(t => h('a', { role: 'listitem', class: `mcell l${t.level}${t.level >= GLOW_LEVEL ? ' glow' : ''}${t.weak ? ' weak' : ''}`, href: `#/study/${t.clause}`, 'data-tile': t.clause, title: `${t.title}: ${LEVELS[t.level]}` }, String(t.level)))),
-      i.fogReason ? h('p', { class: 'hint island-fog' }, i.fogReason) : null,
-      h('a', { class: 'button', href: `#/boss/${i.unitId}`, 'data-island-boss': i.unitId }, i.stamped ? 'Fight the boss again' : 'Chapter boss')))));
+    h('h3', { id: 'kingdom-h' }, tr('kg.head', { cls })),
+    h('p', { class: 'hint' }, tr('kg.hint', { g: GLOW_LEVEL })),
+    h('ol', { class: 'islands' }, ...isles.map((i, k) => h('li', { class: 'island ' + (i.stamped ? 'stamped' : i.lit ? 'lit' : 'fog'), 'data-island': i.unitId, 'data-lit': String(i.lit), 'data-stamped': String(i.stamped) },
+      h('div', { class: 'island-head' }, i.stamped ? icon('star', 18) : null, h('h4', { class: 'flush-top' }, `${i.unitId} · ${unitTitle({ id: i.unitId, title: i.title })}`),
+        h('span', { class: 'chip' + (i.stamped ? ' solved' : '') }, i.stamped ? tr('kg.beaten') : i.lit ? tr('kg.glowing', { g: i.glowing, n: i.tiles.length }) : tr('kg.fog'))),
+      h('div', { class: 'island-tiles', role: 'list', 'aria-label': tr('kg.tilesLabel', { t: unitTitle({ id: i.unitId, title: i.title }), g: i.glowing, n: i.tiles.length, l: GLOW_LEVEL }) },
+        ...i.tiles.map(t => h('a', { role: 'listitem', class: `mcell l${t.level}${t.level >= GLOW_LEVEL ? ' glow' : ''}${t.weak ? ' weak' : ''}`, href: `#/study/${t.clause}`, 'data-tile': t.clause, title: `${topicTitle(t.clause)}: ${tr(`lvl.${t.level}` as Key)}` }, String(t.level)))),
+      i.fogReason ? h('p', { class: 'hint island-fog' }, state.lang === 'hi' && k > 0 ? fogHi(isles[k - 1]!) : i.fogReason) : null,
+      h('a', { class: 'button', href: `#/boss/${i.unitId}`, 'data-island-boss': i.unitId }, tr(i.stamped ? 'kg.again' : 'kg.boss'))))));
 }
+/** The fog sentence in Hindi, from the previous island (the English one comes from kingdom.ts). */
+const fogHi = (prev: { unitId: string; title: string; tiles: readonly unknown[] }) =>
+  tr('kg.fogWhy', { l: GLOW_LEVEL, t: unitTitle({ id: prev.unitId, title: prev.title }), need: Math.ceil(prev.tiles.length / 2), n: prev.tiles.length });
 
 // ── today's three quests: picked from the student's own history, fixed for the day ──
 function questText(q: Quest): (Node | string)[] {
-  if (q.id === 'weak') { const c = q.clause ? clauseById(q.clause) : undefined; return [tr(`quest.${q.why ?? 'start'}` as Key, { n: q.target }), ' ', en(c ? c.title : q.clause ?? '')]; }
+  if (q.id === 'weak') { const c = q.clause ? clauseById(q.clause) : undefined; return [tr(`quest.${q.why ?? 'start'}` as Key, { n: q.target }), ' ', c ? topicTitle(c.id) : (q.clause ?? '')]; }
   return [tr(`quest.${q.id}` as Key, { n: q.target })];
 }
 export function questsPanel(r: Rewards): HTMLElement {

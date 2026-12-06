@@ -8,9 +8,8 @@ import { announce } from '../ui';
 import { loadInto } from '../async';
 import { currentRewards, kingdomPanel, questBoard } from '../rewards-ui';
 import { reviewPanel } from '../review-ui';
-import { tr } from '../i18n';
+import { topicTitle, tr } from '../i18n';
 import type { Key } from '@accounting-universe/curriculum/i18n';
-import { topicTitle } from './rescue';
 
 export function download(name: string, text: string, type: string) {
   const url = URL.createObjectURL(new Blob([text], { type }));

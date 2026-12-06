@@ -4,12 +4,9 @@ import { attempts, seen } from '../store';
 import { state } from '../state';
 import { hrefOf, labsOfClause } from '../labs';
 import { loadInto } from '../async';
-import { tr } from '../i18n';
+import { topicTitle, tr } from '../i18n';
 import type { Key } from '@accounting-universe/curriculum/i18n';
-import { titleHiOf } from '@accounting-universe/curriculum';
 
-/** Topic title in the page language; English when no Hindi title exists. */
-export const topicTitle = (id: string): string => (state.lang === 'hi' && titleHiOf(id)) || (clauseById(id)?.title ?? id);
 const lvlName = (n: number) => tr(`lvl.${n}` as Key);
 
 export function rescuePage(clause?: string): HTMLElement {
