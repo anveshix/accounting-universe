@@ -102,8 +102,9 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     ok([5, 10, 15, 20].includes(prize), `voucher prize is one of 5/10/15/20 XP (got ${prize})`);
     const vAns = await scoutAnswers();
     ok((await page.getAttribute('[data-voucher-won]', 'data-voucher-won')) === '0' && (await vState()) === 'DONE', 'voucher lose path: wrong first answer wins nothing, machine DONE');
+    await page.waitForSelector('html[data-saving="0"]'); // the answer must be on the device before the page is opened again
     await go('#/voucher');
-    await page.waitForSelector('[data-machine="mystery-voucher"]');
+    await page.waitForSelector('[data-machine="mystery-voucher"][data-state="DONE"]', { timeout: 6000 }).catch(() => {});
     ok((await vState()) === 'DONE' && (await page.$('[data-voucher-open]')) === null, 'voucher: revisiting after the answer shows the result, no second try');
     await go('#/');
     await page.waitForSelector('[data-voucher-card]');

@@ -176,3 +176,15 @@ Progress is stored on the device (IndexedDB, memory fallback). Nothing is upload
 | Trading and P&L tables show the balancing rows (gross profit c/d, net profit to capital), so every side adds up to its total | `web-app-business.cjs` | Verified |
 | Reload or language switch at the year end keeps the final accounts (restore fix) | `web-app-business.cjs` | Verified |
 | Reward toasts (XP, quests, level) in Hindi | — | Not done: English (app-wide rewards UI) |
+
+## Term 2: Class XII story arcs (Dec 2026)
+| Feature | Test | Status |
+|---|---|---|
+| `#/arc`: three seeded stories, four steps each. Admission (goodwill by super profit, AS 26 premium, revaluation, new partner's capital), Share issue (application money, pro-rata allotment, calls in arrears without interest, forfeiture), Ratio detective (current, quick, debt-equity, gross profit ratio). Every answer from engine functions | `arcs.test.ts`: story 1 of each worked by hand; 300 stories of each re-derived with integer arithmetic from the facts text the student reads | Verified |
+| Every step names a Class XII syllabus clause of its unit; nothing outside the matrix (no interest on arrears, prescribed goodwill methods only) | `arcs.test.ts` | Verified |
+| Ratio answers accepted as "2.25", "2.25 : 1", ".5", "40%" | `arcs.test.ts`, `web-app-arcs.cjs` | Verified |
+| `STORY_ARC` machine: wrong answers refused with a sentence and retried; the last right answer solves the story | `machines.test.ts`, `web-app-arcs.cjs` | Verified |
+| Each step = one practice attempt (full mark only on the first right answer), XP, revision queue | `web-app-arcs.cjs` | Verified |
+| Hindi (DRAFT): stories, facts, tasks, hints, working, page; the place is kept across a language switch | `arcs.test.ts`, `web-app-lang.cjs`, `web-app-arcs.cjs` | Verified (draft Hindi) |
+| Same story number = same story (shareable link); mobile 390 px; axe clean | `web-app-arcs.cjs` | Verified |
+| Arcs for retirement/death, debentures, cash flow | — | Not done (next candidates) |

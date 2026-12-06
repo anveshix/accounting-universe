@@ -268,6 +268,24 @@ export const BUSINESS_STORY: MachineSpec<BusinessState, BusinessEvent, { correct
   },
 };
 
+// ───────────────────────── Class XII story arcs ─────────────────────────
+export type StoryArcState = 'STEP' | 'SOLVED';
+export type StoryArcEvent = 'ANSWER' | 'FINISH';
+const WRONG_ARC = 'That is not the answer. Check your working, open the hint if you need it, and try again.';
+export const STORY_ARC: MachineSpec<StoryArcState, StoryArcEvent, { correct: boolean; last: boolean }> = {
+  id: 'story-arc', doc: 'A Class XII story arc: four steps in order; a step is passed only with the right answer (wrong answers can be retried); the right answer on the last step solves the story.', initial: 'STEP',
+  states: {
+    STEP: {
+      doc: 'One step of the story: a task, a hint on request, an answer box.',
+      on: {
+        ANSWER: { to: 'STEP', guard: c => c.correct && !c.last, reason: c => (c.correct ? 'This is the last step: its answer solves the story.' : WRONG_ARC) },
+        FINISH: { to: 'SOLVED', guard: c => c.correct && c.last, reason: c => (c.correct ? 'There are more steps before the end of the story.' : WRONG_ARC) },
+      },
+    },
+    SOLVED: { doc: 'Every step answered: the summary, the working and a new story.', final: true, on: {}, blocked: { ANSWER: 'The story is solved. Start a new story for new numbers.', FINISH: 'The story is solved. Start a new story for new numbers.' } },
+  },
+};
+
 // ───────────────────────── Classroom TLM: teacher-led smartboard stage ─────────────────────────
 export type TlmStageState = 'PREDICT' | 'REVEALED' | 'SUMMARY';
 export type TlmStageEvent = 'REVEAL' | 'HIDE' | 'NEXT' | 'FINISH' | 'BACK' | 'RESTART';
@@ -293,4 +311,5 @@ export const MACHINES = [
   { spec: CHAPTER_BOSS, where: 'apps/web/src/pages/boss.ts', kind: 'UI' },
   { spec: ESCAPE_ROOM, where: 'apps/web/src/pages/escape.ts', kind: 'UI' },
   { spec: BUSINESS_STORY, where: 'apps/web/src/pages/business.ts', kind: 'UI' },
+  { spec: STORY_ARC, where: 'apps/web/src/pages/arcs.ts', kind: 'UI' },
 ] as const;

@@ -7045,3 +7045,22 @@ a.boss-chip {
 .biz-fa-grid table {
   width: 100%;
 }
+
+/* ── Class XII story arcs ── */
+.arc-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+.arc-card {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+}
+.arc-card .button {
+  justify-self: start;
+}
+.arc-story .escape-case th {
+  text-align: left;
+  font-weight: 500;
+}

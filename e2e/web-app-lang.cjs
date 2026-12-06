@@ -137,6 +137,16 @@ const ALLOWED = new Set(['CBSE', 'depreciation', 'goodwill', 'ratio', 'XI', 'XII
     await page.click('[data-escape-hint]');
     ok((await leftovers()).length === 0, 'Hindi escape room: refusal and hint leave no English: ' + (await leftovers()).slice(0, 4).join('; '));
     await axe('escape room (HI)');
+    await checkPage('#/arc', 'XII story list');
+    await checkPage('#/arc/ratios/1', 'XII ratio story');
+    ok(
+      DEV.test(await page.textContent('[data-arc-task]')) && (await page.$$eval('[data-arc-facts] th', e => e.every(x => /[ऀ-ॿ]/.test(x.textContent)))),
+      'Hindi XII story: task and every fact label are Hindi',
+    );
+    await page.fill('#arc-answer', '9');
+    await page.click('[data-arc-try]');
+    ok(DEV.test(await page.textContent('[data-arc-refused]')), 'Hindi XII story: a wrong answer is refused in Hindi');
+    await axe('XII story (HI)');
     await checkPage('#/business', 'business');
     ok(DEV.test(await page.textContent('.biz-stage h3')) && DEV.test(await page.textContent('[data-biz-choice="0"]')), 'Hindi business: month and choices are Hindi');
     await page.click('[data-biz-choice="0"]');

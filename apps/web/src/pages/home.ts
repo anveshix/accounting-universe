@@ -722,6 +722,7 @@ export function homePage(rerender: () => void): HTMLElement {
           h('a', { class: 'button primary', href: '#/detective', 'data-home-detective': '' }, tr('home.detective.btn')),
           h('a', { class: 'button', href: '#/escape', 'data-home-escape': '' }, tr('home.escape.btn')),
           h('a', { class: 'button', href: '#/business', 'data-home-business': '' }, tr('home.business.btn')),
+          h('a', { class: 'button', href: '#/arc', 'data-home-arcs': '' }, tr('home.arcs.btn')),
         ),
       ),
       h(

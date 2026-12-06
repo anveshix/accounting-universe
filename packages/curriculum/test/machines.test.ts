@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { Machine, toMermaid, validateSpec, targetsOf, type MachineSpec } from '../../engine/src';
-import { BUSINESS_STORY, ESCAPE_ROOM, CHAPTER_BOSS, MYSTERY_VOUCHER, DAILY_RUN, TLM_STAGE, AI_ASK, ASYNC_RESOURCE, CARD_CHECK, CAS_VOUCHER, CAS_YEAR, LAB_RUN, LEDGER_PLAYER, MACHINES, NETWORK, PRACTICE_QUESTION, SHARE_LIFECYCLE, STORAGE, TRAINER_ROUND, shareStages, type QuestionCtx } from '../src';
+import { STORY_ARC, BUSINESS_STORY, ESCAPE_ROOM, CHAPTER_BOSS, MYSTERY_VOUCHER, DAILY_RUN, TLM_STAGE, AI_ASK, ASYNC_RESOURCE, CARD_CHECK, CAS_VOUCHER, CAS_YEAR, LAB_RUN, LEDGER_PLAYER, MACHINES, NETWORK, PRACTICE_QUESTION, SHARE_LIFECYCLE, STORAGE, TRAINER_ROUND, shareStages, type QuestionCtx } from '../src';
 
 describe('every machine in the registry', () => {
   it('is well-formed: known targets, reachable states, no dead ends, documented', () => { for (const { spec } of MACHINES) expect(validateSpec(spec as MachineSpec<string, string, unknown>), spec.id).toEqual([]); });
@@ -10,7 +10,7 @@ describe('every machine in the registry', () => {
     let seed = 99; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; };
     const ctxFor: Record<string, () => unknown> = {
       'practice-question': () => ({ mode: (['BEGINNER', 'PRACTICE', 'BOARD'] as const)[Math.floor(rnd() * 3)], hintsLeft: Math.floor(rnd() * 3), stepsLeft: Math.floor(rnd() * 3) }),
-      'trainer-round': () => ({ hasBoth: rnd() < 0.5 }), 'tb-crisis': () => ({ lives: Math.floor(rnd() * 4) }), 'card-check': () => ({ hasChoice: rnd() < 0.5 }), 'ai-ask': () => ({ hasQuestion: rnd() < 0.5 }), 'daily-run': () => ({ answered: rnd() < 0.5 }), 'mystery-voucher': () => ({ unlocked: rnd() < 0.5 }), 'chapter-boss': () => ({ answered: rnd() < 0.5, last: rnd() < 0.5 }), 'escape-room': () => ({ correct: rnd() < 0.5 }), 'business-story': () => ({ correct: rnd() < 0.5, left: Math.floor(rnd() * 3), last: rnd() < 0.3 }),
+      'trainer-round': () => ({ hasBoth: rnd() < 0.5 }), 'tb-crisis': () => ({ lives: Math.floor(rnd() * 4) }), 'card-check': () => ({ hasChoice: rnd() < 0.5 }), 'ai-ask': () => ({ hasQuestion: rnd() < 0.5 }), 'daily-run': () => ({ answered: rnd() < 0.5 }), 'mystery-voucher': () => ({ unlocked: rnd() < 0.5 }), 'chapter-boss': () => ({ answered: rnd() < 0.5, last: rnd() < 0.5 }), 'escape-room': () => ({ correct: rnd() < 0.5 }), 'story-arc': () => ({ correct: rnd() < 0.5, last: rnd() < 0.3 }), 'business-story': () => ({ correct: rnd() < 0.5, left: Math.floor(rnd() * 3), last: rnd() < 0.3 }),
       'cas-voucher': () => ({ role: (['ACCOUNTANT', 'CHECKER', 'VIEWER'] as const)[Math.floor(rnd() * 3)], yearClosed: rnd() < 0.3 }),
       'cas-year': () => ({ role: (['ACCOUNTANT', 'CHECKER', 'VIEWER'] as const)[Math.floor(rnd() * 3)], pending: Math.floor(rnd() * 3) }),
     };
@@ -180,6 +180,13 @@ describe('docs/STATE_MACHINES.md', () => {
     expect(m.why('YEAR_END')).toMatch(/after the last month/); expect(m.send('NEXT_MONTH').to).toBe('DECIDE');
     m.send('CHOOSE'); m.ctx.last = true; expect(m.why('NEXT_MONTH')).toMatch(/last month/); expect(m.send('YEAR_END').to).toBe('COUNT');
     m.ctx.correct = false; expect(m.why('COUNT')).toMatch(/Notebooks left/); m.ctx.correct = true; expect(m.send('COUNT').to).toBe('CLOSED');
+  });
+  it('story arc: a wrong answer is refused and retried; the last step finishes; a solved story refuses more answers', () => {
+    const m = new Machine(STORY_ARC, { correct: false, last: false });
+    expect(m.send('ANSWER').ok).toBe(false); expect(m.why('ANSWER')).toMatch(/not the answer/);
+    m.ctx.correct = true; expect(m.why('FINISH')).toMatch(/more steps/); expect(m.send('ANSWER').to).toBe('STEP');
+    m.ctx.last = true; expect(m.why('ANSWER')).toMatch(/last step/); expect(m.send('FINISH').to).toBe('SOLVED');
+    expect(m.why('ANSWER')).toMatch(/already|solved/);
   });
   it('chapter boss: answer each question before the next; finish only on the last; retry gives a new fight', () => {
     const m = new Machine(CHAPTER_BOSS, { answered: false, last: false });

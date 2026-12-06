@@ -551,4 +551,23 @@ stateDiagram-v2
 | `COUNT` | Count the notebooks left and value the closing stock at cost. | `COUNT`→`CLOSED` ⚑ |
 | `CLOSED` (final) | The final accounts of the student’s own business. | — |
 
+### `story-arc` — UI
+
+A Class XII story arc: four steps in order; a step is passed only with the right answer (wrong answers can be retried); the right answer on the last step solves the story.
+
+Implemented in: `apps/web/src/pages/arcs.ts`
+
+```mermaid
+stateDiagram-v2
+  [*] --> STEP
+  STEP --> STEP: ANSWER ⚑
+  STEP --> SOLVED: FINISH ⚑
+  SOLVED --> [*]
+```
+
+| State | Meaning | Events |
+|---|---|---|
+| `STEP` | One step of the story: a task, a hint on request, an answer box. | `ANSWER`→`STEP` ⚑, `FINISH`→`SOLVED` ⚑ |
+| `SOLVED` (final) | Every step answered: the summary, the working and a new story. | — |
+
 <!-- END GENERATED -->

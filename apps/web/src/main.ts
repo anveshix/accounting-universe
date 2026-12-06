@@ -44,6 +44,7 @@ import { voucherPage } from './pages/voucher';
 import { bossPage } from './pages/boss';
 import { escapePage } from './pages/escape';
 import { businessPage } from './pages/business';
+import { arcsPage } from './pages/arcs';
 import { animatePageEntrance, syncNavIndicator } from './motion';
 import { CARDS } from '../../../packages/curriculum/src';
 
@@ -162,6 +163,7 @@ function render() {
       case 'boss': page = bossPage(a); break;
       case 'escape': page = escapePage(a); break;
       case 'business': page = businessPage(); break;
+      case 'arc': page = arcsPage(r.rest); break;
       case 'tutor': page = tutorPage(); break;
       case 'progress': page = progressPage(); break;
       case 'teacher': page = teacherPage(); break;
