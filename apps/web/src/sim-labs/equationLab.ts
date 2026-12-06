@@ -5,7 +5,7 @@
 import { Money, runEquationSteps, verifyEquationAnalysis, type EquationBucket, type EquationLineChange, type EquationTransaction } from '@accounting-universe/engine';
 import type { SimDifficulty } from '@accounting-universe/curriculum';
 import { h, mount } from '../dom';
-import { mountBalanceScale, type BalanceHandle } from '../experience/balanceScale';
+import { mountBalanceScale, type BalanceHandle } from '../experience/scale';
 import { createPlaybackBar, renderBalanceBeamSvg, type SimShellContext } from './shell';
 
 interface EquationScenario {

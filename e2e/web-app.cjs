@@ -147,6 +147,12 @@ const ok = (c, m) => { if (c) pass++; else { fails.push(m); console.log('  ✗',
     ok((await page.$$eval('.pill.none', e => e.length)) >= 0, 'class page renders pills');
     await shot('class-xii');
 
+    // ── three.js is fetched only where the 3-D scale is drawn, never on a plain first visit
+    { const p2 = await ctx.newPage(), got = []; p2.on('request', r => got.push(r.url()));
+      await p2.goto(BASE); await p2.waitForSelector('.hero'); await p2.waitForTimeout(800);
+      ok(!got.some(u => /balanceScale/.test(u)), 'first visit: the 3-D scale chunk is not downloaded');
+      await p2.goto(BASE + '#/ledger'); await p2.waitForSelector('[data-scale="ready"]', { timeout: 15000 });
+      ok(got.some(u => /balanceScale/.test(u)), 'ledger: the 3-D scale chunk loads on demand and draws'); await p2.close(); }
     // ── offline: service worker caches the app
     await page.goto(BASE); await page.waitForTimeout(1500);
     await page.evaluate(() => navigator.serviceWorker.ready);
@@ -155,6 +161,8 @@ const ok = (c, m) => { if (c) pass++; else { fails.push(m); console.log('  ✗',
     ok(await page.$eval('.net', e => e.textContent).then(t => t.includes('Offline')), 'offline: indicator shows');
     await go('lab/xii-ratios'); await page.click('#tab-example'); await page.waitForSelector('.blocks');
     ok(true, 'offline: lab works with no network');
+    await go('ledger'); await page.waitForFunction(() => { const v = document.querySelector('[data-scale]')?.getAttribute('data-scale'); return v && v !== 'loading'; }, null, { timeout: 15000 });
+    ok((await page.getAttribute('[data-scale]', 'data-scale')) === 'ready', 'offline: the 3-D scale (loaded on demand) still draws with no network');
     await ctx.setOffline(false);
 
     // ── mobile
