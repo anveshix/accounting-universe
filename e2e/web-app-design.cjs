@@ -112,28 +112,35 @@ const ok = (c, m) => {
     ok(strip.wrap === 'nowrap' && strip.h < 80, `Accounts office on a phone: the menu is one swipeable strip (${Math.round(strip.h)} px tall)`);
     await ctx.close();
 
-    // ── logo: a student at a computer, animated; still under "reduce motion" ──
+    // ── accounting cycle on the hero: eight steps, live, movable, keyboard-usable; header has no logo ──
     ({ ctx, page } = await open(1280, 900));
-    const logo = await page.$eval('header .brand-mark svg.au-logo', s => ({
-      person: !!s.querySelector('.au-person .au-head') && !!s.querySelector('.au-arm'),
-      ledger: s.querySelectorAll('.au-line').length,
-      anims: s.getAnimations({ subtree: true }).length,
-      hidden: s.getAttribute('aria-hidden'),
-    }));
-    ok(logo.person && logo.ledger === 6, 'logo: a person typing at a computer whose screen holds a Dr/Cr ledger');
-    ok(logo.anims >= 10 && logo.hidden === 'true', `logo: animated (${logo.anims} animations) and decorative for screen readers`);
+    ok((await page.$('header .brand-mark')) === null, 'header: the brand logo is removed (name and tagline stay)');
+    const steps = await page.$$eval('.hero-cycle .cycle-step', b => b.length);
+    ok(steps === 8, `accounting cycle: eight steps on the hero (${steps})`);
+    const first = await page.textContent('.cycle-detail');
+    await page.focus('.cycle-stage .cycle-step[data-step="1"]');
+    await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(700);
+    const second = await page.textContent('.cycle-detail');
+    ok(first !== second && /Step 2/.test(second), 'accounting cycle: the arrow keys move it to step 2 and explain it');
+    ok((await page.$eval('.cycle-step[data-step="2"]', b => b.getAttribute('aria-pressed'))) === 'true', 'accounting cycle: the chosen step is marked pressed');
     await ctx.close();
     {
       const still = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
       const p2 = await still.newPage();
       await p2.goto(BASE);
-      await p2.waitForSelector('header .au-logo');
-      const n = await p2.$eval('header .au-logo', s => s.getAnimations({ subtree: true }).length);
-      ok(n === 0, `logo: no animation when the device asks for reduced motion (${n})`);
+      await p2.waitForSelector('.cycle-detail');
+      const a = await p2.textContent('.cycle-detail');
+      await p2.waitForTimeout(4600);
+      ok((await p2.textContent('.cycle-detail')) === a, 'accounting cycle: does not move on its own under reduced motion');
       await still.close();
     }
-    const icon = await (await fetch(BASE + 'icon.svg')).text();
-    ok(icon.includes('au-person') && icon.includes('au-line'), 'app icon (favicon) is the same student-at-a-computer drawing');
+    ({ ctx, page } = await open(390, 844));
+    ok((await page.$eval('.hero-cycle', e => getComputedStyle(e).display)) === 'none', 'accounting cycle: hidden on phones (keeps the hero short)');
+    await ctx.close();
+    ({ ctx, page } = await open(1280, 900));
+    ok((await page.$eval('.hero-cycle', e => getComputedStyle(e).display)) !== 'none', 'accounting cycle: shown on wide screens');
+    await ctx.close();
 
     // ── hero: the copy starts at the top of the card on big screens (no empty band above the eyebrow) ──
     for (const [w, hh] of [

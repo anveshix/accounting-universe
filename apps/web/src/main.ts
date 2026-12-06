@@ -23,7 +23,6 @@ import { ledgerPage } from './pages/ledger';
 import { practicePage } from './pages/practice';
 import { progressPage } from './pages/progress';
 import { hudElement, initRewards } from './rewards-ui';
-import { logoElement } from './logo';
 import { materialsPage } from './pages/materials';
 import { notesPage } from './pages/notes';
 import { teacherPage } from './pages/teacher';
@@ -367,11 +366,6 @@ function render() {
 }
 const notFound = () => h('div', { class: 'panel' }, h('h2', {}, 'Page not found'), h('p', {}, 'That address does not exist. '), h('a', { href: '#/' }, 'Go home'));
 
-function brandMark(): HTMLElement {
-  const m = h('span', { class: 'brand-mark', 'aria-hidden': 'true' });
-  m.appendChild(logoElement(44));
-  return m;
-}
 function siteFooter(): HTMLElement {
   const syl = h('span', {}),
     counts = h('span', {}),
@@ -439,7 +433,7 @@ async function boot() {
     h(
       'header',
       { class: 'top' },
-      h('a', { class: 'brand', href: '#/' }, brandMark(), h('div', { class: 'brand-text' }, h('b', { lang: 'en' }, 'Accounting Universe'), tagline)),
+      h('a', { class: 'brand', href: '#/' }, h('div', { class: 'brand-text' }, h('b', { lang: 'en' }, 'Accounting Universe'), tagline)),
       net,
       h('span', { class: 'hud-wrap', lang: 'en' }, hudElement()),
       displayMenu,

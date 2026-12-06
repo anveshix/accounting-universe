@@ -11,6 +11,7 @@ import { en, tr } from '../i18n';
 import { currentRewards, questsPanel, runCard, voucherCard } from '../rewards-ui';
 import { todayPanel } from '../review-ui';
 import { renderBalanceBeamSvg } from '../sim-labs/shell';
+import { accountingCycle } from '../experience/cycle';
 
 interface HeroVoucherLine {
   readonly lf: string;
@@ -652,6 +653,8 @@ export function homePage(rerender: () => void): HTMLElement {
           h('button', { type: 'button', onclick: () => navigate('#/practice') }, tr('home.practise')),
           h('button', { type: 'button', class: 'ghost', onclick: () => navigate(`#/class/${cls}`) }, tr('home.map', { cls })),
         ),
+        // the live accounting cycle fills the space under the buttons on wide screens
+        accountingCycle(),
       ),
       buildHeroLedgerPreview(cls, route),
     ),
