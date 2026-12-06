@@ -66,7 +66,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     await go('#/');
     ok((await page.$('[data-home-arcs]')) !== null, 'home: "Class XII stories" button');
     await go('#/arc');
-    ok((await page.$$('[data-arc-card]')).length === 3, 'three story arcs listed');
+    ok((await page.$$('[data-arc-card]')).length === 6, 'six story arcs listed');
     ok((await page.textContent('nav a[aria-current="page"]')) === 'Challenge', 'the arcs live under Challenge');
     await axe('arc list');
     // admission, story 1 (hand-worked in packages/curriculum/test/arcs.test.ts)
@@ -97,13 +97,21 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     ok((await page.getAttribute('[data-arc-done]', 'data-arc-done')) === '4', 'share issue rush solved with the hand-worked answers');
     await play('#/arc/ratios/1', ['2.25 : 1', '1', '.5', '40%']);
     ok((await page.getAttribute('[data-arc-done]', 'data-arc-done')) === '4', 'ratio detective solved; ratios accepted as "2.25 : 1", "1", ".5" and "40%"');
+    await play('#/arc/exit/1', ['3,00,000', '30000', '81000', '244200']);
+    ok((await page.getAttribute('[data-arc-done]', 'data-arc-done')) === '4', 'a partner retires: solved with the hand-worked answers');
+    await play('#/arc/exit/2', ['120000', '15000', '54000', '162800']);
+    ok(/executor/i.test(await page.textContent('.escape-stage')), 'story 2 is a death: the last step pays the executor');
+    await play('#/arc/debentures/1', ['540000', '60000', '30000', '24000']);
+    ok((await page.getAttribute('[data-arc-done]', 'data-arc-done')) === '4', 'debenture day solved with the hand-worked answers');
+    await play('#/arc/cashflow/1', ['451000', '396000', '128000', '382000', '690000']);
+    ok((await page.getAttribute('[data-arc-done]', 'data-arc-done')) === '5', 'cash flow (five steps) solved with the hand-worked answers');
     await shot('arc-solved');
     await axe('arc solved');
     // Hindi: the solved story stays solved and switches language
     await page.click('[data-lang-toggle]');
     await page.waitForSelector('html[lang="hi"]');
     await page.waitForSelector('[data-machine="story-arc"][data-state="SOLVED"]');
-    ok(/हल हो गई/.test(await page.textContent('[data-arc-done]')) && /अनुपात जासूस/.test(await page.textContent('main h2')), 'Hindi: the solved story switches to Hindi without losing its place');
+    ok(/हल हो गई/.test(await page.textContent('[data-arc-done]')) && /रोकड़ कहाँ गई/.test(await page.textContent('main h2')), 'Hindi: the solved story switches to Hindi without losing its place');
     await shot('arc-solved-hi');
     await page.click('[data-lang-toggle]');
     await page.waitForSelector('html[lang="en"]');

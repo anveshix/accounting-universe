@@ -15,7 +15,7 @@ import { state } from '../state';
 
 const isHi = () => state.lang === 'hi';
 const newSeed = () => 1 + Math.floor(Math.random() * 99_999);
-const ICON: Record<ArcId, IconName> = { admission: 'users', shares: 'building', ratios: 'search' };
+const ICON: Record<ArcId, IconName> = { admission: 'users', shares: 'building', ratios: 'search', exit: 'steps', debentures: 'clipboard', cashflow: 'wallet' };
 /** Steps passed per story during this visit, so a language switch (which redraws the page) keeps the place. */
 const passed = new Map<string, { done: number; stats: { wrong: number; hint: boolean }[] }>();
 

@@ -15,6 +15,22 @@ describe('Class XII arcs: story 1 worked by hand', () => {
   });
 });
 
+describe('Class XII arcs: the three later arcs, story 1 (and 2 for a death) worked by hand', () => {
+  it('exit (retirement): avg 1,50,000 × 2 = 3,00,000; Chetan 1/5 = 60,000, Asha pays 2/4 = 30,000; revaluation 90,000 − 9,000 = 81,000; due 1,50,000 + 60,000 + 16,200 + 18,000 = 2,44,200', () => {
+    expect(answers(buildArc('exit', 1))).toEqual(['300000.00', '30000.00', '81000.00', '244200.00']);
+  });
+  it('exit (death, story 2): avg 60,000 × 2 = 1,20,000; Chetan 2/10 = 24,000, Asha 5/8 = 15,000; revaluation 54,000; executor 1,10,000 + 24,000 + 10,800 + 12,000 + 60,000 × 2/10 × 6/12 = 1,62,800', () => {
+    expect(answers(buildArc('exit', 2))).toEqual(['120000.00', '15000.00', '54000.00', '162800.00']);
+    expect(buildArc('exit', 2).steps[3]!.clause).toBe('XII.1.death');
+  });
+  it('debentures: 6,000 × ₹90 = 5,40,000; discount 6,000 × ₹10 = 60,000; loss = premium on redemption 6,000 × ₹5 = 30,000; interest 6,00,000 × 8% × 6/12 = 24,000', () => {
+    expect(answers(buildArc('debentures', 1))).toEqual(['540000.00', '60000.00', '30000.00', '24000.00']);
+  });
+  it('cash flow: 3,80,000 + 70,000 + 8,000 − 7,000 = 4,51,000; − 15,000 + 35,000 + 25,000 − 1,00,000 = 3,96,000; investing 1,60,000 − 25,000 − 7,000 = 1,28,000 used; financing 4,50,000 − 40,000 − 8,000 − 20,000 = 3,82,000; closing 40,000 + 3,96,000 − 1,28,000 + 3,82,000 = 6,90,000', () => {
+    expect(answers(buildArc('cashflow', 1))).toEqual(['451000.00', '396000.00', '128000.00', '382000.00', '690000.00']);
+  });
+});
+
 // ── independent oracle: read the case facts (the text the student sees) and work the answers with integer arithmetic
 const rupees = (s: string) => [...s.matchAll(/₹([\d,]+)\.(\d\d)/g)].map(m => BigInt(m[1]!.replace(/,/g, '')) * 100n + BigInt(m[2]!));
 const ints = (s: string) => [...s.matchAll(/(?<![₹\d,])(\d[\d,]*)(?![\d,]*\.\d)/g)].map(m => BigInt(m[1]!.replace(/,/g, '')));
@@ -74,6 +90,66 @@ describe('Class XII arcs: 300 stories each, re-derived from the facts the studen
   });
 });
 
+describe('Class XII arcs: the later arcs, 300 stories each, re-derived from the facts', () => {
+  it('exit', () => {
+    let deaths = 0;
+    for (let s = 1; s <= 300; s++) {
+      const a = buildArc('exit', s);
+      const [x, y, z] = ints(fact(a, 'Partners')) as [bigint, bigint, bigint];
+      const T = x + y + z;
+      const p = rupees(fact(a, 'Profits'));
+      const avg = (p[0]! + p[1]! + p[2]!) / 3n;
+      expect(avg * 3n).toBe(p[0]! + p[1]! + p[2]!);
+      const [yrs] = ints(fact(a, 'Goodwill'));
+      const gw = avg * yrs!;
+      const share = (m: bigint) => {
+        expect((m * z) % T).toBe(0n);
+        return (m * z) / T;
+      };
+      const asha = (share(gw) * x) / (x + y);
+      expect((share(gw) * x) % (x + y)).toBe(0n);
+      const reval = rupees(fact(a, 'Building'))[0]! - rupees(fact(a, 'Stock'))[0]!;
+      const cap = rupees(fact(a, 'Capitals'))[2]!;
+      const ev = fact(a, 'Event');
+      let due = cap + share(gw) + share(reval) + share(rupees(fact(a, 'General Reserve'))[0]!);
+      if (/dies/.test(ev)) {
+        deaths++;
+        const [months] = ints(ev);
+        expect((share(avg) * months!) % 12n).toBe(0n);
+        due += (share(avg) * months!) / 12n;
+      }
+      expect(answers(a)).toEqual([money(gw), money(asha), money(reval), money(due)]);
+      expect(reval > 0n).toBe(true);
+    }
+    expect(deaths).toBe(150); // even story numbers are deaths
+  });
+  it('debentures', () => {
+    for (let s = 1; s <= 300; s++) {
+      const a = buildArc('debentures', s);
+      const [count, rate] = ints(fact(a, 'Debentures issued')) as [bigint, bigint];
+      const [disc] = ints(fact(a, 'Issue price'));
+      const [prem] = ints(fact(a, 'Redemption'));
+      const months = /^1 October/.test(fact(a, 'Date of issue')) ? 6n : 12n;
+      const interest = (count * 100n * rate * months * 100n) / 1200n;
+      expect((count * 100n * rate * months * 100n) % 1200n).toBe(0n);
+      expect(answers(a)).toEqual([money(count * (100n - disc!) * 100n), money(count * disc! * 100n), money(count * prem! * 100n), money(interest)]);
+    }
+  });
+  it('cash flow', () => {
+    for (let s = 1; s <= 300; s++) {
+      const a = buildArc('cashflow', s);
+      const v = (l: string, k = 0) => rupees(fact(a, l))[k]!;
+      const op = v('Net profit') + v('Depreciation') + v('Interest') - v('Dividend received');
+      const cfo = op - v('Trade receivables') + v('Inventories') + v('Trade payables') - v('Income tax');
+      const used = v('Machinery', 0) - v('Machinery', 1) - v('Dividend received');
+      const cff = v('Equity shares') - v('Long-term loan') - v('Interest') - v('Dividend paid');
+      const closing = v('Cash and cash equivalents') + cfo - used + cff;
+      expect(answers(a)).toEqual([op, cfo, used, cff, closing].map(money));
+      expect(used > 0n && cff > 0n && cfo > 0n && closing > 0n).toBe(true);
+    }
+  });
+});
+
 describe('Class XII arcs: rules', () => {
   it('every step names a real Class XII syllabus clause of its own unit', () => {
     for (const id of ARC_IDS) {
@@ -98,7 +174,7 @@ describe('Class XII arcs: rules', () => {
     expect(answers(buildArc('ratios', 42))).toEqual(answers(buildArc('ratios', 42)));
     expect(() => buildArc('ratios', 0)).toThrow();
     expect(() => buildArc('ratios', ARC_MAX_SEED + 1)).toThrow();
-    const seeds = ARC_IDS.flatMap(id => [1, ARC_MAX_SEED].flatMap(s => [1, 2, 3, 4].map(k => arcAttemptSeed(id, s, k))));
+    const seeds = ARC_IDS.flatMap(id => [1, ARC_MAX_SEED].flatMap(s => [1, 2, 3, 4, 5].map(k => arcAttemptSeed(id, s, k))));
     expect(new Set(seeds).size).toBe(seeds.length);
     expect(Math.max(...seeds) < BUSINESS_SEED_BASE + 2_000_000_000 && Math.min(...seeds) > BUSINESS_SEED_BASE + 1000).toBe(true);
   });

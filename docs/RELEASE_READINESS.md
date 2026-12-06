@@ -187,7 +187,8 @@ Progress is stored on the device (IndexedDB, memory fallback). Nothing is upload
 | Each step = one practice attempt (full mark only on the first right answer), XP, revision queue | `web-app-arcs.cjs` | Verified |
 | Hindi (DRAFT): stories, facts, tasks, hints, working, page; the place is kept across a language switch | `arcs.test.ts`, `web-app-lang.cjs`, `web-app-arcs.cjs` | Verified (draft Hindi) |
 | Same story number = same story (shareable link); mobile 390 px; axe clean | `web-app-arcs.cjs` | Verified |
-| Arcs for retirement/death, debentures, cash flow | — | Not done (next candidates) |
+| Three more arcs (Dec 2026): A partner leaves (retirement on odd stories, death with profit to the date of death and the executor on even stories), Debenture day (issue at a discount, redeemable at a premium as terms only, interest on face value without TDS), Where did the cash go? (indirect method, five steps) | `arcs.test.ts`: story 1 (and death story 2) worked by hand; 300 stories each re-derived from the facts text; `web-app-arcs.cjs` plays each with the hand-worked answers | Verified |
+| Every Class XII Part A/B unit now has a story arc (XII.1 ×2, XII.2 ×2, XII.3, XII.4) | `arcs.test.ts` (clause of its own unit) | Verified |
 
 ## Term 2: Exam countdown (Dec 2026)
 | Feature | Test | Status |

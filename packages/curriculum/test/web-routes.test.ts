@@ -139,6 +139,7 @@ describe('route table', () => {
     expect(resolve(['arc'])).toEqual({ id: 'arc', nav: 'Challenge', rest: [] });
     expect(resolve(['arc', 'ratios', '42'])).toEqual({ id: 'arc', nav: 'Challenge', rest: ['ratios', '42'] });
     expect(resolve(['arc', 'shares']).id).toBe('arc');
+    for (const a of ['exit', 'debentures', 'cashflow']) expect(resolve(['arc', a, '7']).id).toBe('arc');
     expect(resolve(['arc', 'nope']).id).toBe('notfound');
     expect(resolve(['arc', 'ratios', '0']).id).toBe('notfound');
     expect(resolve(['arc', 'ratios', '12345678']).id).toBe('notfound');

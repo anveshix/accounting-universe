@@ -1,8 +1,11 @@
 /**
- * Class XII story arcs: three short stories, four steps each, one per Part A/B unit of the 2026-27 syllabus.
+ * Class XII story arcs: six short stories of four or five steps, covering every Part A/B unit of the 2026-27 syllabus.
  *   admission — Partnership "Admission drama": goodwill (super profit), premium, revaluation, new partner's capital
  *   shares    — Company "Share issue rush": application money, pro-rata allotment, calls in arrears, forfeiture
  *   ratios    — Analysis "Ratio detective": current, quick, debt-equity and gross profit ratios
+ *   exit      — Partnership "A partner leaves": retirement or death (by seed parity), goodwill, gaining ratio, revaluation, amount due
+ *   debentures— Company "Debenture day": issue at a discount, redeemable at a premium (terms only), interest on face value
+ *   cashflow  — "Where did the cash go?": cash flow statement, indirect method only
  * Every answer is computed by the engine (goodwillSuperProfit, admission, revaluation, allotmentPayable, forfeit, the
  * ratio functions) from numbers drawn from the seed, so the same (arc, seed) is the same story for a whole class.
  * Syllabus limits respected: goodwill by one of the three prescribed methods (AS 26 premium), calls in arrears WITHOUT
@@ -13,11 +16,17 @@ import {
   Money,
   admission,
   allotmentPayable,
+  cashFlowStatement,
   currentRatio,
+  debentureInterest,
   debtEquityRatio,
+  exitSettlement,
   forfeit,
+  goodwillAverageProfit,
   goodwillSuperProfit,
   grossProfitRatio,
+  issueDebentures,
+  newSharesAfterExit,
   quickRatio,
   revaluation,
   type RatioResult,
@@ -25,7 +34,7 @@ import {
 import { checkAnswer } from './questions';
 import { Rng } from './rng';
 
-export type ArcId = 'admission' | 'shares' | 'ratios';
+export type ArcId = 'admission' | 'shares' | 'ratios' | 'exit' | 'debentures' | 'cashflow';
 export type ArcAnswerKind = 'MONEY' | 'RATIO';
 interface Words {
   readonly title: string;
@@ -52,7 +61,8 @@ export interface Arc {
   readonly steps: readonly ArcStep[];
   readonly hi: { readonly title: string; readonly intro: string; readonly facts: readonly { readonly label: string; readonly value: string }[] };
 }
-export const ARC_IDS: readonly ArcId[] = ['admission', 'shares', 'ratios'];
+/** New arcs are appended so attempt seeds of the older ones never change. */
+export const ARC_IDS: readonly ArcId[] = ['admission', 'shares', 'ratios', 'exit', 'debentures', 'cashflow'];
 export const ARC_INFO: Record<ArcId, { title: string; hi: string; unit: string; blurb: string; blurbHi: string }> = {
   admission: {
     title: 'Admission drama',
@@ -75,6 +85,27 @@ export const ARC_INFO: Record<ArcId, { title: string; hi: string; unit: string; 
     blurb: 'Read Kiran Traders Ltd’s statements and find out how liquid, solvent and profitable it is.',
     blurbHi: 'किरण ट्रेडर्स लिमिटेड के विवरण पढ़िए और जानिए कि वह कितनी तरल, शोधक्षम और लाभदायक है।',
   },
+  exit: {
+    title: 'A partner leaves',
+    hi: 'एक साझेदार की विदाई',
+    unit: 'XII.1',
+    blurb: 'Chetan retires (or, in some stories, dies): goodwill, gaining ratio, revaluation and the amount due to him or his executor.',
+    blurbHi: 'चेतन अवकाश लेता है (या कुछ कहानियों में उसकी मृत्यु हो जाती है): ख्याति, लाभ-प्राप्ति अनुपात, पुनर्मूल्यांकन और उसे या उसके निष्पादक को देय राशि।',
+  },
+  debentures: {
+    title: 'Debenture day',
+    hi: 'ऋणपत्र दिवस',
+    unit: 'XII.2',
+    blurb: 'Nirmal Cycles Ltd issues debentures at a discount, redeemable at a premium: cash, discount, loss on issue and interest.',
+    blurbHi: 'निर्मल साइकिल्स लिमिटेड बट्टे पर ऋणपत्र जारी करती है, जिनका शोधन प्रीमियम पर होगा: नकद, बट्टा, निर्गमन पर हानि और ब्याज।',
+  },
+  cashflow: {
+    title: 'Where did the cash go?',
+    hi: 'रोकड़ कहाँ गई?',
+    unit: 'XII.4',
+    blurb: 'Sunrise Foods Ltd made a profit but wants to know its cash story: operating, investing and financing activities, indirect method.',
+    blurbHi: 'सनराइज़ फ़ूड्स लिमिटेड ने लाभ कमाया, पर जानना चाहती है कि रोकड़ कहाँ से आई और कहाँ गई: परिचालन, निवेश और वित्तीय गतिविधियाँ, अप्रत्यक्ष विधि।',
+  },
 };
 /** Seeds 1..9 999 999; attempt seeds live above every other reserved range. */
 export const ARC_MAX_SEED = 9_999_999;
@@ -89,7 +120,8 @@ const ratioValue = (r: RatioResult) => r.display.replace(/ : 1$| times$|%$/, '')
 export function buildArc(id: ArcId, seed: number): Arc {
   if (!ARC_IDS.includes(id)) throw new Error(`No story arc called "${id}".`);
   if (!Number.isInteger(seed) || seed < 1 || seed > ARC_MAX_SEED) throw new Error(`Story number must be 1 to ${ARC_MAX_SEED}.`);
-  return id === 'admission' ? admissionArc(seed) : id === 'shares' ? sharesArc(seed) : ratiosArc(seed);
+  const build: Record<ArcId, (s: number) => Arc> = { admission: admissionArc, shares: sharesArc, ratios: ratiosArc, exit: exitArc, debentures: debenturesArc, cashflow: cashFlowArc };
+  return build[id](seed);
 }
 
 /** Accepts "2.25", "2.25 : 1", "2.25:1", "2.25 times", "25%" for RATIO; any rupee format for MONEY. */
@@ -529,6 +561,453 @@ function ratiosArc(seed: number): Arc {
     hi: {
       title: ARC_INFO.ratios.hi,
       intro: 'एक बैंक तय कर रहा है कि किरण ट्रेडर्स लिमिटेड को ऋण दे या नहीं, और आपसे वर्ष के विवरणों की जाँच करने को कहता है। चार सुराग, चार अनुपात।',
+      facts: factsHi,
+    },
+  };
+}
+
+// ───────────────────────── Partnership: retirement or death ─────────────────────────
+function exitArc(seed: number): Arc {
+  const r = new Rng(seed * 23 + 11);
+  const [a, b, c] = r.pick([
+    [3, 2, 1],
+    [2, 2, 1],
+    [5, 3, 2],
+  ] as const);
+  const T = a + b + c;
+  const avg = r.multiple(60_000, 150_000, 30_000);
+  const d1 = r.multiple(0, 20_000, 10_000),
+    d2 = r.multiple(0, 20_000, 10_000);
+  const profits = [avg - d1, avg + d2, avg + d1 - d2];
+  const years = r.pick([2, 3]);
+  const up = r.multiple(30_000, 90_000, 30_000),
+    down = r.multiple(3_000, 15_000, 3_000);
+  const reserve = r.multiple(30_000, 90_000, 30_000);
+  const caps = [r.multiple(80_000, 200_000, 10_000), r.multiple(60_000, 160_000, 10_000), r.multiple(50_000, 150_000, 10_000)];
+  const death = seed % 2 === 0;
+  const months = r.pick([3, 6, 9]);
+  const old = { Asha: Fraction.of(a, T), Bilal: Fraction.of(b, T), Chetan: Fraction.of(c, T) };
+  const goodwill = goodwillAverageProfit(rs(avg), BigInt(years));
+  const reval = revaluation(
+    [
+      { name: 'Building', kind: 'ASSET', before: rs(400_000), after: rs(400_000 + up) },
+      { name: 'Stock', kind: 'ASSET', before: rs(100_000), after: rs(100_000 - down) },
+    ],
+    old,
+  );
+  const deathProfit = death ? rs(avg).mulRatio(BigInt(c * months), BigInt(T * 12), R) : Money.ZERO;
+  const ex = exitSettlement({
+    oldShares: old,
+    newShares: newSharesAfterExit(old, 'Chetan'),
+    exiting: 'Chetan',
+    capitals: { Asha: rs(caps[0]!), Bilal: rs(caps[1]!), Chetan: rs(caps[2]!) },
+    goodwillOfFirm: goodwill,
+    revaluation: reval.profit,
+    reserves: rs(reserve),
+    exitingAdjustments: deathProfit,
+  });
+  const ashaPays = ex.goodwillCompensation['Asha']!.neg();
+  const chetanGw = ex.goodwillCompensation['Chetan']!;
+  const ratio = `${a} : ${b} : ${c}`;
+  const clause = death ? 'XII.1.death' : 'XII.1.retirement';
+  const facts = [
+    { label: 'Partners', value: `Asha, Bilal and Chetan share profits in the ratio ${ratio}` },
+    { label: 'Profits of the last three years', value: profits.map(p => f(rs(p))).join(', ') },
+    { label: 'Goodwill', value: `valued at ${years} years’ purchase of the average profit of the last three years` },
+    { label: 'Building', value: `revalued upwards by ${f(rs(up))}` },
+    { label: 'Stock', value: `reduced by ${f(rs(down))}` },
+    { label: 'General Reserve', value: f(rs(reserve)) },
+    { label: 'Capitals', value: `Asha ${f(rs(caps[0]!))}, Bilal ${f(rs(caps[1]!))}, Chetan ${f(rs(caps[2]!))}` },
+    {
+      label: 'Event',
+      value: death
+        ? `Chetan dies ${months} months after the last balance sheet date. His share of profit to the date of death is based on the average profit. Asha and Bilal continue in their old ratio.`
+        : 'Chetan retires on the balance sheet date. Asha and Bilal continue in their old ratio.',
+    },
+  ];
+  const factsHi = [
+    { label: 'साझेदार', value: `आशा, बिलाल और चेतन ${ratio} के अनुपात में लाभ बाँटते हैं` },
+    { label: 'पिछले तीन वर्षों के लाभ', value: profits.map(p => f(rs(p))).join(', ') },
+    { label: 'ख्याति', value: `पिछले तीन वर्षों के औसत लाभ के ${years} वर्षों के क्रय के बराबर` },
+    { label: 'भवन', value: `मूल्य ${f(rs(up))} बढ़ाया गया` },
+    { label: 'स्टॉक', value: `${f(rs(down))} घटाया गया` },
+    { label: 'सामान्य संचय', value: f(rs(reserve)) },
+    { label: 'पूँजी', value: `आशा ${f(rs(caps[0]!))}, बिलाल ${f(rs(caps[1]!))}, चेतन ${f(rs(caps[2]!))}` },
+    {
+      label: 'घटना',
+      value: death
+        ? `अंतिम तुलन पत्र की तिथि के ${months} महीने बाद चेतन की मृत्यु हो जाती है। मृत्यु की तिथि तक उसका लाभ का हिस्सा औसत लाभ के आधार पर है। आशा और बिलाल पुराने अनुपात में जारी रखते हैं।`
+        : 'चेतन तुलन पत्र की तिथि पर अवकाश ग्रहण करता है। आशा और बिलाल पुराने अनुपात में जारी रखते हैं।',
+    },
+  ];
+  const n = (x: number) => x.toLocaleString('en-IN');
+  const dueWork = [
+    `Capital ${f(rs(caps[2]!))}`,
+    `+ share of goodwill ${f(chetanGw)}`,
+    `+ share of revaluation profit ${f(reval.partnerShare['Chetan']!)}`,
+    `+ share of General Reserve ${f(rs(reserve).mulRatio(BigInt(c), BigInt(T), R))}`,
+    ...(death ? [`+ profit to the date of death: ${f(rs(avg))} × ${c}/${T} × ${months}/12 = ${f(deathProfit)}`] : []),
+    `= ${f(ex.amountDue)}`,
+  ];
+  const dueWorkHi = [
+    `पूँजी ${f(rs(caps[2]!))}`,
+    `+ ख्याति का हिस्सा ${f(chetanGw)}`,
+    `+ पुनर्मूल्यांकन लाभ का हिस्सा ${f(reval.partnerShare['Chetan']!)}`,
+    `+ सामान्य संचय का हिस्सा ${f(rs(reserve).mulRatio(BigInt(c), BigInt(T), R))}`,
+    ...(death ? [`+ मृत्यु की तिथि तक लाभ: ${f(rs(avg))} × ${c}/${T} × ${months}/12 = ${f(deathProfit)}`] : []),
+    `= ${f(ex.amountDue)}`,
+  ];
+  const steps: ArcStep[] = [
+    {
+      no: 1,
+      clause: 'XII.1.goodwill',
+      kind: 'MONEY',
+      answer: goodwill.toString(),
+      title: 'Goodwill of the firm',
+      task: 'What is the goodwill of the firm?',
+      hint: `Average profit = total of the three years ÷ 3. Goodwill = average profit × ${years}.`,
+      working: [`Average profit: (${profits.map(p => n(p)).join(' + ')}) ÷ 3 = ${f(rs(avg))}`, `Goodwill: ${f(rs(avg))} × ${years} = ${f(goodwill)}`],
+      hi: {
+        title: 'फ़र्म की ख्याति',
+        task: 'फ़र्म की ख्याति कितनी है?',
+        hint: `औसत लाभ = तीनों वर्षों का योग ÷ 3। ख्याति = औसत लाभ × ${years}।`,
+        working: [`औसत लाभ: (${profits.map(p => n(p)).join(' + ')}) ÷ 3 = ${f(rs(avg))}`, `ख्याति: ${f(rs(avg))} × ${years} = ${f(goodwill)}`],
+      },
+    },
+    {
+      no: 2,
+      clause,
+      kind: 'MONEY',
+      answer: ashaPays.toString(),
+      title: 'Asha pays for goodwill',
+      task: `Chetan’s share of goodwill is credited to his capital. By how much is Asha’s capital account debited?`,
+      hint: 'The continuing partners pay in their GAINING ratio. When they carry on in their old ratio, the gaining ratio is their old ratio.',
+      working: [`Chetan’s share: ${f(goodwill)} × ${c}/${T} = ${f(chetanGw)}`, `Gaining ratio Asha : Bilal = ${a} : ${b}`, `Asha: ${f(chetanGw)} × ${a}/${a + b} = ${f(ashaPays)}`],
+      hi: {
+        title: 'ख्याति के लिए आशा का भुगतान',
+        task: 'चेतन का ख्याति का हिस्सा उसकी पूँजी में जमा होता है। आशा के पूँजी खाते को कितनी राशि से नाम किया जाता है?',
+        hint: 'शेष साझेदार अपने लाभ-प्राप्ति अनुपात में भुगतान करते हैं। पुराने अनुपात में जारी रहने पर लाभ-प्राप्ति अनुपात उनका पुराना अनुपात ही होता है।',
+        working: [`चेतन का हिस्सा: ${f(goodwill)} × ${c}/${T} = ${f(chetanGw)}`, `लाभ-प्राप्ति अनुपात आशा : बिलाल = ${a} : ${b}`, `आशा: ${f(chetanGw)} × ${a}/${a + b} = ${f(ashaPays)}`],
+      },
+    },
+    {
+      no: 3,
+      clause,
+      kind: 'MONEY',
+      answer: reval.profit.toString(),
+      title: 'Revaluation',
+      task: 'What is the profit on revaluation?',
+      hint: 'An increase in an asset is a gain; a decrease is a loss. Profit = gains − losses.',
+      working: [`Building +${f(rs(up))}, Stock −${f(rs(down))}`, `Profit on revaluation: ${f(rs(up))} − ${f(rs(down))} = ${f(reval.profit)}`],
+      hi: {
+        title: 'पुनर्मूल्यांकन',
+        task: 'पुनर्मूल्यांकन पर लाभ कितना है?',
+        hint: 'संपत्ति में वृद्धि लाभ है; कमी हानि है। लाभ = लाभ की मदें − हानि की मदें।',
+        working: [`भवन +${f(rs(up))}, स्टॉक −${f(rs(down))}`, `पुनर्मूल्यांकन लाभ: ${f(rs(up))} − ${f(rs(down))} = ${f(reval.profit)}`],
+      },
+    },
+    {
+      no: 4,
+      clause,
+      kind: 'MONEY',
+      answer: ex.amountDue.toString(),
+      title: death ? 'Amount due to the executor' : 'Amount due to Chetan',
+      task: death ? 'What amount is transferred to Chetan’s Executor’s Account?' : 'What amount is due to Chetan? (It is transferred to his loan account.)',
+      hint: death ? 'Capital + his share of goodwill, revaluation profit and reserve + his profit to the date of death.' : 'Capital + his share of goodwill, revaluation profit and reserve.',
+      working: dueWork,
+      hi: {
+        title: death ? 'निष्पादक को देय राशि' : 'चेतन को देय राशि',
+        task: death ? 'चेतन के निष्पादक के खाते में कितनी राशि हस्तांतरित की जाती है?' : 'चेतन को कितनी राशि देय है? (यह उसके ऋण खाते में हस्तांतरित होती है।)',
+        hint: death ? 'पूँजी + ख्याति, पुनर्मूल्यांकन लाभ और संचय में उसका हिस्सा + मृत्यु की तिथि तक उसका लाभ।' : 'पूँजी + ख्याति, पुनर्मूल्यांकन लाभ और संचय में उसका हिस्सा।',
+        working: dueWorkHi,
+      },
+    },
+  ];
+  return {
+    id: 'exit',
+    seed,
+    title: ARC_INFO.exit.title,
+    unit: 'XII.1',
+    intro: death
+      ? 'Asha, Bilal and Chetan have run their firm for years. Suddenly Chetan dies. His family must be paid what is due to him.'
+      : 'Asha, Bilal and Chetan have run their firm for years. Chetan decides to retire. What does the firm owe him?',
+    facts,
+    steps,
+    hi: {
+      title: ARC_INFO.exit.hi,
+      intro: death
+        ? 'आशा, बिलाल और चेतन वर्षों से फ़र्म चला रहे हैं। अचानक चेतन की मृत्यु हो जाती है। उसके परिवार को उसकी देय राशि चुकानी है।'
+        : 'आशा, बिलाल और चेतन वर्षों से फ़र्म चला रहे हैं। चेतन अवकाश लेने का निर्णय करता है। फ़र्म पर उसका कितना बकाया है?',
+      facts: factsHi,
+    },
+  };
+}
+
+// ───────────────────────── Company: issue of debentures ─────────────────────────
+function debenturesArc(seed: number): Arc {
+  const r = new Rng(seed * 29 + 7);
+  const count = r.multiple(1_000, 6_000, 500);
+  const disc = r.pick([5, 10]),
+    prem = r.pick([5, 10]),
+    rate = r.pick([8, 9, 10, 12]);
+  const half = r.int(0, 1) === 1;
+  const months = half ? 6 : 12;
+  const d = issueDebentures({ rate: `${rate}%`, count: BigInt(count), face: rs(100), issuePrice: rs(100 - disc), redemptionPrice: rs(100 + prem) });
+  const faceTotal = rs(100).mulRatio(BigInt(count), 1n, R);
+  const interest = debentureInterest(faceTotal, BigInt(rate), BigInt(months));
+  const n = (x: number) => x.toLocaleString('en-IN');
+  const facts = [
+    { label: 'Debentures issued', value: `${n(count)} ${rate}% debentures of ₹100 each` },
+    { label: 'Issue price', value: `at a discount of ${disc}% (₹${100 - disc} each), the whole amount payable on application` },
+    { label: 'Redemption', value: `at a premium of ${prem}% after five years (terms only: no redemption entries this year)` },
+    { label: 'Date of issue', value: half ? '1 October, six months before the year ends on 31 March' : '1 April, the first day of the accounting year' },
+    { label: 'Interest', value: `${rate}% per annum on the face value (ignore TDS)` },
+  ];
+  const factsHi = [
+    { label: 'जारी ऋणपत्र', value: `₹100 वाले ${n(count)}, ${rate}% ऋणपत्र` },
+    { label: 'निर्गम मूल्य', value: `${disc}% बट्टे पर (प्रत्येक ₹${100 - disc}), पूरी राशि आवेदन पर देय` },
+    { label: 'शोधन', value: `पाँच वर्ष बाद ${prem}% प्रीमियम पर (केवल शर्तें: इस वर्ष शोधन की प्रविष्टि नहीं)` },
+    { label: 'निर्गमन की तिथि', value: half ? '1 अक्टूबर, 31 मार्च को वर्ष समाप्त होने से छह महीने पहले' : '1 अप्रैल, लेखा वर्ष का पहला दिन' },
+    { label: 'ब्याज', value: `अंकित मूल्य पर ${rate}% वार्षिक (स्रोत पर कर कटौती छोड़ दें)` },
+  ];
+  const steps: ArcStep[] = [
+    {
+      no: 1,
+      clause: 'XII.2.debentures',
+      kind: 'MONEY',
+      answer: d.received.toString(),
+      title: 'Cash received',
+      task: 'How much cash does the company receive on the issue?',
+      hint: 'Cash = number of debentures × issue price (face value − discount).',
+      working: [`${n(count)} × ₹${100 - disc} = ${f(d.received)}`],
+      hi: {
+        title: 'प्राप्त नकद',
+        task: 'निर्गमन पर कंपनी को कितना नकद मिलता है?',
+        hint: 'नकद = ऋणपत्रों की संख्या × निर्गम मूल्य (अंकित मूल्य − बट्टा)।',
+        working: [`${n(count)} × ₹${100 - disc} = ${f(d.received)}`],
+      },
+    },
+    {
+      no: 2,
+      clause: 'XII.2.debentures',
+      kind: 'MONEY',
+      answer: d.discountOnIssue.toString(),
+      title: 'Discount on issue',
+      task: 'How much is debited to Discount on Issue of Debentures Account?',
+      hint: 'Discount = number of debentures × discount per debenture.',
+      working: [`${n(count)} × ₹${disc} = ${f(d.discountOnIssue)}`],
+      hi: {
+        title: 'निर्गमन पर बट्टा',
+        task: 'ऋणपत्रों के निर्गमन पर बट्टा खाते में कितनी राशि नाम की जाती है?',
+        hint: 'बट्टा = ऋणपत्रों की संख्या × प्रति ऋणपत्र बट्टा।',
+        working: [`${n(count)} × ₹${disc} = ${f(d.discountOnIssue)}`],
+      },
+    },
+    {
+      no: 3,
+      clause: 'XII.2.debentures',
+      kind: 'MONEY',
+      answer: d.lossOnIssue.toString(),
+      title: 'Loss on issue',
+      task: 'The premium payable on redemption is a liability created now. How much is debited to Loss on Issue of Debentures Account?',
+      hint: 'Loss on issue = the premium payable on redemption = number of debentures × premium per debenture.',
+      working: [`${n(count)} × ₹${prem} = ${f(d.lossOnIssue)}`, `Credited to Premium on Redemption of Debentures Account: ${f(d.premiumOnRedemption)}`],
+      hi: {
+        title: 'निर्गमन पर हानि',
+        task: 'शोधन पर देय प्रीमियम अभी से एक दायित्व है। ऋणपत्रों के निर्गमन पर हानि खाते में कितनी राशि नाम की जाती है?',
+        hint: 'निर्गमन पर हानि = शोधन पर देय प्रीमियम = ऋणपत्रों की संख्या × प्रति ऋणपत्र प्रीमियम।',
+        working: [`${n(count)} × ₹${prem} = ${f(d.lossOnIssue)}`, `ऋणपत्रों के शोधन पर प्रीमियम खाते में जमा: ${f(d.premiumOnRedemption)}`],
+      },
+    },
+    {
+      no: 4,
+      clause: 'XII.2.debentures',
+      kind: 'MONEY',
+      answer: interest.toString(),
+      title: 'Interest for the year',
+      task: 'How much interest on debentures is charged for this accounting year?',
+      hint: 'Interest is on the FACE value, not on the cash received, and only for the months the debentures were outstanding.',
+      working: [`${f(faceTotal)} × ${rate}% × ${months}/12 = ${f(interest)}`],
+      hi: {
+        title: 'वर्ष का ब्याज',
+        task: 'इस लेखा वर्ष के लिए ऋणपत्रों पर कितना ब्याज लगाया जाता है?',
+        hint: 'ब्याज अंकित मूल्य पर लगता है, प्राप्त नकद पर नहीं, और केवल उतने महीनों का जितने समय ऋणपत्र बकाया रहे।',
+        working: [`${f(faceTotal)} × ${rate}% × ${months}/12 = ${f(interest)}`],
+      },
+    },
+  ];
+  return {
+    id: 'debentures',
+    seed,
+    title: ARC_INFO.debentures.title,
+    unit: 'XII.2',
+    intro: 'Nirmal Cycles Ltd needs money for a new factory and borrows it from the public by issuing debentures.',
+    facts,
+    steps,
+    hi: { title: ARC_INFO.debentures.hi, intro: 'निर्मल साइकिल्स लिमिटेड को नए कारखाने के लिए धन चाहिए। वह ऋणपत्र जारी करके जनता से उधार लेती है।', facts: factsHi },
+  };
+}
+
+// ───────────────────────── Cash flow statement (indirect method) ─────────────────────────
+function cashFlowArc(seed: number): Arc {
+  const r = new Rng(seed * 31 + 3);
+  const npbt = r.multiple(200_000, 500_000, 10_000),
+    dep = r.multiple(20_000, 80_000, 5_000),
+    int = r.multiple(5_000, 30_000, 1_000),
+    divIn = r.multiple(2_000, 15_000, 1_000);
+  const recUp = r.multiple(10_000, 60_000, 5_000),
+    invDown = r.multiple(5_000, 40_000, 5_000),
+    payUp = r.multiple(5_000, 50_000, 5_000),
+    tax = r.multiple(30_000, 120_000, 5_000);
+  const mach = r.multiple(100_000, 400_000, 10_000),
+    sold = r.multiple(10_000, 60_000, 5_000);
+  const shares = r.multiple(250_000, 450_000, 50_000),
+    loanRepaid = r.multiple(20_000, 100_000, 10_000),
+    divPaid = r.multiple(20_000, 80_000, 10_000);
+  const it = (label: string, x: number) => ({ label, amount: rs(x) });
+  const base = {
+    netProfitBeforeTaxAndExtraordinary: rs(npbt),
+    adjustments: [it('Depreciation', dep), it('Interest on debentures', int), it('Dividend received', -divIn)],
+    workingCapitalChanges: [it('Increase in trade receivables', -recUp), it('Decrease in inventories', invDown), it('Increase in trade payables', payUp)],
+    taxPaid: rs(tax),
+    investing: [it('Purchase of machinery', -mach), it('Sale of machinery', sold), it('Dividend received', divIn)],
+    financing: [it('Issue of equity shares', shares), it('Repayment of long-term loan', -loanRepaid), it('Interest paid on debentures', -int), it('Dividend paid', -divPaid)],
+  };
+  const first = cashFlowStatement({ ...base, openingCashEquivalents: Money.ZERO });
+  const minOpen = Math.max(30_000, Math.ceil((-Number(first.netChange.paise / 100n) + 20_000) / 10_000) * 10_000);
+  const opening = Math.max(minOpen, r.multiple(30_000, 120_000, 10_000));
+  const cf = cashFlowStatement({ ...base, openingCashEquivalents: rs(opening) });
+  const used = cf.cashFromInvesting.neg();
+  const facts = [
+    { label: 'Net profit before tax', value: f(rs(npbt)) },
+    { label: 'Depreciation charged', value: f(rs(dep)) },
+    { label: 'Interest on debentures', value: `${f(rs(int))} (charged and paid)` },
+    { label: 'Dividend received', value: `${f(rs(divIn))} on non-current investments` },
+    { label: 'Trade receivables', value: `increased by ${f(rs(recUp))}` },
+    { label: 'Inventories', value: `decreased by ${f(rs(invDown))}` },
+    { label: 'Trade payables', value: `increased by ${f(rs(payUp))}` },
+    { label: 'Income tax paid', value: f(rs(tax)) },
+    { label: 'Machinery', value: `bought for ${f(rs(mach))}; old machinery sold at its book value of ${f(rs(sold))}` },
+    { label: 'Equity shares issued', value: f(rs(shares)) },
+    { label: 'Long-term loan repaid', value: f(rs(loanRepaid)) },
+    { label: 'Dividend paid', value: f(rs(divPaid)) },
+    { label: 'Cash and cash equivalents at the start', value: f(rs(opening)) },
+  ];
+  const factsHi = [
+    { label: 'कर से पूर्व शुद्ध लाभ', value: f(rs(npbt)) },
+    { label: 'लगाया गया मूल्यह्रास', value: f(rs(dep)) },
+    { label: 'ऋणपत्रों पर ब्याज', value: `${f(rs(int))} (लगाया और चुकाया गया)` },
+    { label: 'प्राप्त लाभांश', value: `गैर-चालू निवेशों पर ${f(rs(divIn))}` },
+    { label: 'व्यापारिक प्राप्य', value: `${f(rs(recUp))} बढ़े` },
+    { label: 'माल-सूची', value: `${f(rs(invDown))} घटी` },
+    { label: 'व्यापारिक देय', value: `${f(rs(payUp))} बढ़े` },
+    { label: 'चुकाया गया आयकर', value: f(rs(tax)) },
+    { label: 'मशीनरी', value: `${f(rs(mach))} में खरीदी; पुरानी मशीनरी ${f(rs(sold))} के पुस्तक मूल्य पर बेची` },
+    { label: 'जारी समता अंश', value: f(rs(shares)) },
+    { label: 'चुकाया गया दीर्घकालीन ऋण', value: f(rs(loanRepaid)) },
+    { label: 'दिया गया लाभांश', value: f(rs(divPaid)) },
+    { label: 'आरंभ में रोकड़ एवं रोकड़ तुल्य', value: f(rs(opening)) },
+  ];
+  const clause = 'XII.4.preparation';
+  const steps: ArcStep[] = [
+    {
+      no: 1,
+      clause,
+      kind: 'MONEY',
+      answer: cf.operatingProfitBeforeWorkingCapital.toString(),
+      title: 'Operating profit before working capital changes',
+      task: 'Start from net profit before tax. What is the operating profit before working capital changes?',
+      hint: 'Add back non-cash items and finance costs (depreciation, interest on debentures); deduct non-operating income (dividend received).',
+      working: [`${f(rs(npbt))} + ${f(rs(dep))} + ${f(rs(int))} − ${f(rs(divIn))} = ${f(cf.operatingProfitBeforeWorkingCapital)}`],
+      hi: {
+        title: 'कार्यशील पूँजी परिवर्तन से पूर्व परिचालन लाभ',
+        task: 'कर से पूर्व शुद्ध लाभ से शुरू कीजिए। कार्यशील पूँजी में परिवर्तन से पूर्व परिचालन लाभ कितना है?',
+        hint: 'गैर-नकद मदें और वित्तीय लागतें (मूल्यह्रास, ऋणपत्रों पर ब्याज) जोड़िए; गैर-परिचालन आय (प्राप्त लाभांश) घटाइए।',
+        working: [`${f(rs(npbt))} + ${f(rs(dep))} + ${f(rs(int))} − ${f(rs(divIn))} = ${f(cf.operatingProfitBeforeWorkingCapital)}`],
+      },
+    },
+    {
+      no: 2,
+      clause,
+      kind: 'MONEY',
+      answer: cf.cashFromOperating.toString(),
+      title: 'Cash from operating activities',
+      task: 'What is the net cash from operating activities?',
+      hint: 'An increase in a current asset uses cash (deduct); a decrease releases cash (add); an increase in a current liability adds cash. Then deduct the tax paid.',
+      working: [
+        `${f(cf.operatingProfitBeforeWorkingCapital)} − ${f(rs(recUp))} + ${f(rs(invDown))} + ${f(rs(payUp))} = ${f(cf.cashGeneratedFromOperations)} (cash generated from operations)`,
+        `${f(cf.cashGeneratedFromOperations)} − tax ${f(rs(tax))} = ${f(cf.cashFromOperating)}`,
+      ],
+      hi: {
+        title: 'परिचालन गतिविधियों से रोकड़',
+        task: 'परिचालन गतिविधियों से शुद्ध रोकड़ कितनी है?',
+        hint: 'चालू संपत्ति में वृद्धि रोकड़ घटाती है (घटाइए); कमी रोकड़ देती है (जोड़िए); चालू दायित्व में वृद्धि रोकड़ बढ़ाती है। फिर चुकाया गया कर घटाइए।',
+        working: [
+          `${f(cf.operatingProfitBeforeWorkingCapital)} − ${f(rs(recUp))} + ${f(rs(invDown))} + ${f(rs(payUp))} = ${f(cf.cashGeneratedFromOperations)} (परिचालन से उत्पन्न रोकड़)`,
+          `${f(cf.cashGeneratedFromOperations)} − कर ${f(rs(tax))} = ${f(cf.cashFromOperating)}`,
+        ],
+      },
+    },
+    {
+      no: 3,
+      clause,
+      kind: 'MONEY',
+      answer: used.toString(),
+      title: 'Cash used in investing activities',
+      task: 'How much net cash is USED in investing activities? (Write the amount without a minus sign.)',
+      hint: 'Buying machinery is an outflow; selling machinery and dividend received on investments are inflows.',
+      working: [`${f(rs(mach))} − ${f(rs(sold))} − ${f(rs(divIn))} = ${f(used)} used`],
+      hi: {
+        title: 'निवेश गतिविधियों में प्रयुक्त रोकड़',
+        task: 'निवेश गतिविधियों में कितनी शुद्ध रोकड़ प्रयुक्त हुई? (राशि बिना ऋण चिह्न के लिखिए।)',
+        hint: 'मशीनरी खरीदना बहिर्वाह है; मशीनरी बेचना और निवेशों पर प्राप्त लाभांश अंतर्वाह हैं।',
+        working: [`${f(rs(mach))} − ${f(rs(sold))} − ${f(rs(divIn))} = ${f(used)} प्रयुक्त`],
+      },
+    },
+    {
+      no: 4,
+      clause,
+      kind: 'MONEY',
+      answer: cf.cashFromFinancing.toString(),
+      title: 'Cash from financing activities',
+      task: 'What is the net cash from financing activities?',
+      hint: 'Shares issued bring cash in; repaying the loan, paying interest on debentures and paying dividend take cash out.',
+      working: [`${f(rs(shares))} − ${f(rs(loanRepaid))} − ${f(rs(int))} − ${f(rs(divPaid))} = ${f(cf.cashFromFinancing)}`],
+      hi: {
+        title: 'वित्तीय गतिविधियों से रोकड़',
+        task: 'वित्तीय गतिविधियों से शुद्ध रोकड़ कितनी है?',
+        hint: 'जारी अंश रोकड़ लाते हैं; ऋण चुकाना, ऋणपत्रों पर ब्याज देना और लाभांश देना रोकड़ घटाते हैं।',
+        working: [`${f(rs(shares))} − ${f(rs(loanRepaid))} − ${f(rs(int))} − ${f(rs(divPaid))} = ${f(cf.cashFromFinancing)}`],
+      },
+    },
+    {
+      no: 5,
+      clause,
+      kind: 'MONEY',
+      answer: cf.closing.toString(),
+      title: 'Closing cash and cash equivalents',
+      task: 'What are the cash and cash equivalents at the end of the year?',
+      hint: 'Closing = opening + operating − investing (used) + financing.',
+      working: [`${f(rs(opening))} + ${f(cf.cashFromOperating)} − ${f(used)} + ${f(cf.cashFromFinancing)} = ${f(cf.closing)}`],
+      hi: {
+        title: 'अंत में रोकड़ एवं रोकड़ तुल्य',
+        task: 'वर्ष के अंत में रोकड़ एवं रोकड़ तुल्य कितने हैं?',
+        hint: 'अंतिम = आरंभिक + परिचालन − निवेश (प्रयुक्त) + वित्तीय।',
+        working: [`${f(rs(opening))} + ${f(cf.cashFromOperating)} − ${f(used)} + ${f(cf.cashFromFinancing)} = ${f(cf.closing)}`],
+      },
+    },
+  ];
+  return {
+    id: 'cashflow',
+    seed,
+    title: ARC_INFO.cashflow.title,
+    unit: 'XII.4',
+    intro: 'Sunrise Foods Ltd made a good profit, yet the owners ask: where did the cash actually come from, and where did it go? Prepare the cash flow statement by the indirect method.',
+    facts,
+    steps,
+    hi: {
+      title: ARC_INFO.cashflow.hi,
+      intro: 'सनराइज़ फ़ूड्स लिमिटेड ने अच्छा लाभ कमाया, फिर भी मालिक पूछते हैं: रोकड़ वास्तव में कहाँ से आई और कहाँ गई? अप्रत्यक्ष विधि से रोकड़ प्रवाह विवरण बनाइए।',
       facts: factsHi,
     },
   };
