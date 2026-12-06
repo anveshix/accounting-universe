@@ -69,12 +69,12 @@ The base is sound: one navy-and-gold palette, a real accounting demo in the hero
 | Slice | What | Fixes | Done |
 |---|---|---|---|
 | D1 | **Home**: Today hub, a single lab strip, an Explore row with icon tiles (Accounts office, Simulators, Detective, Escape, Business, Teacher), coverage moved out, orphan-free grids. Target under 2,500 px on desktop. | U1, U2, U3, orphans | Done, with big-screen scaling, projector header fix, lab two-column Learn tab (D4) and Hindi strip (D5) pulled in; `web-app-design.cjs` |
-| D2 | Type scale and button tokens in `styles.css`; monospace limited to figures | Type, Buttons |  |
-| D3 | Icon set: one outline icon per topic family, used on cards, headings and the lab page | Icons |  |
-| D4 | Lab page two-column layout on desktop: a sticky aside with clauses, outcomes, "next lab" and practice links | Wasted space |  |
-| D5 | Hindi polish: draft strip, nav size, CTA wrapping | Hindi notice, readability |  |
-| D6 | Accounts office on mobile (work area first) and Labs index grid | U4, U5 |  |
-| D7 | Progress page layout and touch targets ≥ 44 px on Class and Progress; disabled-button style | Targets, U6 |  |
+| D2 | Type scale and button tokens in `styles.css`; monospace limited to figures | Type, Buttons || Partly: type now scales with the screen (see D1); one type scale and button tokens still to do |
+| D3 | Icon set: one outline icon per topic family, used on cards, headings and the lab page | Icons || Partly: Home tiles carry icons; one icon per topic family across all pages still to do |
+| D4 | Lab page two-column layout on desktop: a sticky aside with clauses, outcomes, "next lab" and practice links | Wasted space || Done (in D1): Learn tab in two columns with a sticky syllabus aside |
+| D5 | Hindi polish: draft strip, nav size, CTA wrapping | Hindi notice, readability || Done (in D1): styled draft strip, Hindi nav size, start button wraps as one line |
+| D6 | Accounts office on mobile (work area first) and Labs index grid | U4, U5 || Done: Accounts office menu is one swipe strip on phones; Labs index wraps on wide screens and its heading counts what is shown |
+| D7 | Progress page layout and touch targets ≥ 44 px on Class and Progress; disabled-button style | Targets, U6 || Done for touch targets (pills, chips, kingdom tiles ≥ 36 px, 44 px on touch screens); Progress layout and disabled-button style still to do |
 
 Owner's brief (Dec 2026): design it as the owner would, for teachers and students, readable on a big classroom screen from a distance; no questions, best version. Defaults used:
 - main colour: keep navy and gold;
