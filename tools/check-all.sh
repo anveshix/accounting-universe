@@ -28,6 +28,7 @@ echo "== browser: progress backup and restore"; node e2e/web-app-restore.cjs
 echo "== browser: Bloom practice"; node e2e/web-app-bloom.cjs
 echo "== browser: chapter materials"; node e2e/web-app-materials.cjs
 echo "== browser: published site layout (/ and /legacy/)"; node e2e/web-app-site.cjs
+echo "== browser: design guarantees (big screen, projector, Home, lab layout)"; node e2e/web-app-design.cjs
 echo "== browser: Classroom TLM + Error Detective"; node e2e/web-app-tlm.cjs
 echo "== browser: combo, quests, streak freeze"; node e2e/web-app-engagement.cjs
 echo "== browser: daily ledger run"; node e2e/web-app-run.cjs

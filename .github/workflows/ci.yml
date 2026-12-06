@@ -69,6 +69,8 @@ jobs:
         run: NODE_PATH="$(npm root -g)" node e2e/web-app-materials.cjs
       - name: Browser - published site layout (/ and /legacy/)
         run: NODE_PATH="$(npm root -g)" node e2e/web-app-site.cjs
+      - name: Browser - design guarantees (big screen, projector, Home grids, lab layout)
+        run: NODE_PATH="$(npm root -g)" node e2e/web-app-design.cjs
       - name: Browser - visual simulators (chapter-wise)
         run: NODE_PATH="$(npm root -g)" node e2e/web-app-sims.cjs
       - name: Browser - ledger accounts (search, own accounts)

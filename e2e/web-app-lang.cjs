@@ -103,7 +103,8 @@ const ALLOWED = new Set(['CBSE', 'depreciation', 'goodwill', 'ratio', 'XI', 'XII
     await checkPage('#/', 'home');
     ok(DEV.test(await page.textContent('main h2')), 'Hindi home: heading in Devanagari: ' + (await page.textContent('main h2')));
     ok(DEV.test(await page.textContent('[data-start]')) && DEV.test(await page.textContent('.teacher-band')), 'Hindi home: start button and teacher band are Hindi');
-    ok((await page.$$eval('.card h3[lang="en"], .card h3 [lang="en"]', e => e.length)) >= 3, 'Hindi home: lab names stay English and are marked lang="en"');
+    ok((await page.$$eval('.home-workbench-card [lang="en"]', e => e.length)) >= 3, 'Hindi home: untranslated lab lines stay English and are marked lang="en"');
+    ok(DEV.test(await page.textContent('.home-explore')), 'Hindi home: the play-and-practise tiles are Hindi');
     await axe('home (HI)');
     await checkPage('#/labs', 'labs');
     ok(

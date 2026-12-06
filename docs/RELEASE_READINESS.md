@@ -232,3 +232,12 @@ Generic, unbranded computerised-accounting practice for XI (vouchers, ledgers, t
 | Single-key shortcuts (C P R J S U, L K D A T F G, Esc) when not typing; saved on the device and kept across reload and language switch | `web-app-erp.cjs` | Verified |
 | Hindi (DRAFT), mobile 390 px, axe clean | `web-app-erp.cjs` | Verified (draft Hindi) |
 | GST, inventory items/units, cost centres, bank reconciliation and printing are not included | — | Limitation (outside the CBSE accounting syllabus or deferred) |
+
+## Classroom-ready design, slice D1 (Dec 2026, see docs/DESIGN_CRITIQUE_2026_12.md)
+| Feature | Evidence | Status |
+|---|---|---|
+| Type and page width grow with the screen (16 px at 1280, ≥ 19 px at 1920; projector ≥ 22 px), so a smart board is readable from the back of the room | `web-app-design.cjs` | Verified |
+| Projector mode: header buttons visible (were white on white), page no longer squeezed to 1100 px | `web-app-design.cjs` | Verified |
+| Home: one Today hub (run, voucher, review, quests), orphan-free workbench grid, icon tiles for play and practise (Accounts office first), duplicate lab list removed; 4,547 → ~3,600 px | `web-app-design.cjs`, every suite that clicks a Home button | Verified |
+| Lab "Learn" tab in two columns on wide screens (idea + syllabus reference) | `web-app-design.cjs` | Verified |
+| Hindi draft notice is a styled strip; Hindi start button wraps as one line of text | `web-app-design.cjs`, `web-app-lang.cjs` | Verified |

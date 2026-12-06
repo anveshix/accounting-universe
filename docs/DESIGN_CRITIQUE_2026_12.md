@@ -66,17 +66,17 @@ The base is sound: one navy-and-gold palette, a real accounting demo in the hero
 
 ## 8. Slice plan (one commit each, with browser tests and before/after screenshots)
 
-| Slice | What | Fixes |
-|---|---|---|
-| D1 | **Home**: Today hub, a single lab strip, an Explore row with icon tiles (Accounts office, Simulators, Detective, Escape, Business, Teacher), coverage moved out, orphan-free grids. Target under 2,500 px on desktop. | U1, U2, U3, orphans |
-| D2 | Type scale and button tokens in `styles.css`; monospace limited to figures | Type, Buttons |
-| D3 | Icon set: one outline icon per topic family, used on cards, headings and the lab page | Icons |
-| D4 | Lab page two-column layout on desktop: a sticky aside with clauses, outcomes, "next lab" and practice links | Wasted space |
-| D5 | Hindi polish: draft strip, nav size, CTA wrapping | Hindi notice, readability |
-| D6 | Accounts office on mobile (work area first) and Labs index grid | U4, U5 |
-| D7 | Progress page layout and touch targets ≥ 44 px on Class and Progress; disabled-button style | Targets, U6 |
+| Slice | What | Fixes | Done |
+|---|---|---|---|
+| D1 | **Home**: Today hub, a single lab strip, an Explore row with icon tiles (Accounts office, Simulators, Detective, Escape, Business, Teacher), coverage moved out, orphan-free grids. Target under 2,500 px on desktop. | U1, U2, U3, orphans | Done, with big-screen scaling, projector header fix, lab two-column Learn tab (D4) and Hindi strip (D5) pulled in; `web-app-design.cjs` |
+| D2 | Type scale and button tokens in `styles.css`; monospace limited to figures | Type, Buttons |  |
+| D3 | Icon set: one outline icon per topic family, used on cards, headings and the lab page | Icons |  |
+| D4 | Lab page two-column layout on desktop: a sticky aside with clauses, outcomes, "next lab" and practice links | Wasted space |  |
+| D5 | Hindi polish: draft strip, nav size, CTA wrapping | Hindi notice, readability |  |
+| D6 | Accounts office on mobile (work area first) and Labs index grid | U4, U5 |  |
+| D7 | Progress page layout and touch targets ≥ 44 px on Class and Progress; disabled-button style | Targets, U6 |  |
 
-Owner decisions that change D1–D3 (defaults used until told otherwise):
+Owner's brief (Dec 2026): design it as the owner would, for teachers and students, readable on a big classroom screen from a distance; no questions, best version. Defaults used:
 - main colour: keep navy and gold;
 - feel: serious and exam-focused, with game elements kept secondary;
 - logo/mascot: none; the existing mark stays.

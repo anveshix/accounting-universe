@@ -32,9 +32,11 @@ export type IconName =
   | 'pencil'
   | 'graduation'
   | 'chalkboard'
-  | 'compass';
+  | 'compass'
+  | 'clock';
 
 const P: Record<IconName, string> = {
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   ledger: '<path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z"/><path d="M6 3v18"/><path d="M10 8h6M10 12h6M10 16h4"/>',
   scale: '<path d="M12 3v18M7 21h10"/><path d="M5 7h14"/><path d="M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/>',
   'trend-down': '<path d="M3 6l7 7 4-4 7 7"/><path d="M15 16h6v-6"/>',
