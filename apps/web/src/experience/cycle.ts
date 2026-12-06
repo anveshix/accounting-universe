@@ -191,11 +191,38 @@ export function accountingCycle(): HTMLElement {
     }
   });
 
-  // live: advance on its own unless someone is using it
-  const timer = setInterval(() => {
-    if (!stage.isConnected) return clearInterval(timer);
-    if (!hold && !dragging && !reduced()) goTo(active + 1);
-  }, AUTO_MS);
+  // live: advance on its own while it is on screen and nobody is using it. It runs on animation frames (not timers),
+  // and only while visible, so leaving the page or scrolling past it stops it at once.
+  let visible = false;
+  let autoRaf = 0;
+  let lastT = 0;
+  const autoTick = (t: number): void => {
+    autoRaf = 0;
+    if (!visible || !stage.isConnected) return;
+    if (hold || dragging || reduced()) {
+      lastT = t;
+    } else if (!lastT) {
+      lastT = t;
+    } else if (t - lastT >= AUTO_MS) {
+      lastT = t;
+      goTo(active + 1);
+    }
+    autoRaf = requestAnimationFrame(autoTick);
+  };
+  const watch =
+    typeof IntersectionObserver === 'function'
+      ? new IntersectionObserver(entries => {
+          visible = entries[entries.length - 1]?.isIntersecting ?? false;
+          if (visible && !autoRaf) {
+            lastT = 0;
+            autoRaf = requestAnimationFrame(autoTick);
+          } else if (!visible && autoRaf) {
+            cancelAnimationFrame(autoRaf);
+            autoRaf = 0;
+          }
+        })
+      : null;
+  watch?.observe(stage);
 
   setActive(0);
   render();
