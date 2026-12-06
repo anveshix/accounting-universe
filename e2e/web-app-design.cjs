@@ -117,12 +117,13 @@ const ok = (c, m) => {
     ok((await page.$('header .brand-mark')) === null, 'header: the brand logo is removed (name and tagline stay)');
     const steps = await page.$$eval('.hero-cycle .cycle-step', b => b.length);
     ok(steps === 8, `accounting cycle: eight steps on the hero (${steps})`);
-    const first = await page.textContent('.cycle-detail');
+    const first = await page.textContent('.cycle-info-num');
     await page.focus('.cycle-stage .cycle-step[data-step="1"]');
     await page.keyboard.press('ArrowRight');
     await page.waitForTimeout(700);
-    const second = await page.textContent('.cycle-detail');
-    ok(first !== second && /Step 2/.test(second), 'accounting cycle: the arrow keys move it to step 2 and explain it');
+    const second = await page.textContent('.cycle-info-num');
+    const detailText = await page.textContent('.cycle-detail');
+    ok(first !== second && second === '2' && detailText.length > 20, 'accounting cycle: the arrow keys move it to step 2 and explain it');
     ok((await page.$eval('.cycle-step[data-step="2"]', b => b.getAttribute('aria-pressed'))) === 'true', 'accounting cycle: the chosen step is marked pressed');
     await ctx.close();
     {

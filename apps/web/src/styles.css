@@ -7962,14 +7962,13 @@ a.study-link {
 }
 
 /* ==========================================================================
-   Accounting cycle: a live ring on the Home hero (src/experience/cycle.ts).
-   Shown under the hero buttons on wide screens; the ring turns when dragged,
-   with the arrow keys, or on its own until someone touches it.
+   Accounting cycle: a colourful live ring on the Home hero (src/experience/cycle.ts).
+   Ring on the left, the chosen step's card on the right (stacked on narrower screens).
+   Turns when dragged, with the arrow keys, or on its own while it is on screen.
    ========================================================================== */
 .hero-cycle {
   display: none;
-  margin-top: 1.6rem;
-  max-width: 30rem;
+  margin-top: 1.8rem;
 }
 @media (min-width: 900px) {
   .hero-cycle {
@@ -7977,15 +7976,36 @@ a.study-link {
   }
 }
 .hero .hero-cycle .hero-cycle-title {
-  margin: 0 0 0.6rem;
-  font-size: 1rem;
+  margin: 0 0 0.7rem;
+  font-size: 1.1rem;
   font-weight: 600;
   color: #fff;
 }
+.hero-cycle-title::after {
+  content: '';
+  display: block;
+  width: 5.5rem;
+  height: 4px;
+  margin-top: 0.45rem;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #38bdf8, #2dd4bf, #a78bfa, #f472b6, #fbbf24, #fb923c, #4ade80, #f87171);
+}
+.cycle-body {
+  display: grid;
+  gap: 1.1rem;
+  align-items: center;
+}
+@media (min-width: 1180px) {
+  .cycle-body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.6rem;
+  }
+}
 .cycle-stage {
   position: relative;
-  width: min(100%, 18rem);
+  width: min(100%, 25rem);
   aspect-ratio: 1;
+  justify-self: center;
   touch-action: none;
   cursor: grab;
   user-select: none;
@@ -7999,95 +8019,160 @@ a.study-link {
   width: 100%;
   height: 100%;
   overflow: visible;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.35));
 }
 .cycle-wedge {
-  fill: rgba(96, 165, 250, 0.3);
-  stroke: rgba(255, 255, 255, 0.35);
-  stroke-width: 0.35;
-  transition: fill 0.4s ease;
+  fill: var(--c);
+  opacity: 0.6;
+  stroke: rgba(255, 255, 255, 0.75);
+  stroke-width: 0.4;
+  transition:
+    opacity 0.4s ease,
+    filter 0.4s ease;
 }
 .cycle-wedge.on {
-  fill: #f2c14e;
+  opacity: 1;
+  filter: drop-shadow(0 0 5px var(--c));
 }
 .cycle-hub {
   position: absolute;
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: 52%;
+  width: 44%;
+  aspect-ratio: 1;
   display: grid;
   place-items: center;
+  align-content: center;
   text-align: center;
   color: #fff;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #1e3a8a, #0b1638 75%);
+  border: 3px solid var(--c, #38bdf8);
+  box-shadow:
+    0 0 0 6px rgba(255, 255, 255, 0.08),
+    0 0 22px color-mix(in srgb, var(--c, #38bdf8) 55%, transparent);
+  transition:
+    border-color 0.4s ease,
+    box-shadow 0.4s ease;
   pointer-events: none;
 }
 .cycle-hub b {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 2rem;
+  font-size: 2.3rem;
   line-height: 1;
+  color: var(--c, #38bdf8);
 }
 .cycle-hub span {
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   line-height: 1.25;
-  margin-top: 0.2rem;
+  margin-top: 0.25rem;
+  padding: 0 0.4rem;
 }
 .hero .hero-cycle button.cycle-step:not(.on) {
-  background: #0b1638;
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: linear-gradient(160deg, var(--c), color-mix(in srgb, var(--c) 62%, #0b1638));
+  color: #0b1638;
+  border: 2px solid rgba(255, 255, 255, 0.85);
 }
 .hero .hero-cycle button.cycle-step.on {
-  background: #f2c14e;
+  background: #fff;
   color: #0b1638;
-  border-color: #f2c14e;
+  border: 3px solid var(--c);
 }
 .cycle-step {
   position: absolute;
   transform: translate(-50%, -50%);
-  width: 5.5rem;
+  width: 6.6rem;
   display: grid;
   justify-items: center;
-  gap: 0.15rem;
-  padding: 0.3rem 0.3rem;
-  border-radius: 10px;
+  gap: 0.2rem;
+  padding: 0.4rem 0.45rem;
+  border-radius: 14px;
   font: inherit;
-  font-size: 0.68rem;
+  font-size: 0.74rem;
+  font-weight: 600;
   line-height: 1.2;
   text-align: center;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+  transition:
+    transform 0.25s ease,
+    background 0.4s ease;
+}
+.cycle-step.on {
+  transform: translate(-50%, -50%) scale(1.08);
 }
 .cycle-step:focus-visible {
   outline: 3px solid #fff;
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 .cycle-ico {
   display: grid;
   place-items: center;
 }
+.cycle-info {
+  position: relative;
+  padding: 1.2rem 1.3rem 1.1rem;
+  border-radius: 18px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c, #38bdf8) 22%, transparent), rgba(255, 255, 255, 0.05));
+  border: 1px solid color-mix(in srgb, var(--c, #38bdf8) 55%, transparent);
+  border-left: 6px solid var(--c, #38bdf8);
+  color: #fff;
+  transition:
+    border-color 0.4s ease,
+    background 0.4s ease;
+}
+.cycle-info-step {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--c, #38bdf8);
+}
+.cycle-info-num {
+  display: none;
+}
+.cycle-info-title {
+  margin: 0.25rem 0 0.5rem;
+  font-size: 1.3rem;
+  line-height: 1.25;
+  color: #fff;
+}
 .cycle-detail {
-  margin: 0.7rem 0 0;
-  min-height: 3.6em;
-  font-size: 0.88rem;
-  line-height: 1.5;
+  margin: 0;
+  min-height: 4.2em;
+  font-size: 0.98rem;
+  line-height: 1.6;
   color: rgba(255, 255, 255, 0.92);
 }
-.hero .cycle-detail strong {
-  color: #f2c14e;
-  font-weight: 600;
-}
 .cycle-hint {
-  margin: 0.3rem 0 0;
-  font-size: 0.78rem;
-  color: rgba(255, 255, 255, 0.6);
+  margin: 0.9rem 0 0;
+  padding-top: 0.7rem;
+  border-top: 1px dashed rgba(255, 255, 255, 0.25);
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.65);
 }
-.projector .hero-cycle .cycle-hub,
-.projector .hero-cycle .cycle-hub span {
+.projector .hero-cycle .hero-cycle-title,
+.projector .cycle-info-title,
+.projector .cycle-detail {
   color: var(--ink);
 }
+.projector .cycle-info {
+  background: #f6f7fb;
+  color: var(--ink);
+}
+.projector .cycle-hub {
+  background: #fff;
+  color: var(--ink);
+}
+.projector .cycle-hint {
+  color: var(--muted);
+}
 @media (prefers-reduced-motion: reduce) {
-  .cycle-wedge {
+  .cycle-wedge,
+  .cycle-step,
+  .cycle-hub,
+  .cycle-info {
     transition: none;
   }
 }

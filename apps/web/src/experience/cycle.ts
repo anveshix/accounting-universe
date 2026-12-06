@@ -14,6 +14,8 @@ const STEP_DEG = 360 / N;
 const RING_R = 40; // % of the stage: the middle of the coloured band
 const AUTO_MS = 3800;
 const ICONS: IconName[] = ['wallet', 'pencil', 'ledger', 'scale', 'layers', 'steps', 'bar-chart', 'lock'];
+/** One colour per step: the ring, the step buttons, the chosen step's card and the hub all take it. */
+const COLORS = ['#38bdf8', '#2dd4bf', '#a78bfa', '#f472b6', '#fbbf24', '#fb923c', '#4ade80', '#f87171'];
 
 const polar = (deg: number, r: number): string => {
   const a = (deg * Math.PI) / 180;
@@ -45,6 +47,7 @@ export function accountingCycle(): HTMLElement {
     const p = document.createElementNS(SVG_NS, 'path');
     p.setAttribute('d', wedgePath(i));
     p.setAttribute('class', 'cycle-wedge');
+    p.setAttribute('style', `--c:${COLORS[i]}`);
     group.appendChild(p);
     wedges.push(p);
   }
@@ -55,7 +58,19 @@ export function accountingCycle(): HTMLElement {
   const hubNum = h('b', {}, '1');
   const hubName = h('span', {}, '');
   const hub = h('div', { class: 'cycle-hub', 'aria-hidden': 'true' }, hubNum, hubName);
-  const say = h('p', { class: 'cycle-detail', 'aria-live': 'polite' });
+  const infoNum = h('b', { class: 'cycle-info-num', 'aria-hidden': 'true' }, '1');
+  const infoTitle = h('h5', { class: 'cycle-info-title' }, '');
+  const say = h('p', { class: 'cycle-detail' });
+  const info = h(
+    'div',
+    { class: 'cycle-info', 'aria-live': 'polite', 'aria-atomic': 'true' },
+    h('span', { class: 'cycle-info-step' }, ''),
+    infoNum,
+    infoTitle,
+    say,
+    h('p', { class: 'cycle-hint' }, tr('cycle.hint')),
+  );
+  const stepTag = info.querySelector('.cycle-info-step') as HTMLElement;
   const stage = h('div', { class: 'cycle-stage', 'data-cycle': '' }, svg, hub);
   for (let i = 0; i < N; i++) {
     const b = h(
@@ -64,6 +79,7 @@ export function accountingCycle(): HTMLElement {
         type: 'button',
         class: 'cycle-step',
         'data-step': String(i + 1),
+        style: `--c:${COLORS[i]}`,
         'aria-pressed': 'false',
         onclick: () => {
           if (!moved) goTo(i);
@@ -109,9 +125,15 @@ export function accountingCycle(): HTMLElement {
       b.classList.toggle('on', k === active);
       b.setAttribute('aria-pressed', String(k === active));
     });
+    const c = COLORS[active] ?? '#38bdf8';
+    stage.style.setProperty('--c', c);
+    info.style.setProperty('--c', c);
     hubNum.textContent = String(active + 1);
     hubName.textContent = stepLabel(active);
-    say.replaceChildren(h('strong', {}, tr('cycle.step', { n: active + 1 }) + ' · ' + stepLabel(active) + '. '), detail(active));
+    infoNum.textContent = String(active + 1);
+    infoTitle.textContent = stepLabel(active);
+    stepTag.textContent = tr('cycle.step', { n: active + 1 });
+    say.textContent = detail(active);
   }
 
   function frame(): void {
@@ -227,5 +249,5 @@ export function accountingCycle(): HTMLElement {
   setActive(0);
   render();
 
-  return h('section', { class: 'hero-cycle', 'aria-label': tr('cycle.aria') }, h('h4', { class: 'hero-cycle-title' }, tr('cycle.t')), stage, say, h('p', { class: 'cycle-hint' }, tr('cycle.hint')));
+  return h('section', { class: 'hero-cycle', 'aria-label': tr('cycle.aria') }, h('h4', { class: 'hero-cycle-title' }, tr('cycle.t')), h('div', { class: 'cycle-body' }, stage, info));
 }
