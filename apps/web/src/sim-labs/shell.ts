@@ -2,8 +2,17 @@
  * Shared shell, progressive mission controls, bilingual terminology helper, playback controls,
  * and reward wiring for the 10 flagship CBSE Class XI & XII Simulator & Visualiser experiences (A–J).
  */
-import { SIM_DIFFICULTIES, clauseById, coreSimMissionLabId, summariseCoreSimProgress, type CoreSimId, type CoreSimulatorSpec, type SimDifficulty } from '../../../../packages/curriculum/src';
-import { TERM_HI, accountHi } from '../../../../packages/curriculum/src/i18n';
+import {
+  SIM_DIFFICULTIES,
+  XP_SIM_SOLVED,
+  clauseById,
+  coreSimMissionLabId,
+  summariseCoreSimProgress,
+  type CoreSimId,
+  type CoreSimulatorSpec,
+  type SimDifficulty,
+} from '@accounting-universe/curriculum';
+import { TERM_HI, accountHi } from '@accounting-universe/curriculum/i18n';
 import { h, mount, svg } from '../dom';
 import { icon } from '../icons';
 import { pulseLedgerConfirmation } from '../motion';
@@ -166,7 +175,7 @@ export function mountSimulatorShell(root: HTMLElement, spec: CoreSimulatorSpec, 
     await drawHud();
 
     if (!already) {
-      notify(`Mission cleared: ${spec.code} · ${difficulty} (+15 XP)`);
+      notify(`Mission cleared: ${spec.code} · ${difficulty} (+${XP_SIM_SOLVED} XP)`);
       for (const b of afterSummary.earnedBadges) {
         if (!beforeBadges.includes(b.id)) {
           notify(`Achievement Badge Unlocked: ${b.title}`);
@@ -300,7 +309,7 @@ export function mountSimulatorShell(root: HTMLElement, spec: CoreSimulatorSpec, 
               .slice(0, 2)
               .join(' · ')}`,
           ),
-          h('h2', {}, icon(spec.cls === 'XI' ? 'scale' : 'building', 24), ' ', spec.title),
+          h('h1', {}, icon(spec.cls === 'XI' ? 'scale' : 'building', 24), ' ', spec.title),
           h('p', { class: 'lede' }, spec.summary),
           spec.syllabusBoundaryNote && h('p', { class: 'note info simlab-boundary' }, h('b', {}, 'CBSE 2026–27 Scope: '), spec.syllabusBoundaryNote),
         ),

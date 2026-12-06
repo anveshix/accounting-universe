@@ -7,7 +7,7 @@ import {
   companyProblem,
   erpPractice,
   erpReports,
-  ledgerAccount,
+  erpLedgerAccount,
   ledgerProblem,
   makeLedger,
   rupeesToPaise,
@@ -130,7 +130,7 @@ describe('practice software: reports come from the engine', () => {
       ]),
       vouchers: [{ no: 1, type: 'PAYMENT', date: '2026-05-01', narration: '', lines: [L('Rent', 'DR', 300), L('Cash', 'CR', 300)] }],
     };
-    expect(ledgerAccount(b, 'cash').map(r => [r.particulars, r.balance.toString()])).toEqual([
+    expect(erpLedgerAccount(b, 'cash').map(r => [r.particulars, r.balance.toString()])).toEqual([
       ['Opening balance', '1000.00'],
       ['By Rent', '700.00'],
     ]);

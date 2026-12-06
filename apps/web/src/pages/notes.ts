@@ -1,4 +1,4 @@
-import { KINDS, NOTES, SUBJECTS, audienceOf, canOpen, counts, filterNotes, redeemCode, type Filter, type NoteItem, type Plan } from '../../../../packages/curriculum/src';
+import { KINDS, NOTES, SUBJECTS, audienceOf, canOpen, counts, filterNotes, redeemCode, type Filter, type NoteItem, type Plan } from '@accounting-universe/curriculum';
 import { h, mount } from '../dom';
 import { icon } from '../icons';
 import { announce } from '../ui';

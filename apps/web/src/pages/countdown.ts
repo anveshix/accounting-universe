@@ -16,8 +16,8 @@ import {
   weekStart,
   weeklyPaperSeed,
   type ErrorPatterns,
-} from '../../../../packages/curriculum/src';
-import { Machine } from '../../../../packages/engine/src';
+} from '@accounting-universe/curriculum';
+import { Machine } from '@accounting-universe/engine';
 import { h, mount } from '../dom';
 import { onDispose, track, unregister } from '../machine-dom';
 import { attempts, getProject, setProject } from '../store';

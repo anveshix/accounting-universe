@@ -3,8 +3,8 @@
  * Every answer is computed by the engine (packages/curriculum/src/arcs.ts); the STORY_ARC machine decides whether a step
  * is passed. Each step is recorded as ONE practice attempt when it is passed: full marks only if the first answer was right.
  */
-import { ARC_IDS, ARC_INFO, ARC_MAX_SEED, STORY_ARC, arcAttemptSeed, buildArc, checkArcAnswer, type Arc, type ArcId, type ArcStep } from '../../../../packages/curriculum/src';
-import { Machine } from '../../../../packages/engine/src';
+import { ARC_IDS, ARC_INFO, ARC_MAX_SEED, STORY_ARC, arcAttemptSeed, buildArc, checkArcAnswer, type Arc, type ArcId, type ArcStep } from '@accounting-universe/curriculum';
+import { Machine } from '@accounting-universe/engine';
 import { h, mount } from '../dom';
 import { onDispose, track, unregister } from '../machine-dom';
 import { recordAttempt } from '../store';

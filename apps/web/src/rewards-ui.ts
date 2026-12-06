@@ -1,4 +1,4 @@
-import { BOSS_XP, GLOW_LEVEL, kingdomFor, QUEST_XP, type Quest, BADGES, DAILY_GOAL_XP, LEVELS, SIM_ACHIEVEMENT_BADGES, clauseById, computeRewards, rewardDelta, summariseClauses, summariseCoreSimProgress, type Attempt, type ClassLevel, type RewardInput, type Rewards, type Seen } from '../../../packages/curriculum/src';
+import { BOSS_XP, GLOW_LEVEL, kingdomFor, QUEST_XP, type Quest, BADGES, DAILY_GOAL_XP, LEVELS, SIM_ACHIEVEMENT_BADGES, clauseById, computeRewards, rewardDelta, summariseClauses, summariseCoreSimProgress, type Attempt, type ClassLevel, type RewardInput, type Rewards, type Seen } from '@accounting-universe/curriculum';
 import { h, mount, reducedMotion, svg } from './dom';
 import { icon } from './icons';
 import { labsOfClause } from './labs';

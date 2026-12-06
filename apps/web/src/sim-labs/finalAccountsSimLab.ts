@@ -2,9 +2,10 @@
  * Experience F — Final Accounts & Adjustments Builder (`XI.3.trading-pl`, `XI.3.balance-sheet`, `XI.3.adjustments`, `XI.3.incomplete`)
  * Powered by `finalAccounts`, `statementOfAffairs`, and `profitByStatementOfAffairs` in `packages/engine`.
  */
-import { Money, finalAccounts, profitByStatementOfAffairs, statementOfAffairs, type Adjustment, type TbLine } from '../../../../packages/engine/src';
+import { Money, finalAccounts, profitByStatementOfAffairs, statementOfAffairs, type Adjustment, type TbLine } from '@accounting-universe/engine';
 import { h, mount } from '../dom';
 import { renderBalanceBeamSvg, type SimShellContext } from './shell';
+import { rupees, waterfallChart } from './viz';
 
 const R = (m: Money) => m.format();
 
@@ -430,6 +431,14 @@ export function renderFinalAccountsLab(stage: HTMLElement, ctx: SimShellContext)
           h('div', { class: 'kpi-tile' }, h('small', {}, 'Indirect Charges'), h('strong', {}, R(totalIndirectExp))),
           h('div', { class: 'kpi-tile' }, h('small', {}, ctx.term('Net Profit')), h('strong', {}, R(np))),
         ),
+        waterfallChart({
+          caption: 'Gross profit, less every indirect charge, down to net profit',
+          steps: [
+            { label: 'Gross profit', value: rupees(gp), kind: 'base' },
+            { label: 'Indirect expenses', value: -rupees(totalIndirectExp), kind: 'delta' },
+            { label: 'Net profit', value: rupees(np), kind: 'total' },
+          ],
+        }),
         renderBalanceBeamSvg({
           leftLabel: 'Balance Sheet Liabilities',
           leftAmount: R(bs.totalLiabilities),
@@ -608,13 +617,11 @@ export function renderFinalAccountsLab(stage: HTMLElement, ctx: SimShellContext)
         { class: 'simlab-stack' },
         h(
           'div',
-          { class: 'modes simlab-subtabs', role: 'tablist', 'aria-label': 'Lab sections' },
+          { class: 'modes simlab-subtabs', role: 'group', 'aria-label': 'Simulator views' },
           h(
             'button',
             {
               type: 'button',
-              role: 'tab',
-              'aria-selected': String(tab === 'BUILDER'),
               class: tab === 'BUILDER' ? 'on' : 'secondary',
               onclick: () => {
                 tab = 'BUILDER';
@@ -627,8 +634,6 @@ export function renderFinalAccountsLab(stage: HTMLElement, ctx: SimShellContext)
             'button',
             {
               type: 'button',
-              role: 'tab',
-              'aria-selected': String(tab === 'ADJUSTMENTS'),
               class: tab === 'ADJUSTMENTS' ? 'on' : 'secondary',
               onclick: () => {
                 tab = 'ADJUSTMENTS';
@@ -641,8 +646,6 @@ export function renderFinalAccountsLab(stage: HTMLElement, ctx: SimShellContext)
             'button',
             {
               type: 'button',
-              role: 'tab',
-              'aria-selected': String(tab === 'SOA'),
               class: tab === 'SOA' ? 'on' : 'secondary',
               onclick: () => {
                 tab = 'SOA';

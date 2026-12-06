@@ -23,7 +23,7 @@ import {
   type SimControl,
   type Simulator,
   type SimVisual,
-} from '../../../../packages/curriculum/src';
+} from '@accounting-universe/curriculum';
 import { h, mount, reducedMotion } from '../dom';
 import { onDispose } from '../machine-dom';
 import { announce } from '../ui';
@@ -343,7 +343,7 @@ export function simsIndex(): HTMLElement {
             'header',
             { class: 'labhead' },
             h('p', { class: 'eyebrow' }, `CBSE 2026–27 (Code 055) · Class ${state.profile.cls} · Interactive Simulator & Visualiser`),
-            h('h2', {}, 'Visual simulators'),
+            h('h1', {}, 'Visual simulators'),
             h(
               'p',
               { class: 'lead' },

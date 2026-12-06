@@ -1,4 +1,4 @@
-import { CARDS, CLAUSES, UNITS, type ClassLevel } from '../../../../packages/curriculum/src';
+import { CARDS, CLAUSES, UNITS, type ClassLevel } from '@accounting-universe/curriculum';
 import { InputError, type Lab } from '../spec';
 import { XI_LABS } from './xi';
 import { XI2_LABS } from './xi2';

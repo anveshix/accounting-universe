@@ -3,8 +3,8 @@
  * teacher, who pastes the class's cards into the board on their own device. Nothing is uploaded. The board ranks by
  * improvement over each student's own last week. The LEAGUE_BOARD machine decides whether pasted cards go on the board.
  */
-import { LEAGUE_BOARD, cleanNick, dayKey, makeCard, nickProblem, parseCard, rankBoard, selfLeague, weekIndex, type LeagueCard, type SelfLeague } from '../../../../packages/curriculum/src';
-import { Machine } from '../../../../packages/engine/src';
+import { LEAGUE_BOARD, cleanNick, dayKey, makeCard, nickProblem, parseCard, rankBoard, selfLeague, weekIndex, type LeagueCard, type SelfLeague } from '@accounting-universe/curriculum';
+import { Machine } from '@accounting-universe/engine';
 import { h, mount } from '../dom';
 import { onDispose, track, unregister } from '../machine-dom';
 import { getProject, setProject } from '../store';

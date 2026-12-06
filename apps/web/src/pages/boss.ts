@@ -18,8 +18,8 @@ import {
   type Attempt,
   type BossPlan,
   type Typology,
-} from '../../../../packages/curriculum/src';
-import { Machine } from '../../../../packages/engine/src';
+} from '@accounting-universe/curriculum';
+import { Machine } from '@accounting-universe/engine';
 import { h, mount } from '../dom';
 import { onDispose, track, unregister } from '../machine-dom';
 import { loadInto } from '../async';

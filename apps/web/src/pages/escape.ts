@@ -4,8 +4,8 @@
  * whether a lock opens. Each lock is recorded as ONE attempt when it opens: full marks only if the first code was right.
  * The same room number gives the same room, so a class can play one room together.
  */
-import { ESCAPE_MAX_SEED, ESCAPE_ROOM, buildEscapeRoom, checkAnswer, escapeAttemptSeed, type EscapeRoom } from '../../../../packages/curriculum/src';
-import { Machine } from '../../../../packages/engine/src';
+import { ESCAPE_MAX_SEED, ESCAPE_ROOM, buildEscapeRoom, checkAnswer, escapeAttemptSeed, type EscapeRoom } from '@accounting-universe/curriculum';
+import { Machine } from '@accounting-universe/engine';
 import { h, mount } from '../dom';
 import { onDispose, track, unregister } from '../machine-dom';
 import { recordAttempt } from '../store';

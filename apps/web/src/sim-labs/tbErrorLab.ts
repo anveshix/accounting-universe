@@ -3,7 +3,7 @@
  * Powered by `verifyTrialBalancePlacement`, `rectify`, `provisionDoubtful`, and `AFFECTS_TRIAL_BALANCE` in `packages/engine`.
  * Strict CBSE 2026–27 limit: Trial Balance by Balance Method only.
  */
-import { Money, provisionDoubtful, rectify, verifyTrialBalancePlacement, type AccountType, type RectLine, type Side } from '../../../../packages/engine/src';
+import { Money, provisionDoubtful, rectify, verifyTrialBalancePlacement, type AccountType, type RectLine, type Side } from '@accounting-universe/engine';
 import { h, mount } from '../dom';
 import { renderBalanceBeamSvg, type SimShellContext } from './shell';
 
@@ -515,13 +515,11 @@ export function renderTbErrorLab(stage: HTMLElement, ctx: SimShellContext): void
         { class: 'simlab-stack' },
         h(
           'div',
-          { class: 'modes simlab-subtabs', role: 'tablist', 'aria-label': 'Lab sections' },
+          { class: 'modes simlab-subtabs', role: 'group', 'aria-label': 'Simulator views' },
           h(
             'button',
             {
               type: 'button',
-              role: 'tab',
-              'aria-selected': String(tab === 'TB_SORT'),
               class: tab === 'TB_SORT' ? 'on' : 'secondary',
               onclick: () => {
                 tab = 'TB_SORT';
@@ -534,8 +532,6 @@ export function renderTbErrorLab(stage: HTMLElement, ctx: SimShellContext): void
             'button',
             {
               type: 'button',
-              role: 'tab',
-              'aria-selected': String(tab === 'ERROR_DETECTIVE'),
               class: tab === 'ERROR_DETECTIVE' ? 'on' : 'secondary',
               onclick: () => {
                 tab = 'ERROR_DETECTIVE';
@@ -548,8 +544,6 @@ export function renderTbErrorLab(stage: HTMLElement, ctx: SimShellContext): void
             'button',
             {
               type: 'button',
-              role: 'tab',
-              'aria-selected': String(tab === 'PROVISIONS'),
               class: tab === 'PROVISIONS' ? 'on' : 'secondary',
               onclick: () => {
                 tab = 'PROVISIONS';

@@ -4,7 +4,7 @@
  *  - on this device: files a teacher or student adds in the page. They are kept in this browser's IndexedDB (database "au-materials"),
  *    never uploaded, never part of a progress backup, and can be removed at any time.
  */
-import { CLAUSES, FILE_TYPES, fileNameFor, inspectFile, materialId, parseCatalogue, type MaterialKind, type MaterialLang, type MaterialMeta } from '../../../packages/curriculum/src';
+import { CLAUSES, FILE_TYPES, fileNameFor, inspectFile, materialId, parseCatalogue, type MaterialKind, type MaterialLang, type MaterialMeta } from '@accounting-universe/curriculum';
 
 export interface Listed extends MaterialMeta {
   readonly device: boolean;

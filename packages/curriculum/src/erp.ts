@@ -293,7 +293,7 @@ export function erpReports(b: ErpBook): ErpReports {
 }
 
 /** Entries of one ledger with a running balance (positive = debit balance). */
-export function ledgerAccount(b: ErpBook, name: string): { date: string; particulars: string; no: number; debit: Money; credit: Money; balance: Money }[] {
+export function erpLedgerAccount(b: ErpBook, name: string): { date: string; particulars: string; no: number; debit: Money; credit: Money; balance: Money }[] {
   const l = findLedger(b, name);
   if (!l) return [];
   let bal = l.openingSide === 'DR' ? paise(l.opening) : -paise(l.opening);

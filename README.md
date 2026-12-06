@@ -28,7 +28,7 @@
 
 ## Setup
 
-Requirements: Node.js 20+.
+Requirements: Node.js 22+.
 
 ```bash
 git clone https://github.com/anveshix/accounting-universe.git

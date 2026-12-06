@@ -1,7 +1,7 @@
-import { Machine } from '../../../../packages/engine/src';
-import { CARD_CHECK } from '../../../../packages/curriculum/src';
+import { Machine } from '@accounting-universe/engine';
+import { CARD_CHECK } from '@accounting-universe/curriculum';
 import { onDispose, track, unregister } from '../machine-dom';
-import { CARDS, UNITS, type Card } from '../../../../packages/curriculum/src';
+import { CARDS, UNITS, type Card } from '@accounting-universe/curriculum';
 import { h, mount } from '../dom';
 import { recordAttempt, recordSeen } from '../store';
 import { announce } from '../ui';

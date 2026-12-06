@@ -24,7 +24,7 @@ describe('CBSE Class XI & XII Simulator & Visualiser DOM integration', () => {
     document.body.appendChild(hub);
     await flushDom();
 
-    expect(hub.querySelector('.labhead h2')?.textContent).toBe('Visual simulators');
+    expect(hub.querySelector('.labhead h1')?.textContent).toBe('Visual simulators');
     expect(hub.querySelectorAll('.simcard').length).toBe(4);
     expect(hub.querySelectorAll('.simchapter > .section-head h3').length).toBe(2);
     expect(hub.querySelector('.simportop b')?.textContent).toMatch(/of 4 solved/);
@@ -50,7 +50,7 @@ describe('CBSE Class XI & XII Simulator & Visualiser DOM integration', () => {
 
       const page = host.querySelector(`[data-core-sim="${spec.id}"]`);
       expect(page, `${spec.id} root`).not.toBeNull();
-      expect(host.querySelector('h2')?.textContent).toContain(spec.title);
+      expect(host.querySelector('h1')?.textContent).toContain(spec.title);
       expect(host.querySelectorAll('[data-tier]').length).toBe(4);
 
       // Reveal hint

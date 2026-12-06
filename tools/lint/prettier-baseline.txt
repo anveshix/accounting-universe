@@ -17,7 +17,6 @@ apps/web/src/labs/xi.ts
 apps/web/src/labs/xi2.ts
 apps/web/src/labs/xii2.ts
 apps/web/src/machine-dom.ts
-apps/web/src/main.ts
 apps/web/src/notes-bodies.ts
 apps/web/src/pages/assignment.ts
 apps/web/src/pages/cards.ts
@@ -41,7 +40,6 @@ apps/web/src/spec.ts
 apps/web/src/store.ts
 apps/web/src/ui.ts
 apps/web/tsconfig.json
-apps/web/vite.config.ts
 e2e/legacy-simulator-regression.cjs
 e2e/legacy-smoke.cjs
 e2e/web-app-accounts.cjs
@@ -85,7 +83,6 @@ packages/curriculum/test/progress.test.ts
 packages/curriculum/test/questions-v1.test.ts
 packages/curriculum/test/questions-v2.test.ts
 packages/curriculum/test/questions-v3.test.ts
-packages/curriculum/test/questions.test.ts
 packages/curriculum/test/rewards.test.ts
 packages/curriculum/test/syllabus.test.ts
 packages/curriculum/test/trainer-generated.test.ts

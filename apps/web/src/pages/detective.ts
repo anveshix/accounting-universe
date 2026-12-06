@@ -1,5 +1,5 @@
 /** Accounting Error Detective (#/detective, #/detective/<seed>): classify the error, say whether the trial balance agrees, pass the rectifying entry. */
-import { DETECTIVE_CLASSES, buildCase, detectiveAccountChoices } from '../../../../packages/curriculum/src';
+import { DETECTIVE_CLASSES, buildCase, detectiveAccountChoices } from '@accounting-universe/curriculum';
 import { h, mount } from '../dom';
 import { recordAttempt, recordSeen } from '../store';
 import { announce } from '../ui';

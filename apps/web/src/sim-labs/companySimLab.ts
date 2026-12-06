@@ -3,8 +3,8 @@
  * Powered by `issueShares`, `forfeit`, `reissue`, `callsInAdvance`, `shareCapitalNote`,
  * `issueDebentures`, `debentureInterest`, and `writeOffIssueLosses` in `packages/engine`.
  */
-import { Money, callsInAdvance, debentureInterest, forfeit, issueDebentures, issueShares, reissue, shareCapitalNote, writeOffIssueLosses, type Instalment } from '../../../../packages/engine/src';
-import { shareStages } from '../../../../packages/curriculum/src';
+import { Money, callsInAdvance, debentureInterest, forfeit, issueDebentures, issueShares, reissue, shareCapitalNote, writeOffIssueLosses, type Instalment } from '@accounting-universe/engine';
+import { shareStages } from '@accounting-universe/curriculum';
 import { h, mount } from '../dom';
 import type { SimShellContext } from './shell';
 
@@ -386,13 +386,11 @@ export function renderCompanyLab(stage: HTMLElement, ctx: SimShellContext): void
         { class: 'simlab-stack' },
         h(
           'div',
-          { class: 'modes simlab-subtabs', role: 'tablist', 'aria-label': 'Lab sections' },
+          { class: 'modes simlab-subtabs', role: 'group', 'aria-label': 'Simulator views' },
           h(
             'button',
             {
               type: 'button',
-              role: 'tab',
-              'aria-selected': String(tab === 'SHARES'),
               class: tab === 'SHARES' ? 'on' : 'secondary',
               onclick: () => {
                 tab = 'SHARES';
@@ -405,8 +403,6 @@ export function renderCompanyLab(stage: HTMLElement, ctx: SimShellContext): void
             'button',
             {
               type: 'button',
-              role: 'tab',
-              'aria-selected': String(tab === 'DEBENTURES'),
               class: tab === 'DEBENTURES' ? 'on' : 'secondary',
               onclick: () => {
                 tab = 'DEBENTURES';

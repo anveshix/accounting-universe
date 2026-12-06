@@ -5,6 +5,10 @@
   "description": "Deterministic, DOM-free double-entry engine for Accounting Universe (exact money, immutable journal).",
   "type": "module",
   "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*"
+  },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

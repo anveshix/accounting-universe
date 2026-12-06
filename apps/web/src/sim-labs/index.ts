@@ -1,7 +1,7 @@
 /**
  * Registry & page router for the 10 flagship CBSE Class XI & XII Simulator & Visualiser experiences (A–J).
  */
-import { CORE_SIMULATORS, coreSimById, type CoreSimId } from '../../../../packages/curriculum/src';
+import { CORE_SIMULATORS, coreSimById, type CoreSimId } from '@accounting-universe/curriculum';
 import { h, mount } from '../dom';
 import { renderCashbookBrsLab } from './cashbookBrsLab';
 import { renderCompanyLab } from './companySimLab';

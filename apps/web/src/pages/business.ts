@@ -17,8 +17,8 @@ import {
   businessYearEnd,
   checkAnswer,
   checkBusinessEntry,
-} from '../../../../packages/curriculum/src';
-import { Machine, Money, type Row } from '../../../../packages/engine/src';
+} from '@accounting-universe/curriculum';
+import { Machine, Money, type Row } from '@accounting-universe/engine';
 import { h, mount } from '../dom';
 import { onDispose, track, unregister } from '../machine-dom';
 import { getProject, recordAttempt, setProject } from '../store';

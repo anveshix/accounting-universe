@@ -16,8 +16,8 @@ import {
   validateEntry,
   type AccountType,
   type Side,
-} from '../../../../packages/engine/src';
-import { CAS_VOUCHER, CAS_YEAR } from '../../../../packages/curriculum/src';
+} from '@accounting-universe/engine';
+import { CAS_VOUCHER, CAS_YEAR } from '@accounting-universe/curriculum';
 import { h, mount } from '../dom';
 import type { SimShellContext } from './shell';
 
@@ -676,13 +676,11 @@ export function renderComputerisedAccountingLab(stage: HTMLElement, ctx: SimShel
         { class: 'simlab-stack' },
         h(
           'div',
-          { class: 'modes simlab-subtabs', role: 'tablist', 'aria-label': 'Lab sections' },
+          { class: 'modes simlab-subtabs', role: 'group', 'aria-label': 'Simulator views' },
           h(
             'button',
             {
               type: 'button',
-              role: 'tab',
-              'aria-selected': String(tab === 'CODIFICATION'),
               class: tab === 'CODIFICATION' ? 'on' : 'secondary',
               onclick: () => {
                 tab = 'CODIFICATION';
@@ -695,8 +693,6 @@ export function renderComputerisedAccountingLab(stage: HTMLElement, ctx: SimShel
             'button',
             {
               type: 'button',
-              role: 'tab',
-              'aria-selected': String(tab === 'VOUCHERS'),
               class: tab === 'VOUCHERS' ? 'on' : 'secondary',
               onclick: () => {
                 tab = 'VOUCHERS';
@@ -709,8 +705,6 @@ export function renderComputerisedAccountingLab(stage: HTMLElement, ctx: SimShel
             'button',
             {
               type: 'button',
-              role: 'tab',
-              'aria-selected': String(tab === 'SPREADSHEET'),
               class: tab === 'SPREADSHEET' ? 'on' : 'secondary',
               onclick: () => {
                 tab = 'SPREADSHEET';

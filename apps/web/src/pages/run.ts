@@ -3,8 +3,8 @@
  * The plan is pure (packages/curriculum/src/run.ts); the steps are driven by the DAILY_RUN machine (docs/STATE_MACHINES.md).
  * Every answer is a recorded attempt; finishing the run records one `daily-run` completion (paid once per day in rewards.ts).
  */
-import { DAILY_RUN, RUN_LAB, RUN_XP, checkAnswer, clauseById, dayKey, makeQuestion, planRun, skillTitle, type Question, type RunPlan } from '../../../../packages/curriculum/src';
-import { Machine, starterChartClassXI } from '../../../../packages/engine/src';
+import { DAILY_RUN, RUN_LAB, RUN_XP, checkAnswer, clauseById, dayKey, makeQuestion, planRun, skillTitle, type Question, type RunPlan } from '@accounting-universe/curriculum';
+import { Machine, starterChartClassXI } from '@accounting-universe/engine';
 import { h, mount } from '../dom';
 import { onDispose, track, unregister } from '../machine-dom';
 import { loadInto } from '../async';

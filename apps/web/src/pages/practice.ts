@@ -1,17 +1,17 @@
-import { SKILLS, UNITS, checkAnswer, makeQuestion, nextSkill, type Question } from '../../../../packages/curriculum/src';
-import { Money } from '../../../../packages/engine/src';
-import { Machine } from '../../../../packages/engine/src';
-import { PRACTICE_QUESTION, type QuestionCtx, type QuestionEvent, type QuestionState } from '../../../../packages/curriculum/src';
+import { SKILLS, UNITS, checkAnswer, makeQuestion, nextSkill, type Question } from '@accounting-universe/curriculum';
+import { Money } from '@accounting-universe/engine';
+import { Machine } from '@accounting-universe/engine';
+import { PRACTICE_QUESTION, type QuestionCtx, type QuestionEvent, type QuestionState } from '@accounting-universe/curriculum';
 import { register, track, unregister, onDispose } from '../machine-dom';
 import { icon } from '../icons';
 import { h, mount } from '../dom';
 import { tr } from '../i18n';
-import type { Key } from '../../../../packages/curriculum/src/i18n';
+import type { Key } from '@accounting-universe/curriculum/i18n';
 import { attempts, recordAttempt } from '../store';
 import { announce } from '../ui';
 import { state } from '../state';
 import { ALL_LABS } from '../labs';
-import { t } from '../../../../packages/curriculum/src/i18n';
+import { t } from '@accounting-universe/curriculum/i18n';
 
 type Mode = 'BEGINNER' | 'PRACTICE' | 'BOARD';
 const MODES: readonly Mode[] = ['BEGINNER', 'PRACTICE', 'BOARD'];

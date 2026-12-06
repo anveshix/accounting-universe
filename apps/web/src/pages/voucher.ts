@@ -3,8 +3,8 @@
  * fixed by the date) and one Board-mode bonus question. Only the first answer counts. Logic: packages/curriculum/src/bonus.ts;
  * steps: the MYSTERY_VOUCHER machine. The prize itself is paid by rewards.ts from the stored attempt, never by this page.
  */
-import { MYSTERY_VOUCHER, dayKey, makeQuestion, voucherFor, type Attempt, type Voucher } from '../../../../packages/curriculum/src';
-import { Machine } from '../../../../packages/engine/src';
+import { MYSTERY_VOUCHER, dayKey, makeQuestion, voucherFor, type Attempt, type Voucher } from '@accounting-universe/curriculum';
+import { Machine } from '@accounting-universe/engine';
 import { h, mount } from '../dom';
 import { onDispose, setAvailability, track, unregister } from '../machine-dom';
 import { loadInto } from '../async';

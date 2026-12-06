@@ -15,7 +15,7 @@ import {
   goodwillAverageProfit,
   goodwillCapitalisation,
   goodwillSuperProfit,
-} from '../../../../packages/engine/src';
+} from '@accounting-universe/engine';
 import { h, mount } from '../dom';
 import type { SimShellContext } from './shell';
 
@@ -625,13 +625,11 @@ export function renderPartnershipLab(stage: HTMLElement, ctx: SimShellContext): 
         { class: 'simlab-stack' },
         h(
           'div',
-          { class: 'modes simlab-subtabs', role: 'tablist', 'aria-label': 'Lab sections' },
+          { class: 'modes simlab-subtabs', role: 'group', 'aria-label': 'Simulator views' },
           h(
             'button',
             {
               type: 'button',
-              role: 'tab',
-              'aria-selected': String(tab === 'APPROPRIATION'),
               class: tab === 'APPROPRIATION' ? 'on' : 'secondary',
               onclick: () => {
                 tab = 'APPROPRIATION';
@@ -644,8 +642,6 @@ export function renderPartnershipLab(stage: HTMLElement, ctx: SimShellContext): 
             'button',
             {
               type: 'button',
-              role: 'tab',
-              'aria-selected': String(tab === 'ADMISSION_GW'),
               class: tab === 'ADMISSION_GW' ? 'on' : 'secondary',
               onclick: () => {
                 tab = 'ADMISSION_GW';
@@ -658,8 +654,6 @@ export function renderPartnershipLab(stage: HTMLElement, ctx: SimShellContext): 
             'button',
             {
               type: 'button',
-              role: 'tab',
-              'aria-selected': String(tab === 'RETIREMENT'),
               class: tab === 'RETIREMENT' ? 'on' : 'secondary',
               onclick: () => {
                 tab = 'RETIREMENT';
@@ -672,8 +666,6 @@ export function renderPartnershipLab(stage: HTMLElement, ctx: SimShellContext): 
             'button',
             {
               type: 'button',
-              role: 'tab',
-              'aria-selected': String(tab === 'DISSOLUTION'),
               class: tab === 'DISSOLUTION' ? 'on' : 'secondary',
               onclick: () => {
                 tab = 'DISSOLUTION';

@@ -57,6 +57,11 @@ jobs:
           echo "code=$code" >> "$GITHUB_OUTPUT"
           # 0 all good, 3 some refused, 1 everything refused or nothing to do; 2 is a usage error
           [ "$code" -le 3 ] && [ "$code" -ne 2 ] || exit "$code"
+          # Bound the tracked queue: once this run has processed the link lines (filed into the
+          # catalogue, or reported as refused in the PR), drop the data lines and keep only the
+          # header comment, so drive-links.txt cannot grow with every ingest. A code-1 run exits
+          # above and keeps its lines for a retry.
+          sed -i '/^#/!d' incoming/drive-links.txt
       - name: Validate the result
         run: node tools/materials/cli.mjs validate
       - name: Open a pull request

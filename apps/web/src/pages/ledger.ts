@@ -1,15 +1,16 @@
-import { ACCOUNT_TYPES, EntryValidationError, Ledger, LedgerError, Money, chartWithParties, normalSide, type AccountType, type DraftLine, type Side } from '../../../../packages/engine/src';
+import { ACCOUNT_TYPES, EntryValidationError, Ledger, LedgerError, Money, chartWithParties, normalSide, type AccountType, type DraftLine, type Side } from '@accounting-universe/engine';
 import { icon } from '../icons';
 import { h, mount, reducedMotion } from '../dom';
 import { renderBlock } from '../render';
 import { num } from '../inputs';
 import { announce } from '../ui';
-import { Machine } from '../../../../packages/engine/src';
-import { LEDGER_PLAYER } from '../../../../packages/curriculum/src';
+import { Machine } from '@accounting-universe/engine';
+import { LEDGER_PLAYER, toBeancount, toLedger } from '@accounting-universe/curriculum';
 import { onDispose, setAvailability, stamp, track, unregister } from '../machine-dom';
 import { TYPE_WORD, ruleText } from '../rules';
 import { recordSeen } from '../store';
 import { mountBalanceScale, type BalanceHandle } from '../experience/balanceScale';
+import { download } from './progress';
 
 interface Step { narration: string; lines: { a: string; s: Side; amt: string }[] }
 const SCENARIO: Step[] = [
@@ -158,6 +159,18 @@ export function ledgerPage(): HTMLElement {
     playBtn, stepBtn, h('button', { type: 'button', onclick: onReset, title: 'Clear all entries and start over' }, '↺ Reset'), h('label', { class: 'inl' }, 'Speed ', speedSel), status);
   track(controls, player);
 
+  /** Hand the journal to a real tool: plain text, exact amounts, every posting on its own line. */
+  function exportBooks(kind: 'ledger' | 'beancount') {
+    const entries = ledger.entries();
+    const comments = [
+      'Accounting Universe — journal export (CBSE Class XI bookkeeping)',
+      `Format: ${kind === 'ledger' ? 'Ledger / hledger' : 'Beancount'} · amounts in INR · debit positive, credit negative`,
+      `Entries: ${entries.length}${entries.length ? '' : ' — post an entry first, this file is empty on purpose'}`,
+    ];
+    download(`journal.${kind}`, kind === 'ledger' ? toLedger(entries, chart, comments) : toBeancount(entries, chart, comments), 'text/plain;charset=utf-8');
+    announce(`Downloaded ${entries.length} entries as a ${kind} file`);
+  }
+
   function draw() {
     const eq = ledger.equation(), tb = ledger.trialBalance();
     const balOf = (t: string) => chart.list().filter(a => a.type === t && !ledger.balance(a.id).isZero()).map(a => ({ label: a.name, value: num(ledger.balance(a.id)), text: ledger.balance(a.id).format() }));
@@ -205,7 +218,13 @@ export function ledgerPage(): HTMLElement {
 
     mount(out,
       eqPanel,
-      h('section', { class: 'panel' }, h('h3', {}, 'Journal'), entries.length === 0 ? h('p', { class: 'empty' }, 'No entries yet — press Play or post one yourself.') :
+      h('section', { class: 'panel' },
+        h('div', { class: 'section-head' },
+          h('h3', {}, 'Journal'),
+          h('div', { class: 'actions' },
+            h('button', { type: 'button', class: 'ghost small', id: 'export-ledger', title: 'Open the journal in Ledger, hledger or fava', onclick: () => exportBooks('ledger') }, 'Download Ledger file'),
+            h('button', { type: 'button', class: 'ghost small', id: 'export-beancount', title: 'Open the journal in Beancount, Fava or beancount-io', onclick: () => exportBooks('beancount') }, 'Download Beancount file'))),
+        entries.length === 0 ? h('p', { class: 'empty' }, 'No entries yet — press Play or post one yourself.') :
         h('div', { class: 'tablewrap' }, h('table', { class: 'data journal-list' }, h('thead', {}, h('tr', {}, ...['No.', 'Date', 'Particulars', 'Dr (₹)', 'Cr (₹)', ''].map((t, i) => h('th', { scope: 'col', class: i === 3 || i === 4 ? 'num' : '' }, t)))),
           h('tbody', {}, ...entries.flatMap(e => [
             ...[...e.lines.filter(l => l.side === 'DR'), ...e.lines.filter(l => l.side === 'CR')].map((l, i) => h('tr', { class: ledger.isReversed(e.id) ? 'reversed' : '' }, h('td', {}, i === 0 ? e.id : ''), h('td', {}, i === 0 ? e.date : ''), h('td', { class: l.side === 'CR' ? 'indent' : '' }, `${l.side === 'CR' ? 'To ' : ''}${chart.get(l.accountId).name}`), h('td', { class: 'num' }, l.side === 'DR' ? l.amount.format() : ''), h('td', { class: 'num' }, l.side === 'CR' ? l.amount.format() : ''),

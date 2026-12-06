@@ -18,7 +18,7 @@ import {
   erpReports,
   fyEndOf,
   groupById,
-  ledgerAccount,
+  erpLedgerAccount,
   ledgerProblem,
   makeLedger,
   rupeesToPaise,
@@ -29,9 +29,9 @@ import {
   type ErpTask,
   type GroupId,
   type VoucherType,
-} from '../../../../packages/curriculum/src';
+} from '@accounting-universe/curriculum';
 import { accountHi } from '../../../../packages/curriculum/src/i18n';
-import { Machine, Money, type Side } from '../../../../packages/engine/src';
+import { Machine, Money, type Side } from '@accounting-universe/engine';
 import { h, mount } from '../dom';
 import { onDispose, track, unregister } from '../machine-dom';
 import { getProject, recordAttempt, setProject } from '../store';
@@ -569,7 +569,7 @@ export function erpPage(): HTMLElement {
       ...b.ledgers.map(l => h('option', { value: l.name, selected: l.name === lastAccount }, label(l.name))),
     );
     const name = lastAccount && b.ledgers.some(l => l.name === lastAccount) ? lastAccount : b.ledgers[0]!.name;
-    const rows = ledgerAccount(b, name);
+    const rows = erpLedgerAccount(b, name);
     return h(
       'div',
       {},

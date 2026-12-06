@@ -1,9 +1,9 @@
-import { Machine } from '../../../../packages/engine/src';
-import { LAB_RUN } from '../../../../packages/curriculum/src';
+import { Machine } from '@accounting-universe/engine';
+import { LAB_RUN } from '@accounting-universe/curriculum';
 import { onDispose, track, unregister } from '../machine-dom';
 import { state } from '../state';
-import { t } from '../../../../packages/curriculum/src/i18n';
-import { clauseById, outcomesOf, OUTCOME_MAPPING_STATUS } from '../../../../packages/curriculum/src';
+import { t } from '@accounting-universe/curriculum/i18n';
+import { clauseById, outcomesOf, OUTCOME_MAPPING_STATUS } from '@accounting-universe/curriculum';
 import { h, mount } from '../dom';
 import { renderBlocks } from '../render';
 import { InputError, type Field, type Lab } from '../spec';

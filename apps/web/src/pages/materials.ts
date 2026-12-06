@@ -11,7 +11,7 @@ import {
   type ClassLevel,
   type MaterialKind,
   type MaterialLang,
-} from '../../../../packages/curriculum/src';
+} from '@accounting-universe/curriculum';
 import { h, mount } from '../dom';
 import { addDevice, deviceUrl, listDevice, loadPublished, publishedUrl, removeDevice, type Listed } from '../materials-store';
 import { announce } from '../ui';

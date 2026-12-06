@@ -1,4 +1,4 @@
-import { Fraction, Money } from '../../../packages/engine/src';
+import { Fraction, Money } from '@accounting-universe/engine';
 import { InputError } from './spec';
 
 const strip = (s: string) => s.replace(/[₹,\s]/g, '');
