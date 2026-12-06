@@ -370,7 +370,7 @@ export const EN = {
   'class.filter.visited': 'Visited ({n})',
   'class.route.title': 'Class XII Part B Option',
   'class.workbenches.t': 'Flagship Interactive Workbenches for Class {cls}',
-  'labs.workbenches.t': '10 Flagship Interactive Workbenches (4-Tier Missions)',
+  'labs.workbenches.t': '{n} Flagship Interactive Workbenches (4-Tier Missions)',
   'labs.workbenches.sub': 'Hands-on double-entry sandboxes with live balance beams, step playback, and CBSE 055 verification.',
   'home.metrics.aria': 'Platform learning statistics',
   'home.metric.workbenches': 'Interactive Workbenches',

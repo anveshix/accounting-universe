@@ -241,3 +241,4 @@ Generic, unbranded computerised-accounting practice for XI (vouchers, ledgers, t
 | Home: one Today hub (run, voucher, review, quests), orphan-free workbench grid, icon tiles for play and practise (Accounts office first), duplicate lab list removed; 4,547 → ~3,600 px | `web-app-design.cjs`, every suite that clicks a Home button | Verified |
 | Lab "Learn" tab in two columns on wide screens (idea + syllabus reference) | `web-app-design.cjs` | Verified |
 | Hindi draft notice is a styled strip; Hindi start button wraps as one line of text | `web-app-design.cjs`, `web-app-lang.cjs` | Verified |
+| Touch targets: topic pills, chips and kingdom tiles ≥ 36 px (44 px on touch screens); Accounts office menu one swipe strip on phones; Labs index wraps, heading counts the workbenches shown | `web-app-design.cjs` (21 checks), `web-app-polish.cjs` | Verified |

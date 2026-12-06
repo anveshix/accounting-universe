@@ -92,6 +92,26 @@ const ok = (c, m) => {
     ok((await page.$eval('.learn-grid', e => getComputedStyle(e).gridTemplateColumns.split(' ').length)) === 1, 'lab Learn tab: one column on a phone');
     await ctx.close();
 
+    // ── Labs index: wrapping grid on wide screens (nothing cut off), honest count in the heading ──
+    ({ ctx, page } = await open(1280, 900, '#/labs'));
+    await page.waitForSelector('.labs-wb-tile');
+    const cut = await page.$$eval('.labs-wb-tile', t => t.filter(x => x.getBoundingClientRect().right > innerWidth).length);
+    const n = await page.$$eval('.labs-wb-tile', t => t.length);
+    ok(cut === 0, 'labs index: no workbench card is cut off at the screen edge');
+    ok((await page.textContent('#labs-wb-heading')).startsWith(String(n)), `labs index: the heading counts the ${n} workbenches shown`);
+    await ctx.close();
+
+    // ── touch targets: topic pills and chips at least 36 px; Accounts office menu is one strip on a phone ──
+    ({ ctx, page } = await open(390, 844, '#/class/XI'));
+    const tiny = await page.$$eval('main a.pill, main a.chip', a => a.filter(x => x.getBoundingClientRect().height > 0 && x.getBoundingClientRect().height < 35).length);
+    ok(tiny === 0, `Class XI on a phone: no topic pill or chip under 36 px (${tiny})`);
+    await page.goto(BASE + '#/erp');
+    await page.click('text=Start the practice company');
+    await page.waitForSelector('.erp-work');
+    const strip = await page.$eval('.erp-menu', m => ({ h: m.getBoundingClientRect().height, wrap: getComputedStyle(m).flexWrap }));
+    ok(strip.wrap === 'nowrap' && strip.h < 80, `Accounts office on a phone: the menu is one swipeable strip (${Math.round(strip.h)} px tall)`);
+    await ctx.close();
+
     // ── Hindi draft notice is a styled strip, not loose text ──
     ({ ctx, page } = await open(390, 844));
     await page.click('[data-lang-toggle]');

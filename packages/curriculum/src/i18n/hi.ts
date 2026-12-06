@@ -369,7 +369,7 @@ export const HI: Record<Key, string> = {
   'class.filter.visited': 'देखे गए ({n})',
   'class.route.title': 'कक्षा XII भाग ब विकल्प',
   'class.workbenches.t': 'कक्षा {cls} की प्रमुख इंटरैक्टिव कार्यशालाएँ',
-  'labs.workbenches.t': '10 प्रमुख इंटरैक्टिव कार्यशालाएँ (4-स्तरीय मिशन)',
+  'labs.workbenches.t': '{n} प्रमुख इंटरैक्टिव कार्यशालाएँ (4-स्तरीय मिशन)',
   'labs.workbenches.sub': 'सजीव संतुलन तुला, चरणबद्ध प्लेबैक और CBSE 055 सत्यापन के साथ दोहरी प्रविष्टि प्रयोगशालाएँ।',
   'home.metrics.aria': 'मंच के अध्ययन आँकड़े',
   'home.metric.workbenches': 'इंटरैक्टिव कार्यशालाएँ',

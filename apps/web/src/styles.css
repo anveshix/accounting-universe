@@ -3456,7 +3456,7 @@ td.moved,
 }
 .mmap {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(1.9rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(2.5rem, 1fr));
   gap: 4px;
   max-width: 42rem;
 }
@@ -5975,16 +5975,27 @@ table.data tfoot td {
   padding: 0.95rem 1.15rem;
   border-top: 3px solid var(--accent);
 }
+/* phones: one swipeable row (keeps the page short); wider screens: a wrapping grid, nothing cut off at the edge */
 .labs-wb-grid {
   display: flex;
   overflow-x: auto;
-  gap: 0.65rem;
+  gap: 0.75rem;
   margin-top: 0.65rem;
   padding-bottom: 0.35rem;
   scroll-snap-type: x proximity;
 }
+.labs-wb-grid > .labs-wb-tile {
+  flex: 0 0 min(16.5rem, 80%);
+}
+@media (min-width: 640px) {
+  .labs-wb-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+    overflow: visible;
+  }
+}
 .labs-wb-tile {
-  flex: 0 0 16.5rem;
+  min-width: 0;
   scroll-snap-align: start;
   display: flex;
   flex-direction: column;
@@ -6888,7 +6899,7 @@ a.boss-chip {
 .island-tiles {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 6px;
 }
 .mcell.glow {
   box-shadow: 0 0 0 2px var(--accent);
@@ -6897,8 +6908,8 @@ a.boss-chip {
   justify-self: start;
 }
 .island-tiles .mcell {
-  min-width: 1.75rem;
-  min-height: 1.75rem;
+  min-width: 2.25rem;
+  min-height: 2.25rem;
   display: inline-grid;
   place-items: center;
 }
@@ -7342,14 +7353,25 @@ a.boss-chip {
   .erp-body {
     grid-template-columns: 1fr;
   }
+  /* phones: the menu is one swipeable strip, so the work area starts near the top of the screen */
   .erp-menu {
     flex-direction: row;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    align-items: center;
     border-right: 0;
     border-bottom: 1px solid var(--line);
+    scroll-snap-type: x proximity;
   }
   .erp-mh {
-    flex-basis: 100%;
+    flex: none;
+    margin: 0 0.15rem 0 0.4rem;
+  }
+  .erp-mi {
+    flex: none;
+    min-height: 2.75rem;
+    white-space: nowrap;
+    scroll-snap-align: start;
   }
   .erp-sides {
     grid-template-columns: 1fr;
@@ -7918,5 +7940,21 @@ html[data-lang='hi'] nav a {
 @media (max-width: 520px) {
   .hero-actions [data-start] {
     width: 100%;
+  }
+}
+
+/* Touch targets: topic pills and chips are at least 36 px tall, 44 px on touch screens */
+a.pill,
+a.chip,
+a.study-link {
+  min-height: 2.25rem;
+  display: inline-flex;
+  align-items: center;
+}
+@media (pointer: coarse) {
+  a.pill,
+  a.chip,
+  a.study-link {
+    min-height: 2.75rem;
   }
 }

@@ -352,7 +352,12 @@ export function labsIndex(): HTMLElement {
       h(
         'div',
         { class: 'section-head flush-top' },
-        h('div', {}, h('h3', { id: 'labs-wb-heading', class: 'flush-top' }, tr('labs.workbenches.t')), h('p', { class: 'muted-line flush-bottom' }, tr('labs.workbenches.sub'))),
+        h(
+          'div',
+          {},
+          h('h3', { id: 'labs-wb-heading', class: 'flush-top' }, tr('labs.workbenches.t', { n: filtered.length })),
+          h('p', { class: 'muted-line flush-bottom' }, tr('labs.workbenches.sub')),
+        ),
         h('a', { class: 'button small primary', href: '#/sims' }, tr('labs.sims.link')),
       ),
       h(
@@ -367,7 +372,7 @@ export function labsIndex(): HTMLElement {
               'div',
               { class: 'folio-card-head' },
               h('div', { class: 'card-icon' }, icon(iconForLab(cs.id, cs.title), 18)),
-              h('span', { class: 'simlab-code-pill' }, en(`Lab ${cs.code} · Class ${cs.cls}`)),
+              h('span', { class: 'simlab-code-pill' }, en(`Lab ${cs.code} · ${cs.cls}`)),
               h('span', { class: 'simlab-meta-count' }, tr('home.workbenches.missions', { done: cleared })),
             ),
             h('h4', {}, state.lang === 'hi' ? cs.titleHi : cs.title),
