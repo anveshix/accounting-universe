@@ -270,6 +270,33 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
       ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `mobile: ${r} has no horizontal scroll`);
     }
     await shot('home-mobile-voucher');
+    await page.setViewportSize({ width: 1280, height: 900 });
+    // Hindi (draft): boss list, a fight and the voucher result
+    await page.click('[data-lang-toggle]');
+    await page.waitForSelector('html[lang="hi"]');
+    await go('#/boss');
+    await page.waitForSelector('[data-boss-unit="XI.2"]');
+    ok(
+      /अध्याय बॉस/.test(await page.textContent('main h2')) &&
+        /लेखांकन प्रक्रिया/.test(await page.textContent('[data-boss-unit="XI.2"]')) &&
+        /मुहर लगी/.test(await page.textContent('[data-boss-unit="XI.2"]')),
+      'Hindi: boss list, unit title and stamp in Hindi',
+    );
+    await go('#/boss/XI.1');
+    await page.waitForSelector('[data-boss-start]');
+    ok(/बॉस: सैद्धांतिक ढाँचा/.test(await page.textContent('main h2')) && /लड़ाई/.test(await page.textContent('[data-boss-start]')), 'Hindi: boss fight title and start button');
+    await page.click('[data-boss-start]');
+    await page.waitForSelector('[data-boss-q]');
+    ok(/प्रश्न 1 \/ 3 · /.test(await page.textContent('[data-boss-q]')), 'Hindi: question counter and CBSE type in Hindi');
+    await page.click('[data-boss-next]');
+    ok(/पहले इस प्रश्न का उत्तर दीजिए/.test(await page.textContent('.boss-stage')), 'Hindi: skipping a boss question is refused in Hindi');
+    await axe('boss fight (Hindi)');
+    await go('#/voucher');
+    await page.waitForSelector('[data-machine="mystery-voucher"]');
+    ok(/रहस्य वाउचर/.test(await page.textContent('main h2')) && /जीते|इस बार नहीं/.test(await page.textContent('.voucher-stage')), 'Hindi: voucher title and result in Hindi');
+    await shot('voucher-hi');
+    await page.click('[data-lang-toggle]');
+    await page.waitForSelector('html[lang="en"]');
   } catch (e) {
     fails.push('crash: ' + ((e && e.stack) || e));
   }

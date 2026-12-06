@@ -12,6 +12,9 @@ import { attempts } from '../store';
 import { state } from '../state';
 import { questionCard } from './run';
 import { icon } from '../icons';
+import { tr } from '../i18n';
+
+const hiOn = () => state.lang === 'hi';
 
 const tz = () => -new Date().getTimezoneOffset();
 
@@ -21,7 +24,7 @@ export function voucherPage(): HTMLElement {
     root,
     async () => attempts(),
     a => drawVoucher(root, a),
-    'today’s mystery voucher',
+    tr('mv.loading'),
   );
   return root;
 }
@@ -44,17 +47,8 @@ function drawVoucher(root: HTMLElement, all: readonly Attempt[]) {
 
   const result = (won: boolean) =>
     won
-      ? h(
-          'p',
-          { class: 'note good voucher-result', role: 'status', 'data-voucher-won': String(v.prize) },
-          h('b', {}, `You won +${v.prize} XP.`),
-          ' Fully right on the first try. A new voucher appears tomorrow.',
-        )
-      : h(
-          'p',
-          { class: 'note info voucher-result', role: 'status', 'data-voucher-won': '0' },
-          `Not this time: the prize was ${v.prize} XP. The working shows where it went wrong. A new voucher appears tomorrow.`,
-        );
+      ? h('p', { class: 'note good voucher-result', role: 'status', 'data-voucher-won': String(v.prize) }, h('b', {}, tr('mv.won', { n: v.prize })), tr('mv.wonWhy'))
+      : h('p', { class: 'note info voucher-result', role: 'status', 'data-voucher-won': '0' }, tr('mv.lost', { n: v.prize }));
 
   function draw() {
     if (m.is('SEALED')) {
@@ -68,32 +62,28 @@ function drawVoucher(root: HTMLElement, all: readonly Attempt[]) {
             const r = m.send('OPEN');
             if (!r.ok) {
               msg.hidden = false;
-              msg.textContent = r.reason ?? '';
+              msg.textContent = hiOn() ? tr('mv.locked') : (r.reason ?? '');
               return;
             }
             draw();
           },
         },
-        'Open the voucher',
+        tr('mv.open'),
       );
-      setAvailability(open, m.can('OPEN') ? null : m.why('OPEN'));
+      setAvailability(open, m.can('OPEN') ? null : hiOn() ? tr('mv.locked') : m.why('OPEN'));
       mount(
         stage,
         h('div', { class: 'voucher-envelope' + (m.can('OPEN') ? ' ready' : ''), 'aria-hidden': 'true' }, icon('gift', 72)),
-        h(
-          'p',
-          { class: 'lead' },
-          m.can('OPEN') ? 'Your voucher is unlocked. Inside: a surprise prize (5 to 20 XP) and one bonus question.' : 'Locked. Get one answer fully right today (any topic) and the voucher opens.',
-        ),
-        h('div', { class: 'actions' }, open, m.can('OPEN') ? null : h('a', { class: 'button', href: '#/run' }, 'Start today’s run')),
+        h('p', { class: 'lead' }, tr(m.can('OPEN') ? 'mv.ready' : 'mv.lockedLead')),
+        h('div', { class: 'actions' }, open, m.can('OPEN') ? null : h('a', { class: 'button', href: '#/run' }, tr('mv.startRun'))),
         msg,
       );
     } else if (m.is('OPENED')) {
       const q = makeQuestion(v.skill, v.seed);
       mount(
         stage,
-        h('p', { class: 'voucher-prize', 'data-voucher-prize': String(v.prize) }, 'Inside: ', h('b', {}, `${v.prize} XP`)),
-        h('p', { class: 'hint' }, 'One try only, Board mode (no hints). Fully right wins the prize; the answer still counts as practice either way.'),
+        h('p', { class: 'voucher-prize', 'data-voucher-prize': String(v.prize) }, tr('mv.inside'), h('b', {}, `${v.prize} XP`)),
+        h('p', { class: 'hint' }, tr('mv.rules')),
         questionCard(q, 'BOARD', (marks, outOf) => {
           m.send('ANSWER');
           stage.appendChild(result(marks === outOf));
@@ -101,19 +91,13 @@ function drawVoucher(root: HTMLElement, all: readonly Attempt[]) {
       );
     } else {
       const a = v.answer;
-      mount(stage, a ? result(a.marks === a.outOf && a.outOf > 0) : null, h('div', { class: 'actions' }, h('a', { class: 'button primary', href: '#/' }, 'Back to Home')));
+      mount(stage, a ? result(a.marks === a.outOf && a.outOf > 0) : null, h('div', { class: 'actions' }, h('a', { class: 'button primary', href: '#/' }, tr('mv.home'))));
     }
   }
 
   mount(
     root,
-    h(
-      'header',
-      { class: 'labhead' },
-      h('p', { class: 'eyebrow' }, `Class ${state.profile.cls} · ${day}`),
-      h('h2', {}, 'Mystery voucher'),
-      h('p', { class: 'lead' }, 'One a day. It opens only after real work, and the same prize is in every student’s voucher today.'),
-    ),
+    h('header', { class: 'labhead' }, h('p', { class: 'eyebrow' }, tr('mv.eyebrow', { cls: state.profile.cls, day })), h('h2', {}, tr('mv.title')), h('p', { class: 'lead' }, tr('mv.lead'))),
     stage,
   );
   draw();

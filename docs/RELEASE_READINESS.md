@@ -140,7 +140,7 @@ Progress is stored on the device (IndexedDB, memory fallback). Nothing is upload
 | Home voucher card (locked / ready / won / used), toasts on unlock and win | `web-app-bonus.cjs` | Verified |
 | Chapter boss (`#/boss`, `#/boss/<unit>`): one RU + one AP + one AEC Board question per unit; ≥ 70 % stamps the unit, +25 XP once; retry = fresh set; unfinished try resumes; Option I/II units respected; no boss for project units | `bonus.test.ts` (hand-worked 45 + 26 + 30 + 25), `machines.test.ts`, `web-app-bonus.cjs` (lose and win paths, list, class-page links) | Verified |
 | Real QR code for the student activity link on the TLM page and printed worksheet (not the answer key) | `web-app-bonus.cjs`: finder/timing patterns, BCH-valid format info, both copies agree, encodes the link | Verified structurally — not yet decoded by an independent scanner in CI (needs a decoder dev-dependency, awaiting approval) |
-| Voucher and boss pages in Hindi | — | Not done: page text is English (Home card strings are Hindi drafts) |
+| Voucher and boss pages in Hindi | `web-app-bonus.cjs` (boss list, unit titles, stamp, fight counter, CBSE types, refusal, voucher result, axe) | Verified (draft Hindi); questions follow the run page rule (Hindi where the skill has it, else English with a notice) |
 
 ## Engagement weeks 4–5: Ledger Kingdom + FSRS (Dec 2026)
 | Feature | Test | Status |
