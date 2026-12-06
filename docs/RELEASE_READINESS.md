@@ -52,7 +52,7 @@ One switch for the whole app is in and tested. Hindi pages: header, navigation, 
 ## Not done / not verified (read before releasing)
 * **AI tutor is not live.** Code, guard and tests exist (`apps/tutor-proxy`) but it was never run against the real API, is not deployed, and needs your API key and a host (D4). The app works fully without it.
 * **No accounts, sync or central teacher view** (D5): teachers work from files students hand over. By design, nothing about minors leaves the device.
-* **CI is written but unobserved** — `.github/workflows/ci.yml` (D12) mirrors `tools/check-all.sh`; it has not yet been seen running on GitHub. 
+* **CI runs on GitHub** (observed Dec 2026). `main` went red on 2026-12-06 because a file became Prettier-clean but stayed in the baseline; fixed by the merge on this branch. Since Dec 2026 CI runs every browser suite (it had skipped 17).
 * **Practice paper** (`#/paper`) is built and tested against the Class XII blueprint (34 questions, 20×1/6×3/3×4/5×6, unit marks, typology 32/24/24, internal choice in six). Every 6-mark question is now a single multi-step problem (16 step-wise generators in `questions-v4.ts`, each re-worked by hand in `questions-v4.test.ts`); some 3- and 4-mark questions are still *sets of linked smaller generated questions*, and some units repeat a question type with different numbers (the report counts both). The Class XI paper uses the official unit marks with the Class XII pattern and is labelled not official (D7). Marking scheme = engine answers, not an official CBSE scheme.
 * **Dissolution** is a calculator, not a step-by-step realisation simulation. Animation controls exist only on the ledger page.
 * **Directive items deliberately not done:** debenture *redemption* entries (not prescribed in 2026-27, D2); segment reports (listed only as a project aspect).
@@ -114,7 +114,7 @@ Progress is stored on the device (IndexedDB, memory fallback). Nothing is upload
 | Classroom TLM kits (hand-worked set 7 + 1,000-seed independent re-aggregation) | `tlm.test.ts`, `web-app-tlm.cjs` (incl. A4 print visibility) | Verified; teacher review pending |
 | Smartboard stage state machine | `machines.test.ts`, `web-app-tlm.cjs` | Verified |
 | Error Detective | `detective.test.ts`, `web-app-tlm.cjs` | Verified; teacher review pending |
-| QR-linked activities, Escape Room, Business simulation, Final-accounts journey | — | **Not built** |
+| QR-linked activities, Escape Room, Business simulation, Final-accounts journey | `web-app-bonus.cjs` (TLM QR), `web-app-escape.cjs`, `web-app-business.cjs`, `web-app-erp.cjs` (guided year to final accounts) | Built later (Dec 2026); see the sections below |
 
 ## Engagement week 1 (Dec 2026, see docs/ENGAGEMENT_PLAN_2027.md)
 | Feature | Test | Status |
@@ -175,7 +175,7 @@ Progress is stored on the device (IndexedDB, memory fallback). Nothing is upload
 | Business story in Hindi (DRAFT, unreviewed per D10): months, choices, transactions, refusals, account names, journal lines, final-account labels | `business.test.ts` (all 32 businesses: Devanagari, no English words, same amounts), `web-app-lang.cjs`, `web-app-business.cjs` | Verified (draft Hindi) |
 | Trading and P&L tables show the balancing rows (gross profit c/d, net profit to capital), so every side adds up to its total | `web-app-business.cjs` | Verified |
 | Reload or language switch at the year end keeps the final accounts (restore fix) | `web-app-business.cjs` | Verified |
-| Reward toasts (XP, quests, level) in Hindi | — | Not done: English (app-wide rewards UI) |
+| Reward toasts (XP, quests, level) in Hindi | `web-app-arcs.cjs` (a Hindi toast after a Hindi answer) | Verified (draft Hindi; quest, level and badge names stay English) |
 
 ## Term 2: Class XII story arcs (Dec 2026)
 | Feature | Test | Status |

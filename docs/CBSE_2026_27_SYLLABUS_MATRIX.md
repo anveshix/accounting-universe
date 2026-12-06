@@ -53,6 +53,8 @@ Typology: Remembering/Understanding 32 (40%), Applying 24 (30%), Analysing/Evalu
 
 Legend — *App now*: ✅ present · 🟡 partial · ❌ absent (legacy `index.html`, see EXISTING_APP_AUDIT).
 
+> **Read this column as history.** It describes the legacy single-file app only. The new app (`apps/web`) covers every one of the 54 clauses with question generators, Bloom items, revision notes and at least one lab (count in `docs/AUDIT_2026_12.md`, section 1).
+
 ### Unit 1 — Theoretical Framework (12)
 
 | Topic (S1, verbatim scope) | Limits | App now |
