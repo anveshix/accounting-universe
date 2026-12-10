@@ -60,9 +60,14 @@ To enable the optional AI tutor, run `apps/tutor-proxy` with `ANTHROPIC_API_KEY`
 │   └── curriculum/       # Syllabus data, question generators, mastery
 ├── e2e/                  # Playwright end-to-end tests
 ├── docs/                 # Design, audit, testing and release notes
-├── tools/                # Lint, format and check scripts
+├── exercises/            # Worked accounting exercises with solutions
+├── design-system/        # Shared visual tokens and guidelines
+├── incoming/             # Drop folder for new chapter materials (see its README)
+├── tools/                # Lint, format, materials pipeline and check scripts
 ├── archive/              # Old snapshots and broken scripts (not built)
 ├── index.html            # Legacy single-file app (served at /legacy/)
+├── AGENTS.md             # Guide for AI agents and new contributors
+├── GLOSSARY.md           # Accounting and product terms
 └── .github/              # Workflows, issue and PR templates
 ```
 
