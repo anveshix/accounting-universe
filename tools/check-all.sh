@@ -29,6 +29,7 @@ echo "== browser: Bloom practice"; node e2e/web-app-bloom.cjs
 echo "== browser: weak-topic practice"; node e2e/web-app-weak.cjs
 echo "== browser: Accountant's Desk and credits"; node e2e/web-app-desk.cjs
 echo "== browser: homework checker"; node e2e/web-app-check.cjs
+echo "== browser: Home groups, jump bar, continue"; node e2e/web-app-home.cjs
 echo "== browser: chapter materials"; node e2e/web-app-materials.cjs
 echo "== browser: published site layout (/ and /legacy/)"; node e2e/web-app-site.cjs
 echo "== browser: design guarantees (big screen, projector, Home, lab layout)"; node e2e/web-app-design.cjs

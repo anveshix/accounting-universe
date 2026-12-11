@@ -8368,23 +8368,304 @@ dl.credits dd {
 .desk-fix li {
   margin: 0.25rem 0;
 }
-.home-desk-link {
-  margin: 1rem 0 0;
+
+/* ==========================================================================
+   Home, grouped (Dec 2026). One page, four clearly named groups:
+   Simulate · Practise · Learn · Teach, with a jump bar under the hero and a
+   "continue where you left off" bar for returning learners. One link style
+   per job: tiles for flagship simulations, rows for lists, buttons for actions.
+   ========================================================================== */
+.home-continue-slot:empty {
+  display: none;
 }
-.home-desk-link a {
+.home-continue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.1rem;
+  margin: 1.25rem 0 0;
+  border-left: 4px solid var(--brand);
+}
+.home-continue-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-sm);
+  background: var(--info-bg);
+  color: var(--brand);
+}
+.home-continue-text {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+.home-continue-text h3 {
+  margin-bottom: 0.2rem;
+  font-size: 1.05rem;
+}
+.home-continue-what {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.home-continue-what .chip {
+  margin-left: 0;
+}
+.home-continue-more {
+  margin: 0.35rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.9rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.home-continue-more .chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.25rem;
+  min-height: 2.25rem;
+  margin: 0;
+  padding: 0.25rem 0.7rem;
+  font-size: 0.85rem;
+  text-decoration: none;
 }
-/* the two "New" links share one row on wide screens so Home does not grow */
-@media (min-width: 900px) {
-  .home-new-links {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0 1.5rem;
+.home-continue-more .chip.hot {
+  background: var(--warn-bg);
+  color: var(--warn);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+}
+.home-continue > .button {
+  flex: none;
+}
+
+/* Jump bar: four equal segments on wide screens, one swipeable strip on phones */
+.home-jump {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 1.5rem 0 0;
+  padding: 0.35rem;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+}
+.home-jump-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--r-sm);
+  color: var(--ink-2);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.home-jump-link:hover,
+.home-jump-link:focus-visible {
+  background: var(--surface);
+  color: var(--brand);
+  box-shadow: var(--shadow-1);
+}
+@media (max-width: 640px) {
+  .home-jump {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .home-jump::-webkit-scrollbar {
+    display: none;
+  }
+  .home-jump-link {
+    flex: 1 0 auto;
+    scroll-snap-align: start;
   }
 }
 
+/* Groups */
+.home-group {
+  margin: 2rem 0 0;
+  scroll-margin-top: 5.5rem;
+}
+.home-group:focus {
+  outline: none;
+}
+.home-group-head {
+  margin-top: 0;
+  align-items: flex-end;
+  padding-bottom: 0.6rem;
+  margin-bottom: 0.85rem;
+  border-bottom: 1px solid var(--line);
+}
+.home-group-head h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0 0 0.25rem;
+  font-size: 1.35rem;
+}
+.home-group-icon {
+  width: 2.1rem;
+  height: 2.1rem;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--r-sm);
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+.home-sub-h {
+  margin: 1.4rem 0 0.2rem;
+  font-size: 1.08rem;
+}
+.home-sub-line {
+  margin: 0 0 0.9rem;
+}
+@media (min-width: 900px) {
+  .tile-grid > .tile.wide {
+    grid-column: span 2;
+  }
+}
+
+/* Practise: drill and the practice list side by side on wide screens */
+.home-practise .today-hub:not(:empty) {
+  margin: 0 0 1rem;
+}
+.home-practise-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+@media (min-width: 1000px) {
+  .home-practise-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* wide screens: the eight practice rows in two columns, so the list is no taller than the drill beside it */
+@media (min-width: 1200px) {
+  .home-practise-grid .launch-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 0.4rem;
+  }
+  .home-practise-grid .launch-list li + li {
+    border-top: 0;
+  }
+  .home-practise-grid .launch-list li:nth-child(n + 3) {
+    border-top: 1px solid var(--line-2);
+  }
+  /* the four drill answers as a 2 × 2 grid, so the drill is about as tall as the list beside it */
+  .home-practise-grid .home-drill-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.home-practise-grid > .panel {
+  margin: 0;
+}
+.home-launch-panel {
+  padding: 0.4rem;
+}
+
+/* Launch rows: icon, name, one line on what it does */
+.launch-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.launch-list li + li {
+  border-top: 1px solid var(--line-2);
+}
+.launch-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  text-decoration: none;
+}
+.launch-row:hover,
+.launch-row:focus-visible {
+  background: var(--surface-2);
+}
+.launch-row:hover b,
+.launch-row:focus-visible b {
+  color: var(--brand);
+}
+.launch-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-sm);
+  background: var(--info-bg);
+  color: var(--brand);
+}
+.launch-text {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.launch-sub {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+/* Learn + Teach at the foot */
+.home-foot-grid > .home-group {
+  margin: 0;
+}
+.home-foot-grid {
+  margin-top: 2.5rem;
+}
+.home-learn .home-group-head {
+  margin-bottom: 0.5rem;
+}
+.home-learn .home-group-head h3 {
+  font-size: 1.2rem;
+}
+.home-learn .launch-list {
+  margin: 0 -0.5rem 0.75rem;
+}
+.home-cover-line {
+  margin: 0.5rem 0;
+}
+
+/* Workbenches on a phone: one swipeable row instead of a long stack of cards */
+@media (max-width: 639px) {
+  .home-workbench-grid {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 82%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 0.5rem;
+    overscroll-behavior-x: contain;
+  }
+  .home-workbench-grid > * {
+    scroll-snap-align: start;
+  }
+  .home-group {
+    margin-top: 2rem;
+  }
+  .home-group-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-jump {
+    scroll-behavior: auto;
+  }
+}
 /* अपना सवाल (Bring your own question): #/check */
 .hw-private {
   font-size: 0.9rem;

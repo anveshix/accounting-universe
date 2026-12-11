@@ -60,8 +60,9 @@ const ok = (c, m) => {
       return { cols, cells };
     });
     ok(grid.cols === 4 && grid.cells % 4 === 0, `workbench grid fills every row (${grid.cells} cells in ${grid.cols} columns)`);
-    const tiles = await page.$$eval('.tile-grid .tile', t => t.map(x => ({ icon: !!x.querySelector('svg'), href: x.getAttribute('href') })));
-    ok(tiles.length % 4 === 0 && tiles.every(t => t.icon), `play-and-practise tiles: ${tiles.length}, each with an icon`);
+    const tiles = await page.$$eval('.tile-grid .tile', t => t.map(x => ({ icon: !!x.querySelector('svg'), href: x.getAttribute('href'), wide: x.classList.contains('wide') })));
+    const tileCells = tiles.reduce((n, t) => n + (t.wide ? 2 : 1), 0);
+    ok(tileCells % 4 === 0 && tiles.every(t => t.icon), `simulation tiles: ${tiles.length} (${tileCells} cells) fill every row, each with an icon`);
     ok(tiles[0].href === '#/erp', 'the Accounts office is the first, highlighted tile');
     const hub = await page.$eval('.today-hub', e => getComputedStyle(e).gridTemplateColumns.split(' ').length);
     ok(hub === 2, `today's run, voucher, review and quests sit in a two-column hub (columns ${hub})`);

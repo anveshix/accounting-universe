@@ -265,7 +265,7 @@ Real-world practice for Class XI: read a source document the way an office recei
 | `#/desk/bank`: cash book (bank column) beside a bank statement with running balance; student marks each row matched or why not (cheque not yet presented or credited, bank charges, interest, direct deposit, direct payment by the bank, dishonoured cheque) and gives the add and less totals; the BRS is then shown | `desk.test.ts` (BRS ends at the statement balance for 400 seeds; running balance stays positive; add/less directions), `web-app-desk.cjs` | Unit tests verified; browser suite added to CI |
 | Attempts recorded for weak-topic practice (`XI.2.vouchers`, `XI.2.brs`) | `desk.test.ts` | Verified |
 | Footer: "Acknowledgement: Shristi Kumari, Class XI, CM SoE Girls', Dumka (Student reviewer)" after the developer line; About page "Credits and acknowledgements" | `web-app-desk.cjs` | Browser suite added to CI |
-| Reached from Home ("New: Accountant’s Desk"); not a card on the labs page, which keeps the phone labs page under its 6,500 px budget | `web-app-polish.cjs`, `web-app-desk.cjs` | Browser suites in CI |
+| Reached from Home (a tile in the Simulate group since the Home regrouping below); not a card on the labs page, which keeps the phone labs page under its 6,500 px budget | `web-app-polish.cjs`, `web-app-desk.cjs` | Browser suites in CI |
 | Petty cash, GST input tax credit set-off and printing vouchers are not included | — | Limitation |
 
 ## अपना सवाल: Bring your own question (Dec 2026)
@@ -280,5 +280,17 @@ A checker for the student's OWN homework: they type the transactions of a questi
 | Final accounts with closing stock, outstanding / prepaid expenses, accrued / advance incomes, depreciation, further bad debts, provision for doubtful debts; the student's gross profit, net profit and balance-sheet total checked (1 mark each) with a lead when the difference equals one item; Trading, P&L and Balance Sheet shown | `homework.test.ts` (TB of ₹1,20,000 worked by hand: GP 28,000, NP 19,000, BS 75,000) | Verified |
 | A transaction the checker does not know yet can be entered as "Something else": it is posted as the student wrote it and shown as not checked, never marked wrong | `homework.test.ts`, `check-page-dom.test.ts` | Verified |
 | Attempts recorded for weak-topic practice (`XI.2.journal`, `XI.2.tb`, `XI.3.trading-pl`) | — | Wired, no dedicated test |
-| Reached from one line on Home ("New: Bring your own question") | `web-app-check.cjs` | Browser suite added to CI |
+| Reached from Home: a row in the Practise list ("New: Bring your own question") | `web-app-check.cjs` | Browser suite added to CI |
 | Not yet: opening balances and opening stock inside a journal question, closing stock already in the trial balance, sale of an asset at a profit or loss, GST on returns and on assets, cash discount on a sale, marking narrations, marking the format of ledger accounts and the balance sheet line by line | — | Limitation |
+
+## Home regrouped (Dec 2026)
+Home had six bands and about 40 buttons and links in mixed styles. Nothing is removed; every old destination is now in one of four groups, in this order: Simulate, Practise, Learn, Teach.
+| Feature | Test | Status |
+|---|---|---|
+| Hero keeps the class pick, the accounting cycle and the live voucher, with two actions (Start here, Practise); the class map moved to Learn | `apps/web/test/home-page.test.ts` | Verified (jsdom) |
+| Jump bar to the four groups (a scroll strip on phones), each group a labelled section; no new `<nav>`, so the header navigation stays the only one | `home-page.test.ts`, `e2e/web-app-home.cjs` | jsdom verified; browser suite added to CI (no browser download in the build sandbox) |
+| Simulate: Accounts office, Accountant's Desk, Run your own shop and Visual simulators as tiles, then the workbench grid (a swipe rail on phones), with All labs and All workbenches in the group head | `home-page.test.ts`, `web-app-home.cjs`, `web-app-design.cjs` (tile rows counted in cells) | jsdom verified; browser suites in CI |
+| Practise: Today hub, quick drill, then one list for question practice, the homework checker (अपना सवाल), weak-topic practice, rescue plan, Error Detective, Escape Room, Class XII stories, exam countdown and league | `home-page.test.ts`, existing `data-home-*` checks in each feature's suite | jsdom verified; browser suites in CI |
+| "Continue where you left off" for a returning student: the latest practice skill, workbench, simulator, study clause, run or lab, up to two other recent items, and reviews due; a new student does not see it | `packages/curriculum/test/continue.test.ts` (order and dedupe worked by hand), `home-page.test.ts` | Verified (unit, jsdom) |
+| Hindi headings, group subtitles and jump bar (unreviewed draft, D10) | `home-page.test.ts`, `web-app-home.cjs` | jsdom verified; browser suite in CI |
+| Footer developer line and Shristi Kumari's acknowledgement unchanged | `web-app-desk.cjs` | Unchanged |
