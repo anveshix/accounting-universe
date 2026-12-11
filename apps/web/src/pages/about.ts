@@ -1,6 +1,7 @@
 import { CLAUSES, SKILLS, STUDY_STATUS } from '@accounting-universe/curriculum';
 import { h } from '../dom';
 import { ALL_LABS, PAGES } from '../labs';
+import { CONTRIBUTORS, DEVELOPER } from '../credits';
 
 /** What this app is, what is official, what is reviewed and where data lives. Counts come from the code, so they cannot drift. */
 export function aboutPage(): HTMLElement {
@@ -38,6 +39,22 @@ export function aboutPage(): HTMLElement {
       'Your answers and progress are saved on this device only, in your browser. They are not sent anywhere and there is no account.',
       'The AI tutor, if your school switches it on, receives only the question and the figures the engine computed, never your name or progress.',
       'Clearing your browser data erases your progress. Use the progress page to export your progress first.',
+    ),
+    h(
+      'section',
+      { class: 'panel about-sec', 'data-credits': '' },
+      h('h3', {}, 'Credits and acknowledgements ', h('span', { class: 'bi-alt', lang: 'hi' }, '(श्रेय और आभार)')),
+      h(
+        'dl',
+        { class: 'credits' },
+        h('dt', {}, 'Developer ', h('span', { class: 'bi-alt', lang: 'hi' }, '(विकासकर्ता)')),
+        h('dd', {}, h('b', {}, DEVELOPER.name), ` · © ${new Date().getFullYear()} ${DEVELOPER.brand}`),
+        ...CONTRIBUTORS.flatMap(c => [
+          h('dt', {}, c.role + ' ', h('span', { class: 'bi-alt', lang: 'hi' }, `(${c.roleHi})`)),
+          h('dd', { 'data-contributor': c.name }, h('b', {}, c.name), `, ${c.detail}. `, c.thanks, ' ', h('span', { class: 'bi-alt', lang: 'hi' }, `(${c.thanksHi})`)),
+        ]),
+      ),
+      h('p', { class: 'muted' }, 'With thanks to the students who reviewed this app and helped make it better for every learner.'),
     ),
     sec(
       'Limits you should know',

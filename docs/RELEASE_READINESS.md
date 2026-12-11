@@ -254,3 +254,16 @@ Generic, unbranded computerised-accounting practice for XI (vouchers, ledgers, t
 | Focus set for one topic; results by band and by topic with mastery before → after; topics under 60 % listed to practise again; an unfinished set is kept on this device and offered again | `weak-page.test.ts` (jsdom), `e2e/web-app-weak.cjs` | Verified in jsdom; browser suite runs in CI (Chromium was not available where this was built) |
 | Bilingual view: the other language under each question, and Hindi beside English options; questions with no Hindi yet show a "key terms" line from the glossary | `weak-page.test.ts`, `weak-practice.test.ts` (`hindiTermsIn`) | Verified (draft Hindi, D10) |
 | Numerical questions show Hindi key terms only, not a full Hindi stem | — | Limitation (Hindi for the numerical generators not written yet) |
+
+## Accountant's Desk and credits (Dec 2026)
+Real-world practice for Class XI: read a source document the way an office receives it, prepare the voucher, and match a bank statement with the cash book. Every figure is computed by the engine (`invoice`, `subsidiaryBooks`, `reconcile`); labels are English with Hindi in brackets.
+| Feature | Test | Status |
+|---|---|---|
+| `#/desk`: seed-varied source documents (tax invoice, cash memo, debit note, credit note, receipt, cheque) for a Ranchi stationery firm; GST 5 % or 18 %, trade discount, CGST + SGST within Jharkhand, IGST to another state (from the GSTIN state codes) | `desk.test.ts` (bill figures against a hand bigint oracle; IGST only when state codes differ) | Verified |
+| Student names the document, picks the voucher (debit, credit, transfer), writes the Dr/Cr lines and picks the amount in words; marked in 3 or 4 parts, lines in any order; an incomplete voucher is refused with a sentence | `desk.test.ts` (accounts worked by hand per document; marking; incomplete), `web-app-desk.cjs` | Unit tests verified; browser suite added to CI (could not run in the build sandbox: no browser download) |
+| Amount in words in the Indian system (lakh, crore) with paise | `desk.test.ts` (e.g. 1,23,45,678 → "Rupees One Crore Twenty Three Lakh Forty Five Thousand Six Hundred Seventy Eight Only") | Verified |
+| `#/desk/bank`: cash book (bank column) beside a bank statement with running balance; student marks each row matched or why not (cheque not yet presented or credited, bank charges, interest, direct deposit, direct payment by the bank, dishonoured cheque) and gives the add and less totals; the BRS is then shown | `desk.test.ts` (BRS ends at the statement balance for 400 seeds; running balance stays positive; add/less directions), `web-app-desk.cjs` | Unit tests verified; browser suite added to CI |
+| Attempts recorded for weak-topic practice (`XI.2.vouchers`, `XI.2.brs`) | `desk.test.ts` | Verified |
+| Footer: "Acknowledgement: Shristi Kumari, Class XI, CM SoE Girls', Dumka (Student reviewer)" after the developer line; About page "Credits and acknowledgements" | `web-app-desk.cjs` | Browser suite added to CI |
+| Reached from Home ("New: Accountant’s Desk"); not a card on the labs page, which keeps the phone labs page under its 6,500 px budget | `web-app-polish.cjs`, `web-app-desk.cjs` | Browser suites in CI |
+| Petty cash, GST input tax credit set-off and printing vouchers are not included | — | Limitation |

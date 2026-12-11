@@ -705,6 +705,21 @@ export function homePage(rerender: () => void): HTMLElement {
           h('a', { class: 'tile' + extra, href, [data]: '' }, h('span', { class: 'tile-icon' }, icon(ic, 26)), h('b', { class: 'tile-title' }, tr(t)), h('span', { class: 'tile-sub' }, tr(d))),
         ),
       ),
+      h(
+        'p',
+        { class: 'home-desk-link' },
+        h(
+          'a',
+          { href: '#/desk', 'data-home-desk': '' },
+          icon('clipboard', 20),
+          ' ',
+          h('b', {}, tr('home.desk.t')),
+          ' ',
+          state.lang === 'hi' ? h('span', { class: 'bi-alt', lang: 'en' }, '(Accountant’s Desk)') : h('span', { class: 'bi-alt', lang: 'hi' }, '(एकाउंटेंट की मेज़)'),
+        ),
+        ' ',
+        h('span', { class: 'muted' }, tr('home.desk.d')),
+      ),
     ),
 
     // TEACHERS + COVERAGE side by side: the last things on the page, both short

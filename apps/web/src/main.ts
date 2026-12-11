@@ -38,6 +38,8 @@ import { casPage } from './pages/cas';
 import { projectPage } from './pages/project';
 import { rescuePage } from './pages/rescue';
 import { weakPage } from './pages/weak';
+import { deskPage } from './pages/desk';
+import { CONTRIBUTORS, DEVELOPER } from './credits';
 import { assignmentPage } from './pages/assignment';
 import { tlmPage } from './pages/tlm';
 import { detectivePage } from './pages/detective';
@@ -294,6 +296,9 @@ function render() {
       case 'weak':
         page = weakPage(a);
         break;
+      case 'desk':
+        page = deskPage(a);
+        break;
       case 'assignment':
         page = assignmentPage(a!);
         break;
@@ -400,7 +405,28 @@ function siteFooter(): HTMLElement {
       { class: 'foot-inner' },
       moreNav,
       h('p', { class: 'foot-note' }, syl, link, counts, ' ', saved),
-      h('p', { class: 'foot-credit', lang: 'en' }, '© ', String(new Date().getFullYear()), ' ', h('b', {}, 'PP creations'), ' - Paras Pranav'),
+      h(
+        'p',
+        { class: 'foot-credit', lang: 'en' },
+        '© ',
+        String(new Date().getFullYear()),
+        ' ',
+        h('b', {}, DEVELOPER.brand),
+        ' - ',
+        DEVELOPER.name,
+        ' ',
+        h('span', { class: 'foot-role' }, '(Developer ', h('span', { lang: 'hi' }, 'विकासकर्ता'), ')'),
+      ),
+      h(
+        'p',
+        { class: 'foot-thanks', lang: 'en', 'data-foot-contributors': '' },
+        'Acknowledgement ',
+        h('span', { lang: 'hi' }, '(आभार)'),
+        ': ',
+        ...CONTRIBUTORS.flatMap((c, i) => [i ? '; ' : '', h('b', {}, c.name), `, ${c.detail} `, h('span', { class: 'foot-role' }, `(${c.role}, `, h('span', { lang: 'hi' }, c.roleHi), ')')]),
+        ' · ',
+        h('a', { href: '#/about' }, 'Credits'),
+      ),
     ),
   );
 }
