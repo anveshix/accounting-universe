@@ -360,6 +360,28 @@ export const TLM_STAGE: MachineSpec<TlmStageState, TlmStageEvent> = {
 };
 
 /** Registry used by tests and by the generated documentation. */
+// ───────────────────────── Weak-topic practice (find weak topics → 30 / 50 question set → results) ─────────────────────────
+export type WeakPracticeState = 'CHOOSE' | 'PRACTISE' | 'RESULTS';
+export type WeakPracticeEvent = 'START' | 'NEXT' | 'FINISH' | 'STOP' | 'AGAIN';
+export interface WeakPracticeCtx { ready: boolean; answered: boolean; last: boolean }
+const ANSWER_THIS = 'Answer this question first. A wrong answer still counts, and you will see the working.';
+export const WEAK_PRACTICE: MachineSpec<WeakPracticeState, WeakPracticeEvent, WeakPracticeCtx> = {
+  id: 'weak-practice', doc: 'Weak-topic practice: the weak topics found from the student’s answers, then a 30- or 50-question set (or the quick check) answered one question at a time, then the results by topic and band.', initial: 'CHOOSE',
+  states: {
+    CHOOSE: { doc: 'Weak topics are shown; the student picks a 30- or 50-question set, one topic, or the quick check.', on: { START: { to: 'PRACTISE', guard: c => c.ready, reason: 'There are no answers to work from yet — take the quick check first.' } }, blocked: { NEXT: 'Choose a set first.', FINISH: 'Choose a set first.', STOP: 'No set is running.' } },
+    PRACTISE: {
+      doc: 'One question at a time; each answer is recorded at once, so the weak-topic picture updates as the student works.',
+      on: {
+        NEXT: { to: 'PRACTISE', guard: c => c.answered && !c.last, reason: c => (c.answered ? 'That was the last question — see your results.' : ANSWER_THIS) },
+        FINISH: { to: 'RESULTS', guard: c => c.answered && c.last, reason: c => (c.answered ? 'There are more questions in this set.' : ANSWER_THIS) },
+        STOP: 'RESULTS',
+      },
+      blocked: { START: 'A set is already running — finish it or end it first.' },
+    },
+    RESULTS: { doc: 'Score by topic and by band, mastery before and after, and the topics to practise again.', on: { AGAIN: 'CHOOSE' }, blocked: { NEXT: 'This set is finished — start a new one.', FINISH: 'This set is finished — start a new one.' } },
+  },
+};
+
 export const MACHINES = [
   { spec: LEDGER_PLAYER, where: 'apps/web/src/pages/ledger.ts', kind: 'UI' }, { spec: PRACTICE_QUESTION, where: 'apps/web/src/pages/practice.ts', kind: 'UI' }, { spec: TRAINER_ROUND, where: 'apps/web/src/pages/trainer.ts', kind: 'UI' },
   { spec: TB_CRISIS, where: 'apps/web/src/pages/crisis.ts', kind: 'UI' },
@@ -376,4 +398,5 @@ export const MACHINES = [
   { spec: EXAM_COUNTDOWN, where: 'apps/web/src/pages/countdown.ts', kind: 'UI' },
   { spec: LEAGUE_BOARD, where: 'apps/web/src/pages/league.ts', kind: 'UI' },
   { spec: ERP_BOOKS, where: 'apps/web/src/pages/erp.ts', kind: 'UI' },
+  { spec: WEAK_PRACTICE, where: 'apps/web/src/pages/weak.ts', kind: 'UI' },
 ] as const;

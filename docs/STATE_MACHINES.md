@@ -630,4 +630,26 @@ stateDiagram-v2
 | `NO_COMPANY` | No company yet: the create-company form, or a guided practice company. | `CREATE`→`OPEN` ⚑ |
 | `OPEN` | The company is open: create ledgers, enter vouchers, read the reports. | `ADD_LEDGER`→`OPEN` ⚑, `ACCEPT`→`OPEN` ⚑, `SET_STOCK`→`OPEN` ⚑, `CLOSE_COMPANY`→`NO_COMPANY` |
 
+### `weak-practice` — UI
+
+Weak-topic practice: the weak topics found from the student’s answers, then a 30- or 50-question set (or the quick check) answered one question at a time, then the results by topic and band.
+
+Implemented in: `apps/web/src/pages/weak.ts`
+
+```mermaid
+stateDiagram-v2
+  [*] --> CHOOSE
+  CHOOSE --> PRACTISE: START ⚑
+  PRACTISE --> PRACTISE: NEXT ⚑
+  PRACTISE --> RESULTS: FINISH ⚑
+  PRACTISE --> RESULTS: STOP
+  RESULTS --> CHOOSE: AGAIN
+```
+
+| State | Meaning | Events |
+|---|---|---|
+| `CHOOSE` | Weak topics are shown; the student picks a 30- or 50-question set, one topic, or the quick check. | `START`→`PRACTISE` ⚑ |
+| `PRACTISE` | One question at a time; each answer is recorded at once, so the weak-topic picture updates as the student works. | `NEXT`→`PRACTISE` ⚑, `FINISH`→`RESULTS` ⚑, `STOP`→`RESULTS` |
+| `RESULTS` | Score by topic and by band, mastery before and after, and the topics to practise again. | `AGAIN`→`CHOOSE` |
+
 <!-- END GENERATED -->

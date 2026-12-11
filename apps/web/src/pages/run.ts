@@ -6,7 +6,7 @@
 import { DAILY_RUN, RUN_LAB, RUN_XP, checkAnswer, clauseById, dayKey, makeQuestion, planRun, skillTitle, type Question, type RunPlan } from '@accounting-universe/curriculum';
 import { Machine, starterChartClassXI } from '@accounting-universe/engine';
 import { titleHiOf } from '@accounting-universe/curriculum';
-import { accountHi, t } from '@accounting-universe/curriculum/i18n';
+import { accountHi, hindiTermsIn, t } from '@accounting-universe/curriculum/i18n';
 import { tr } from '../i18n';
 import { h, mount } from '../dom';
 import { onDispose, track, unregister } from '../machine-dom';
@@ -221,14 +221,42 @@ function startRun(root: HTMLElement, history: Awaited<ReturnType<typeof attempts
 }
 
 /** A compact question: one input per part, one check, then marks + the full working. Hints only in PRACTICE mode. */
-export function questionCard(q: Question, mode: 'PRACTICE' | 'BOARD', onDone: (marks: number, outOf: number) => void): HTMLElement {
+/**
+ * One question with its check, hints and working. `bilingual` (weak-topic practice) adds the other language beside the page language:
+ * the Hindi (or English) stem under the stem and Hindi beside each English option, or, when the question has no Hindi yet, a line of key terms in both languages.
+ */
+export function questionCard(q: Question, mode: 'PRACTICE' | 'BOARD', onDone: (marks: number, outOf: number) => void, opts: { bilingual?: boolean } = {}): HTMLElement {
   let hints = 0,
     done = false;
   // Draft Hindi when chosen and the question has it; otherwise its own text stays English and is marked so.
   const hi = hiOn() && q.hi ? q.hi : null,
     fb = hiOn() && !hi;
   const qt = (x: string) => (fb ? h('span', { lang: 'en' }, x) : x);
-  const optLabel = (k: number, o: string) => hi?.options?.[k]?.[q.parts[k]!.options?.indexOf(o) ?? -1] ?? o;
+  const bi = !!opts.bilingual,
+    hiOf = (k: number, o: string) => q.hi?.options?.[k]?.[q.parts[k]!.options?.indexOf(o) ?? -1];
+  const optLabel = (k: number, o: string) => {
+    if (hi) return hiOf(k, o) ?? o;
+    const other = bi && !hiOn() ? hiOf(k, o) : undefined;
+    return other && other !== o ? `${o} (${other})` : o;
+  };
+  const second = !bi
+    ? null
+    : q.hi
+      ? hi
+        ? h('p', { class: 'stem stem-2', lang: 'en', 'data-bilingual': 'en' }, q.stem)
+        : h('p', { class: 'stem stem-2', lang: 'hi', 'data-bilingual': 'hi' }, q.hi.stem)
+      : (() => {
+          const terms = hindiTermsIn([q.stem, ...q.parts.map(p => p.label)].join(' '));
+          return terms.length
+            ? h(
+                'p',
+                { class: 'keyterms', 'data-bilingual': 'terms' },
+                h('b', {}, tr('weak.keyTerms')),
+                ' ',
+                ...terms.flatMap(([e, x], i) => [i ? ', ' : '', h('span', { lang: 'en' }, e), ' (', h('span', { lang: 'hi' }, x), ')']),
+              )
+            : null;
+        })();
   const hintsT = hi ? hi.hints : q.hints,
     workingT = hi ? hi.working : q.working;
   const inputs = q.parts.map((p, i) =>
@@ -309,6 +337,7 @@ export function questionCard(q: Question, mode: 'PRACTICE' | 'BOARD', onDone: (m
     },
     fb ? h('p', { class: 'note warn', 'data-run-english': '' }, t('hi', 'practice.noHindi')) : null,
     h('p', { class: 'stem' }, hi ? hi.stem : qt(q.stem)),
+    second,
     ...q.parts.map((p, i) =>
       h('div', { class: 'field' }, h('label', { for: `rq-${i}` }, hi?.parts[i] ?? qt(p.label), ' ', h('span', { class: 'marks' }, `[${p.marks}]`)), inputs[i]!, p.unit ? h('small', {}, p.unit) : null),
     ),

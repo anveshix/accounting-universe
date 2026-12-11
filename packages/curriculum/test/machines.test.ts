@@ -13,6 +13,7 @@ describe('every machine in the registry', () => {
       'trainer-round': () => ({ hasBoth: rnd() < 0.5 }), 'tb-crisis': () => ({ lives: Math.floor(rnd() * 4) }), 'card-check': () => ({ hasChoice: rnd() < 0.5 }), 'ai-ask': () => ({ hasQuestion: rnd() < 0.5 }), 'daily-run': () => ({ answered: rnd() < 0.5 }), 'mystery-voucher': () => ({ unlocked: rnd() < 0.5 }), 'chapter-boss': () => ({ answered: rnd() < 0.5, last: rnd() < 0.5 }), 'escape-room': () => ({ correct: rnd() < 0.5 }), 'story-arc': () => ({ correct: rnd() < 0.5, last: rnd() < 0.3 }), 'exam-countdown': () => ({ problem: rnd() < 0.5 ? null : 'The exam date must be after today.' }), 'league-board': () => ({ problem: rnd() < 0.5 ? null : 'That is not a league card.' }), 'erp-books': () => ({ problem: rnd() < 0.5 ? null : 'The voucher does not balance.' }), 'business-story': () => ({ correct: rnd() < 0.5, left: Math.floor(rnd() * 3), last: rnd() < 0.3 }),
       'cas-voucher': () => ({ role: (['ACCOUNTANT', 'CHECKER', 'VIEWER'] as const)[Math.floor(rnd() * 3)], yearClosed: rnd() < 0.3 }),
       'cas-year': () => ({ role: (['ACCOUNTANT', 'CHECKER', 'VIEWER'] as const)[Math.floor(rnd() * 3)], pending: Math.floor(rnd() * 3) }),
+      'weak-practice': () => ({ ready: rnd() < 0.5, answered: rnd() < 0.5, last: rnd() < 0.5 }),
     };
     for (const { spec } of MACHINES) {
       const s = spec as MachineSpec<string, string, unknown>, names = Object.keys(s.states), events = [...new Set(names.flatMap(n => targetsOf(s.states[n]!).map(t => t.event)))];
