@@ -82,14 +82,15 @@ async function answerAndGo(page) {
     await page.waitForSelector('[data-weak-q="1"]');
     ok((await page.textContent('[data-weak-q]')).includes('of 30'), 'the set has 30 questions');
     let bilingual = 0;
-    const bands = new Set();
+    const bands = [];
     for (let i = 0; i < 6; i++) {
-      bands.add(await page.getAttribute('[data-weak-q]', 'data-weak-band'));
+      bands.push(await page.getAttribute('[data-weak-q]', 'data-weak-band'));
       if ((await page.locator('main [data-bilingual]').count()) > 0) bilingual++;
       await answerAndGo(page);
     }
     ok(bilingual >= 4, `most questions show the other language too (${bilingual}/6)`);
-    ok(bands.has('RU') && bands.has('AP'), `the set climbs from fundamentals to application (${[...bands].join(',')})`);
+    const rank = { RU: 0, AP: 1, AEC: 2 };
+    ok(bands[0] === 'RU' && bands.every((x, i) => i === 0 || rank[x] >= rank[bands[i - 1]]), `the set starts with fundamentals and climbs (${bands.join(',')})`);
     await page.reload();
     await page.waitForSelector('[data-weak-resume]');
     ok((await page.textContent('[data-weak-resume]')).includes('7 of 30'), 'an unfinished set is kept on this device and offered again');
