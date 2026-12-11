@@ -28,7 +28,7 @@ async function answerAndGo(page) {
   const form = page.locator('main form.run-q');
   await form.waitFor();
   for (const sel of await form.locator('select').all()) {
-    const vals = await sel.$$eval('option', os => os.map(o => o.value).filter(Boolean));
+    const vals = await sel.evaluate(s => [...s.options].map(o => o.value).filter(Boolean));
     await sel.selectOption(vals[0]);
   }
   for (const inp of await form.locator('input[type="text"]').all()) await inp.fill('0');
