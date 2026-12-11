@@ -1,13 +1,29 @@
-import { CORE_SIMULATORS, coreSimulatorsFor, summariseCoreSimProgress, unitById, type ClassLevel, type CoreSimId } from '@accounting-universe/curriculum';
+import {
+  CARDS,
+  CORE_SIMULATORS,
+  clauseById,
+  coreSimById,
+  coreSimulatorsFor,
+  recentActivities,
+  reviewSummary,
+  simulatorById,
+  skillTitle,
+  summariseCoreSimProgress,
+  unitById,
+  type Activity,
+  type ClassLevel,
+  type CoreSimId,
+} from '@accounting-universe/curriculum';
+import type { Key } from '@accounting-universe/curriculum/i18n';
 import { Money } from '@accounting-universe/engine';
 import { h, mount } from '../dom';
-import { icon, iconForLab } from '../icons';
-import { ALL_LABS, PAGES, coverage } from '../labs';
+import { icon, iconForLab, type IconName } from '../icons';
+import { ALL_LABS, PAGES, coverage, hrefOf, labById, titleOf } from '../labs';
 import { pulseLedgerConfirmation } from '../motion';
 import { state } from '../state';
-import { attempts, seen, setProfile } from '../store';
+import { seen, setProfile } from '../store';
 import { navigate } from '../router';
-import { en, tr } from '../i18n';
+import { en, topicTitle, tr } from '../i18n';
 import { currentRewards, questsPanel, runCard, voucherCard } from '../rewards-ui';
 import { todayPanel } from '../review-ui';
 import { renderBalanceBeamSvg } from '../sim-labs/shell';
@@ -507,6 +523,143 @@ function buildQuickDrillWidget(cls: ClassLevel): HTMLElement {
   return box;
 }
 
+/** One entry in a Home group: a link with an icon, a title and one line saying what it does. */
+interface HomeLink {
+  readonly href: string;
+  /** stable hook for tests and for the other parts of the app that point at Home (data-home-…) */
+  readonly hook: string;
+  readonly icon: IconName;
+  readonly title: () => Node | string;
+  readonly sub: () => Node | string;
+  readonly feature?: boolean;
+}
+
+/**
+ * SIMULATE: real-work simulations shown as tiles at the top of the Simulate group. New simulations add ONE entry here
+ * (the homework checker "अपना सवाल" goes here when it lands); the grid widens its first tiles so no row is left with an
+ * empty slot, whatever the count.
+ */
+export const SIMULATE_FEATURES: readonly HomeLink[] = [
+  { href: '#/erp', hook: 'data-home-erp', icon: 'monitor', title: () => tr('home.erp.btn'), sub: () => tr('home.erp.d'), feature: true },
+  {
+    href: '#/desk',
+    hook: 'data-home-desk',
+    icon: 'clipboard',
+    title: () =>
+      h('span', {}, tr('home.desk.t'), ' ', state.lang === 'hi' ? h('span', { class: 'bi-alt', lang: 'en' }, '(Accountant’s Desk)') : h('span', { class: 'bi-alt', lang: 'hi' }, '(एकाउंटेंट की मेज़)')),
+    sub: () => tr('home.desk.d'),
+  },
+  { href: '#/business', hook: 'data-home-business', icon: 'wallet', title: () => tr('home.business.btn'), sub: () => tr('home.business.d') },
+  { href: '#/sims', hook: 'data-home-sims', icon: 'layers', title: () => tr('home.sims.t'), sub: () => tr('home.sims.body') },
+];
+
+/** PRACTISE: question practice first, then the challenges (games that still mark every answer). */
+const PRACTISE_LINKS: readonly HomeLink[] = [
+  { href: '#/practice', hook: 'data-home-practice', icon: 'pencil', title: () => tr('home.practise'), sub: () => tr('home.practise.d') },
+  { href: '#/weak', hook: 'data-home-weak', icon: 'target', title: () => tr('home.weak.t'), sub: () => tr('home.weak.d') },
+  { href: '#/rescue', hook: 'data-home-rescue', icon: 'heart', title: () => tr('home.rescue.t'), sub: () => tr('home.rescue.d') },
+  { href: '#/detective', hook: 'data-home-detective', icon: 'search', title: () => tr('home.detective.t'), sub: () => tr('home.detective.d') },
+  { href: '#/escape', hook: 'data-home-escape', icon: 'lock', title: () => tr('home.escape.btn'), sub: () => tr('home.escape.d') },
+  { href: '#/arc', hook: 'data-home-arcs', icon: 'book', title: () => tr('home.arcs.btn'), sub: () => tr('home.arcs.d') },
+  { href: '#/countdown', hook: 'data-home-countdown', icon: 'clock', title: () => tr('home.countdown.btn'), sub: () => tr('home.countdown.d') },
+  { href: '#/league', hook: 'data-home-league', icon: 'medal', title: () => tr('home.league.btn'), sub: () => tr('home.league.d') },
+];
+
+function tile(l: HomeLink, wide: boolean): HTMLElement {
+  return h(
+    'a',
+    { class: 'tile' + (l.feature ? ' tile-feature' : '') + (wide ? ' wide' : ''), href: l.href, [l.hook]: '' },
+    h('span', { class: 'tile-icon' }, icon(l.icon, 26)),
+    h('b', { class: 'tile-title' }, l.title()),
+    h('span', { class: 'tile-sub' }, l.sub()),
+  );
+}
+
+function launchList(links: readonly HomeLink[], label: string): HTMLElement {
+  return h(
+    'ul',
+    { class: 'launch-list', 'aria-label': label },
+    ...links.map(l =>
+      h(
+        'li',
+        {},
+        h(
+          'a',
+          { class: 'launch-row', href: l.href, [l.hook]: '' },
+          h('span', { class: 'launch-icon' }, icon(l.icon, 20)),
+          h('span', { class: 'launch-text' }, h('b', {}, l.title()), h('span', { class: 'launch-sub' }, l.sub())),
+        ),
+      ),
+    ),
+  );
+}
+
+function groupHead(id: string, ic: IconName, title: string, sub: string | null, actions?: HTMLElement): HTMLElement {
+  return h(
+    'div',
+    { class: 'section-head home-group-head' },
+    h('div', {}, h('h3', { id }, h('span', { class: 'home-group-icon' }, icon(ic, 20)), title), sub ? h('p', { class: 'muted-line flush-bottom' }, sub) : null),
+    actions ?? null,
+  );
+}
+
+interface Resolved {
+  readonly href: string;
+  readonly title: Node | string;
+  readonly kind: Key;
+}
+
+/** Link and title for one remembered activity; null when it no longer exists in this version of the app. */
+function resolveActivity(a: Activity): Resolved | null {
+  switch (a.kind) {
+    case 'practice':
+      return { href: `#/practice/${encodeURIComponent(a.id)}`, title: en(skillTitle(a.id)), kind: 'home.kind.practice' };
+    case 'workbench': {
+      const cs = coreSimById(a.id);
+      return cs ? { href: `#/sim-lab/${cs.id}`, title: state.lang === 'hi' ? cs.titleHi : cs.title, kind: 'home.kind.workbench' } : null;
+    }
+    case 'sim': {
+      const sim = simulatorById(a.id);
+      return sim ? { href: `#/sim/${sim.id}`, title: en(sim.title), kind: 'home.kind.sim' } : null;
+    }
+    case 'study':
+      return clauseById(a.id) ? { href: `#/study/${a.id}`, title: topicTitle(a.id), kind: 'home.kind.study' } : null;
+    case 'run':
+      return { href: '#/run', title: tr('run.card.t'), kind: 'home.kind.run' };
+    case 'lab': {
+      const known = a.id.startsWith('card:') ? CARDS.some(c => c.id === a.id.slice(5)) : !!(labById(a.id) || PAGES.some(p => p.id === a.id));
+      return known ? { href: hrefOf(a.id), title: en(titleOf(a.id)), kind: 'home.kind.lab' } : null;
+    }
+  }
+}
+
+/** "Continue where you left off": the newest activity as one big action, two more as small links, and what is due. */
+export function continueBar(recent: readonly Activity[], dueCount: number): HTMLElement | null {
+  const items = recent.map(resolveActivity).filter((x): x is Resolved => x !== null);
+  const [top, ...more] = items;
+  if (!top) return null;
+  return h(
+    'section',
+    { class: 'panel home-continue', 'aria-labelledby': 'home-continue-h', 'data-home-continue': '' },
+    h('span', { class: 'home-continue-icon' }, icon('compass', 24)),
+    h(
+      'div',
+      { class: 'home-continue-text' },
+      h('h3', { id: 'home-continue-h', class: 'flush-top' }, tr('home.continue.t')),
+      h('p', { class: 'home-continue-what' }, h('span', { class: 'chip' }, tr(top.kind)), ' ', h('b', {}, top.title)),
+      more.length || dueCount
+        ? h(
+            'p',
+            { class: 'home-continue-more' },
+            more.length ? h('span', {}, tr('home.continue.also'), ' ', ...more.slice(0, 2).flatMap((m, i) => [i ? ' · ' : '', h('a', { href: m.href }, m.title)])) : null,
+            dueCount ? h('a', { class: 'chip hot', href: '#/progress', 'data-home-due': String(dueCount) }, icon('flame', 14), ' ', tr('home.continue.due', { n: dueCount })) : null,
+          )
+        : null,
+    ),
+    h('a', { class: 'button primary', href: top.href, 'data-home-continue-go': '' }, tr('home.continue.go')),
+  );
+}
+
 export function homePage(rerender: () => void): HTMLElement {
   const cls = state.profile.cls;
   const choose = (c: ClassLevel) => {
@@ -518,19 +671,23 @@ export function homePage(rerender: () => void): HTMLElement {
   const route = state.profile.route;
   const pct = Math.round((cov.interactive / cov.total) * 100);
 
-  // TODAY: what is due for revision right now. Filled asynchronously so the hero paints immediately, and silent if
-  // storage is unavailable (the rest of the page must still work in private mode).
+  // CONTINUE + TODAY: filled from saved progress after the first paint, and silent when storage is unavailable
+  // (private mode): the hero already offers a first step.
+  const continueSlot = h('div', { class: 'home-continue-slot' });
   const todayBox = h('div', { class: 'today-slot today-hub' });
   void (async () => {
     try {
-      const [a, { r }] = await Promise.all([attempts(), currentRewards()]);
-      mount(todayBox, runCard(r), voucherCard(r), todayPanel(a, r, Date.now(), cls), questsPanel(r));
+      const { r, a, s } = await currentRewards();
+      const now = Date.now();
+      const bar = continueBar(recentActivities(a, s, 6), reviewSummary(a, now).due);
+      if (bar) mount(continueSlot, bar);
+      mount(todayBox, runCard(r), voucherCard(r), todayPanel(a, r, now, cls), questsPanel(r));
     } catch {
-      /* no stored attempts: the hero already offers a first step */
+      /* no stored progress: nothing to continue */
     }
   })();
 
-  // Interactive Flagship Accounting Workbenches (A–J) for the selected Class & Option
+  // Flagship workbenches for the chosen class and option
   const coreSims = coreSimulatorsFor(cls, route);
   const xiExposure = cls === 'XI' ? CORE_SIMULATORS.filter(s => s.id === 'computerised-accounting-lab') : [];
   const workbenchSpecs = [...coreSims, ...xiExposure];
@@ -562,7 +719,7 @@ export function homePage(rerender: () => void): HTMLElement {
           h('h4', { class: 'home-wb-title' }, titleNode),
           h('p', { class: 'simlab-card-sub' }, en(cs.subtitle)),
           h('div', { class: 'simlab-tier-dots', 'aria-hidden': 'true' }, ...cs.missions.map(m => h('i', { class: completedSet.has(`${cs.id}:${m.tier}`) ? 'done' : '' }))),
-          h('div', { class: 'home-workbench-foot' }, h('small', { class: 'hint' }, en(unitTitle)), h('span', { class: 'home-workbench-cta' }, tr('home.workbenches.open'), ' →')),
+          h('div', { class: 'home-workbench-foot' }, h('small', { class: 'hint' }, en(unitTitle)), h('span', { class: 'home-workbench-cta' }, tr('home.workbenches.open'))),
         );
       }),
     );
@@ -583,10 +740,18 @@ export function homePage(rerender: () => void): HTMLElement {
   const firstHref = first ? ('href' in first ? first.href : `#/lab/${first.id}`) : `#/class/${cls}`;
   const firstTitle = first ? first.title : `Class ${cls} syllabus`;
 
+  const featureWide = (4 - (SIMULATE_FEATURES.length % 4)) % 4;
+  const groups = [
+    ['home-simulate', 'flask', 'home.g.sim'],
+    ['home-practise', 'target', 'home.g.practise'],
+    ['home-learn', 'book', 'home.g.learn'],
+    ['home-teach', 'chalkboard', 'home.g.teach'],
+  ] as const;
+
   return h(
     'div',
     { class: 'home' },
-    // HERO: Architectural Chartered Folio Masthead + Interactive Live Voucher Specimen
+    // HERO: who you are (class), the one first step, and a live voucher to try straight away
     h(
       'section',
       { class: 'hero hero-split' },
@@ -651,7 +816,6 @@ export function homePage(rerender: () => void): HTMLElement {
           { class: 'actions hero-actions' },
           h('button', { type: 'button', class: 'primary', 'data-start': '', onclick: () => navigate(firstHref) }, tr('home.start'), en(firstTitle)),
           h('button', { type: 'button', onclick: () => navigate('#/practice') }, tr('home.practise')),
-          h('button', { type: 'button', class: 'ghost', onclick: () => navigate(`#/class/${cls}`) }, tr('home.map', { cls })),
         ),
         // the live accounting cycle fills the space under the buttons on wide screens
         accountingCycle(),
@@ -659,76 +823,67 @@ export function homePage(rerender: () => void): HTMLElement {
       buildHeroLedgerPreview(cls, route),
     ),
 
-    todayBox,
+    continueSlot,
 
-    // FLAGSHIP INTERACTIVE ACCOUNTING WORKBENCHES (A–J) — Surfaced right on Home!
+    // JUMP BAR: the four groups below, so nothing has to be found by scrolling (a div, not <nav>: the header nav stays the only one)
+    h(
+      'div',
+      { class: 'home-jump', role: 'navigation', 'aria-label': tr('home.jump.aria') },
+      ...groups.map(([id, ic, key]) => h('a', { class: 'home-jump-link', href: `#${id}`, 'data-home-jump': id, onclick: (e: Event) => jumpTo(e, id) }, icon(ic, 18), h('span', {}, tr(key)))),
+    ),
+
+    // SIMULATE — the heart of the app: real-work simulations, then the flagship workbenches
     h(
       'section',
-      { class: 'home-workbenches-sec', 'aria-labelledby': 'home-workbenches-title' },
-      h(
-        'div',
-        { class: 'section-head' },
-        h('div', {}, h('h3', { id: 'home-workbenches-title' }, tr('home.workbenches.t', { cls })), h('p', { class: 'muted-line flush-bottom' }, tr('home.workbenches.sub'))),
+      { class: 'home-group home-simulate', id: 'home-simulate', 'aria-labelledby': 'home-simulate-h', tabindex: -1 },
+      groupHead(
+        'home-simulate-h',
+        'flask',
+        tr('home.g.sim.t'),
+        tr('home.g.sim.sub'),
         h(
           'div',
           { class: 'actions flush' },
-          h('a', { class: 'button small', href: '#/labs' }, tr('home.allLabs')),
-          h('a', { class: 'button small primary', href: '#/sims' }, tr('home.workbenches.all')),
+          h('a', { class: 'button small', href: '#/labs', 'data-home-labs': '' }, tr('home.labs.t')),
+          h('a', { class: 'button small primary', href: '#/sims' }, tr('home.wb.more')),
         ),
       ),
+      h('div', { class: 'tile-grid' }, ...SIMULATE_FEATURES.map((l, i) => tile(l, i < featureWide))),
+      h('h4', { class: 'home-sub-h', id: 'home-workbenches-title' }, tr('home.workbenches.t', { cls })),
+      h('p', { class: 'muted-line home-sub-line' }, tr('home.workbenches.sub')),
       workbenchGrid,
     ),
 
-    // INSTANT DOUBLE-ENTRY DRILL — Hands-on interactive verification right on Home
-    buildQuickDrillWidget(cls),
-
-    // PLAY AND PRACTISE: one tile per activity, each with an icon and one line, in an even grid (no orphan gaps)
+    // PRACTISE — today's tasks first, then a drill to try right here, then every practice route and challenge
     h(
       'section',
-      { class: 'home-explore', 'aria-labelledby': 'home-explore-title' },
-      h('div', { class: 'section-head' }, h('div', {}, h('h3', { id: 'home-explore-title' }, tr('home.explore.t')), h('p', { class: 'muted-line flush-bottom' }, tr('home.explore.sub')))),
-      h(
-        'div',
-        { class: 'tile-grid' },
-        ...(
-          [
-            ['#/erp', 'data-home-erp', 'monitor', 'home.erp.btn', 'home.erp.d', ' tile-feature'],
-            ['#/sims', 'data-home-sims', 'layers', 'home.sims.t', 'home.sims.body', ''],
-            ['#/detective', 'data-home-detective', 'search', 'home.detective.t', 'home.detective.d', ''],
-            ['#/escape', 'data-home-escape', 'lock', 'home.escape.btn', 'home.escape.d', ''],
-            ['#/business', 'data-home-business', 'wallet', 'home.business.btn', 'home.business.d', ''],
-            ['#/arc', 'data-home-arcs', 'book', 'home.arcs.btn', 'home.arcs.d', ''],
-            ['#/countdown', 'data-home-countdown', 'clock', 'home.countdown.btn', 'home.countdown.d', ''],
-            ['#/league', 'data-home-league', 'medal', 'home.league.btn', 'home.league.d', ''],
-          ] as const
-        ).map(([href, data, ic, t, d, extra]) =>
-          h('a', { class: 'tile' + extra, href, [data]: '' }, h('span', { class: 'tile-icon' }, icon(ic, 26)), h('b', { class: 'tile-title' }, tr(t)), h('span', { class: 'tile-sub' }, tr(d))),
-        ),
-      ),
-      h(
-        'p',
-        { class: 'home-desk-link' },
-        h(
-          'a',
-          { href: '#/desk', 'data-home-desk': '' },
-          icon('clipboard', 20),
-          ' ',
-          h('b', {}, tr('home.desk.t')),
-          ' ',
-          state.lang === 'hi' ? h('span', { class: 'bi-alt', lang: 'en' }, '(Accountant’s Desk)') : h('span', { class: 'bi-alt', lang: 'hi' }, '(एकाउंटेंट की मेज़)'),
-        ),
-        ' ',
-        h('span', { class: 'muted' }, tr('home.desk.d')),
-      ),
+      { class: 'home-group home-practise home-explore', id: 'home-practise', 'aria-labelledby': 'home-practise-h', tabindex: -1 },
+      groupHead('home-practise-h', 'target', tr('home.g.practise.t'), tr('home.g.practise.sub')),
+      todayBox,
+      h('div', { class: 'home-practise-grid' }, buildQuickDrillWidget(cls), h('div', { class: 'panel home-launch-panel' }, launchList(PRACTISE_LINKS, tr('home.g.practise.t')))),
     ),
 
-    // TEACHERS + COVERAGE side by side: the last things on the page, both short
+    // LEARN + TEACH side by side at the foot: both short
     h(
       'div',
       { class: 'home-foot-grid' },
       h(
         'section',
-        { class: 'panel teacher-band', 'aria-labelledby': 'teacher-band-title' },
+        { class: 'panel home-group home-learn coverage-folio', id: 'home-learn', 'aria-labelledby': 'home-learn-h', tabindex: -1 },
+        groupHead('home-learn-h', 'book', tr('home.g.learn.t'), tr('home.g.learn.sub')),
+        launchList(
+          [
+            { href: `#/class/${cls}`, hook: 'data-home-map', icon: 'compass', title: () => tr('home.map', { cls }), sub: () => tr('home.map.d') },
+            { href: '#/cards', hook: 'data-home-cards', icon: 'lightbulb', title: () => tr('home.cards'), sub: () => tr('home.cards.d') },
+          ],
+          tr('home.g.learn.t'),
+        ),
+        h('p', { class: 'muted-line home-cover-line' }, h('b', {}, tr('home.cover.t', { cls })), ' ', tr('home.cover.line', { a: cov.interactive, b: cov.total, c: cov.cardsOnly, d: cov.none })),
+        h('div', { class: 'meter', role: 'img', 'aria-label': tr('home.cover.aria', { a: cov.interactive, b: cov.total, pct }) }, h('div', { class: 'meterfill', style: `width:${pct}%` })),
+      ),
+      h(
+        'section',
+        { class: 'panel home-group home-teach teacher-band', id: 'home-teach', 'aria-labelledby': 'teacher-band-title', tabindex: -1 },
         h('div', { class: 'teacher-band-icon' }, icon('chalkboard', 24)),
         h('div', { class: 'teacher-band-text' }, h('h3', { id: 'teacher-band-title' }, tr('home.teacher.t')), h('p', {}, tr('home.teacher.d'))),
         h(
@@ -738,21 +893,16 @@ export function homePage(rerender: () => void): HTMLElement {
           h('a', { class: 'button', href: '#/tlm', 'data-home-tlm': '' }, tr('home.tlm.btn')),
         ),
       ),
-      // WHAT IS COVERED: Audited Syllabus Coverage Ledger Bar
-      h(
-        'section',
-        { class: 'panel coverage-folio' },
-        h('h3', { class: 'flush-top' }, tr('home.cover.t', { cls })),
-        h('p', { class: 'muted-line' }, tr('home.cover.line', { a: cov.interactive, b: cov.total, c: cov.cardsOnly, d: cov.none })),
-        h('div', { class: 'meter', role: 'img', 'aria-label': tr('home.cover.aria', { a: cov.interactive, b: cov.total, pct }) }, h('div', { class: 'meterfill', style: `width:${pct}%` })),
-        h(
-          'div',
-          { class: 'actions' },
-          h('a', { class: 'button', href: '#/cards' }, tr('home.cards')),
-          h('a', { class: 'button', href: '#/rescue' }, tr('home.rescue')),
-          h('a', { class: 'button', href: '#/weak', 'data-home-weak': '' }, tr('weak.home')),
-        ),
-      ),
     ),
   );
+}
+
+/** Jump-bar links scroll to their group without changing the address (the hash is the app's router). */
+function jumpTo(e: Event, id: string): void {
+  e.preventDefault();
+  const el = document.getElementById(id);
+  if (!el) return;
+  const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  el.focus({ preventScroll: true });
 }

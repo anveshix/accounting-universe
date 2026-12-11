@@ -69,6 +69,16 @@ jobs:
         run: NODE_PATH="$(npm root -g)" node e2e/web-app-weak.cjs
       - name: Browser - Accountant's Desk and credits
         run: NODE_PATH="$(npm root -g)" node e2e/web-app-desk.cjs
+      - name: Browser - Home groups, jump bar, continue (screenshots in the home-screens artifact)
+        run: SHOTS=home-screens NODE_PATH="$(npm root -g)" node e2e/web-app-home.cjs
+      - name: Upload Home screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: home-screens
+          path: home-screens/
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Browser - chapter materials
         run: NODE_PATH="$(npm root -g)" node e2e/web-app-materials.cjs
       - name: Browser - published site layout (/ and /legacy/)
