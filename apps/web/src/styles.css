@@ -8376,6 +8376,14 @@ dl.credits dd {
   align-items: center;
   gap: 0.4rem;
 }
+/* the two "New" links share one row on wide screens so Home does not grow */
+@media (min-width: 900px) {
+  .home-new-links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 1.5rem;
+  }
+}
 
 /* अपना सवाल (Bring your own question): #/check */
 .hw-private {
