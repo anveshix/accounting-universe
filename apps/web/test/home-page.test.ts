@@ -38,6 +38,7 @@ const OLD_HOME_LINKS = [
   '#/desk',
   '#/teacher',
   '#/tlm',
+  '#/check',
   '#/cards',
   '#/rescue',
   '#/weak',
@@ -86,12 +87,24 @@ describe('Home page', () => {
     const root = render();
     const inGroup = (group: string, hook: string) => !!root.querySelector(`#${group} [${hook}]`);
     for (const hook of ['data-home-erp', 'data-home-desk', 'data-home-business', 'data-home-sims', 'data-home-labs', 'data-home-workbench']) expect(inGroup('home-simulate', hook), hook).toBe(true);
-    for (const hook of ['data-home-practice', 'data-home-weak', 'data-home-rescue', 'data-home-detective', 'data-home-escape', 'data-home-arcs', 'data-home-countdown', 'data-home-league'])
+    for (const hook of [
+      'data-home-practice',
+      'data-home-check',
+      'data-home-weak',
+      'data-home-rescue',
+      'data-home-detective',
+      'data-home-escape',
+      'data-home-arcs',
+      'data-home-countdown',
+      'data-home-league',
+    ])
       expect(inGroup('home-practise', hook), hook).toBe(true);
     for (const hook of ['data-home-map', 'data-home-cards']) expect(inGroup('home-learn', hook), hook).toBe(true);
     expect(inGroup('home-teach', 'data-home-tlm')).toBe(true);
     expect(root.querySelector('#home-teach a.button')!.getAttribute('href')).toBe('#/teacher');
     expect(root.querySelector('#home-practise .home-drill-panel')).not.toBeNull();
+    // each place appears once on Home, not as a tile and again as a link
+    for (const hook of ['data-home-desk', 'data-home-check', 'data-home-erp']) expect(root.querySelectorAll(`[${hook}]`).length, hook).toBe(1);
   });
 
   it('shows the first screen with two actions, not a row of five', () => {

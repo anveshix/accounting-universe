@@ -536,7 +536,7 @@ interface HomeLink {
 
 /**
  * SIMULATE: real-work simulations shown as tiles at the top of the Simulate group. New simulations add ONE entry here
- * (the homework checker "अपना सवाल" goes here when it lands); the grid widens its first tiles so no row is left with an
+ * (the homework checker "अपना सवाल" sits in the Practise list instead, which keeps Home inside its height budget); the grid widens its first tiles so no row is left with an
  * empty slot, whatever the count.
  */
 export const SIMULATE_FEATURES: readonly HomeLink[] = [
@@ -556,6 +556,7 @@ export const SIMULATE_FEATURES: readonly HomeLink[] = [
 /** PRACTISE: question practice first, then the challenges (games that still mark every answer). */
 const PRACTISE_LINKS: readonly HomeLink[] = [
   { href: '#/practice', hook: 'data-home-practice', icon: 'pencil', title: () => tr('home.practise'), sub: () => tr('home.practise.d') },
+  { href: '#/check', hook: 'data-home-check', icon: 'check-circle', title: () => tr('home.check.t'), sub: () => tr('home.check.d') },
   { href: '#/weak', hook: 'data-home-weak', icon: 'target', title: () => tr('home.weak.t'), sub: () => tr('home.weak.d') },
   { href: '#/rescue', hook: 'data-home-rescue', icon: 'heart', title: () => tr('home.rescue.t'), sub: () => tr('home.rescue.d') },
   { href: '#/detective', hook: 'data-home-detective', icon: 'search', title: () => tr('home.detective.t'), sub: () => tr('home.detective.d') },
@@ -857,60 +858,10 @@ export function homePage(rerender: () => void): HTMLElement {
     // PRACTISE — today's tasks first, then a drill to try right here, then every practice route and challenge
     h(
       'section',
-      { class: 'home-explore', 'aria-labelledby': 'home-explore-title' },
-      h('div', { class: 'section-head' }, h('div', {}, h('h3', { id: 'home-explore-title' }, tr('home.explore.t')), h('p', { class: 'muted-line flush-bottom' }, tr('home.explore.sub')))),
-      h(
-        'div',
-        { class: 'tile-grid' },
-        ...(
-          [
-            ['#/erp', 'data-home-erp', 'monitor', 'home.erp.btn', 'home.erp.d', ' tile-feature'],
-            ['#/sims', 'data-home-sims', 'layers', 'home.sims.t', 'home.sims.body', ''],
-            ['#/detective', 'data-home-detective', 'search', 'home.detective.t', 'home.detective.d', ''],
-            ['#/escape', 'data-home-escape', 'lock', 'home.escape.btn', 'home.escape.d', ''],
-            ['#/business', 'data-home-business', 'wallet', 'home.business.btn', 'home.business.d', ''],
-            ['#/arc', 'data-home-arcs', 'book', 'home.arcs.btn', 'home.arcs.d', ''],
-            ['#/countdown', 'data-home-countdown', 'clock', 'home.countdown.btn', 'home.countdown.d', ''],
-            ['#/league', 'data-home-league', 'medal', 'home.league.btn', 'home.league.d', ''],
-          ] as const
-        ).map(([href, data, ic, t, d, extra]) =>
-          h('a', { class: 'tile' + extra, href, [data]: '' }, h('span', { class: 'tile-icon' }, icon(ic, 26)), h('b', { class: 'tile-title' }, tr(t)), h('span', { class: 'tile-sub' }, tr(d))),
-        ),
-      ),
-      h(
-        'div',
-        { class: 'home-new-links' },
-        h(
-          'p',
-          { class: 'home-desk-link' },
-          h(
-            'a',
-            { href: '#/desk', 'data-home-desk': '' },
-            icon('clipboard', 20),
-            ' ',
-            h('b', {}, tr('home.desk.t')),
-            ' ',
-            state.lang === 'hi' ? h('span', { class: 'bi-alt', lang: 'en' }, '(Accountant’s Desk)') : h('span', { class: 'bi-alt', lang: 'hi' }, '(एकाउंटेंट की मेज़)'),
-          ),
-          ' ',
-          h('span', { class: 'muted' }, tr('home.desk.d')),
-        ),
-        h(
-          'p',
-          { class: 'home-desk-link' },
-          h(
-            'a',
-            { href: '#/check', 'data-home-check': '' },
-            icon('pencil', 20),
-            ' ',
-            h('b', {}, tr('home.check.t')),
-            ' ',
-            state.lang === 'hi' ? h('span', { class: 'bi-alt', lang: 'en' }, '(Bring your own question)') : h('span', { class: 'bi-alt', lang: 'hi' }, '(अपना सवाल)'),
-          ),
-          ' ',
-          h('span', { class: 'muted' }, tr('home.check.d')),
-        ),
-      ),
+      { class: 'home-group home-practise home-explore', id: 'home-practise', 'aria-labelledby': 'home-practise-h', tabindex: -1 },
+      groupHead('home-practise-h', 'target', tr('home.g.practise.t'), tr('home.g.practise.sub')),
+      todayBox,
+      h('div', { class: 'home-practise-grid' }, buildQuickDrillWidget(cls), h('div', { class: 'panel home-launch-panel' }, launchList(PRACTISE_LINKS, tr('home.g.practise.t')))),
     ),
 
     // LEARN + TEACH side by side at the foot: both short

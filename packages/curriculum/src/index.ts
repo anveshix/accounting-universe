@@ -36,3 +36,4 @@ export * from './erp';
 export * from './weak-practice';
 export * from './desk';
 export * from './homework';
+export * from './continue';
