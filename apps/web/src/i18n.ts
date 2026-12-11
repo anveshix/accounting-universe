@@ -32,6 +32,7 @@ export const HINDI_PAGES: ReadonlySet<string> = new Set([
   'boss',
   'rescue',
   'weak',
+  'check',
   'progress',
 ]);
 
