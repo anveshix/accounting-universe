@@ -8542,7 +8542,7 @@ dl.credits dd {
 }
 @media (min-width: 1000px) {
   .home-practise-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 /* wide screens: the eight practice rows in two columns, so the list is no taller than the drill beside it */
@@ -8557,6 +8557,10 @@ dl.credits dd {
   }
   .home-practise-grid .launch-list li:nth-child(n + 3) {
     border-top: 1px solid var(--line-2);
+  }
+  /* the four drill answers as a 2 × 2 grid, so the drill is about as tall as the list beside it */
+  .home-practise-grid .home-drill-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 .home-practise-grid > .panel {
