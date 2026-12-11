@@ -44,6 +44,13 @@ describe('routes.resolve', () => {
     expect(resolve(['weak', 'XI.2.depreciation', 'extra']).id).toBe('notfound');
   });
 
+  it('the homework checker resolves under Challenge, with its trial-balance tab', () => {
+    expect(resolve(['check'])).toEqual({ id: 'check', nav: 'Challenge', rest: [] });
+    expect(resolve(['check', 'tb']).rest).toEqual(['tb']);
+    expect(resolve(['check', 'other']).id).toBe('notfound');
+    expect(resolve(['check', 'tb', 'extra']).id).toBe('notfound');
+  });
+
   it('NAV is non-empty and every entry has a hash', () => {
     expect(NAV.length).toBeGreaterThan(0);
     for (const n of NAV) expect(n.hash.startsWith('#/')).toBe(true);

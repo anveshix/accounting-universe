@@ -720,6 +720,21 @@ export function homePage(rerender: () => void): HTMLElement {
         ' ',
         h('span', { class: 'muted' }, tr('home.desk.d')),
       ),
+      h(
+        'p',
+        { class: 'home-desk-link' },
+        h(
+          'a',
+          { href: '#/check', 'data-home-check': '' },
+          icon('pencil', 20),
+          ' ',
+          h('b', {}, tr('home.check.t')),
+          ' ',
+          state.lang === 'hi' ? h('span', { class: 'bi-alt', lang: 'en' }, '(Bring your own question)') : h('span', { class: 'bi-alt', lang: 'hi' }, '(अपना सवाल)'),
+        ),
+        ' ',
+        h('span', { class: 'muted' }, tr('home.check.d')),
+      ),
     ),
 
     // TEACHERS + COVERAGE side by side: the last things on the page, both short

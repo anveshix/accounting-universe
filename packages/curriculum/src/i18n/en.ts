@@ -727,6 +727,8 @@ export const EN = {
   'home.erp.d': 'Ledgers, vouchers and reports, like real accounting software.',
   'home.desk.t': 'New: Accountant’s Desk',
   'home.desk.d': 'Real bills, receipts, cheques and bank statements: record them as you would at work.',
+  'home.check.t': 'New: Bring your own question',
+  'home.check.d': 'Type a question from your book and your answer: see which line is wrong, why, and your step marks.',
   'home.detective.d': 'Find the wrong entry and pass the fixing entry.',
   'home.escape.d': 'Open five locks by solving accounting puzzles.',
   'home.business.d': 'Run a shop for a month and keep its books.',

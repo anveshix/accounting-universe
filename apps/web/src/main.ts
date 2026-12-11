@@ -39,6 +39,7 @@ import { projectPage } from './pages/project';
 import { rescuePage } from './pages/rescue';
 import { weakPage } from './pages/weak';
 import { deskPage } from './pages/desk';
+import { checkPage } from './pages/check';
 import { CONTRIBUTORS, DEVELOPER } from './credits';
 import { assignmentPage } from './pages/assignment';
 import { tlmPage } from './pages/tlm';
@@ -298,6 +299,9 @@ function render() {
         break;
       case 'desk':
         page = deskPage(a);
+        break;
+      case 'check':
+        page = checkPage(a);
         break;
       case 'assignment':
         page = assignmentPage(a!);

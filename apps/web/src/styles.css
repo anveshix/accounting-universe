@@ -8376,3 +8376,141 @@ dl.credits dd {
   align-items: center;
   gap: 0.4rem;
 }
+
+/* अपना सवाल (Bring your own question): #/check */
+.hw-private {
+  font-size: 0.9rem;
+}
+.hw-txns,
+.hw-results {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+  display: grid;
+  gap: 0.9rem;
+}
+.hw-txn {
+  padding: 0.9rem 1rem;
+}
+.hw-txn-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.hw-sub {
+  font-weight: 600;
+  margin: 0.75rem 0 0.25rem;
+}
+.hw-check label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: var(--tap);
+}
+.hw-entry input,
+.hw-tb input {
+  width: 100%;
+  min-width: 6rem;
+}
+.hw-entry td:first-child,
+.hw-tb td:first-child {
+  min-width: 10rem;
+}
+.hw .icon-btn {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+.hw-res {
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  padding: 0.6rem 0.9rem;
+  background: var(--surface);
+}
+.hw-res.good {
+  border-left-color: var(--good);
+}
+.hw-res.warn {
+  border-left-color: var(--accent);
+}
+.hw-res.bad {
+  border-left-color: var(--bad);
+}
+.hw-res-head {
+  margin: 0 0 0.25rem;
+}
+.hw-marks {
+  font-family: var(--mono);
+  font-weight: 600;
+}
+.hw-why {
+  margin: 0.35rem 0;
+  padding-left: 1.1rem;
+}
+.hw-why li {
+  margin: 0.25rem 0;
+}
+.hw-tag {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0 0.45rem;
+  border-radius: var(--pill);
+  background: var(--accent-bg);
+  color: var(--warn);
+}
+li[data-line='OK'] .hw-tag,
+li[data-status='OK'] .hw-tag {
+  background: var(--good-bg);
+  color: var(--good);
+}
+.hw-score {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.hw-score.good {
+  color: var(--good);
+}
+.hw-step {
+  margin-top: 1.5rem;
+}
+.hw-to {
+  padding-left: 2rem;
+}
+.hw-ledgers,
+.hw-fa-wrap {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+}
+.hw-ledger caption,
+.hw-fa caption {
+  font-weight: 700;
+  text-align: center;
+  padding: 0.3rem 0;
+}
+.hw-tally ul {
+  margin: 0.4rem 0;
+  padding-left: 1.1rem;
+}
+.hw-adj {
+  align-items: end;
+}
+.hw-loss {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+}
+.hw-unsure {
+  color: var(--accent);
+  font-weight: 700;
+}
