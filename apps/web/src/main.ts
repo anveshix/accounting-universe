@@ -37,6 +37,7 @@ import { aboutPage } from './pages/about';
 import { casPage } from './pages/cas';
 import { projectPage } from './pages/project';
 import { rescuePage } from './pages/rescue';
+import { weakPage } from './pages/weak';
 import { assignmentPage } from './pages/assignment';
 import { tlmPage } from './pages/tlm';
 import { detectivePage } from './pages/detective';
@@ -289,6 +290,9 @@ function render() {
         break;
       case 'rescue':
         page = rescuePage(a);
+        break;
+      case 'weak':
+        page = weakPage(a);
         break;
       case 'assignment':
         page = assignmentPage(a!);

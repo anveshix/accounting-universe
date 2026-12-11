@@ -37,6 +37,13 @@ describe('routes.resolve', () => {
     expect(resolve(['unknown']).nav).toBeNull();
   });
 
+  it('weak-topic practice resolves under Challenge, alone or focused on one topic', () => {
+    expect(resolve(['weak'])).toEqual({ id: 'weak', nav: 'Challenge', rest: [] });
+    expect(resolve(['weak', 'XI.2.depreciation']).rest).toEqual(['XI.2.depreciation']);
+    expect(resolve(['weak', 'not a topic']).id).toBe('notfound');
+    expect(resolve(['weak', 'XI.2.depreciation', 'extra']).id).toBe('notfound');
+  });
+
   it('NAV is non-empty and every entry has a hash', () => {
     expect(NAV.length).toBeGreaterThan(0);
     for (const n of NAV) expect(n.hash.startsWith('#/')).toBe(true);

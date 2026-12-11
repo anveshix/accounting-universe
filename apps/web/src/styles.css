@@ -8176,3 +8176,37 @@ a.study-link {
     transition: none;
   }
 }
+/* Weak-topic practice (pages/weak.ts) */
+.weak-card {
+  border-left: 6px solid var(--line);
+}
+.weak-card.weak-weak {
+  border-left-color: var(--bad);
+}
+.weak-card.weak-shaky {
+  border-left-color: var(--accent);
+}
+.weak-badge {
+  display: inline-block;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.85em;
+  background: var(--warn-bg);
+}
+.weak-badge.weak-weak {
+  background: var(--bad-bg);
+  color: var(--bad);
+}
+.weak-badge.weak-strong {
+  background: var(--good-bg);
+}
+.weak-meta .weak-why {
+  font-size: 0.9em;
+}
+.stem-2,
+.keyterms {
+  font-size: 0.95em;
+  opacity: 0.85;
+  border-left: 3px solid var(--line);
+  padding-left: 0.6rem;
+}

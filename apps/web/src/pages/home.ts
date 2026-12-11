@@ -730,7 +730,13 @@ export function homePage(rerender: () => void): HTMLElement {
         h('h3', { class: 'flush-top' }, tr('home.cover.t', { cls })),
         h('p', { class: 'muted-line' }, tr('home.cover.line', { a: cov.interactive, b: cov.total, c: cov.cardsOnly, d: cov.none })),
         h('div', { class: 'meter', role: 'img', 'aria-label': tr('home.cover.aria', { a: cov.interactive, b: cov.total, pct }) }, h('div', { class: 'meterfill', style: `width:${pct}%` })),
-        h('div', { class: 'actions' }, h('a', { class: 'button', href: '#/cards' }, tr('home.cards')), h('a', { class: 'button', href: '#/rescue' }, tr('home.rescue'))),
+        h(
+          'div',
+          { class: 'actions' },
+          h('a', { class: 'button', href: '#/cards' }, tr('home.cards')),
+          h('a', { class: 'button', href: '#/rescue' }, tr('home.rescue')),
+          h('a', { class: 'button', href: '#/weak', 'data-home-weak': '' }, tr('weak.home')),
+        ),
       ),
     ),
   );

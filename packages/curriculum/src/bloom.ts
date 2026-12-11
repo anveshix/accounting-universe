@@ -27,6 +27,7 @@ import { HI_EVALUATE_1 } from './bloom/hi-evaluate-1';
 import { HI_EVALUATE_2 } from './bloom/hi-evaluate-2';
 import { HI_CREATE } from './bloom/hi-create';
 import { HI_UNDERSTAND } from './bloom/hi-understand';
+import { SUITE } from './bloom/suite';
 
 export type BloomLevel = 'REMEMBER' | 'UNDERSTAND' | 'APPLY' | 'ANALYSE' | 'EVALUATE' | 'CREATE';
 type Code = 'R' | 'U' | 'A' | 'N' | 'E' | 'C';
@@ -42,7 +43,15 @@ const BAND_TITLE: Record<Typology, string> = { RU: 'Remember & Understand', AP: 
 
 /** Every authored item, by topic. */
 const BASE: Readonly<Record<string, readonly BloomItem[]>> = { ...XI1, ...XI2, ...XI3, ...XII1, ...XII2, ...XII3, ...XII4 };
-export const BLOOM_BANK: Readonly<Record<string, readonly BloomItem[]>> = Object.fromEntries(Object.keys(BASE).map(k => [k, [...BASE[k]!, ...(APPLY_MORE[k] ?? []), ...(EXTRA_ITEMS[k] ?? [])]]));
+const AUTHORED: Record<string, BloomItem[]> = Object.fromEntries(Object.keys(BASE).map(k => [k, [...BASE[k]!, ...(APPLY_MORE[k] ?? []), ...(EXTRA_ITEMS[k] ?? [])]]));
+/** The bilingual 89-item suite is appended after the authored items, so every existing "<topic>#<index>" key keeps its index. */
+const SUITE_HI: Record<string, HiBloom> = {};
+for (const s of SUITE) {
+  const bank = (AUTHORED[s.clause] ??= []);
+  SUITE_HI[`${s.clause}#${bank.length}`] = s.hi;
+  bank.push(s.item);
+}
+export const BLOOM_BANK: Readonly<Record<string, readonly BloomItem[]>> = AUTHORED;
 
 export const bloomLevelOf = (code: Code): BloomLevel => LEVEL[code];
 /** The items of one topic at one Bloom level. */
@@ -62,7 +71,7 @@ const slug = (clause: string) => clause.toLowerCase().replace(/\./g, '-');
 
 /** Hindi text for one item, where it exists (Remember level so far); key = "<topic>#<index in that topic's bank>". */
 export const bloomHindi = (clause: string, index: number, k = `${clause}#${index}`): HiBloom | undefined =>
-  HI_REMEMBER[k] ?? HI_UNDERSTAND[k] ?? HI_APPLY_1[k] ?? HI_APPLY_2[k] ?? HI_ANALYSE_1[k] ?? HI_ANALYSE_2[k] ?? HI_EVALUATE_1[k] ?? HI_EVALUATE_2[k] ?? HI_CREATE[k];
+  HI_REMEMBER[k] ?? HI_UNDERSTAND[k] ?? HI_APPLY_1[k] ?? HI_APPLY_2[k] ?? HI_ANALYSE_1[k] ?? HI_ANALYSE_2[k] ?? HI_EVALUATE_1[k] ?? HI_EVALUATE_2[k] ?? HI_CREATE[k] ?? SUITE_HI[k];
 
 const HINTS_HI = ['उत्तर विकल्पों को देखने से पहले इस टॉपिक के अध्ययन नोट्स याद करें।', 'हर विकल्प को प्रश्न के सटीक शब्दों से मिलाकर देखें; प्रायः दो विकल्प तुरंत हट जाते हैं।'];
 
