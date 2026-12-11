@@ -310,7 +310,7 @@ function buildHeroLedgerPreview(cls: ClassLevel, route: string): HTMLElement {
       h('div', { class: 'hero-beam-wrap' }, beamSvg),
       h(
         'div',
-        { class: 'hero-table-scroll' },
+        { class: 'hero-table-scroll', role: 'region', 'aria-label': tr('home.voucher.scroll'), tabindex: '0' },
         h(
           'table',
           { class: 'hero-ledger-table' },

@@ -1024,5 +1024,6 @@ export const EN = {
   'home.map.d': 'Every topic in the syllabus, with what is built for it.',
   'home.labs.t': 'All labs',
   'home.wb.more': 'All workbenches',
+  'home.voucher.scroll': 'Voucher table (scrolls sideways)',
 } as const;
 export type Key = keyof typeof EN;

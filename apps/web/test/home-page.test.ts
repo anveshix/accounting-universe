@@ -97,6 +97,11 @@ describe('Home page', () => {
   it('shows the first screen with two actions, not a row of five', () => {
     const root = render();
     expect(root.querySelectorAll('.hero-actions > button, .hero-actions > a').length).toBe(2);
+    // the voucher table scrolls sideways on phones, so keyboard users must be able to reach and scroll it (axe scrollable-region-focusable)
+    const scroller = root.querySelector('.hero-table-scroll')!;
+    expect(scroller.getAttribute('tabindex')).toBe('0');
+    expect(scroller.getAttribute('role')).toBe('region');
+    expect(scroller.getAttribute('aria-label')).toBeTruthy();
   });
 
   it('fills the simulation tile grid without an empty slot, whatever the number of tiles', () => {

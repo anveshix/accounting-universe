@@ -1018,4 +1018,5 @@ export const HI: Record<Key, string> = {
   'home.map.d': 'पाठ्यक्रम का हर विषय, और उसके लिए क्या बना है।',
   'home.labs.t': 'सभी प्रयोगशालाएँ',
   'home.wb.more': 'सभी कार्यशालाएँ',
+  'home.voucher.scroll': 'वाउचर तालिका (बगल में खिसकती है)',
 };
