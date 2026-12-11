@@ -67,6 +67,8 @@ jobs:
         run: NODE_PATH="$(npm root -g)" node e2e/web-app-bloom.cjs
       - name: Browser - weak-topic practice
         run: NODE_PATH="$(npm root -g)" node e2e/web-app-weak.cjs
+      - name: Browser - Accountant's Desk and credits
+        run: NODE_PATH="$(npm root -g)" node e2e/web-app-desk.cjs
       - name: Browser - chapter materials
         run: NODE_PATH="$(npm root -g)" node e2e/web-app-materials.cjs
       - name: Browser - published site layout (/ and /legacy/)

@@ -725,6 +725,8 @@ export const EN = {
   'home.explore.t': 'Play and practise',
   'home.explore.sub': 'Games and real-world tasks. Every answer is checked by the accounting engine.',
   'home.erp.d': 'Ledgers, vouchers and reports, like real accounting software.',
+  'home.desk.t': 'New: Accountant’s Desk',
+  'home.desk.d': 'Real bills, receipts, cheques and bank statements: record them as you would at work.',
   'home.detective.d': 'Find the wrong entry and pass the fixing entry.',
   'home.escape.d': 'Open five locks by solving accounting puzzles.',
   'home.business.d': 'Run a shop for a month and keep its books.',

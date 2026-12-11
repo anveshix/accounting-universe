@@ -34,3 +34,4 @@ export * from './countdown';
 export * from './league';
 export * from './erp';
 export * from './weak-practice';
+export * from './desk';

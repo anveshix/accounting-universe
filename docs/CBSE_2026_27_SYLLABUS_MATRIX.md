@@ -70,13 +70,13 @@ Legend — *App now*: ✅ present · 🟡 partial · ❌ absent (legacy `index.h
 
 | Topic | Limits (official) | App now |
 |---|---|---|
-| Source documents & vouchers; preparation of vouchers | — | 🟡 (m13 matches doc↔transaction; no voucher preparation) |
+| Source documents & vouchers; preparation of vouchers | — | ✅ (m13 matching; voucher preparation from source documents in `#/desk`) |
 | Accounting equation approach; rules of Dr/Cr | — | ✅ (m1, m2, m3, m4, m5) |
 | Journal | — | 🟡 (m6/m7; no GST, no trade discount) |
 | Cash Book: **simple, with bank column, petty cash book** | — | 🟡 (single + double column in m10; **no petty cash**) |
 | Purchases book, Sales book, Purchases return book, Sales return book, Journal proper | "Including trade discount, freight and cartage expenses for simple GST calculation" | ❌ |
 | Ledger: format, posting from journal and subsidiary books, balancing | — | 🟡 (data model exists; **broken**, see audit F-1; no T-account UI) |
-| Bank Reconciliation Statement: need and preparation | — | 🟡 (m18; 2 reason types only) |
+| Bank Reconciliation Statement: need and preparation | — | 🟡 (m18; bank statement matching with 7 reason types in `#/desk/bank`) |
 | Depreciation: meaning, features, need, causes, factors; depletion and amortisation; **SLM** and **WDV**; differences and advantages; recording (charge to asset a/c; provision for depreciation / accumulated depreciation a/c); **treatment of disposal of asset** | "Excluding change of method" | ❌ |
 | Provisions, Reserves, difference; types: revenue, capital, general, specific, secret; capital vs revenue reserve | — | ❌ |
 | Trial balance: objectives, meaning, preparation | **"Balance method only"** | 🟡 (m11 classifies Dr/Cr; does not derive from ledger) |

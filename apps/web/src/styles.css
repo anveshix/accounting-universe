@@ -8210,3 +8210,169 @@ a.study-link {
   border-left: 3px solid var(--line);
   padding-left: 0.6rem;
 }
+
+/* ── credits: the student-contributor acknowledgement under the developer line ── */
+.foot-thanks {
+  margin: 0;
+  flex: 1 1 100%;
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+.foot-thanks b {
+  color: #fff;
+  font-weight: 600;
+}
+.foot-role {
+  opacity: 0.8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .foot-thanks b {
+    color: var(--ink);
+  }
+}
+@media print {
+  .foot-thanks b {
+    color: #000;
+  }
+}
+.projector .foot-thanks b {
+  color: var(--ink);
+}
+dl.credits {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.4rem 1.2rem;
+  margin: 0 0 0.75rem;
+}
+dl.credits dt {
+  font-weight: 600;
+  color: var(--ink-2);
+}
+dl.credits dd {
+  margin: 0;
+}
+@media (max-width: 560px) {
+  dl.credits {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Accountant's Desk (#/desk): documents that look like paper ── */
+.bi-alt {
+  color: var(--muted);
+  font-size: 0.92em;
+}
+.desk-paper {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  box-shadow: var(--shadow-1);
+  padding: 1rem 1.25rem;
+  margin: 1rem 0;
+  max-width: 52rem;
+}
+.desk-paper p {
+  margin: 0.25rem 0;
+}
+.desk-doc-title {
+  text-align: center;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  border-bottom: 2px solid var(--line-strong);
+  padding-bottom: 0.4rem;
+  margin-bottom: 0.6rem !important;
+}
+.desk-doc-title.torn {
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: 0;
+  color: var(--muted);
+  border-bottom-style: dashed;
+}
+.desk-parties {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.desk-party p {
+  margin: 0;
+}
+.desk-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  align-items: baseline;
+}
+.desk-blank {
+  color: var(--muted);
+  letter-spacing: 0.05em;
+}
+.desk-amount-box {
+  display: inline-block;
+  border: 2px solid var(--ink);
+  padding: 0.2rem 0.75rem;
+  font-weight: 700;
+}
+.desk-sign {
+  text-align: right;
+}
+.desk-cheque {
+  background: linear-gradient(135deg, var(--info-bg), var(--surface));
+}
+.desk-cheque-top,
+.desk-cheque-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.desk-cheque-foot {
+  margin-top: 0.75rem;
+  align-items: end;
+}
+.desk-crossing {
+  display: inline-block;
+  border-top: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  transform: rotate(-8deg);
+  padding: 0 0.5rem;
+  font-weight: 700;
+  margin: 0.4rem 0 !important;
+}
+.desk-voucher {
+  border-style: double;
+  border-width: 3px;
+}
+.desk-choice {
+  display: block;
+  padding: 0.35rem 0;
+}
+.desk-voucher-in select,
+.desk-voucher-in input,
+.desk-bank select {
+  width: 100%;
+  min-width: 7rem;
+}
+.desk-bank td,
+.desk-bank th {
+  vertical-align: top;
+}
+.desk-bank tr[data-verdict='right'] {
+  background: var(--good-bg);
+}
+.desk-bank tr[data-verdict='wrong'] {
+  background: var(--accent-bg);
+}
+.desk-fix li {
+  margin: 0.25rem 0;
+}
+.home-desk-link {
+  margin: 1rem 0 0;
+}
+.home-desk-link a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}

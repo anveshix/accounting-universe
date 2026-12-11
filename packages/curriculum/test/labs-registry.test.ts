@@ -29,7 +29,7 @@ describe('lab registry', () => {
   it('every syllabus topic has an interactive lab/page or at least a concept card — and the theory-only ones are exactly these', () => {
     const xi = coverage('XI'), xii = coverage('XII');
     expect(xi.none + xii.none).toBe(0);
-    expect(xi.rows.filter(r => !r.interactive).map(r => r.clause.id)).toEqual(['XI.1.intro', 'XI.1.terms', 'XI.1.concepts', 'XI.1.basis', 'XI.1.standards', 'XI.2.vouchers']);
+    expect(xi.rows.filter(r => !r.interactive).map(r => r.clause.id)).toEqual(['XI.1.intro', 'XI.1.terms', 'XI.1.concepts', 'XI.1.basis', 'XI.1.standards']);
     expect(xii.rows.filter(r => !r.interactive)).toEqual([]);
   });
   it('page entries have routes that exist and clauses that exist', () => {
