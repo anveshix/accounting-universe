@@ -104,7 +104,20 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
     ok(jumpCols === 4, 'laptop: the jump bar has four equal parts');
     // heights of each part, so a change that makes Home taller shows where (web-app-design.cjs keeps the whole page under 4,000 px)
     const parts = await page.evaluate(() =>
-      ['.hero', '.home-jump', '#home-simulate', '#home-practise', '.home-foot-grid', 'footer']
+      [
+        '.hero',
+        '.home-jump',
+        '#home-simulate',
+        '#home-simulate .home-group-head',
+        '#home-simulate .tile-grid',
+        '.home-workbench-grid',
+        '#home-practise',
+        '#home-practise .today-hub',
+        '.home-practise-grid > :first-child',
+        '.home-launch-panel',
+        '.home-foot-grid',
+        'footer',
+      ]
         .map(s => s + ' ' + Math.round(document.querySelector(s)?.getBoundingClientRect().height ?? -1))
         .join(', '),
     );
