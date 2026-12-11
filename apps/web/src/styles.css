@@ -8487,7 +8487,7 @@ dl.credits dd {
 
 /* Groups */
 .home-group {
-  margin: 2.5rem 0 0;
+  margin: 2rem 0 0;
   scroll-margin-top: 5.5rem;
 }
 .home-group:focus {
@@ -8496,8 +8496,8 @@ dl.credits dd {
 .home-group-head {
   margin-top: 0;
   align-items: flex-end;
-  padding-bottom: 0.75rem;
-  margin-bottom: 1rem;
+  padding-bottom: 0.6rem;
+  margin-bottom: 0.85rem;
   border-bottom: 1px solid var(--line);
 }
 .home-group-head h3 {
@@ -8518,7 +8518,7 @@ dl.credits dd {
   color: var(--brand-ink);
 }
 .home-sub-h {
-  margin: 1.75rem 0 0.2rem;
+  margin: 1.4rem 0 0.2rem;
   font-size: 1.08rem;
 }
 .home-sub-line {
@@ -8542,7 +8542,21 @@ dl.credits dd {
 }
 @media (min-width: 1000px) {
   .home-practise-grid {
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  }
+}
+/* wide screens: the eight practice rows in two columns, so the list is no taller than the drill beside it */
+@media (min-width: 1200px) {
+  .home-practise-grid .launch-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 0.4rem;
+  }
+  .home-practise-grid .launch-list li + li {
+    border-top: 0;
+  }
+  .home-practise-grid .launch-list li:nth-child(n + 3) {
+    border-top: 1px solid var(--line-2);
   }
 }
 .home-practise-grid > .panel {
@@ -8567,7 +8581,7 @@ dl.credits dd {
   align-items: start;
   gap: 0.75rem;
   min-height: 2.75rem;
-  padding: 0.7rem 0.75rem;
+  padding: 0.55rem 0.75rem;
   border-radius: var(--r-sm);
   color: var(--ink);
   text-decoration: none;
