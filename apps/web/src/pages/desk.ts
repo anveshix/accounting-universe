@@ -85,7 +85,7 @@ export function deskPage(sub?: string): HTMLElement {
   );
   if (sub === 'bank') bankDesk(body);
   else docDesk(body);
-  void recordSeen({ lab: sub === 'bank' ? 'xi-desk-bank' : 'xi-desk-docs', tab: 'try', t: Date.now() });
+  void recordSeen({ lab: 'xi-desk', tab: 'try', t: Date.now() });
   return root;
 }
 
