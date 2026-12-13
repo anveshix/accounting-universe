@@ -43,6 +43,8 @@ const rowsOf = text => [...text.matchAll(/(Dr|Cr) (.+?) ₹([\d,]+)/g)].map(m =>
     const noSideScroll = async where => ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${label} ${where}: the page does not scroll sideways`);
     const broken = async where => ok(!(await page.textContent('main')).match(/undefined|NaN|\[object/), `${label} ${where}: no broken text`);
     const axe = async where => {
+      // as in web-app-v1.cjs: wait for reward toasts and fade-ins to finish, so axe reads final colours, not half-faded ones
+      await page.waitForFunction(() => !document.querySelector('.toast') && document.getAnimations().every(a => a.playState !== 'running'), null, { timeout: 12000 }).catch(() => {});
       await page.evaluate(AXE);
       const r = await page.evaluate(async () =>
         (await window.axe.run(document, { resultTypes: ['violations'] })).violations
