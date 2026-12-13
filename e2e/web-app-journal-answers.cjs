@@ -71,11 +71,9 @@ const rowsOf = text => [...text.matchAll(/(Dr|Cr) (.+?) ₹([\d,]+)/g)].map(m =>
       }
     };
     try {
-      await page.goto(U + '#/practice');
-      await page.waitForSelector('#skillsel option', { state: 'attached' });
-
+      // a new browser is a Class XI student, so open the Class XII topics by their links
       // ── a journal topic: part (i) with the sides swapped, part (ii) right ⇒ 0.5 + 2 = 2.5 of 3
-      await page.selectOption('#skillsel', 'je-adm-premium');
+      await page.goto(U + '#/practice/je-adm-premium');
       await page.waitForSelector('#ans-0.entry-input');
       ok((await page.locator('#ans-0 .entry-row').count()) === 2, `${label}: a journal answer starts with two rows`);
       ok(await page.isVisible('#ans-0 [data-entry-add]'), `${label}: a line can be added`);
@@ -97,7 +95,7 @@ const rowsOf = text => [...text.matchAll(/(Dr|Cr) (.+?) ₹([\d,]+)/g)].map(m =>
       await axe('journal feedback');
 
       // ── a ledger topic: the whole Revaluation account right ⇒ full marks
-      await page.selectOption('#skillsel', 'je-revaluation-ledger');
+      await page.goto(U + '#/practice/je-revaluation-ledger');
       await page.waitForSelector('#ans-0[data-entry-kind="LEDGER"]');
       const rev = (await workingRows('Dr ')).sort((x, y) => y.length - x.length)[0];
       ok(rev?.length >= 5, `${label}: the working lists the Revaluation account`);
