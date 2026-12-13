@@ -110,8 +110,9 @@ const val = t => {
       ok((await page.getAttribute('form.adjust-form', 'data-state')) === null, `${label}: a refused answer is not marked`);
       await page.click('[data-hint]');
       ok(/Hint 1/.test(await page.textContent('.adjust-hints')), `${label}: the first hint shows`);
-      // A complete (but wrong) answer: zero everywhere, current accounts.
+      // A complete (but wrong) answer: zero everywhere, Dr on every side, current accounts.
       for (const sel of await page.$$('form.adjust-form [data-amt]')) await sel.fill('0');
+      for (const sel of await page.$$('form.adjust-form select[data-side]')) await sel.selectOption('DR');
       await page.selectOption('[data-account]', 'CURRENT');
       await page.click('form.adjust-form button[type="submit"]');
       await page.waitForSelector('form.adjust-form[data-state]');
