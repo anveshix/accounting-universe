@@ -26,6 +26,7 @@ const ok = (c, m) => {
   }
 };
 /** "Dr Cash A/c ₹5,000; Cr Premium for Goodwill A/c ₹5,000" → rows. */
+const SEED = 4242;
 const rowsOf = text => [...text.matchAll(/(Dr|Cr) (.+?) ₹([\d,]+)/g)].map(m => ({ side: m[1].toUpperCase(), account: m[2], amount: m[3].replace(/,/g, '') }));
 
 (async () => {
@@ -50,8 +51,12 @@ const rowsOf = text => [...text.matchAll(/(Dr|Cr) (.+?) ₹([\d,]+)/g)].map(m =>
       );
       ok(r.length === 0, `${label} ${where}: axe finds no serious problems: ${r.join('; ')}`);
     };
-    /** Show every step of the working, then read the entry lines from the steps that start with the given prefix. */
-    const workingRows = async prefix => {
+    /** Open a question in Beginner mode (the only mode with "Show next step"), show every step of the working, and read the entry
+     *  lines from the steps that start with the given prefix. The same skill and number then open in Practice mode to be answered. */
+    const workingRows = async (skill, prefix) => {
+      await page.goto(`${U}#/practice/${skill}/${SEED}/beginner`);
+      await page.waitForSelector('.modes [aria-checked="true"]:has-text("Beginner")');
+      await page.waitForSelector('#ans-0.entry-input');
       for (let i = 0; i < 12; i++) {
         const btn = page.locator('.question button', { hasText: 'Show next step' });
         if (!(await btn.isEnabled())) break;
@@ -73,12 +78,13 @@ const rowsOf = text => [...text.matchAll(/(Dr|Cr) (.+?) ₹([\d,]+)/g)].map(m =>
     try {
       // a new browser is a Class XI student, so open the Class XII topics by their links
       // ── a journal topic: part (i) with the sides swapped, part (ii) right ⇒ 0.5 + 2 = 2.5 of 3
-      await page.goto(U + '#/practice/je-adm-premium');
+      const [e1, e2] = await workingRows('je-adm-premium', '(');
+      ok(e1?.length === 2 && e2?.length >= 3, `${label}: the working lists both entries`);
+      await page.goto(`${U}#/practice/je-adm-premium/${SEED}/practice`);
+      await page.waitForSelector('.modes [aria-checked="true"]:has-text("Practice")');
       await page.waitForSelector('#ans-0.entry-input');
       ok((await page.locator('#ans-0 .entry-row').count()) === 2, `${label}: a journal answer starts with two rows`);
       ok(await page.isVisible('#ans-0 [data-entry-add]'), `${label}: a line can be added`);
-      const [e1, e2] = await workingRows('(');
-      ok(e1?.length === 2 && e2?.length >= 3, `${label}: the working lists both entries`);
       await fill(
         0,
         e1.map(r => ({ ...r, side: r.side === 'DR' ? 'CR' : 'DR' })),
@@ -95,9 +101,10 @@ const rowsOf = text => [...text.matchAll(/(Dr|Cr) (.+?) ₹([\d,]+)/g)].map(m =>
       await axe('journal feedback');
 
       // ── a ledger topic: the whole Revaluation account right ⇒ full marks
-      await page.goto(U + '#/practice/je-revaluation-ledger');
+      const rev = (await workingRows('je-revaluation-ledger', 'Dr ')).sort((x, y) => y.length - x.length)[0];
+      await page.goto(`${U}#/practice/je-revaluation-ledger/${SEED}/practice`);
+      await page.waitForSelector('.modes [aria-checked="true"]:has-text("Practice")');
       await page.waitForSelector('#ans-0[data-entry-kind="LEDGER"]');
-      const rev = (await workingRows('Dr ')).sort((x, y) => y.length - x.length)[0];
       ok(rev?.length >= 5, `${label}: the working lists the Revaluation account`);
       await fill(0, rev);
       await axe('ledger rows filled');
