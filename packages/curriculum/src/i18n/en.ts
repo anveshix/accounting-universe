@@ -1021,7 +1021,7 @@ export const EN = {
   'home.weak.t': 'Weak-topic practice',
   'home.weak.d': 'A set of 30 or 50 questions built from the topics you find hard.',
   'home.chapters.t': 'Chapter studio',
-  'home.chapters.d': 'A colourful mind map and 25 questions for every chapter, marked by how sure you are.',
+  'home.chapters.d': 'A mind map and 25 questions per chapter.',
   'home.rescue.t': 'Rescue plan',
   'home.rescue.d': 'Stuck on a topic? A short path back in, one step at a time.',
   'home.cards.d': 'Short theory cards, each with a quick check.',
