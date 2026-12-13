@@ -178,7 +178,6 @@ interface SimState {
   should: { ratio: string; ioc: string; iod: string; salary: string[]; commission: string[] };
 }
 
-const blank3 = () => ['', '', ''];
 function fromCase(c: PaCase): SimState {
   const ids = c.partners.map(p => p.id);
   const r = (m: Money | undefined) => (m && !m.isZero() ? (m.paise / 100n).toString() : '');
