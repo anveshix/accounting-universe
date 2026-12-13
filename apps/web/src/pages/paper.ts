@@ -1,5 +1,24 @@
-import { buildPaper, markingScheme, type Paper, type PaperClass, type PaperItem, type PaperRoute, type PaperQuestion } from '@accounting-universe/curriculum';
+import {
+  PAPER_TIMER,
+  buildPaper,
+  clockText,
+  elapsedMs,
+  markingScheme,
+  onTrack,
+  remainingMs,
+  timePlan,
+  type ClockState,
+  type Paper,
+  type PaperClass,
+  type PaperItem,
+  type PaperRoute,
+  type PaperQuestion,
+} from '@accounting-universe/curriculum';
+import { Machine } from '@accounting-universe/engine';
 import { h } from '../dom';
+import { onDispose, setAvailability, track, unregister } from '../machine-dom';
+import { reportPanel } from '../report-ui';
+import { announce } from '../ui';
 import { en, tr } from '../i18n';
 import { state } from '../state';
 
@@ -151,6 +170,128 @@ function questionView(q: PaperQuestion): HTMLElement {
   );
 }
 
+// ───────────────────────── the exam clock ─────────────────────────
+/** The clock is kept per paper on this device, so a reload or a quick look at another page does not reset it. */
+const clockKey = (p: Paper) => `au.paperClock.${p.cls}-${codeOf(p.route)}-${p.seed}`;
+function loadClock(p: Paper): ClockState | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(clockKey(p)) ?? 'null') as ClockState | null;
+    return v && typeof v.startedAt === 'number' && typeof v.pausedMs === 'number' ? v : null;
+  } catch {
+    return null;
+  }
+}
+function saveClock(p: Paper, c: ClockState | null) {
+  try {
+    if (c) localStorage.setItem(clockKey(p), JSON.stringify(c));
+    else localStorage.removeItem(clockKey(p));
+  } catch {
+    /* private mode: the clock still works until the page is left */
+  }
+}
+
+function clockPanel(p: Paper): HTMLElement {
+  const plan = timePlan(p);
+  const m = new Machine(PAPER_TIMER);
+  let c = loadClock(p);
+  let tick: number | undefined;
+  const face = h('p', { class: 'clock-face', 'aria-live': 'off', 'data-clock': '' });
+  const line = h('p', { class: 'clock-line', role: 'status' });
+  const start = h('button', { type: 'button', class: 'primary', 'data-clock-start': '' });
+  const pause = h('button', { type: 'button', 'data-clock-pause': '' });
+  const reset = h('button', { type: 'button', 'data-clock-reset': '' }, tr('timer.reset'));
+  const [a, b] = plan.sections;
+  const planText = b ? tr('timer.plan', { a: a!.minutes, b: b.minutes, r: plan.review }) : tr('timer.plan1', { a: a?.minutes ?? 0, r: plan.review });
+  const panel = h(
+    'section',
+    { class: 'panel paper-clock no-print', 'aria-label': tr('timer.h') },
+    h('h3', {}, tr('timer.h')),
+    face,
+    line,
+    h('div', { class: 'actions' }, start, pause, reset),
+    h('p', { class: 'hint' }, planText, ' ', tr('timer.reading')),
+  );
+  const stop = () => {
+    if (tick !== undefined) window.clearInterval(tick);
+    tick = undefined;
+  };
+  const draw = () => {
+    const now = Date.now();
+    const left = c ? remainingMs(c, plan.total, now) : plan.total * 60_000;
+    face.textContent = `${clockText(left)} ${tr('timer.left')}`;
+    if (m.is('RUNNING') && left === 0) {
+      m.send('EXPIRE');
+      stop();
+      announce(tr('timer.up'));
+    }
+    const where = c ? onTrack(plan, elapsedMs(c, now) / 60_000) : 'A';
+    line.textContent = m.is('TIME_UP') ? tr('timer.up') : m.is('PAUSED') ? tr('timer.paused') : m.is('RUNNING') ? tr(where === 'A' ? 'timer.onA' : where === 'B' ? 'timer.onB' : 'timer.onReview') : '';
+    line.className = 'clock-line' + (m.is('TIME_UP') ? ' note warn' : '');
+    start.textContent = m.is('PAUSED') ? tr('timer.resume') : tr('timer.start');
+    pause.textContent = tr('timer.pause');
+    setAvailability(start, m.is('PAUSED') ? m.why('RESUME') : m.why('START'));
+    setAvailability(pause, m.why('PAUSE'));
+  };
+  const run = () => {
+    stop();
+    tick = window.setInterval(() => {
+      if (m.send('TICK').ok) draw();
+    }, 1000);
+  };
+  start.addEventListener('click', () => {
+    const ev = m.is('PAUSED') ? 'RESUME' : 'START';
+    const r = m.send(ev);
+    if (!r.ok) {
+      line.textContent = r.reason!;
+      return;
+    }
+    const now = Date.now();
+    c = ev === 'START' ? { startedAt: now, pausedMs: 0, pausedAt: null } : { ...c!, pausedMs: c!.pausedMs + (now - (c!.pausedAt ?? now)), pausedAt: null };
+    saveClock(p, c);
+    run();
+    draw();
+  });
+  pause.addEventListener('click', () => {
+    const r = m.send('PAUSE');
+    if (!r.ok) {
+      line.textContent = r.reason!;
+      return;
+    }
+    stop();
+    c = { ...c!, pausedAt: Date.now() };
+    saveClock(p, c);
+    draw();
+  });
+  reset.addEventListener('click', () => {
+    m.send('RESET');
+    stop();
+    c = null;
+    saveClock(p, null);
+    draw();
+  });
+  // a clock saved on this device carries on where it was
+  if (c) {
+    if (c.pausedAt !== null) {
+      m.send('START');
+      m.send('PAUSE');
+    } else if (remainingMs(c, plan.total, Date.now()) === 0) {
+      m.send('START');
+      m.send('EXPIRE');
+    } else {
+      m.send('START');
+      run();
+    }
+  }
+  const untrack = track(panel, m);
+  onDispose(() => {
+    stop();
+    untrack();
+    unregister(m);
+  });
+  draw();
+  return panel;
+}
+
 function sheetPage(p: Paper): HTMLElement {
   const scheme = markingScheme(p);
   const r = p.report;
@@ -238,6 +379,7 @@ function sheetPage(p: Paper): HTMLElement {
     state.lang === 'hi' && p.questions.some(q => [...q.items, ...(q.alt ?? [])].some(i => !i.question.hi))
       ? h('p', { class: 'note warn no-print paper-english', lang: 'hi' }, tr('paper.questionEnglish'))
       : null,
+    clockPanel(p),
     sheet,
     h('details', { class: 'no-print pscheme-wrap', 'data-scheme-toggle': '' }, h('summary', {}, tr('paper.scheme.show')), schemeEl),
     h(
@@ -289,5 +431,6 @@ function sheetPage(p: Paper): HTMLElement {
         ),
       ),
     ),
+    reportPanel(() => ({ page: location.hash.slice(1) || '/paper' })),
   );
 }

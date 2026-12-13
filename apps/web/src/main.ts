@@ -1,5 +1,6 @@
 import './styles.css';
 import { clear, h, mount } from './dom';
+import { reportPanel } from './report-ui';
 import { applyTheme, storedTheme, THEME_MODES, type ThemeMode } from './theme';
 import { parseHash } from './router';
 import { NAV, resolve } from './routes';
@@ -405,6 +406,12 @@ function siteFooter(): HTMLElement {
     counts.textContent = tr('home.foot.counts', { units: UNITS.length, topics: CLAUSES.length });
     saved.textContent = tr(storageMode === 'indexeddb' ? 'home.foot.saved' : 'home.foot.limited');
   });
+  // "Report an error" on every page (the practice, paper and study pages also have their own, with more detail)
+  const report = reportPanel(() => ({ page: location.hash.slice(1) || '/' }), { compact: true });
+  relabel.push(() => {
+    const s = report.querySelector('summary');
+    if (s) s.textContent = tr('err.btn');
+  });
   return h(
     'footer',
     { class: 'app-footer' },
@@ -412,6 +419,7 @@ function siteFooter(): HTMLElement {
       'div',
       { class: 'foot-inner' },
       moreNav,
+      report,
       h('p', { class: 'foot-note' }, syl, link, counts, ' ', saved),
       h(
         'p',

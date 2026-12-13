@@ -71,6 +71,8 @@ jobs:
         run: NODE_PATH="$(npm root -g)" node e2e/web-app-desk.cjs
       - name: Browser - Past Adjustments simulator (phone and laptop)
         run: NODE_PATH="$(npm root -g)" node e2e/web-app-adjust.cjs
+      - name: Browser - gap fixes batch 1 (phone and laptop)
+        run: NODE_PATH="$(npm root -g)" node e2e/web-app-gaps-batch1.cjs
       - name: Browser - homework checker (Bring your own question)
         run: NODE_PATH="$(npm root -g)" node e2e/web-app-check.cjs
       - name: Browser - Home groups, jump bar, continue (screenshots in the home-screens artifact)

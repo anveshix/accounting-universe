@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+### Gap fixes, batch 1: quick wins from the December review
+
+- **Practice topic list:** grouped by chapter, and the 162 thinking-skill questions now carry their topic name
+  ("Issue of shares · Bloom: Apply") instead of a bare "Bloom · Apply". The question header shows the topic name, not
+  its code, and "1 mark" instead of "1 marks".
+- **Exam clock on the sample paper (प्रश्नपत्र घड़ी):** start, pause, resume and reset a 3-hour countdown with a
+  suggested split by marks (Class XII: Part A 127 min, Part B 43 min, 10 min to check). It is kept on the device, so a
+  reload carries on, and says when time is up.
+- **Report an error (त्रुटि बताएँ):** on practice questions, the sample paper, study pages and the footer. It builds a
+  short report with the page and the exact question (code and seed) that the student shares or copies to their teacher.
+  The app sends nothing.
+- **Teacher verification:** study pages show "Checked by … on …" once a unit is signed off
+  (`packages/curriculum/src/verification.ts`, empty for now).
+- **Tests:** `packages/curriculum/test/gaps-batch1.test.ts` (13), `apps/web/test/gaps-batch1.test.ts` (jsdom, 6),
+  browser suite `e2e/web-app-gaps-batch1.cjs` at phone and laptop sizes, added to CI and `tools/check-all.sh`.
+
 ### Past Adjustments simulator (पिछली अवधि के समायोजन), Class XII
 
 - **New `#/adjust`:** change what was done and what should have been done (ratio, interest on capital and drawings,
