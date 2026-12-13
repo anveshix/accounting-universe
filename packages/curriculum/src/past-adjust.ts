@@ -115,7 +115,8 @@ function runTerms(c: PaCase, t: PaTerms): AppropriationResult {
   });
 }
 
-const PROFIT_NEEDED = ['Give the net profit that was distributed (more than zero). With a loss no interest or salary is credited at all.', 'वितरित शुद्ध लाभ दीजिए (शून्य से अधिक)। हानि होने पर ब्याज या वेतन जमा ही नहीं होता।'] as const;
+const PROFIT_NEEDED_EN = 'Give the net profit that was distributed (more than zero). With a loss no interest or salary is credited at all.';
+const PROFIT_NEEDED_HI = 'वितरित शुद्ध लाभ दीजिए (शून्य से अधिक)। हानि होने पर ब्याज या वेतन जमा ही नहीं होता।';
 const SALARY_BACK_HI = 'संलेख न होने पर अधिनियम साझेदार को वेतन की अनुमति नहीं देता, इसलिए जमा वेतन वापस लिया जाता है (Dr)।';
 const SALARY_OMITTED_HI = 'पूरे वर्ष का वेतन (मासिक वेतन × 12) छूट गया था, इसलिए वह केवल उसी साझेदार के खाते में जमा (Cr) होता है।';
 const COMMISSION_OMITTED_EN = 'The commission was left out, so it is credited (Cr) to that partner only.';
@@ -143,7 +144,7 @@ function validate(c: PaCase): void {
       throw new PaInputError(`${p.name}: give the capital, because interest on capital depends on it.`, `${p.name}: पूँजी दीजिए, क्योंकि पूँजी पर ब्याज उसी पर निर्भर है।`);
     if ((c.drawings[p.id] ?? Money.ZERO).isNegative()) throw new PaInputError(`${p.name}: drawings cannot be negative.`, `${p.name}: आहरण ऋणात्मक नहीं हो सकता।`);
   }
-  if (!c.profit.isPositive()) throw new PaInputError(PROFIT_NEEDED[0], PROFIT_NEEDED[1]);
+  if (!c.profit.isPositive()) throw new PaInputError(PROFIT_NEEDED_EN, PROFIT_NEEDED_HI);
 }
 
 /** Work out the whole adjustment: the table, the net effect and the single adjusting entry. */
