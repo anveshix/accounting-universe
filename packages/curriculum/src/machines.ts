@@ -398,6 +398,19 @@ export const CHAPTER_QUIZ: MachineSpec<ChapterQuizState, ChapterQuizEvent, Chapt
   },
 };
 
+// ───────────────────────── Practice paper: the 3-hour clock ─────────────────────────
+export type PaperTimerState = 'READY' | 'RUNNING' | 'PAUSED' | 'TIME_UP';
+export type PaperTimerEvent = 'START' | 'PAUSE' | 'RESUME' | 'TICK' | 'EXPIRE' | 'RESET';
+export const PAPER_TIMER: MachineSpec<PaperTimerState, PaperTimerEvent> = {
+  id: 'paper-timer', doc: 'The exam clock on a practice paper: start, pause, resume, time up. The start time is kept on this device, so a reload does not reset the clock.', initial: 'READY',
+  states: {
+    READY: { doc: 'The clock has not started; the time plan per part is shown.', on: { START: 'RUNNING', RESET: 'READY' }, blocked: { PAUSE: 'The clock has not started yet.', RESUME: 'The clock has not started yet — press Start.' } },
+    RUNNING: { doc: 'Counting down; the line under the clock says which part you should be on now.', on: { PAUSE: 'PAUSED', TICK: 'RUNNING', EXPIRE: 'TIME_UP', RESET: 'READY' }, blocked: { START: 'The clock is already running.', RESUME: 'The clock is already running.' } },
+    PAUSED: { doc: 'Stopped for a break; paused time is not counted.', on: { RESUME: 'RUNNING', RESET: 'READY' }, blocked: { START: 'The clock is paused — press Resume.', PAUSE: 'Already paused.' } },
+    TIME_UP: { doc: 'Three hours are over: put the pen down and mark the paper with the marking scheme.', on: { RESET: 'READY' }, blocked: { START: 'Time is up — press Reset to start again.', PAUSE: 'Time is up.', RESUME: 'Time is up — press Reset to start again.' } },
+  },
+};
+
 export const MACHINES = [
   { spec: LEDGER_PLAYER, where: 'apps/web/src/pages/ledger.ts', kind: 'UI' }, { spec: PRACTICE_QUESTION, where: 'apps/web/src/pages/practice.ts', kind: 'UI' }, { spec: TRAINER_ROUND, where: 'apps/web/src/pages/trainer.ts', kind: 'UI' },
   { spec: TB_CRISIS, where: 'apps/web/src/pages/crisis.ts', kind: 'UI' },
@@ -416,4 +429,5 @@ export const MACHINES = [
   { spec: ERP_BOOKS, where: 'apps/web/src/pages/erp.ts', kind: 'UI' },
   { spec: WEAK_PRACTICE, where: 'apps/web/src/pages/weak.ts', kind: 'UI' },
   { spec: CHAPTER_QUIZ, where: 'apps/web/src/pages/chapters.ts', kind: 'UI' },
+  { spec: PAPER_TIMER, where: 'apps/web/src/pages/paper.ts', kind: 'UI' },
 ] as const;

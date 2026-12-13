@@ -673,4 +673,31 @@ stateDiagram-v2
 | `CHECKED` | Right or wrong is shown with the marks for that confidence level and the reason. | `NEXT`→`ANSWERING` ⚑, `FINISH`→`RESULTS` ⚑ |
 | `RESULTS` | Score, confidence-based marks, calibration by confidence level and the questions answered "sure" but wrong. | `AGAIN`→`ANSWERING` |
 
+### `paper-timer` — UI
+
+The exam clock on a practice paper: start, pause, resume, time up. The start time is kept on this device, so a reload does not reset the clock.
+
+Implemented in: `apps/web/src/pages/paper.ts`
+
+```mermaid
+stateDiagram-v2
+  [*] --> READY
+  READY --> RUNNING: START
+  READY --> READY: RESET
+  RUNNING --> PAUSED: PAUSE
+  RUNNING --> RUNNING: TICK
+  RUNNING --> TIME_UP: EXPIRE
+  RUNNING --> READY: RESET
+  PAUSED --> RUNNING: RESUME
+  PAUSED --> READY: RESET
+  TIME_UP --> READY: RESET
+```
+
+| State | Meaning | Events |
+|---|---|---|
+| `READY` | The clock has not started; the time plan per part is shown. | `START`→`RUNNING`, `RESET`→`READY` |
+| `RUNNING` | Counting down; the line under the clock says which part you should be on now. | `PAUSE`→`PAUSED`, `TICK`→`RUNNING`, `EXPIRE`→`TIME_UP`, `RESET`→`READY` |
+| `PAUSED` | Stopped for a break; paused time is not counted. | `RESUME`→`RUNNING`, `RESET`→`READY` |
+| `TIME_UP` | Three hours are over: put the pen down and mark the paper with the marking scheme. | `RESET`→`READY` |
+
 <!-- END GENERATED -->

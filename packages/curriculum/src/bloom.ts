@@ -28,6 +28,7 @@ import { HI_EVALUATE_2 } from './bloom/hi-evaluate-2';
 import { HI_CREATE } from './bloom/hi-create';
 import { HI_UNDERSTAND } from './bloom/hi-understand';
 import { SUITE } from './bloom/suite';
+import { clauseById } from './syllabus';
 
 export type BloomLevel = 'REMEMBER' | 'UNDERSTAND' | 'APPLY' | 'ANALYSE' | 'EVALUATE' | 'CREATE';
 type Code = 'R' | 'U' | 'A' | 'N' | 'E' | 'C';
@@ -85,7 +86,8 @@ function makeGens(): Gen[] {
       out.push({
         skill: `bl-${slug(clause)}-${band.toLowerCase()}`,
         clause,
-        title: `Bloom · ${BAND_TITLE[band]}`,
+        // the topic name first, so a list of these reads as chapters, not as 54 copies of “Bloom · Apply”
+        title: `${clauseById(clause)?.title ?? clause} · Bloom: ${BAND_TITLE[band]}`,
         typology: band,
         make: (r, seed) => {
           const { item, index } = bank[(seed + r.int(0, 1_000_003)) % bank.length]!;

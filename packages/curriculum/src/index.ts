@@ -39,3 +39,6 @@ export * from './homework';
 export * from './continue';
 export * from './past-adjust';
 export * from './chapters';
+export * from './paper-timer';
+export * from './report-error';
+export * from './verification';
