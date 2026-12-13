@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+### Chapter studio (अध्याय स्टूडियो): a mind map and 25 questions for every chapter, plus three new study routines
+
+- **New `#/chapter`:** every chapter of the CBSE 2026-27 Accountancy syllabus (Class XI: 10, Class XII: 13) as a
+  colourful card with the student's progress. Each chapter's syllabus clauses are covered exactly once.
+- **Mind map (`#/chapter/<id>`):** a colourful drawn map (centre, 4 to 6 branches, 2 to 4 points each) on wide screens
+  and the same map as colour cards on phones, English with Hindi beside it.
+- **25 questions per chapter (`#/chapter/<id>/quiz`), 575 in all:** multiple choice, assertion-reason (board options),
+  case based, numerical and true/false, at three levels (remember and understand, apply, analyse and evaluate), with
+  the reason for every answer. The flow is the `chapter-quiz` state machine.
+- **New ideas from Western classrooms, kept as innovations:** confidence-based marking (University College London:
+  Sure +3/−6, Think so +2/−2, Guessing +1/0) with a calibration chart and a list of "sure but wrong" questions;
+  blank-map recall (US retrieval practice); and the 3-2-1 exit ticket (US/UK formative assessment), saved on this
+  device with a copy button for the teacher.
+- **Tests:** `packages/curriculum/test/chapters.test.ts` (153 checks: coverage, mix of kinds and levels, well-formed
+  options, Indian digit grouping, map shape, scoring oracles), `apps/web/test/chapters-page.test.ts` (jsdom),
+  browser suite `e2e/web-app-chapters.cjs` at phone and laptop sizes, added to CI and `tools/check-all.sh`.
+
 ### Past Adjustments simulator (पिछली अवधि के समायोजन), Class XII
 
 - **New `#/adjust`:** change what was done and what should have been done (ratio, interest on capital and drawings,

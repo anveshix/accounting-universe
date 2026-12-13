@@ -40,6 +40,7 @@ import { rescuePage } from './pages/rescue';
 import { weakPage } from './pages/weak';
 import { deskPage } from './pages/desk';
 import { adjustPage } from './pages/adjust';
+import { chaptersPage } from './pages/chapters';
 import { checkPage } from './pages/check';
 import { CONTRIBUTORS, DEVELOPER } from './credits';
 import { assignmentPage } from './pages/assignment';
@@ -303,6 +304,9 @@ function render() {
         break;
       case 'adjust':
         page = adjustPage(a);
+        break;
+      case 'chapter':
+        page = chaptersPage(r.rest);
         break;
       case 'check':
         page = checkPage(a);

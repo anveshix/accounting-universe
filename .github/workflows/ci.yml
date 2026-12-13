@@ -73,6 +73,8 @@ jobs:
         run: NODE_PATH="$(npm root -g)" node e2e/web-app-adjust.cjs
       - name: Browser - homework checker (Bring your own question)
         run: NODE_PATH="$(npm root -g)" node e2e/web-app-check.cjs
+      - name: Browser - chapter studio (mind maps, 25 questions, exit ticket; phone and laptop)
+        run: mkdir -p home-screens && SHOTS=home-screens NODE_PATH="$(npm root -g)" node e2e/web-app-chapters.cjs
       - name: Browser - Home groups, jump bar, continue (screenshots in the home-screens artifact)
         run: SHOTS=home-screens NODE_PATH="$(npm root -g)" node e2e/web-app-home.cjs
       - name: Upload Home screenshots

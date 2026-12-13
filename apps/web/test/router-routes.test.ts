@@ -51,6 +51,18 @@ describe('routes.resolve', () => {
     expect(resolve(['check', 'tb', 'extra']).id).toBe('notfound');
   });
 
+  it('the chapter studio resolves under Learn: list, class switch, map, quiz and exit ticket', () => {
+    expect(resolve(['chapter'])).toEqual({ id: 'chapter', nav: 'Learn', rest: [] });
+    expect(resolve(['chapter', 'XII']).rest).toEqual(['XII']);
+    expect(resolve(['chapter', 'xii04']).rest).toEqual(['xii04']);
+    expect(resolve(['chapter', 'xi01', 'quiz']).rest).toEqual(['xi01', 'quiz']);
+    expect(resolve(['chapter', 'xi01', 'ticket']).id).toBe('chapter');
+    expect(resolve(['chapter', 'xi01', 'other']).id).toBe('notfound');
+    expect(resolve(['chapter', 'XII', 'quiz']).id).toBe('notfound');
+    expect(resolve(['chapter', 'bad']).id).toBe('notfound');
+    expect(resolve(['chapter', 'xi01', 'quiz', 'x']).id).toBe('notfound');
+  });
+
   it('the past adjustments simulator resolves under Explore, with its board-practice tab', () => {
     expect(resolve(['adjust'])).toEqual({ id: 'adjust', nav: 'Explore', rest: [] });
     expect(resolve(['adjust', 'practice']).rest).toEqual(['practice']);

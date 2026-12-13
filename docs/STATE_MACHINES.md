@@ -652,4 +652,25 @@ stateDiagram-v2
 | `PRACTISE` | One question at a time; each answer is recorded at once, so the weak-topic picture updates as the student works. | `NEXT`→`PRACTISE` ⚑, `FINISH`→`RESULTS` ⚑, `STOP`→`RESULTS` |
 | `RESULTS` | Score by topic and by band, mastery before and after, and the topics to practise again. | `AGAIN`→`CHOOSE` |
 
+### `chapter-quiz` — UI
+
+Chapter studio quiz: 25 questions, each answered with a confidence level (confidence-based marking), then the score, the calibration chart and the confident mistakes.
+
+Implemented in: `apps/web/src/pages/chapters.ts`
+
+```mermaid
+stateDiagram-v2
+  [*] --> ANSWERING
+  ANSWERING --> CHECKED: CHECK ⚑
+  CHECKED --> ANSWERING: NEXT ⚑
+  CHECKED --> RESULTS: FINISH ⚑
+  RESULTS --> ANSWERING: AGAIN
+```
+
+| State | Meaning | Events |
+|---|---|---|
+| `ANSWERING` | The student picks an option, then checks it by choosing how sure they are (sure, think so, guessing). | `CHECK`→`CHECKED` ⚑ |
+| `CHECKED` | Right or wrong is shown with the marks for that confidence level and the reason. | `NEXT`→`ANSWERING` ⚑, `FINISH`→`RESULTS` ⚑ |
+| `RESULTS` | Score, confidence-based marks, calibration by confidence level and the questions answered "sure" but wrong. | `AGAIN`→`ANSWERING` |
+
 <!-- END GENERATED -->

@@ -268,6 +268,17 @@ Real-world practice for Class XI: read a source document the way an office recei
 | Reached from Home (a tile in the Simulate group since the Home regrouping below); not a card on the labs page, which keeps the phone labs page under its 6,500 px budget | `web-app-polish.cjs`, `web-app-desk.cjs` | Browser suites in CI |
 | Petty cash, GST input tax credit set-off and printing vouchers are not included | — | Limitation |
 
+## Chapter studio, Classes XI and XII (Dec 2026)
+Every chapter gets a mind map and 25 questions, written to the CBSE 2026-27 syllabus clauses in `packages/curriculum/src/syllabus.ts` (no topic outside them). Labels and maps are English with Hindi in brackets (draft Hindi, D10). Questions were written and checked by hand, not generated; a subject teacher has not reviewed them yet.
+
+| Feature | Test | Status |
+|---|---|---|
+| 23 chapters (XI: 10, XII: 13), every syllabus clause except the project work in exactly one chapter; Option II lists XII chapters 1 to 8 and Computerised Accounting | `chapters.test.ts` | Verified |
+| 25 questions per chapter (575): at least 4 kinds, 2 assertion-reason, 1 true/false, 5 numerical or case based, 5 at each level; every clause of the chapter asked; three distinct wrong options; rupee figures in Indian grouping; reason for every answer; no repeats | `chapters.test.ts` | Content checks verified; answers checked by hand on a sample of numericals; teacher review pending |
+| Mind map: 4 to 6 branches with Hindi, 2 to 4 points each; drawn map on wide screens, colour cards under 720 px | `chapters.test.ts`, `chapters-page.test.ts`, `web-app-chapters.cjs` | Unit and DOM tests verified; browser suite added to CI |
+| Confidence-based marking (UCL scheme +3/−6, +2/−2, +1/0), calibration verdict, "sure but wrong" list; quiz in progress kept on leaving; refusal with a reason when no option is picked (`chapter-quiz` machine) | `chapters.test.ts` (hand-worked oracles), `machines.test.ts`, `chapters-page.test.ts`, `web-app-chapters.cjs` | Unit and DOM tests verified; browser suite added to CI |
+| Blank-map recall (hide, reveal, mark; best kept; weak branches named) and 3-2-1 exit ticket (refused with a reason when incomplete; saved on this device only) | `chapters.test.ts`, `chapters-page.test.ts`, `web-app-chapters.cjs` | Unit and DOM tests verified; browser suite added to CI |
+
 ## Past Adjustments simulator, Class XII (Dec 2026)
 Clause XII.1.past-adjustments (interest on capital, interest on drawings, salary, commission, profit-sharing ratio) had engine support (`pastAdjustment`) but no screen; the appropriation lab only computes the current year. Every figure comes from the engine: `appropriate` runs on the terms as applied and on the terms as they should have been, and `pastAdjustment` gives the net, checked against the row-by-row table. Labels are English with Hindi in brackets (draft Hindi, D10).
 | Feature | Test | Status |
