@@ -48,6 +48,20 @@ describe('Past Adjustments simulator', () => {
     expect(root.textContent).not.toMatch(/undefined|NaN|\[object/);
   });
 
+  it('items left out: a different profit leaves the adjustment unchanged; a new correct ratio changes it', () => {
+    const root = adjustPage();
+    document.body.append(root);
+    const table = () => root.querySelector('[data-adjust-table]')!.textContent;
+    const before = table();
+    type(root.querySelector<HTMLInputElement>('[data-profit]'), '360000');
+    expect(root.querySelector('.adjust-out')!.getAttribute('data-state')).toBe('READY');
+    expect(table()).toBe(before);
+    const ratio = root.querySelector<HTMLInputElement>('[data-should-ratio]')!.value.trim() === '5:3:2' ? '1:2:3' : '5:3:2';
+    type(root.querySelector<HTMLInputElement>('[data-should-ratio]'), ratio);
+    expect(table()).not.toBe(before);
+    expect(netSum(root)).toBe(0);
+  });
+
   it('refuses a bad figure with a sentence and recovers', () => {
     const root = adjustPage();
     document.body.append(root);

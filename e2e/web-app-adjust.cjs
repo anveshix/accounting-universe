@@ -57,11 +57,16 @@ const val = t => {
       ok(/Current A\/c/.test(await page.textContent('[data-adjust-entry]')) === (await page.isChecked('[data-fixed]')), `${label}: fixed capitals use current accounts`);
       ok((await page.$$('.adjust-bar')).length === 3, `${label}: one bar per partner`);
 
-      // Changing the profit changes the table; a bad figure is refused with a sentence, then recovers.
+      // Items left out: the net effect does not depend on the profit (every item comes out of profit in the same ratio).
       const before = await page.textContent('[data-adjust-table]');
       await page.fill('[data-profit]', '360000');
+      await page.waitForSelector('.adjust-out[data-state="READY"]');
+      ok((await page.textContent('[data-adjust-table]')) === before, `${label}: with items left out, a bigger profit leaves the adjustment unchanged`);
+      // A new correct ratio changes the table, and it still adds to zero.
+      const ratio = (await page.inputValue('[data-should-ratio]')).trim() === '5:3:2' ? '1:2:3' : '5:3:2';
+      await page.fill('[data-should-ratio]', ratio);
       await page.waitForFunction(b => document.querySelector('[data-adjust-table]')?.textContent !== b, before);
-      ok((await netSum()) === 0, `${label}: still adds to zero after the profit changes`);
+      ok((await netSum()) === 0, `${label}: still adds to zero after the ratio changes`);
       await page.fill('[data-profit]', 'abc');
       await page.waitForSelector('.adjust-out[data-state="INVALID"] [role="alert"]');
       ok(/amount in rupees/.test(await page.textContent('[data-adjust-error]')), `${label}: a bad profit is refused with a sentence`);
