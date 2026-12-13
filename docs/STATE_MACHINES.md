@@ -652,4 +652,31 @@ stateDiagram-v2
 | `PRACTISE` | One question at a time; each answer is recorded at once, so the weak-topic picture updates as the student works. | `NEXT`→`PRACTISE` ⚑, `FINISH`→`RESULTS` ⚑, `STOP`→`RESULTS` |
 | `RESULTS` | Score by topic and by band, mastery before and after, and the topics to practise again. | `AGAIN`→`CHOOSE` |
 
+### `paper-timer` — UI
+
+The exam clock on a practice paper: start, pause, resume, time up. The start time is kept on this device, so a reload does not reset the clock.
+
+Implemented in: `apps/web/src/pages/paper.ts`
+
+```mermaid
+stateDiagram-v2
+  [*] --> READY
+  READY --> RUNNING: START
+  READY --> READY: RESET
+  RUNNING --> PAUSED: PAUSE
+  RUNNING --> RUNNING: TICK
+  RUNNING --> TIME_UP: EXPIRE
+  RUNNING --> READY: RESET
+  PAUSED --> RUNNING: RESUME
+  PAUSED --> READY: RESET
+  TIME_UP --> READY: RESET
+```
+
+| State | Meaning | Events |
+|---|---|---|
+| `READY` | The clock has not started; the time plan per part is shown. | `START`→`RUNNING`, `RESET`→`READY` |
+| `RUNNING` | Counting down; the line under the clock says which part you should be on now. | `PAUSE`→`PAUSED`, `TICK`→`RUNNING`, `EXPIRE`→`TIME_UP`, `RESET`→`READY` |
+| `PAUSED` | Stopped for a break; paused time is not counted. | `RESUME`→`RUNNING`, `RESET`→`READY` |
+| `TIME_UP` | Three hours are over: put the pen down and mark the paper with the marking scheme. | `RESET`→`READY` |
+
 <!-- END GENERATED -->

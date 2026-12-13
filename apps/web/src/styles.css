@@ -8944,3 +8944,62 @@ li[data-status='OK'] .hw-tag {
 .adjust-parts li p {
   margin: 0.25rem 0 0;
 }
+
+/* ───────── Exam clock on the practice paper (gap fix, Dec 2026) ───────── */
+.paper-clock .clock-face {
+  font-size: clamp(1.8rem, 6vw, 2.6rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin: 0.2rem 0;
+  letter-spacing: 0.02em;
+}
+.paper-clock .clock-line {
+  min-height: 1.4em;
+  margin: 0 0 0.6rem;
+}
+.paper-clock[data-state='TIME_UP'] .clock-face {
+  color: var(--accent);
+}
+
+/* ───────── Report an error (त्रुटि बताएँ) ───────── */
+.report-error {
+  margin: 1rem 0;
+}
+.report-error > summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.92rem;
+  display: inline-block;
+  padding: 0.35rem 0;
+  min-height: 44px;
+  line-height: 2.2;
+}
+.report-error[open] {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.4rem 1rem 1rem;
+}
+.report-error label {
+  display: block;
+  margin-top: 0.6rem;
+  font-weight: 600;
+}
+.report-error select,
+.report-error textarea {
+  width: 100%;
+  max-width: 36rem;
+  box-sizing: border-box;
+  font: inherit;
+}
+.report-error .report-preview {
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: var(--line-2);
+  border-radius: 8px;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.85rem;
+  max-width: 36rem;
+}
+.app-footer .report-error {
+  margin: 0.2rem 0 0.4rem;
+}

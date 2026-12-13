@@ -298,7 +298,7 @@ const GENS: Gen[] = [
   {
     skill: 'step-forfeit-full',
     clause: 'XII.2.forfeiture',
-    title: 'Step-wise: forfeiture and re-issue of shares',
+    title: 'Step-wise: forfeiture of partly called-up shares and re-issue',
     typology: 'AP',
     make: r =>
       exact(r, () => {

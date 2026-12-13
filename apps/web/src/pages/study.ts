@@ -1,5 +1,6 @@
-import { CLAUSES, SKILLS, STUDY_STATUS, UNITS, outcomesOf, OUTCOME_MAPPING_STATUS, studyOf, studyHiOf, titleHiOf, type ClassLevel } from '@accounting-universe/curriculum';
+import { CLAUSES, SKILLS, STUDY_STATUS, UNITS, verificationOf, outcomesOf, OUTCOME_MAPPING_STATUS, studyOf, studyHiOf, titleHiOf, type ClassLevel } from '@accounting-universe/curriculum';
 import type { Key } from '@accounting-universe/curriculum/i18n';
+import { reportPanel } from '../report-ui';
 import { h, mount } from '../dom';
 import { en, tr } from '../i18n';
 import { icon } from '../icons';
@@ -34,7 +35,13 @@ export function studyPage(arg?: string): HTMLElement {
 }
 
 /** The study status note: English wording is the constant the tests know; Hindi has its own sentence. */
-const statusNote = () => h('p', { class: 'note info study-status' }, hi() ? tr('study.status') : STUDY_STATUS);
+const statusNote = (topic?: string) => {
+  // once the PGT team has checked a unit (packages/curriculum/src/verification.ts), say who checked it and when
+  const v = topic ? verificationOf(topic) : undefined;
+  return v
+    ? h('p', { class: 'note good study-status', 'data-verified': v.on }, tr('verify.by', { by: v.by, on: v.on }))
+    : h('p', { class: 'note info study-status', 'data-verified': 'no' }, hi() ? tr('study.status') : STUDY_STATUS);
+};
 
 // ───────────────────────── chapter index ─────────────────────────
 function indexPage(cls: ClassLevel): HTMLElement {
@@ -234,6 +241,7 @@ function topicPage(id: string): HTMLElement {
       prev ? h('a', { class: 'button', rel: 'prev', href: studyHref(prev.id) }, '← ', topicTitle(prev.id, prev.title)) : h('span', {}),
       next ? h('a', { class: 'button primary', rel: 'next', href: studyHref(next.id) }, topicTitle(next.id, next.title), ' →') : h('span', {}),
     ),
-    statusNote(),
+    statusNote(clause.id),
+    reportPanel(() => ({ page: `/study/${clause.id}` })),
   );
 }

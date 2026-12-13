@@ -1,11 +1,12 @@
-import { SKILLS, UNITS, checkAnswer, makeQuestion, nextSkill, type Question } from '@accounting-universe/curriculum';
+import { CLAUSES, SKILLS, UNITS, checkAnswer, makeQuestion, nextSkill, type Question } from '@accounting-universe/curriculum';
 import { Money } from '@accounting-universe/engine';
 import { Machine } from '@accounting-universe/engine';
 import { PRACTICE_QUESTION, type QuestionCtx, type QuestionEvent, type QuestionState } from '@accounting-universe/curriculum';
 import { register, track, unregister, onDispose } from '../machine-dom';
 import { icon } from '../icons';
 import { h, mount } from '../dom';
-import { tr } from '../i18n';
+import { topicTitle, tr } from '../i18n';
+import { reportPanel } from '../report-ui';
 import type { Key } from '@accounting-universe/curriculum/i18n';
 import { attempts, recordAttempt } from '../store';
 import { announce } from '../ui';
@@ -15,6 +16,17 @@ import { t } from '@accounting-universe/curriculum/i18n';
 
 type Mode = 'BEGINNER' | 'PRACTICE' | 'BOARD';
 const MODES: readonly Mode[] = ['BEGINNER', 'PRACTICE', 'BOARD'];
+
+const clauseTitle = (id: string) => CLAUSES.find(c => c.id === id)?.title ?? id;
+/** The topic list chapter by chapter (अध्याय-वार): one group per syllabus topic, in syllabus order, only topics with questions. */
+function topicGroups(): { label: string; title: string; skills: typeof SKILLS[number][] }[] {
+  const units = new Set(UNITS.filter(u => u.cls === state.profile.cls).map(u => u.id));
+  return CLAUSES.filter(c => units.has(c.id.split('.').slice(0, 2).join('.')))
+    .map(c => ({ label: topicTitle(c.id), title: c.title, skills: SKILLS.filter(x => x.clause === c.id) }))
+    .filter(g => g.skills.length > 0);
+}
+/** Inside a topic's group its name need not be repeated: "Depreciation · Bloom: Apply" → "Bloom: Apply". */
+const shortTitle = (title: string, topic: string) => (title.startsWith(topic + ' · ') ? title.slice(topic.length + 3) : title);
 
 export function practicePage(skillArg?: string, seedArg?: string, modeArg?: string): HTMLElement {
   const root = h('div', { class: 'practice' });
@@ -121,17 +133,18 @@ export function practicePage(skillArg?: string, seedArg?: string, modeArg?: stri
       h('header', { class: 'labhead' }, h('p', { class: 'eyebrow' }, tr('ui.class', { cls: state.profile.cls })), h('h2', {}, tr('prac.h2')), h('p', { class: 'lead' }, tr('prac.lead'))),
       h('p', { class: 'note info paper-link', lang: 'en' }, 'Ready for exam practice? ', h('a', { href: '#/paper' }, 'Make a full practice paper (34 questions, 80 marks)'), ' with a marking scheme and a print view.'),
       h('div', { class: 'practice-top' },
-        h('label', {}, tr('prac.topic'), (() => { const s = h('select', { id: 'skillsel', onchange: (e: Event) => { skill = (e.target as HTMLSelectElement).value; seed = Math.floor(Math.random() * 1_000_000); draw(); } }, ...UNITS.filter(u => u.cls === state.profile.cls).map(u => { const here = SKILLS.filter(x => x.clause.startsWith(u.id + '.')); return here.length ? h('optgroup', { label: u.title }, ...here.map(x => h('option', { value: x.skill, lang: 'en' }, x.title))) : null; })); s.value = skill; return s; })()),
+        h('label', {}, tr('prac.topic'), (() => { const s = h('select', { id: 'skillsel', onchange: (e: Event) => { skill = (e.target as HTMLSelectElement).value; seed = Math.floor(Math.random() * 1_000_000); draw(); } }, ...topicGroups().map(g => h('optgroup', { label: g.label }, ...g.skills.map(x => h('option', { value: x.skill, lang: 'en' }, shortTitle(x.title, g.title)))))); s.value = skill; return s; })()),
         h('div', { class: 'modes', role: 'radiogroup', 'aria-label': tr('prac.mode') }, ...MODES.map(m => h('button', { type: 'button', role: 'radio', 'aria-checked': String(m === mode), class: m === mode ? 'on' : '', onclick: () => { mode = m; draw(); } }, tr(`prac.m.${m}` as Key)))),
         h('button', { type: 'button', onclick: () => { void recommend(); } }, icon('target', 16), tr('prac.recommend')), h('a', { class: 'button', href: '#/weak', 'data-prac-weak': '' }, tr('weak.home'))),
       h('p', { class: 'hint' }, tr(`prac.b.${mode}` as Key)),
       qArticle = h('article', { class: 'question' },
-        h('p', { class: 'eyebrow' }, h('span', { lang: 'en' }, q.clause), ` · ${tr('ui.marks', { n: q.marks })} · ${t(L, `typology.${q.typology}`)}`, q.bloom ? h('span', { class: 'bloom-level', 'data-bloom': q.bloom }, ` · ${t(L, `bloom.${q.bloom}`)}`) : null), hi ? null : state.lang === 'hi' ? h('p', { class: 'note warn', lang: 'hi' }, t('hi', 'practice.noHindi')) : null, h('p', { class: 'stem', ...(hi ? { lang: 'hi' } : qlang) }, stem),
+        h('p', { class: 'eyebrow' }, h('span', { 'data-topic': q.clause }, topicTitle(q.clause)), ` · ${q.marks === 1 ? tr('ui.mark1') : tr('ui.marks', { n: q.marks })} · ${t(L, `typology.${q.typology}`)}`, q.bloom ? h('span', { class: 'bloom-level', 'data-bloom': q.bloom }, ` · ${t(L, `bloom.${q.bloom}`)}`) : null), hi ? null : state.lang === 'hi' ? h('p', { class: 'note warn', lang: 'hi' }, t('hi', 'practice.noHindi')) : null, h('p', { class: 'stem', ...(hi ? { lang: 'hi' } : qlang) }, stem),
         h('form', { onsubmit: (e: Event) => { e.preventDefault(); check(); } }, ...partsUi,
           h('div', { class: 'actions' }, submitBtn,
             mode !== 'BOARD' ? hintBtn : null, mode === 'BEGINNER' ? stepBtn : null, nextBtn)),
         hintBox, workBox, feedback,
-        lab ? h('p', { class: 'after' }, tr('prac.stuck'), h('a', { href: `#/lab/${lab.id}`, lang: 'en' }, lab.title), '.') : null));
+        lab ? h('p', { class: 'after' }, tr('prac.stuck'), h('a', { href: `#/lab/${lab.id}`, lang: 'en' }, lab.title), '.') : null,
+        reportPanel(() => ({ page: '/practice', question: { skill, seed, topic: clauseTitle(q.clause) } }), { compact: true })));
     track(qArticle, qm); refresh();
   }
   onDispose(() => { if (current) unregister(current); });

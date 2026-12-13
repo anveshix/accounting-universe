@@ -33,3 +33,15 @@ Hindi reviewer (D10): ____________  Qualification: ____________  Date: ________
 [ ] Learning-outcome mapping is correct
 Signature: ____________
 ```
+
+## Showing a unit as checked in the app (शिक्षक सत्यापन)
+Every study page carries a "not yet reviewed by a teacher" note until its unit is signed off. Once a signed file covers
+the whole unit, the developer adds one line to `packages/curriculum/src/verification.ts`, for example
+`'XII.2': { by: 'PGT Accountancy team', on: '2027-01-15', hindi: false }` (`hindi: true` only when the Hindi was checked
+too). The study pages of that unit then show "Checked by … on …". Use a role or team name, never a school name or place.
+The list starts empty and is never filled in on a reviewer's behalf; `packages/curriculum/test/gaps-batch1.test.ts`
+fails if it is filled before this step is taken on purpose (update that test in the same change).
+
+Students can also report a mistake from any page ("Report an error", त्रुटि बताएँ). The app builds a short report
+(problem, page, question code and seed, details, date) and the student shares or copies it to their own teacher; the app
+sends nothing itself.

@@ -306,3 +306,14 @@ Home had six bands and about 40 buttons and links in mixed styles. Nothing is re
 | "Continue where you left off" for a returning student: the latest practice skill, workbench, simulator, study clause, run or lab, up to two other recent items, and reviews due; a new student does not see it | `packages/curriculum/test/continue.test.ts` (order and dedupe worked by hand), `home-page.test.ts` | Verified (unit, jsdom) |
 | Hindi headings, group subtitles and jump bar (unreviewed draft, D10) | `home-page.test.ts`, `web-app-home.cjs` | jsdom verified; browser suite in CI |
 | Footer developer line and Shristi Kumari's acknowledgement unchanged | `web-app-desk.cjs` | Unchanged |
+
+## Gap fixes, batch 1 (Dec 2026, from the December gap review)
+Quick wins from the review: clearer practice topics, an exam clock, a way to report a mistake and a place to show teacher sign-off. Labels are English with Hindi in brackets (draft Hindi, D10).
+| Feature | Test | Status |
+|---|---|---|
+| Practice topic list grouped by chapter (one group per syllabus topic of the student's class); every Bloom skill titled with its topic, no two skills of a topic share a title; question header shows the topic name and "1 mark" | `packages/curriculum/test/gaps-batch1.test.ts`, `apps/web/test/gaps-batch1.test.ts` (jsdom), `e2e/web-app-gaps-batch1.cjs` | Unit and jsdom verified; browser suite added to CI (no browser download in the build sandbox) |
+| Sample-paper clock: Start / Pause / Resume / Reset as a declared state machine (`paper-timer`); time split by marks with 10 minutes to check (XII: 127 + 43 + 10 = 180, worked by hand); kept on the device per paper and restored after reload; time up shown at 0 | `gaps-batch1.test.ts` (plan, clock text, paused time, on-track boundaries, transitions), `apps/web/test/gaps-batch1.test.ts` (fake timers: countdown, pause freezes, restore, reset, time up), `web-app-gaps-batch1.cjs` | Unit and jsdom verified; browser suite added to CI |
+| Report an error on practice, sample paper, study pages and the footer: kind, details (up to 500 characters), page, question code and seed, date; shared through the device's share sheet or copied; nothing is sent by the app | `gaps-batch1.test.ts` (exact report text, note limit, bilingual kinds), `apps/web/test/gaps-batch1.test.ts`, `web-app-gaps-batch1.cjs` | Unit and jsdom verified; browser suite added to CI |
+| Teacher verification note on study pages, from `verification.ts` | `gaps-batch1.test.ts` (list empty until a signed review), `apps/web/test/gaps-batch1.test.ts` | Verified; no unit is marked checked yet |
+| Not yet: journal and ledger answers with step marks, student profiles and sharing work with a teacher, worksheets, Hindi teacher pages and the 116 English-only question types, Class XII TLM kits, loading pages on demand | — | Planned in later batches |
+
