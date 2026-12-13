@@ -51,6 +51,13 @@ describe('routes.resolve', () => {
     expect(resolve(['check', 'tb', 'extra']).id).toBe('notfound');
   });
 
+  it('the past adjustments simulator resolves under Explore, with its board-practice tab', () => {
+    expect(resolve(['adjust'])).toEqual({ id: 'adjust', nav: 'Explore', rest: [] });
+    expect(resolve(['adjust', 'practice']).rest).toEqual(['practice']);
+    expect(resolve(['adjust', 'other']).id).toBe('notfound');
+    expect(resolve(['adjust', 'practice', 'extra']).id).toBe('notfound');
+  });
+
   it('NAV is non-empty and every entry has a hash', () => {
     expect(NAV.length).toBeGreaterThan(0);
     for (const n of NAV) expect(n.hash.startsWith('#/')).toBe(true);

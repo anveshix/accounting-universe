@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Past Adjustments simulator (पिछली अवधि के समायोजन), Class XII
+
+- **New `#/adjust`:** change what was done and what should have been done (ratio, interest on capital and drawings,
+  salary, commission) and watch the adjustment table, each partner's net effect and the single adjusting entry update.
+  Five presets load the board patterns, including a firm with no partnership deed.
+- **New `#/adjust/practice`:** generated board questions marked step by step like the marking scheme, with the reason
+  for every lost mark and a hint ladder. Attempts feed weak-topic practice.
+- **Tests:** `packages/curriculum/test/past-adjust.test.ts` (hand-worked oracles), `apps/web/test/adjust-page.test.ts`
+  (jsdom), browser suite `e2e/web-app-adjust.cjs` at phone and laptop sizes, added to CI and `tools/check-all.sh`.
+
 ### Accountant's Desk: source documents, vouchers and the bank statement
 
 - **New `#/desk`:** a seed-varied tax invoice, cash memo, debit or credit note, receipt or cheque for a Ranchi
