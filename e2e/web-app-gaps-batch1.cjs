@@ -37,7 +37,7 @@ const CODE = /\b(XI|XII)\.\d+\.[A-Za-z]/;
     try {
       // ── practice: chapter-wise topic list, no codes, a report that rebuilds the question
       await page.goto(U + '#/practice');
-      await page.waitForSelector('#skillsel optgroup');
+      await page.waitForSelector('#skillsel optgroup', { state: 'attached' }); // an optgroup inside a closed select has no box, so it never counts as visible
       const groups = await page.$$eval('#skillsel optgroup', g => g.map(x => ({ label: x.label, n: x.querySelectorAll('option').length })));
       ok(groups.length >= 10, `${label}: the topic list has a group per chapter (${groups.length})`);
       ok(
