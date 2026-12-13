@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_LABS, guarded } from '../src/labs';
+import { ALL_LABS, PAGES, guarded, labsOfClause } from '../src/labs';
 import { InputError, type Block, type Lab } from '../src/spec';
 
 /** `guarded` is the single choke-point that validates every lab's select input before compute(). */
@@ -68,5 +68,12 @@ describe('ALL_LABS registry', () => {
   it('every lab id is unique', () => {
     const ids = ALL_LABS.map(l => l.id);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+});
+
+describe('Past Adjustments page', () => {
+  it('is listed for its syllabus clause, so coverage and the labs index count it', () => {
+    expect(PAGES.find(p => p.id === 'xii-past-adjust')?.href).toBe('#/adjust');
+    expect(labsOfClause('XII.1.past-adjustments')).toContain('xii-past-adjust');
   });
 });

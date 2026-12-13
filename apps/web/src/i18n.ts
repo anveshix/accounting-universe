@@ -17,6 +17,7 @@ export const HINDI_PAGES: ReadonlySet<string> = new Set([
   'home',
   'class',
   'labs',
+  'adjust',
   'practice',
   'crisis',
   'study',

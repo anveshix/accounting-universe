@@ -29,6 +29,7 @@ export const PAGES: readonly PageEntry[] = [
   { id: 'xi-crisis', title: 'Trial Balance Crisis (what-if challenge)', summary: 'The trial balance does not agree and the audit is minutes away: find the wrong posting, pass the rectifying entry through Suspense, then answer a what-if. Lives, XP and badges.', cls: 'XI', href: '#/crisis', clauses: ['XI.2.tb', 'XI.2.errors'] },
   { id: 'xi-project', title: 'Project Assistant (Class XI)', summary: 'Plan and track your project: vouchers, bank reconciliation or a comprehensive sole-proprietorship project.', cls: 'XI', href: '#/project/XI', clauses: ['XI.P.project'] },
   { id: 'xii-cas', title: 'Computerised Accounting Simulator', summary: 'Codify accounts, enter and validate vouchers, post automatically, adjust and close the year — the way accounting software works.', cls: 'XII', href: '#/cas', clauses: ['XII.C.using', 'XII.C.cas'], route: 'OPTION_II_COMPUTERISED' },
+  { id: 'xii-past-adjust', title: 'Past Adjustments Simulator', summary: 'Interest, salary, commission or the ratio was wrong last year: change the terms, see who gains and who loses, and practise the one adjusting entry the board asks for.', cls: 'XII', href: '#/adjust', clauses: ['XII.1.past-adjustments'] },
   { id: 'xii-project', title: 'Project / Practical Assistant (Class XII)', summary: 'Plan and track your Class XII project (Option I) or practical file (Option II).', cls: 'XII', href: '#/project/XII', clauses: ['XII.P.project'] },
 ];
 export const LEDGER_LAB = PAGES[0]!;

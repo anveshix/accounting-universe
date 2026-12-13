@@ -37,3 +37,4 @@ export * from './weak-practice';
 export * from './desk';
 export * from './homework';
 export * from './continue';
+export * from './past-adjust';
