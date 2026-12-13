@@ -16,9 +16,16 @@ import { V3_GENERATORS } from './questions-v3';
 import { V4_GENERATORS } from './questions-v4';
 import { V5_GENERATORS } from './questions-v5';
 import { BLOOM_GENERATORS } from './bloom';
+import { isEntryPart, markJournal, parseEntryText, type JLine } from './journal-answer';
+import { JOURNAL_GENERATORS } from './questions-journal';
 
-export type PartKind = 'MONEY' | 'FRACTION' | 'TEXT' | 'CHOICE';
-export interface Part { readonly label: string; readonly kind: PartKind; readonly answer: string; readonly marks: number; readonly unit?: string; /** CHOICE only: the options shown (the answer is one of them). */ readonly options?: readonly string[]; }
+export type PartKind = 'MONEY' | 'FRACTION' | 'TEXT' | 'CHOICE' | 'JOURNAL' | 'LEDGER';
+export interface Part {
+  readonly label: string; readonly kind: PartKind; readonly answer: string; readonly marks: number; readonly unit?: string;
+  /** CHOICE only: the options shown (the answer is one of them). */ readonly options?: readonly string[];
+  /** JOURNAL / LEDGER only: the expected entry, other entries the board also accepts, and account names to suggest (see journal-answer.ts). */
+  readonly entry?: readonly JLine[]; readonly alts?: readonly (readonly JLine[])[]; readonly accounts?: readonly string[];
+}
 /** CBSE 2026-27 question typology (paper design): Remembering & Understanding 40 %, Applying 30 %, Analysing / Evaluating / Creating 30 %. */
 export type Typology = 'RU' | 'AP' | 'AEC';
 /** Hindi (Devanagari) text for a question. DRAFT until reviewed (handoff D10). Arrays are index-aligned with the English ones. */
@@ -526,7 +533,7 @@ export const GENERATORS: readonly Gen[] = [
   },
 ];
 
-export const ALL_GENERATORS: readonly Gen[] = [...GENERATORS, ...V1_GENERATORS, ...V2_GENERATORS, ...V3_GENERATORS, ...V4_GENERATORS, ...V5_GENERATORS, ...BLOOM_GENERATORS];
+export const ALL_GENERATORS: readonly Gen[] = [...GENERATORS, ...V1_GENERATORS, ...V2_GENERATORS, ...V3_GENERATORS, ...V4_GENERATORS, ...V5_GENERATORS, ...JOURNAL_GENERATORS, ...BLOOM_GENERATORS];
 export const SKILLS = ALL_GENERATORS.map(g => ({ skill: g.skill, clause: g.clause, title: g.title, typology: g.typology }));
 
 /** The generator's output exactly as written (no safety filtering) — used by tests to keep the generators themselves honest. */
@@ -543,10 +550,17 @@ export function makeQuestion(skill: string, seed: number): Question {
   return { ...q, distractors: q.distractors.filter(d => d.value !== q.parts[d.part]?.answer) };
 }
 
+/** Marks earned on one part from the text in its box: journal and ledger parts earn step marks (halves), every other kind all or nothing. */
+export function partMarks(p: Part, input: string): number {
+  if (isEntryPart(p)) return input.trim() ? markJournal(p, parseEntryText(input, p.kind as 'JOURNAL' | 'LEDGER')).marks : 0;
+  return checkAnswer(p, input) ? p.marks : 0;
+}
+
 /** Compare a student's text with an expected answer: money ignores ₹, commas and spacing; fractions are compared in lowest terms. */
 export function checkAnswer(p: Part, input: string): boolean {
   const t = input.trim();
   if (!t) return false;
+  if (isEntryPart(p)) return markJournal(p, parseEntryText(t, p.kind as 'JOURNAL' | 'LEDGER')).marks === p.marks;
   if (p.kind === 'CHOICE') { const norm = (x: string) => x.trim().replace(/\s+/g, ' ').toLowerCase(); return (p.options ?? []).some(o => norm(o) === norm(t)) && norm(t) === norm(p.answer); }
   if (p.kind === 'TEXT') {
     const a = t.replace(/[,\s₹]/g, '').toLowerCase(), b = p.answer.replace(/[,\s₹]/g, '').toLowerCase();
