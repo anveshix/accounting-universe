@@ -43,6 +43,9 @@ const bi = (en: string, hi: string): (HTMLElement | string)[] =>
 const pick = (en: string, hi: string) => (hiOn() ? hi : en);
 const newSeed = () => 1 + Math.floor(Math.random() * 999_999);
 const rowLabel = (k: PaRowKind) => bi(PA_ROW_LABEL[k][0], PA_ROW_LABEL[k][1]);
+const colHead = (en: string, hi: string) => h('th', { scope: 'col' }, ...bi(en, hi));
+const IOD_NOTE_EN = 'Interest on drawings is for an average of 6 months when dates are not given. Leave a box blank for none.';
+const IOD_NOTE_HI = 'तिथियाँ न दी हों तो आहरण पर ब्याज औसतन 6 माह का होता है। न हो तो खाना ख़ाली छोड़ें।';
 /** A signed cell: "Cr ₹12,000" / "Dr ₹4,000", or जमा / नाम on a Hindi page. */
 const cell = (m: Money) => (hiOn() && !m.isZero() ? `${m.isNegative() ? 'नाम' : 'जमा'} ${paRs(m.abs())}` : paCell(m));
 
@@ -67,6 +70,7 @@ export function adjustPage(sub?: string): HTMLElement {
       ...bi(en, hi),
     );
   const body = h('div', {});
+  const tabs = [tab('sim', 'Simulator', 'सिम्युलेटर'), tab('practice', 'Board practice', 'बोर्ड अभ्यास')];
   mount(
     root,
     h(
@@ -83,12 +87,7 @@ export function adjustPage(sub?: string): HTMLElement {
         ),
       ),
     ),
-    h(
-      'div',
-      { class: 'tabs', role: 'tablist', 'aria-label': pick('Past adjustments sections', 'पिछले समायोजन के भाग') },
-      tab('sim', 'Simulator', 'सिम्युलेटर'),
-      tab('practice', 'Board practice', 'बोर्ड अभ्यास'),
-    ),
+    h('div', { class: 'tabs', role: 'tablist', 'aria-label': pick('Past adjustments sections', 'पिछले समायोजन के भाग') }, ...tabs),
     body,
   );
   if (practice) practiceDesk(body);
@@ -289,17 +288,7 @@ function simulator(body: HTMLElement): void {
         'table',
         { class: 'data inputs adjust-firm' },
         h('caption', {}, ...bi('The firm', 'फ़र्म')),
-        h(
-          'thead',
-          {},
-          h(
-            'tr',
-            {},
-            h('th', { scope: 'col' }, ...bi('Partner', 'साझेदार')),
-            h('th', { scope: 'col' }, ...bi('Capital (₹)', 'पूँजी (₹)')),
-            h('th', { scope: 'col' }, ...bi('Drawings (₹)', 'आहरण (₹)')),
-          ),
-        ),
+        h('thead', {}, h('tr', {}, colHead('Partner', 'साझेदार'), colHead('Capital (₹)', 'पूँजी (₹)'), colHead('Drawings (₹)', 'आहरण (₹)'))),
         h(
           'tbody',
           {},
@@ -367,11 +356,7 @@ function simulator(body: HTMLElement): void {
         'table',
         { class: 'data inputs adjust-terms' },
         h('caption', {}, ...bi('What was done, and what should have been done', 'जो किया गया, और जो होना चाहिए था')),
-        h(
-          'thead',
-          {},
-          h('tr', {}, h('th', { scope: 'col' }, ...bi('Item', 'मद')), h('th', { scope: 'col' }, ...bi('Was done', 'किया गया')), h('th', { scope: 'col' }, ...bi('Should have been', 'होना चाहिए था'))),
-        ),
+        h('thead', {}, h('tr', {}, colHead('Item', 'मद'), colHead('Was done', 'किया गया'), colHead('Should have been', 'होना चाहिए था'))),
         h(
           'tbody',
           {},
@@ -435,14 +420,7 @@ function simulator(body: HTMLElement): void {
       ),
       firm,
       terms,
-      h(
-        'p',
-        { class: 'muted small' },
-        ...bi(
-          'Interest on drawings is for an average of 6 months when dates are not given. Leave a box blank for none.',
-          'तिथियाँ न दी हों तो आहरण पर ब्याज औसतन 6 माह का होता है। न हो तो खाना ख़ाली छोड़ें।',
-        ),
-      ),
+      h('p', { class: 'muted small' }, ...bi(IOD_NOTE_EN, IOD_NOTE_HI)),
     );
     if (!sim.three) {
       // a two-partner ratio needs two numbers
@@ -639,15 +617,8 @@ function practiceDesk(body: HTMLElement): void {
           const a = read(form);
           const missing = paIncomplete(q, a);
           if (missing.length) {
-            mount(
-              out,
-              h(
-                'div',
-                { class: 'note warn', role: 'alert' },
-                h('p', {}, pick('Before marking, fill these:', 'जाँच से पहले ये भरिए:')),
-                h('ul', {}, ...missing.map(m => h('li', {}, pick(m.en, m.hi)))),
-              ),
-            );
+            const items = missing.map(m => h('li', {}, pick(m.en, m.hi)));
+            mount(out, h('div', { class: 'note warn', role: 'alert' }, h('p', {}, pick('Before marking, fill these:', 'जाँच से पहले ये भरिए:')), h('ul', {}, ...items)));
             return;
           }
           checked = true;

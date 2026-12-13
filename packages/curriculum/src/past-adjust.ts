@@ -115,36 +115,35 @@ function runTerms(c: PaCase, t: PaTerms): AppropriationResult {
   });
 }
 
+const PROFIT_NEEDED = ['Give the net profit that was distributed (more than zero). With a loss no interest or salary is credited at all.', 'वितरित शुद्ध लाभ दीजिए (शून्य से अधिक)। हानि होने पर ब्याज या वेतन जमा ही नहीं होता।'] as const;
+const SALARY_BACK_HI = 'संलेख न होने पर अधिनियम साझेदार को वेतन की अनुमति नहीं देता, इसलिए जमा वेतन वापस लिया जाता है (Dr)।';
+const SALARY_OMITTED_HI = 'पूरे वर्ष का वेतन (मासिक वेतन × 12) छूट गया था, इसलिए वह केवल उसी साझेदार के खाते में जमा (Cr) होता है।';
+const COMMISSION_OMITTED_EN = 'The commission was left out, so it is credited (Cr) to that partner only.';
+const COMMISSION_OMITTED_HI = 'कमीशन छूट गया था, इसलिए वह केवल उसी साझेदार के खाते में जमा (Cr) होता है।';
+
 function validate(c: PaCase): void {
   const n = c.partners.length;
   if (n < 2 || n > 3) throw new PaInputError('Give two or three partners.', 'दो या तीन साझेदार दीजिए।');
-  if (new Set(c.partners.map(p => p.name.trim().toLowerCase())).size !== n || c.partners.some(p => !p.name.trim()))
-    throw new PaInputError('Every partner needs a different name.', 'हर साझेदार का नाम अलग होना चाहिए।');
+  const names = new Set(c.partners.map(p => p.name.trim().toLowerCase()));
+  if (names.size !== n || names.has('')) throw new PaInputError('Every partner needs a different name.', 'हर साझेदार का नाम अलग होना चाहिए।');
   for (const [label, labelHi, t] of [
     ['ratio used', 'प्रयुक्त अनुपात', c.done],
     ['correct ratio', 'सही अनुपात', c.should],
   ] as const) {
-    if (t.ratio.length !== n)
-      throw new PaInputError(
-        `The ${label} needs one number for each of the ${n} partners, e.g. ${n === 3 ? '3:2:1' : '3:2'}.`,
-        `${labelHi} में ${n} साझेदारों के लिए ${n} संख्याएँ चाहिए, जैसे ${n === 3 ? '3:2:1' : '3:2'}।`,
-      );
+    const eg = n === 3 ? '3:2:1' : '3:2';
+    if (t.ratio.length !== n) throw new PaInputError(`The ${label} needs one number for each of the ${n} partners, e.g. ${eg}.`, `${labelHi} में ${n} साझेदारों के लिए ${n} संख्याएँ चाहिए, जैसे ${eg}।`);
     if (t.ratio.some(r => r <= 0n)) throw new PaInputError(`Every part of the ${label} must be more than zero.`, `${labelHi} का हर भाग शून्य से अधिक होना चाहिए।`);
-    if (t.iocRate < 0n || t.iodRate < 0n || t.iocRate > 50n || t.iodRate > 50n)
-      throw new PaInputError('Interest rates must be between 0% and 50% a year.', 'ब्याज दरें 0% से 50% प्रति वर्ष के बीच होनी चाहिए।');
-    for (const m of [...Object.values(t.salary), ...Object.values(t.commission)])
-      if (m.isNegative()) throw new PaInputError('A salary or commission cannot be negative.', 'वेतन या कमीशन ऋणात्मक नहीं हो सकता।');
+    const badRate = [t.iocRate, t.iodRate].some(r => r < 0n || r > 50n);
+    if (badRate) throw new PaInputError('Interest rates must be between 0% and 50% a year.', 'ब्याज दरें 0% से 50% प्रति वर्ष के बीच होनी चाहिए।');
+    const pays = [...Object.values(t.salary), ...Object.values(t.commission)];
+    if (pays.some(m => m.isNegative())) throw new PaInputError('A salary or commission cannot be negative.', 'वेतन या कमीशन ऋणात्मक नहीं हो सकता।');
   }
   for (const p of c.partners) {
     if (!(c.capitals[p.id] ?? Money.ZERO).isPositive() && (c.done.iocRate > 0n || c.should.iocRate > 0n))
       throw new PaInputError(`${p.name}: give the capital, because interest on capital depends on it.`, `${p.name}: पूँजी दीजिए, क्योंकि पूँजी पर ब्याज उसी पर निर्भर है।`);
     if ((c.drawings[p.id] ?? Money.ZERO).isNegative()) throw new PaInputError(`${p.name}: drawings cannot be negative.`, `${p.name}: आहरण ऋणात्मक नहीं हो सकता।`);
   }
-  if (!c.profit.isPositive())
-    throw new PaInputError(
-      'Give the net profit that was distributed (more than zero). With a loss no interest or salary is credited at all.',
-      'वितरित शुद्ध लाभ दीजिए (शून्य से अधिक)। हानि होने पर ब्याज या वेतन जमा ही नहीं होता।',
-    );
+  if (!c.profit.isPositive()) throw new PaInputError(PROFIT_NEEDED[0], PROFIT_NEEDED[1]);
 }
 
 /** Work out the whole adjustment: the table, the net effect and the single adjusting entry. */
@@ -427,15 +426,15 @@ export function paIncomplete(q: { solution: PaSolution; case: PaCase }, a: PaAns
     }
     if (ids.some(i => parsePaAmount(got.amounts[i]) === null)) out.push({ en: `${en}: one amount is not a number.`, hi: `${hi}: एक राशि संख्या नहीं है।` });
     if (r.kind === 'PROFIT') {
-      if (ids.some(i => !parsePaAmount(got.amounts[i])?.isZero() && !got.sides?.[i]))
-        out.push({ en: `${en}: choose Dr or Cr for every amount.`, hi: `${hi}: हर राशि के लिए नाम (Dr) या जमा (Cr) चुनिए।` });
+      const unsided = ids.some(i => !parsePaAmount(got.amounts[i])?.isZero() && !got.sides?.[i]);
+      if (unsided) out.push({ en: `${en}: choose Dr or Cr for every amount.`, hi: `${hi}: हर राशि के लिए नाम (Dr) या जमा (Cr) चुनिए।` });
     } else if (!got.side) out.push({ en: `${en}: choose Dr or Cr for the row.`, hi: `${hi}: पंक्ति के लिए नाम (Dr) या जमा (Cr) चुनिए।` });
   }
   if (ids.every(i => (a.net[i]?.amount ?? '').trim() === '')) out.push({ en: 'Net effect: fill the last row.', hi: 'शुद्ध प्रभाव: अंतिम पंक्ति भरिए।' });
   else {
     if (ids.some(i => parsePaAmount(a.net[i]?.amount) === null)) out.push({ en: 'Net effect: one amount is not a number.', hi: 'शुद्ध प्रभाव: एक राशि संख्या नहीं है।' });
-    if (ids.some(i => !parsePaAmount(a.net[i]?.amount)?.isZero() && !a.net[i]?.side))
-      out.push({ en: 'Net effect: choose Dr or Cr for every amount.', hi: 'शुद्ध प्रभाव: हर राशि के लिए Dr या Cr चुनिए।' });
+    const unsided = ids.some(i => !parsePaAmount(a.net[i]?.amount)?.isZero() && !a.net[i]?.side);
+    if (unsided) out.push({ en: 'Net effect: choose Dr or Cr for every amount.', hi: 'शुद्ध प्रभाव: हर राशि के लिए Dr या Cr चुनिए।' });
   }
   if (!a.account) out.push({ en: 'Entry: choose Capital or Current accounts.', hi: 'प्रविष्टि: पूँजी या चालू खाता चुनिए।' });
   return out;
@@ -550,16 +549,11 @@ function explainRow(c: PaCase, s: PaSolution, r: PaRow, mine: Record<string, Mon
       const how = reverse
         ? 'With no deed the Act allows no salary to a partner, so the salary credited is taken back (Dr).'
         : 'The salary for the whole year (monthly salary × 12) was left out, so it is credited (Cr) to that partner only.';
-      const howHi = reverse
-        ? 'संलेख न होने पर अधिनियम साझेदार को वेतन की अनुमति नहीं देता, इसलिए जमा वेतन वापस लिया जाता है (Dr)।'
-        : 'पूरे वर्ष का वेतन (मासिक वेतन × 12) छूट गया था, इसलिए वह केवल उसी साझेदार के खाते में जमा (Cr) होता है।';
+      const howHi = reverse ? SALARY_BACK_HI : SALARY_OMITTED_HI;
       return [`${flipEn}${month ? 'You took one month only. ' : ''}${how} ${expect}.`, `${flipHi}${month ? 'आपने केवल एक माह लिया। ' : ''}${howHi} ${expect}।`];
     }
     case 'COMMISSION':
-      return [
-        `${flipEn}The commission was left out, so it is credited (Cr) to that partner only. ${expect}.`,
-        `${flipHi}कमीशन छूट गया था, इसलिए वह केवल उसी साझेदार के खाते में जमा (Cr) होता है। ${expect}।`,
-      ];
+      return [`${flipEn}${COMMISSION_OMITTED_EN} ${expect}.`, `${flipHi}${COMMISSION_OMITTED_HI} ${expect}।`];
     case 'PROFIT': {
       const right = s.should.residual,
         was = s.done.residual;
