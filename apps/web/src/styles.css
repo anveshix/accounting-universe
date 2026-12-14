@@ -9823,3 +9823,141 @@ li[data-status='OK'] .hw-tag {
     flex: 1;
   }
 }
+
+/* ---------- Gap fixes, batch 4: worksheets with answer keys, the teacher's own questions ---------- */
+.ws-unit + .ws-unit {
+  margin-top: 0.6rem;
+}
+.ws-unit-title {
+  margin: 0.4rem 0 0.2rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.ws-topics {
+  max-height: 26rem;
+}
+.ws-bar code {
+  font-family: var(--mono);
+  word-break: break-all;
+}
+.ws-sheet .ws-topic {
+  font-size: 1rem;
+  border-bottom: 1px solid #999;
+  padding-bottom: 0.15rem;
+}
+.ws-list,
+.ws-keylist {
+  padding-left: 1.6rem;
+}
+.ws-q {
+  margin: 0.6rem 0 1rem;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.ws-stem,
+.ws-plabel {
+  margin: 0.2rem 0;
+}
+.ws-marks {
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.ws-part {
+  margin-left: 0.6rem;
+}
+.ws-options {
+  margin: 0.2rem 0 0.4rem;
+  padding-left: 1.6rem;
+}
+.ws-line {
+  display: flex;
+  gap: 0.4rem;
+  align-items: flex-end;
+  margin: 0.4rem 0;
+}
+.ws-rule {
+  flex: 1;
+  max-width: 18rem;
+  border-bottom: 1px solid #000;
+  min-height: 1.2rem;
+}
+.ws-space {
+  border: 1px dashed #bbb;
+  border-radius: var(--r-sm);
+  margin-top: 0.3rem;
+}
+.ws-journal td.blank {
+  height: 1.6rem;
+}
+.ws-keylist > li {
+  margin: 0.5rem 0;
+  break-inside: avoid;
+}
+.ws-keylist p {
+  margin: 0;
+}
+.ws-answers {
+  margin: 0.15rem 0;
+  padding-left: 1.2rem;
+}
+.ws-ans {
+  white-space: pre-line;
+}
+.ws-working {
+  margin: 0.15rem 0 0;
+  padding-left: 1.4rem;
+  font-size: 0.85rem;
+  color: #333;
+}
+.ws-own-tag {
+  font-size: 0.85rem;
+  font-style: italic;
+}
+.own-list {
+  padding-left: 1.4rem;
+}
+.own-row {
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 0.6rem 0.8rem;
+  margin: 0.5rem 0;
+  background: var(--surface);
+}
+.own-row.ok {
+  border-color: var(--good);
+}
+.own-row p {
+  margin: 0.25rem 0;
+}
+.own-status {
+  display: inline-block;
+  padding: 0.05rem 0.5rem;
+  border-radius: var(--r-sm);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.own-status.draft {
+  background: var(--warn-bg);
+  color: var(--ink);
+  border: 1px solid var(--warn);
+}
+.own-status.checked {
+  background: var(--good-bg);
+  color: var(--ink);
+  border: 1px solid var(--good);
+}
+@media print {
+  body[data-print] .ws-head,
+  body[data-print] .ws > .panel,
+  body[data-print] .ws-bar {
+    display: none !important;
+  }
+  body[data-print='ws-sheet'] .sheet:not([data-sheet='ws-sheet']),
+  body[data-print='ws-key'] .sheet:not([data-sheet='ws-key']) {
+    display: none !important;
+  }
+  body[data-print] .ws-space {
+    border: 0;
+  }
+}
