@@ -1198,6 +1198,10 @@ html[data-lang='hi'] .hero h2 .hero-accent {
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
 }
+.tablewrap[tabindex]:focus-visible {
+  outline: 3px solid var(--focus, #1a5fb4);
+  outline-offset: 2px;
+}
 .tablewrap table {
   border: 0;
 }

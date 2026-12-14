@@ -58,7 +58,7 @@ export function progressPage(): HTMLElement {
         asg.length === 0 ? h('p', { class: 'empty' }, tr('prog.asgNone')) : h('ul', { class: 'queue' }, ...asg.map(x => { const p = assignmentProgress(x, a); return h('li', {}, h('div', {}, h('b', {}, x.title), tr('prog.asgRow', { d: p.done, n: x.items.length }), p.outOf ? tr('prog.asgMarks', { m: p.marks, o: p.outOf }) : ''), h('a', { class: 'button small', href: `#/assignment/${x.id}` }, tr('prog.open'))); })),
         h('div', { class: 'actions' }, h('button', { type: 'button', onclick: () => asgIn.click() }, tr('prog.asgImport')), asgIn), asgMsg),
       h('section', { class: 'panel' }, h('h3', {}, tr('prog.levels')), h('p', {}, h('a', { href: '#/rescue' }, tr('prog.stuck'))), h('p', { class: 'hint' }, tr('prog.levelsHint')),
-        h('div', { class: 'tablewrap' }, h('table', { class: 'data' }, h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, tr('prog.topic')), h('th', { scope: 'col' }, tr('prog.level')), h('th', { scope: 'col', class: 'num' }, tr('prog.acc')))),
+        h('div', { class: 'tablewrap', role: 'region', 'aria-label': tr('prog.levels'), tabindex: '0' }, h('table', { class: 'data' }, h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, tr('prog.topic')), h('th', { scope: 'col' }, tr('prog.level')), h('th', { scope: 'col', class: 'num' }, tr('prog.acc')))),
           h('tbody', {}, ...sum.map(r => h('tr', {}, h('th', { scope: 'row' }, topicTitle(r.clause)), h('td', {}, h('span', { class: `lvl l${r.level}` }, `${r.level} · ${tr(`lvl.${r.level}` as Key)}`)), h('td', { class: 'num' }, r.accuracy === null ? '—' : `${Math.round(r.accuracy * 100)}%`))))))),
       whoPanel(),
       h('section', { class: 'panel' }, h('h3', {}, tr('prog.data')),
