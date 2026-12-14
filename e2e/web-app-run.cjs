@@ -29,6 +29,8 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
   page.on('console', m => {
     if (m.type() === 'error') errors.push('console: ' + m.text());
   });
+  // Home's four groups start folded except Simulate; today's run and the voucher live in Practise
+  const openHomeFolds = () => page.evaluate(() => [...document.querySelectorAll('.home-acc-btn[aria-expanded="false"]')].forEach(b => b.click()));
   const go = async hash => {
     await page.goto(BASE + '#/');
     await page.goto(BASE + hash);
@@ -58,6 +60,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     };
     // Home: the run is the first thing on the Today strip
     await go('#/');
+    await openHomeFolds();
     await page.waitForSelector('[data-run-card]');
     ok((await page.getAttribute('[data-run-card]', 'data-run-card')) === 'todo', 'home: today’s run card is shown, not yet done');
     await shot('run-home-card');
@@ -114,6 +117,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     ok(/Extra round 1/.test(await page.textContent('.labhead')), 'one more round starts an extra round');
     // home now shows the run as done
     await go('#/');
+    await openHomeFolds();
     await page.waitForSelector('[data-run-card]');
     ok((await page.getAttribute('[data-run-card]', 'data-run-card')) === 'done', 'home: run card says today’s run is done');
     await page.setViewportSize({ width: 390, height: 800 });

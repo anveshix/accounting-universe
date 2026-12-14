@@ -1,6 +1,8 @@
-// Home, grouped (Dec 2026): four named groups with a jump bar, a short first screen on a phone, the workbenches as one
-// swipeable row on a phone, "continue where you left off" for a returning learner, no sideways scroll and no serious
-// axe findings. Set SHOTS=<dir> to save phone and laptop screenshots. Build apps/web first.
+// Home, folded (Dec 2026): the hero workbench and the accounting-cycle picture stay at the top; the four doors below it
+// (Simulate, Practise, Learn, Teach) are accordions — folded by default except Simulate, opened from the jump bar, and
+// remembered per device. Folding hides, never removes: the links, the drill and the progress panels stay in the DOM.
+// Also: a short first screen on a phone, the workbenches as one swipeable row, "continue where you left off" for a
+// returning learner, no sideways scroll and no serious axe findings. Set SHOTS=<dir> to save screenshots. Build first.
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const fs = require('fs');
@@ -41,7 +43,7 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
     await page.goto(U + '#/');
     await page.waitForSelector('html[data-app="ready"]');
     await page.waitForSelector('main[data-route="home"] .home-group');
-    await page.waitForSelector('.today-hub > *');
+    await page.waitForSelector('.today-hub > *', { state: 'attached' }); // Practise starts folded
     return { ctx, page };
   };
   const axe = async (page, label) => {
@@ -55,6 +57,35 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
     // ── phone, new learner
     let { ctx, page } = await open(390, 844);
     ok((await page.$$eval('.home-group', g => g.map(x => x.id))).join() === GROUPS.join(), 'four groups in order: Simulate, Practise, Learn, Teach');
+    ok(
+      (await page.$$eval('.home-acc-btn', b => b.filter(x => x.getAttribute('aria-expanded') === 'true').map(x => x.dataset.homeAcc))).join() === 'home-simulate',
+      'a new learner starts with Simulate open and the other three folded',
+    );
+    ok((await page.$$eval('.home-acc-body[hidden]', b => b.length)) === 3, 'phone: three folded bodies stay in the page (hidden, never removed)');
+    const heroTop = await page.evaluate(() => {
+      const wrap = document.querySelector('main .home') || document.querySelector('main');
+      const hero = wrap && wrap.firstElementChild;
+      const firstFold = document.querySelector('.home-group');
+      return {
+        first: !!hero && hero.classList.contains('hero'),
+        beforeFolds: !!hero && !!firstFold && (hero.compareDocumentPosition(firstFold) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
+        top: Math.round(hero ? hero.getBoundingClientRect().top : -1),
+        cycle: !!document.querySelector('.hero svg'),
+        workbench: !!document.querySelector('.hero .hero-ledger-table'),
+      };
+    });
+    ok(heroTop.first && heroTop.beforeFolds && heroTop.top < 220 && heroTop.cycle && heroTop.workbench, `hero workbench and accounting cycle stay first and outside the folds (top ${heroTop.top} px)`);
+    ok((await page.$$eval('#home-practise-body [data-home-check]', e => e.length)) === 1, 'phone: folded Practise still holds its links and drill in the DOM');
+    await page.click('[data-home-acc="home-practise"]');
+    ok(await page.isVisible('#home-practise-body [data-home-check]'), 'phone: tapping Practise folds it open');
+    ok((await page.getAttribute('[data-home-acc="home-practise"]', 'aria-expanded')) === 'true', 'phone: the header button reports aria-expanded=true');
+    ok(await page.evaluate(() => JSON.parse(localStorage.getItem('au-home-open') || '[]').includes('home-practise')), 'phone: the open group is remembered on the device');
+    await page.reload();
+    await page.waitForSelector('html[data-app="ready"]');
+    ok(await page.isVisible('#home-practise-body [data-home-check]'), 'phone: the open group survives a reload');
+    await page.click('[data-home-acc="home-practise"]');
+    ok(!(await page.isVisible('#home-practise-body [data-home-check]')), 'phone: tapping again folds it shut');
+    ok((await page.$$eval('#home-practise-body [data-home-check]', e => e.length)) === 1, 'phone: folding leaves the DOM and its listeners alone, so saved progress is untouched');
     ok((await page.$('[data-home-continue]')) === null, 'a new learner sees no continue bar');
     const firstScreen = await page.evaluate(() => {
       const els = [...document.querySelectorAll('main a[href], main button, main input, main select')];
@@ -73,10 +104,18 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
     await page.click('[data-home-jump="home-learn"]');
     await page.waitForTimeout(300);
     const learnTop = await page.$eval('#home-learn', e => e.getBoundingClientRect().top);
-    ok(learnTop >= 0 && learnTop < 200, `jump bar: "Learn" scrolls its group to the top (${Math.round(learnTop)} px)`);
+    ok(learnTop >= 0 && learnTop < 200, `jump bar: "Learn" opens its group and scrolls it to the top (${Math.round(learnTop)} px)`);
+    ok(await page.isVisible('#home-learn-body .home-cover-line'), 'jump bar: jumping to a folded group unfolds it');
     ok((await page.evaluate(() => location.hash)) === '#/', 'jump bar: the address stays on Home');
     ok(await page.isVisible('[data-home-desk]'), "phone: the Accountant's Desk is visible on Home");
-    const small = await page.$$eval('.launch-row, .home-jump-link, .tile', e => e.filter(x => x.getBoundingClientRect().height < 44).length);
+    const small = await page.$$eval(
+      '.launch-row, .home-jump-link, .tile, .home-acc-btn',
+      e =>
+        e.filter(x => {
+          const r = x.getBoundingClientRect();
+          return r.height > 0 && r.height < 44; // folded rows are 0 px tall, not small rows
+        }).length,
+    );
     ok(small === 0, `phone: every Home link row and tile is at least 44 px tall (${small} smaller)`);
     await axe(page, 'home (phone)');
     if (OUT) await page.screenshot({ path: `${OUT}/home-phone-new.png`, fullPage: true });
@@ -96,8 +135,13 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
 
     // ── laptop
     ({ ctx, page } = await open(1280, 900));
+    const foldedH = await page.evaluate(() => document.documentElement.scrollHeight);
+    ok(foldedH < 3000, `laptop: with three groups folded, Home fits on two screens (${foldedH} px < 3,000)`);
+    const btnH = await page.$$eval('.home-acc-btn', b => Math.min(...b.map(x => Math.round(x.getBoundingClientRect().height))));
+    ok(btnH >= 44, `laptop: every accordion header is at least 44 px tall (${btnH} px)`);
+    await page.click('[data-home-acc="home-practise"]');
     const cols = await page.$eval('.home-practise-grid', g => getComputedStyle(g).gridTemplateColumns.split(' ').length);
-    ok(cols === 2, 'laptop: the drill and the practice list sit side by side');
+    ok(cols === 2, 'laptop: opened, the drill and the practice list sit side by side');
     const foot = await page.$eval('.home-foot-grid', g => getComputedStyle(g).gridTemplateColumns.split(' ').length);
     ok(foot === 2, 'laptop: Learn and Teach sit side by side');
     const jumpCols = await page.$eval('.home-jump', g => getComputedStyle(g).gridTemplateColumns.split(' ').length);
