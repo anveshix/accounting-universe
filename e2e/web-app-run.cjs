@@ -58,6 +58,8 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     };
     // Home: the run is the first thing on the Today strip
     await go('#/');
+    await page.waitForSelector('[data-run-card]', { state: 'attached' });
+    await page.evaluate(() => document.querySelectorAll('details.home-acc').forEach(d => (d.open = true)));
     await page.waitForSelector('[data-run-card]');
     ok((await page.getAttribute('[data-run-card]', 'data-run-card')) === 'todo', 'home: today’s run card is shown, not yet done');
     await shot('run-home-card');
@@ -114,6 +116,8 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     ok(/Extra round 1/.test(await page.textContent('.labhead')), 'one more round starts an extra round');
     // home now shows the run as done
     await go('#/');
+    await page.waitForSelector('[data-run-card]', { state: 'attached' });
+    await page.evaluate(() => document.querySelectorAll('details.home-acc').forEach(d => (d.open = true)));
     await page.waitForSelector('[data-run-card]');
     ok((await page.getAttribute('[data-run-card]', 'data-run-card')) === 'done', 'home: run card says today’s run is done');
     await page.setViewportSize({ width: 390, height: 800 });

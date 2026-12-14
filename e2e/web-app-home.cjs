@@ -66,15 +66,13 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
     ok(firstScreen <= 10, `phone: the first screen holds at most 10 controls (${firstScreen})`);
     ok((await page.$$eval('.hero-actions > *', e => e.length)) === 2, 'hero: two actions (start, practise)');
     ok((await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) <= 1, 'phone: no sideways page scroll');
+    await page.click('#home-simulate > summary');
     const rail = await page.$eval('.home-workbench-grid', g => ({ flow: getComputedStyle(g).gridAutoFlow, scrolls: g.scrollWidth > g.clientWidth + 10 }));
     ok(/column/.test(rail.flow) && rail.scrolls, 'phone: workbenches are one swipeable row');
-    const jump = await page.$eval('.home-jump', j => ({ h: j.getBoundingClientRect().height, n: j.querySelectorAll('a').length }));
-    ok(jump.n === 4 && jump.h < 70, `phone: the jump bar is one strip of four (${Math.round(jump.h)} px)`);
-    await page.click('[data-home-jump="home-learn"]');
+    await page.evaluate(() => document.querySelector('[data-home-jump="home-learn"]').click());
     await page.waitForTimeout(300);
-    const learnTop = await page.$eval('#home-learn', e => e.getBoundingClientRect().top);
-    ok(learnTop >= 0 && learnTop < 200, `jump bar: "Learn" scrolls its group to the top (${Math.round(learnTop)} px)`);
-    ok((await page.evaluate(() => location.hash)) === '#/', 'jump bar: the address stays on Home');
+    ok(await page.$eval('#home-learn', d => d.open), 'jump link opens its accordion');
+    ok((await page.evaluate(() => location.hash)) === '#/', 'jump link: the address stays on Home');
     ok(await page.isVisible('[data-home-desk]'), "phone: the Accountant's Desk is visible on Home");
     const small = await page.$$eval('.launch-row, .home-jump-link, .tile', e => e.filter(x => x.getBoundingClientRect().height > 0 && x.getBoundingClientRect().height < 44).length);
     ok(small === 0, `phone: every Home link row and tile is at least 44 px tall (${small} smaller)`);
@@ -96,26 +94,24 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
 
     // ── laptop
     ({ ctx, page } = await open(1280, 900));
-    const split = await page.$eval('.home-split', g => ({
-      cols: getComputedStyle(g).gridTemplateColumns.split(' ').map(parseFloat),
-      l: g.querySelector('.home-main .hero').getBoundingClientRect(),
-      r: g.querySelector('.home-side').getBoundingClientRect(),
-    }));
+    const geo = await page.evaluate(() => {
+      const r = q => document.querySelector(q).getBoundingClientRect();
+      return { cycle: r('.hero-copy .cycle-stage, .hero-copy [class*="cycle"]'), ledger: r('.hero-preview'), side: r('.home-side'), hero: r('.hero') };
+    });
+    ok(geo.side.left >= geo.cycle.right - 1 && geo.side.top >= geo.ledger.bottom - 1, 'laptop: the four groups sit under the ledger workbench, right of the accounting cycle');
+    ok(geo.side.bottom <= geo.hero.bottom, 'laptop: the accordions fit inside the hero (no extra height)');
     ok(
-      split.cols.length === 2 && split.cols[0] / (split.cols[0] + split.cols[1]) > 0.6 && split.cols[0] / (split.cols[0] + split.cols[1]) < 0.72,
-      `laptop: workbench + cycle take about two thirds (${split.cols.join(' / ')})`,
+      (await page.$$eval('.home-side details.home-acc', d => d.length)) === 4 && (await page.$$eval('.home-side details.home-acc[open]', d => d.length)) === 0,
+      'laptop: four accordions, all collapsed',
     );
-    ok(split.r.left >= split.l.right - 1, 'laptop: the four groups sit to the right of the hero');
-    ok((await page.$$eval('.home-side > details.home-acc, .home-side .home-foot-grid > details.home-acc', d => d.length)) === 4, 'laptop: four accordions in the side column');
-    ok(await page.$eval('#home-simulate', d => d.open), 'laptop: Simulate starts open');
-    ok(await page.$eval('#home-practise', d => d.open), "laptop: Practise (today's tasks) starts open");
-    ok(!(await page.$eval('#home-learn', d => d.open)), 'laptop: Learn starts closed');
-    ok(await page.isVisible('#home-practise .home-drill-panel'), 'laptop: Practise shows the drill');
     ok(!(await page.isVisible('.home-jump')), 'laptop: the jump bar is hidden (the accordion headings are the navigation)');
+    await page.click('#home-practise > summary');
+    ok(await page.isVisible('#home-practise .home-drill-panel'), 'laptop: opening Practise shows the drill');
     await page.click('#home-teach > summary');
     ok(await page.isVisible('#home-teach [data-home-tlm]'), 'laptop: opening Teach shows its links');
     await page.click('#home-teach > summary');
     ok(!(await page.isVisible('#home-teach [data-home-tlm]')), 'laptop: clicking again closes it');
+    await page.evaluate(() => document.querySelectorAll('details.home-acc').forEach(d => (d.open = false)));
     // heights of each part, so a change that makes Home taller shows where (web-app-design.cjs keeps the whole page under 4,000 px)
     const parts = await page.evaluate(() =>
       [

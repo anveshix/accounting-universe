@@ -740,6 +740,84 @@ export function homePage(rerender: () => void): HTMLElement {
     ['home-teach', 'chalkboard', 'home.g.teach'],
   ] as const;
 
+  const side = h(
+    'div',
+    { class: 'home-side' },
+    h(
+      'div',
+      { class: 'home-jump', role: 'navigation', 'aria-label': tr('home.jump.aria') },
+      ...groups.map(([id, ic, key]) => h('a', { class: 'home-jump-link', href: `#${id}`, 'data-home-jump': id, onclick: (e: Event) => jumpTo(e, id) }, icon(ic, 18), h('span', {}, tr(key)))),
+    ),
+    accordion(
+      'home-simulate',
+      'home-simulate-h',
+      'flask',
+      tr('home.g.sim.t'),
+      tr('home.g.sim.sub'),
+      false,
+      'home-simulate',
+      h(
+        'div',
+        { class: 'actions flush home-acc-actions' },
+        h('a', { class: 'button small', href: '#/labs', 'data-home-labs': '' }, tr('home.labs.t')),
+        h('a', { class: 'button small primary', href: '#/sims' }, tr('home.wb.more')),
+      ),
+      h('div', { class: 'tile-grid' }, ...SIMULATE_FEATURES.map((l, i) => tile(l, i < featureWide))),
+      h('h4', { class: 'home-sub-h', id: 'home-workbenches-title' }, tr('home.workbenches.t', { cls })),
+      h('p', { class: 'muted-line home-sub-line' }, tr('home.workbenches.sub')),
+      workbenchGrid,
+    ),
+    accordion(
+      'home-practise',
+      'home-practise-h',
+      'target',
+      tr('home.g.practise.t'),
+      tr('home.g.practise.sub'),
+      false,
+      'home-practise home-explore',
+      todayBox,
+      h('div', { class: 'home-practise-grid' }, buildQuickDrillWidget(cls), h('div', { class: 'panel home-launch-panel' }, launchList(PRACTISE_LINKS, tr('home.g.practise.t')))),
+    ),
+    // LEARN + TEACH: both short; the grid class stays as the stacking hook
+    h(
+      'div',
+      { class: 'home-foot-grid' },
+      accordion(
+        'home-learn',
+        'home-learn-h',
+        'book',
+        tr('home.g.learn.t'),
+        tr('home.g.learn.sub'),
+        false,
+        'home-learn coverage-folio',
+        launchList(
+          [
+            { href: `#/class/${cls}`, hook: 'data-home-map', icon: 'compass', title: () => tr('home.map', { cls }), sub: () => tr('home.map.d') },
+            { href: '#/cards', hook: 'data-home-cards', icon: 'lightbulb', title: () => tr('home.cards'), sub: () => tr('home.cards.d') },
+          ],
+          tr('home.g.learn.t'),
+        ),
+        h('p', { class: 'muted-line home-cover-line' }, h('b', {}, tr('home.cover.t', { cls })), ' ', tr('home.cover.line', { a: cov.interactive, b: cov.total, c: cov.cardsOnly, d: cov.none })),
+        h('div', { class: 'meter', role: 'img', 'aria-label': tr('home.cover.aria', { a: cov.interactive, b: cov.total, pct }) }, h('div', { class: 'meterfill', style: `width:${pct}%` })),
+      ),
+      accordion(
+        'home-teach',
+        'teacher-band-title',
+        'chalkboard',
+        tr('home.teacher.t'),
+        tr('home.teacher.d'),
+        false,
+        'home-teach teacher-band',
+        h(
+          'div',
+          { class: 'actions' },
+          h('a', { class: 'button primary', href: '#/teacher' }, tr('home.teacher.btn')),
+          h('a', { class: 'button', href: '#/tlm', 'data-home-tlm': '' }, tr('home.tlm.btn')),
+        ),
+      ),
+    ),
+  );
+
   const hero = h(
     'section',
     { class: 'hero hero-split' },
@@ -808,96 +886,10 @@ export function homePage(rerender: () => void): HTMLElement {
       // the live accounting cycle fills the space under the buttons on wide screens
       accountingCycle(),
     ),
-    buildHeroLedgerPreview(cls, route),
+    h('div', { class: 'hero-right' }, buildHeroLedgerPreview(cls, route), side),
   );
 
-  return h(
-    'div',
-    { class: 'home' },
-    // MAIN (left, ~2/3): the workbench + accounting cycle hero. SIDE (right, ~1/3): the four groups as a stacked accordion column.
-    h(
-      'div',
-      { class: 'home-split' },
-      h('div', { class: 'home-main' }, hero, continueSlot),
-      h(
-        'div',
-        { class: 'home-side' },
-        h(
-          'div',
-          { class: 'home-jump', role: 'navigation', 'aria-label': tr('home.jump.aria') },
-          ...groups.map(([id, ic, key]) => h('a', { class: 'home-jump-link', href: `#${id}`, 'data-home-jump': id, onclick: (e: Event) => jumpTo(e, id) }, icon(ic, 18), h('span', {}, tr(key)))),
-        ),
-        accordion(
-          'home-simulate',
-          'home-simulate-h',
-          'flask',
-          tr('home.g.sim.t'),
-          tr('home.g.sim.sub'),
-          true,
-          'home-simulate',
-          h(
-            'div',
-            { class: 'actions flush home-acc-actions' },
-            h('a', { class: 'button small', href: '#/labs', 'data-home-labs': '' }, tr('home.labs.t')),
-            h('a', { class: 'button small primary', href: '#/sims' }, tr('home.wb.more')),
-          ),
-          h('div', { class: 'tile-grid' }, ...SIMULATE_FEATURES.map((l, i) => tile(l, i < featureWide))),
-          h('h4', { class: 'home-sub-h', id: 'home-workbenches-title' }, tr('home.workbenches.t', { cls })),
-          h('p', { class: 'muted-line home-sub-line' }, tr('home.workbenches.sub')),
-          workbenchGrid,
-        ),
-        accordion(
-          'home-practise',
-          'home-practise-h',
-          'target',
-          tr('home.g.practise.t'),
-          tr('home.g.practise.sub'),
-          true,
-          'home-practise home-explore',
-          todayBox,
-          h('div', { class: 'home-practise-grid' }, buildQuickDrillWidget(cls), h('div', { class: 'panel home-launch-panel' }, launchList(PRACTISE_LINKS, tr('home.g.practise.t')))),
-        ),
-        // LEARN + TEACH: both short; the grid class stays as the stacking hook
-        h(
-          'div',
-          { class: 'home-foot-grid' },
-          accordion(
-            'home-learn',
-            'home-learn-h',
-            'book',
-            tr('home.g.learn.t'),
-            tr('home.g.learn.sub'),
-            false,
-            'home-learn coverage-folio',
-            launchList(
-              [
-                { href: `#/class/${cls}`, hook: 'data-home-map', icon: 'compass', title: () => tr('home.map', { cls }), sub: () => tr('home.map.d') },
-                { href: '#/cards', hook: 'data-home-cards', icon: 'lightbulb', title: () => tr('home.cards'), sub: () => tr('home.cards.d') },
-              ],
-              tr('home.g.learn.t'),
-            ),
-            h('p', { class: 'muted-line home-cover-line' }, h('b', {}, tr('home.cover.t', { cls })), ' ', tr('home.cover.line', { a: cov.interactive, b: cov.total, c: cov.cardsOnly, d: cov.none })),
-            h('div', { class: 'meter', role: 'img', 'aria-label': tr('home.cover.aria', { a: cov.interactive, b: cov.total, pct }) }, h('div', { class: 'meterfill', style: `width:${pct}%` })),
-          ),
-          accordion(
-            'home-teach',
-            'teacher-band-title',
-            'chalkboard',
-            tr('home.teacher.t'),
-            tr('home.teacher.d'),
-            false,
-            'home-teach teacher-band',
-            h(
-              'div',
-              { class: 'actions' },
-              h('a', { class: 'button primary', href: '#/teacher' }, tr('home.teacher.btn')),
-              h('a', { class: 'button', href: '#/tlm', 'data-home-tlm': '' }, tr('home.tlm.btn')),
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
+  return h('div', { class: 'home' }, hero, continueSlot);
 }
 
 /** One home group as a native accordion (<details>): keyboard, screen-reader and no-JS behaviour come free; content stays in the DOM when closed. */

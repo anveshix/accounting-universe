@@ -54,7 +54,6 @@ const ok = (c, m) => {
     // ── Home: no orphan slots, tiles carry icons, page is shorter than the 4,547 px before the redesign ──
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.waitForSelector('.today-hub > *', { state: 'attached' });
-    await page.evaluate(() => document.querySelectorAll('details.home-acc').forEach(d => (d.open = true)));
     const grid = await page.$eval('.home-workbench-grid', g => {
       const cols = getComputedStyle(g).gridTemplateColumns.split(' ').length;
       const cells = [...g.children].reduce((n, c) => n + (c.classList.contains('wide') ? 2 : 1), 0);

@@ -34,6 +34,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     await page.goto(BASE + hash);
     await page.waitForSelector('html[data-app="ready"]');
     await page.waitForSelector('main[data-route]');
+    await page.evaluate(() => document.querySelectorAll('details.home-acc').forEach(d => (d.open = true)));
   };
   const axe = async label => {
     await page.waitForFunction(() => !document.querySelector('.toast'), null, { timeout: 12000 }).catch(() => {});

@@ -33,6 +33,7 @@ const DEV = /[ऀ-ॿ]/;
   try {
     await page.goto(U + '#/');
     await page.waitForSelector('[data-home-check]', { state: 'attached' });
+    await page.click('#home-practise > summary');
     await page.waitForSelector('[data-home-check]');
     ok((await page.getAttribute('[data-home-check]', 'href')) === '#/check', 'home links to the checker');
 
