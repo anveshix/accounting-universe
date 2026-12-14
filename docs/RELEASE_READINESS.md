@@ -317,6 +317,16 @@ Quick wins from the review: clearer practice topics, an exam clock, a way to rep
 | Teacher verification note on study pages, from `verification.ts` | `gaps-batch1.test.ts` (list empty until a signed review), `apps/web/test/gaps-batch1.test.ts` | Verified; no unit is marked checked yet |
 | Not yet: student profiles and sharing work with a teacher, worksheets, Hindi teacher pages and the 116 English-only question types, Class XII TLM kits, loading pages on demand | — | Planned in later batches |
 
+## Gap fixes, batch 3 (Dec 2026): students on one device, send to teacher, bulk import
+Closes the classroom-loop gap (B3 in docs/STUDENT_GAP_ANALYSIS.md) as far as it can go without a server: progress still never leaves the device unless the student sends the file. A short-code or sync hand-off is not built. Draft Hindi (D10).
+| Feature | Test | Status |
+|---|---|---|
+| Several students on one device: add (empty or repeated names refused, 40 at most), switch (reload into that student's data), remove (first and active student cannot be removed; removes that student's database and saved keys only); the first student keeps the original database and keys | `apps/web/test/profiles-share.test.ts` (jsdom), `e2e/web-app-profiles.cjs` (two students keep their own names and attempt counts across a switch and back) | jsdom verified; browser suite added to CI (no browser download in the build sandbox) |
+| Saved work scoped per student: crisis, homework checker, weak-topic set, paper clock, custom ledger accounts, lab inputs. Theme, projector mode and the notes plan stay device-wide | `profiles-share.test.ts` (scoped keys and removal) | jsdom verified |
+| Send to my teacher: share sheet with the file on a phone, download with a message elsewhere, closing the sheet is not an error; file named student-class-date (Hindi names kept) | `profiles-share.test.ts`, `e2e/web-app-profiles.cjs` (phone: share sheet gets the file; laptop: download) | jsdom verified; browser suite added to CI |
+| Teacher bulk import: many files, a folder or a drop; one student's files combined by saved name with each attempt counted once; a file loaded twice is not added again; unnamed and bad files pass through to the existing "skipped" list | `packages/curriculum/test/class-files.test.ts` (hand-worked), `profiles-share.test.ts`, `e2e/web-app-profiles.cjs` | Verified (unit); browser suite added to CI |
+| Not yet | Two different students with the same saved name are combined (the page says so and asks for full names); no QR or short-code hand-off; the Teacher page is still English only (batch 5) | n/a |
+
 ## Gap fixes, batch 2 (Dec 2026): journal and ledger answers with step marks
 A question part can now be answered the way the board asks: a journal entry or a ledger account, line by line (Dr/Cr, account, amount). Class XII first. Draft Hindi (D10); not reviewed by a subject teacher (D11).
 | Feature | Test | Status |

@@ -45,6 +45,7 @@ import { h, mount } from '../dom';
 import { state } from '../state';
 import { recordAttempt, recordSeen } from '../store';
 import { announce } from '../ui';
+import { scoped } from '../profiles';
 
 const hiOn = () => state.lang === 'hi';
 /** English with Hindi in brackets beside it (or the other way round on a Hindi page). */
@@ -152,7 +153,7 @@ const fresh = (): Saved => ({
 });
 function load(): Saved {
   try {
-    const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Saved | null;
+    const s = JSON.parse(localStorage.getItem(scoped(KEY)) ?? 'null') as Saved | null;
     if (s && s.v === 1 && Array.isArray(s.txns) && Array.isArray(s.own)) return { ...fresh(), ...s };
   } catch {
     /* unreadable: start afresh */
@@ -162,7 +163,7 @@ function load(): Saved {
 let S: Saved = load();
 function save(): void {
   try {
-    localStorage.setItem(KEY, JSON.stringify(S));
+    localStorage.setItem(scoped(KEY), JSON.stringify(S));
   } catch {
     /* private mode: work is not kept between visits */
   }

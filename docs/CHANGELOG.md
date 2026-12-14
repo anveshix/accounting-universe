@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+### Gap fixes, batch 3: students on one device (एक डिवाइस पर कई विद्यार्थी), send to teacher, bulk import
+
+- **Who is learning? (कौन सीख रहा है?):** My Progress lists the students on this device. Add a student, switch with
+  one tap (the page reloads into that student's data), or remove one with a confirm. Each student has their own
+  IndexedDB database and their own copy of every saved-work key (crisis, homework checker, weak-topic set, paper clock,
+  custom ledger accounts, lab inputs), so two students on a shared school computer never mix. The first student keeps
+  the original database, so progress saved before this release stays where it was. With two or more students the
+  header shows who is learning.
+- **Send to my teacher (शिक्षक को भेजें):** one button on My Progress. On a phone the share sheet opens with the
+  progress file attached (WhatsApp, email, Bluetooth); where the browser cannot share files it downloads the file and
+  says to send it. The file is named after the student, class and date. The app still uploads nothing: the student
+  chooses where the file goes.
+- **Teacher bulk import:** the Teacher page takes every file at once, a whole folder, or files dropped on it. Several
+  files from the same student (by saved name) become one row with each attempt counted once; a file loaded twice is
+  not added again; the page says how many files and students are loaded.
+- **Tests:** `packages/curriculum/test/class-files.test.ts` (6, hand-worked), `apps/web/test/profiles-share.test.ts`
+  (jsdom, 10), browser suite `e2e/web-app-profiles.cjs` at phone and laptop sizes with axe, added to CI and
+  `tools/check-all.sh`.
+
 ### Gap fixes, batch 2: journal and ledger answers with step marks (चरण अंक)
 
 - **Answer the way the board asks:** a question part can now be a journal entry or a ledger account. The student fills

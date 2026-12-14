@@ -6,6 +6,7 @@
 import { Machine } from '@accounting-universe/engine';
 import { STORAGE, mergeAttempts, mergeProfile, mergeSeen, restoreSummary, type Attempt, type Export, type Profile, type RestoreSummary, type Seen } from '@accounting-universe/curriculum';
 import { register } from './machine-dom';
+import { activeProfileId, dbName } from './profiles';
 export type { Attempt, Export, Profile, Seen };
 
 export type StorageMode = 'indexeddb' | 'memory';
@@ -15,7 +16,7 @@ export const storage = new Machine(STORAGE);
 register(storage);
 storage.subscribe(m => { storageMode = m.is('INDEXEDDB') ? 'indexeddb' : 'memory'; });
 
-const DB = 'accounting-universe', VER = 2;
+const VER = 2;
 const STORES = ['attempts', 'seen', 'profile', 'assignments', 'projects'];
 let dbp: Promise<IDBDatabase | null> | null = null;
 const mem: Record<string, unknown[]> = { attempts: [], seen: [], profile: [], assignments: [], projects: [] };
@@ -27,7 +28,7 @@ function open(): Promise<IDBDatabase | null> {
     const done = (db: IDBDatabase | null) => { if (settled) return; settled = true; storage.send(db ? 'OPENED' : 'UNAVAILABLE'); resolve(db); };
     try {
       if (typeof indexedDB === 'undefined' || !indexedDB) return done(null);
-      const req = indexedDB.open(DB, VER);
+      const req = indexedDB.open(dbName(activeProfileId()), VER);
       req.onupgradeneeded = () => { const d = req.result; for (const s of STORES) if (!d.objectStoreNames.contains(s)) d.createObjectStore(s, { autoIncrement: true }); };
       req.onsuccess = () => done(req.result);
       req.onerror = () => done(null);
