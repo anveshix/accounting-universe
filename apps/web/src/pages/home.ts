@@ -607,7 +607,7 @@ function launchList(links: readonly HomeLink[], label: string): HTMLElement {
  * listeners, so saved progress, hooks and deep links are untouched. Open/closed is remembered per device.
  */
 const HOME_OPEN_KEY = 'au-home-open';
-const HOME_OPEN_DEFAULT = ['home-simulate'];
+const HOME_OPEN_DEFAULT: string[] = [];
 function readOpenGroups(): Set<string> {
   try {
     const raw = localStorage.getItem(HOME_OPEN_KEY);
@@ -841,83 +841,10 @@ export function homePage(rerender: () => void): HTMLElement {
     ['home-teach', 'chalkboard', 'home.g.teach'],
   ] as const;
 
-  return h(
+  // the four groups live in the free space under the ledger workbench, beside the accounting cycle
+  const side = h(
     'div',
-    { class: 'home' },
-    // HERO: who you are (class), the one first step, and a live voucher to try straight away
-    h(
-      'section',
-      { class: 'hero hero-split' },
-      h(
-        'div',
-        { class: 'hero-copy' },
-        h('p', { class: 'eyebrow' }, tr('home.eyebrow')),
-        h('h2', {}, tr('home.h2a'), h('span', { class: 'hero-accent' }, tr('home.h2b')), tr('home.h2c')),
-        h('p', { class: 'lead' }, tr('home.lead')),
-        h(
-          'div',
-          { class: 'classpick', role: 'radiogroup', 'aria-label': tr('home.chooseClass') },
-          ...(['XI', 'XII'] as ClassLevel[]).map(c =>
-            h(
-              'button',
-              {
-                type: 'button',
-                role: 'radio',
-                'aria-checked': String(c === cls),
-                class: 'bigchoice' + (c === cls ? ' on' : ''),
-                onclick: () => choose(c),
-              },
-              h('b', {}, tr('ui.class', { cls: c })),
-              h('span', {}, tr(c === 'XI' ? 'home.xi.sub' : 'home.xii.sub')),
-            ),
-          ),
-        ),
-        cls === 'XII'
-          ? h(
-              'fieldset',
-              { class: 'routebox' },
-              h('legend', {}, tr('home.route.legend')),
-              ...(
-                [
-                  ['OPTION_I_ANALYSIS', tr('home.route.1')],
-                  ['OPTION_II_COMPUTERISED', tr('home.route.2')],
-                ] as const
-              ).map(([v, label]) =>
-                h(
-                  'label',
-                  { class: 'radio' },
-                  h('input', {
-                    type: 'radio',
-                    name: 'route',
-                    value: v,
-                    ...(route === v ? { checked: true } : {}),
-                    onchange: () => {
-                      state.profile = { ...state.profile, route: v };
-                      void setProfile(state.profile);
-                      rerender();
-                    },
-                  }),
-                  ' ',
-                  label,
-                ),
-              ),
-              route === 'OPTION_II_COMPUTERISED' ? h('p', { class: 'note info route-note' }, tr('home.route.note')) : null,
-            )
-          : null,
-        h(
-          'div',
-          { class: 'actions hero-actions' },
-          h('button', { type: 'button', class: 'primary', 'data-start': '', onclick: () => navigate(firstHref) }, tr('home.start'), en(firstTitle)),
-          h('button', { type: 'button', onclick: () => navigate('#/practice') }, tr('home.practise')),
-        ),
-        // the live accounting cycle fills the space under the buttons on wide screens
-        accountingCycle(),
-      ),
-      buildHeroLedgerPreview(cls, route),
-    ),
-
-    continueSlot,
-
+    { class: 'home-side' },
     // JUMP BAR: the four groups below, so nothing has to be found by scrolling (a div, not <nav>: the header nav stays the only one)
     h(
       'div',
@@ -969,6 +896,7 @@ export function homePage(rerender: () => void): HTMLElement {
           launchList(
             [
               { href: `#/class/${cls}`, hook: 'data-home-map', icon: 'compass', title: () => tr('home.map', { cls }), sub: () => tr('home.map.d') },
+              { href: `#/chapter/${cls}`, hook: 'data-home-chapters', icon: 'layers', title: () => tr('home.chapters.t'), sub: () => tr('home.chapters.d') },
               { href: '#/cards', hook: 'data-home-cards', icon: 'lightbulb', title: () => tr('home.cards'), sub: () => tr('home.cards.d') },
             ],
             tr('home.g.learn.t'),
@@ -994,6 +922,79 @@ export function homePage(rerender: () => void): HTMLElement {
       }),
     ),
   );
+
+  const hero = h(
+    'section',
+    { class: 'hero hero-split' },
+    h(
+      'div',
+      { class: 'hero-copy' },
+      h('p', { class: 'eyebrow' }, tr('home.eyebrow')),
+      h('h2', {}, tr('home.h2a'), h('span', { class: 'hero-accent' }, tr('home.h2b')), tr('home.h2c')),
+      h('p', { class: 'lead' }, tr('home.lead')),
+      h(
+        'div',
+        { class: 'classpick', role: 'radiogroup', 'aria-label': tr('home.chooseClass') },
+        ...(['XI', 'XII'] as ClassLevel[]).map(c =>
+          h(
+            'button',
+            {
+              type: 'button',
+              role: 'radio',
+              'aria-checked': String(c === cls),
+              class: 'bigchoice' + (c === cls ? ' on' : ''),
+              onclick: () => choose(c),
+            },
+            h('b', {}, tr('ui.class', { cls: c })),
+            h('span', {}, tr(c === 'XI' ? 'home.xi.sub' : 'home.xii.sub')),
+          ),
+        ),
+      ),
+      cls === 'XII'
+        ? h(
+            'fieldset',
+            { class: 'routebox' },
+            h('legend', {}, tr('home.route.legend')),
+            ...(
+              [
+                ['OPTION_I_ANALYSIS', tr('home.route.1')],
+                ['OPTION_II_COMPUTERISED', tr('home.route.2')],
+              ] as const
+            ).map(([v, label]) =>
+              h(
+                'label',
+                { class: 'radio' },
+                h('input', {
+                  type: 'radio',
+                  name: 'route',
+                  value: v,
+                  ...(route === v ? { checked: true } : {}),
+                  onchange: () => {
+                    state.profile = { ...state.profile, route: v };
+                    void setProfile(state.profile);
+                    rerender();
+                  },
+                }),
+                ' ',
+                label,
+              ),
+            ),
+            route === 'OPTION_II_COMPUTERISED' ? h('p', { class: 'note info route-note' }, tr('home.route.note')) : null,
+          )
+        : null,
+      h(
+        'div',
+        { class: 'actions hero-actions' },
+        h('button', { type: 'button', class: 'primary', 'data-start': '', onclick: () => navigate(firstHref) }, tr('home.start'), en(firstTitle)),
+        h('button', { type: 'button', onclick: () => navigate('#/practice') }, tr('home.practise')),
+      ),
+      // the live accounting cycle fills the space under the buttons on wide screens
+      accountingCycle(),
+    ),
+    h('div', { class: 'hero-right' }, buildHeroLedgerPreview(cls, route), side),
+  );
+
+  return h('div', { class: 'home' }, hero, continueSlot);
 }
 
 /** Jump-bar links open their group, then scroll to it, without changing the address (the hash is the app's router). */

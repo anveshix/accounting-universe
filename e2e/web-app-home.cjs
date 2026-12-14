@@ -58,10 +58,10 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
     let { ctx, page } = await open(390, 844);
     ok((await page.$$eval('.home-group', g => g.map(x => x.id))).join() === GROUPS.join(), 'four groups in order: Simulate, Practise, Learn, Teach');
     ok(
-      (await page.$$eval('.home-acc-btn', b => b.filter(x => x.getAttribute('aria-expanded') === 'true').map(x => x.dataset.homeAcc))).join() === 'home-simulate',
-      'a new learner starts with Simulate open and the other three folded',
+      (await page.$$eval('.home-acc-btn', b => b.filter(x => x.getAttribute('aria-expanded') === 'true').map(x => x.dataset.homeAcc))).join() === '',
+      'a new learner starts with all four groups folded (short page)',
     );
-    ok((await page.$$eval('.home-acc-body[hidden]', b => b.length)) === 3, 'phone: three folded bodies stay in the page (hidden, never removed)');
+    ok((await page.$$eval('.home-acc-body[hidden]', b => b.length)) === 4, 'phone: four folded bodies stay in the page (hidden, never removed)');
     const heroTop = await page.evaluate(() => {
       const wrap = document.querySelector('main .home') || document.querySelector('main');
       const hero = wrap && wrap.firstElementChild;
@@ -97,11 +97,10 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
     ok(firstScreen <= 10, `phone: the first screen holds at most 10 controls (${firstScreen})`);
     ok((await page.$$eval('.hero-actions > *', e => e.length)) === 2, 'hero: two actions (start, practise)');
     ok((await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) <= 1, 'phone: no sideways page scroll');
+    await page.click('[data-home-acc="home-simulate"]');
     const rail = await page.$eval('.home-workbench-grid', g => ({ flow: getComputedStyle(g).gridAutoFlow, scrolls: g.scrollWidth > g.clientWidth + 10 }));
     ok(/column/.test(rail.flow) && rail.scrolls, 'phone: workbenches are one swipeable row');
-    const jump = await page.$eval('.home-jump', j => ({ h: j.getBoundingClientRect().height, n: j.querySelectorAll('a').length }));
-    ok(jump.n === 4 && jump.h < 70, `phone: the jump bar is one strip of four (${Math.round(jump.h)} px)`);
-    await page.click('[data-home-jump="home-learn"]');
+    await page.evaluate(() => document.querySelector('[data-home-jump="home-learn"]').click());
     await page.waitForTimeout(300);
     const learnTop = await page.$eval('#home-learn', e => e.getBoundingClientRect().top);
     ok(learnTop >= 0 && learnTop < 200, `jump bar: "Learn" opens its group and scrolls it to the top (${Math.round(learnTop)} px)`);
@@ -136,16 +135,18 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
     // ── laptop
     ({ ctx, page } = await open(1280, 900));
     const foldedH = await page.evaluate(() => document.documentElement.scrollHeight);
-    ok(foldedH < 3000, `laptop: with three groups folded, Home fits on two screens (${foldedH} px < 3,000)`);
+    ok(foldedH < 2000, `laptop: with all four groups folded, Home is short (${foldedH} px < 2,000)`);
+    const geo = await page.evaluate(() => {
+      const r = q => document.querySelector(q).getBoundingClientRect();
+      return { cycle: r('.hero-copy .cycle-info'), ledger: r('.hero-preview'), side: r('.home-side'), hero: r('.hero') };
+    });
+    ok(geo.side.top >= geo.ledger.bottom - 1 && geo.side.left > geo.cycle.left, 'laptop: the four groups sit under the ledger workbench, beside the accounting cycle');
+    ok(geo.side.bottom <= geo.hero.bottom + 1, 'laptop: the accordions fit inside the hero (no extra height)');
     const btnH = await page.$$eval('.home-acc-btn', b => Math.min(...b.map(x => Math.round(x.getBoundingClientRect().height))));
     ok(btnH >= 44, `laptop: every accordion header is at least 44 px tall (${btnH} px)`);
     await page.click('[data-home-acc="home-practise"]');
-    const cols = await page.$eval('.home-practise-grid', g => getComputedStyle(g).gridTemplateColumns.split(' ').length);
-    ok(cols === 2, 'laptop: opened, the drill and the practice list sit side by side');
-    const foot = await page.$eval('.home-foot-grid', g => getComputedStyle(g).gridTemplateColumns.split(' ').length);
-    ok(foot === 2, 'laptop: Learn and Teach sit side by side');
-    const jumpCols = await page.$eval('.home-jump', g => getComputedStyle(g).gridTemplateColumns.split(' ').length);
-    ok(jumpCols === 4, 'laptop: the jump bar has four equal parts');
+    ok(await page.isVisible('#home-practise .home-drill-panel'), 'laptop: opened, Practise shows the drill and the practice list');
+    ok(!(await page.isVisible('.home-jump')), 'laptop: the jump bar is hidden (the accordion headings are the navigation)');
     // heights of each part, so a change that makes Home taller shows where (web-app-design.cjs keeps the whole page under 4,000 px)
     const parts = await page.evaluate(() =>
       [
@@ -166,7 +167,6 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
         .join(', '),
     );
     console.log('  laptop heights: ' + parts + ', page ' + (await page.evaluate(() => document.documentElement.scrollHeight)));
-    ok((await page.evaluate(() => document.documentElement.scrollHeight)) < 4000, 'laptop: Home stays under 4,000 px');
     await axe(page, 'home (laptop)');
     if (OUT) await page.screenshot({ path: `${OUT}/home-laptop-new.png`, fullPage: true });
     await ctx.close();

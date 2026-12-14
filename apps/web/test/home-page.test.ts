@@ -157,19 +157,21 @@ describe('Home page', () => {
     expect(continueBar(recentActivities([], [{ lab: 'removed-lab', tab: 'try', t: 9 }]), 0)).toBeNull();
   });
 
-  it('keeps the hero outside four folding doors, with only Simulate open for a newcomer', () => {
+  it('keeps the hero outside four folding doors, all folded for a newcomer', () => {
     const root = render();
     const btns = [...root.querySelectorAll<HTMLButtonElement>('.home-acc-btn')];
     expect(btns.map(b => b.dataset.homeAcc)).toEqual(['home-simulate', 'home-practise', 'home-learn', 'home-teach']);
-    expect(btns.map(b => b.getAttribute('aria-expanded'))).toEqual(['true', 'false', 'false', 'false']);
+    expect(btns.map(b => b.getAttribute('aria-expanded'))).toEqual(['false', 'false', 'false', 'false']);
     expect(btns.map(b => b.getAttribute('aria-controls'))).toEqual(['home-simulate-body', 'home-practise-body', 'home-learn-body', 'home-teach-body']);
     // the hero workbench and the cycle picture are the one part of Home that never folds
     const hero = root.querySelector('.hero')!;
     expect(hero).not.toBeNull();
     expect(hero.closest('.home-acc')).toBeNull();
-    expect(hero.compareDocumentPosition(root.querySelector('.home-acc')!) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    // the four doors sit under the ledger workbench, inside the hero's right column
+    expect(root.querySelector('.hero-right .hero-preview + .home-side')).not.toBeNull();
+    expect(root.querySelectorAll('.hero-right .home-acc').length).toBe(4);
     // folded means hidden, not gone: the drill, the links and the coverage panel stay mounted
-    for (const id of ['home-practise', 'home-learn', 'home-teach']) expect(root.querySelector<HTMLElement>(`#${id}-body`)!.hidden).toBe(true);
+    for (const id of ['home-simulate', 'home-practise', 'home-learn', 'home-teach']) expect(root.querySelector<HTMLElement>(`#${id}-body`)!.hidden).toBe(true);
     expect(root.querySelector('#home-practise-body [data-drill-opt="0"]')).not.toBeNull();
     expect(root.querySelector('#home-practise-body [data-home-check]')).not.toBeNull();
     expect(root.querySelector('#home-learn-body .home-cover-line')).not.toBeNull();
@@ -192,7 +194,7 @@ describe('Home page', () => {
     btn.click();
     const again = render();
     expect(again.querySelector<HTMLElement>('#home-practise-body')!.hidden).toBe(false);
-    expect(again.querySelector<HTMLElement>('#home-simulate-body')!.hidden).toBe(false);
+    expect(again.querySelector<HTMLElement>('#home-simulate-body')!.hidden).toBe(true);
   });
 
   it('jump-bar links unfold their group before scrolling to it', () => {

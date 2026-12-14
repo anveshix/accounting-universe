@@ -9961,3 +9961,56 @@ li[data-status='OK'] .hw-tag {
     border: 0;
   }
 }
+
+/* Home: the four groups are accordions in the free space under the ledger workbench, beside the accounting cycle */
+.hero-right {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+.home-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+  color: var(--ink);
+  container-type: inline-size;
+}
+.home-side > *,
+.home-side .home-foot-grid > * {
+  flex: none;
+  margin: 0;
+}
+.home-side .home-foot-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0;
+}
+/* the accordion headings are the navigation here; the jump bar stays in the DOM */
+.home-side .home-jump {
+  display: none;
+}
+@container (max-width: 640px) {
+  .home-side .tile-grid,
+  .home-side .home-workbench-grid,
+  .home-side .home-practise-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-side .tile.wide,
+  .home-side .home-workbench-grid > .wide {
+    grid-column: auto;
+  }
+  .home-side .home-practise-grid .launch-list {
+    display: block;
+  }
+  .home-side .home-practise-grid .home-drill-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.home-side .home-acc {
+  background: var(--surface);
+  border-radius: var(--r);
+  color: var(--ink);
+}
