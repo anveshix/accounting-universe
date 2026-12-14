@@ -8,6 +8,9 @@
 import { Money } from '../../engine/src';
 import type { Distractor, Gen, Part } from './questions';
 import type { Rng } from './rng';
+import { AR_HINTS_HI, AR_OPTIONS_HI, CASE_HINTS_HI, CFS_KIND_HI, CFS_TEXT_HI, STEP_HINTS_HI, V3_AR_HI } from './questions-v3-hi';
+/** Hindi for a part's options: numbers stay as they are, words come from the case's own dictionary. */
+const hiOptions = (parts: readonly Part[], d: Readonly<Record<string, string>>) => parts.map(p => p.options?.map(o => d[o] ?? o));
 
 const M = (n: number) => Money.rupees(n), R = (n: number) => M(n).format().replace(/\.00$/, ''), A = (n: number) => M(n).toString();
 const step = (label: string, n: number): Part => ({ label, kind: 'MONEY', answer: A(n), marks: 1 });
@@ -50,6 +53,12 @@ const STEPWISE: Gen[] = [
         parts: [step('Step 1: C’s share of goodwill (premium brought in)', share), step('Step 2: credited to A’s capital account', (share * a) / (a + b)), step('Step 3: credited to B’s capital account', (share * b) / (a + b))],
         hints: HINTS_STEP, working: [`Step 1: ${R(g)} × 1/${n} = ${R(share)}`, `Step 2: sacrificing ratio = old ratio ${a} : ${b}; A gets ${a}/${a + b} × ${R(share)} = ${R((share * a) / (a + b))}`, `Step 3: B gets ${b}/${a + b} × ${R(share)} = ${R((share * b) / (a + b))}`],
         distractors: [dist(0, g, 'You took the whole goodwill instead of C’s share.', 'The new partner pays only for his own share of goodwill.')],
+        hi: {
+          stem: `A और B लाभ ${a} : ${b} के अनुपात में बाँटते हैं। C को 1/${n} हिस्से के लिए प्रवेश दिया जाता है, जो वह A और B से उनके पुराने अनुपात में लेता है। फ़र्म की ख्याति ${R(g)} आँकी गई है, और C ख्याति का अपना हिस्सा नकद लाता है। हर पुराने साझेदार को क्रेडिट होने वाली ख्याति ज्ञात कीजिए।`,
+          parts: ['चरण 1: ख्याति में C का हिस्सा (लाया गया प्रीमियम)', 'चरण 2: A के पूँजी खाते में क्रेडिट', 'चरण 3: B के पूँजी खाते में क्रेडिट'],
+          hints: STEP_HINTS_HI,
+          working: [`चरण 1: ${R(g)} × 1/${n} = ${R(share)}`, `चरण 2: त्याग अनुपात = पुराना अनुपात ${a} : ${b}; A को ${a}/${a + b} × ${R(share)} = ${R((share * a) / (a + b))}`, `चरण 3: B को ${b}/${a + b} × ${R(share)} = ${R((share * b) / (a + b))}`],
+        },
       };
     },
   },
@@ -63,6 +72,12 @@ const STEPWISE: Gen[] = [
         parts: [step('Step 1: A’s share of general reserve', sr), step('Step 2: A’s share of goodwill', sg), step('Step 3: total amount due to A', due)],
         hints: HINTS_STEP, working: [`Step 1: ${R(res)} × ${a}/${t} = ${R(sr)}`, `Step 2: ${R(g)} × ${a}/${t} = ${R(sg)}`, `Step 3: ${R(cap)} + ${R(sr)} + ${R(sg)} − ${R(dr)} = ${R(due)}`],
         distractors: [dist(2, cap + sr + sg + dr, 'You added the drawings instead of deducting them.', 'Drawings already taken reduce what is still due to the partner.')],
+        hi: {
+          stem: `A, B और C लाभ ${a} : ${b} : ${c} के अनुपात में बाँटते हैं। A अवकाश लेता है। उस तिथि पर A की पूँजी ${R(cap)} है, सामान्य संचय ${R(res)} है, फ़र्म की ख्याति ${R(g)} आँकी गई है और A ने वर्ष में अपनी पूँजी से ${R(dr)} निकाले हैं। चरण-दर-चरण ज्ञात कीजिए कि फ़र्म पर A का कितना बकाया है।`,
+          parts: ['चरण 1: सामान्य संचय में A का हिस्सा', 'चरण 2: ख्याति में A का हिस्सा', 'चरण 3: A को देय कुल राशि'],
+          hints: STEP_HINTS_HI,
+          working: [`चरण 1: ${R(res)} × ${a}/${t} = ${R(sr)}`, `चरण 2: ${R(g)} × ${a}/${t} = ${R(sg)}`, `चरण 3: ${R(cap)} + ${R(sr)} + ${R(sg)} − ${R(dr)} = ${R(due)}`],
+        },
       };
     },
   },
@@ -77,6 +92,12 @@ const STEPWISE: Gen[] = [
         hints: ['Start from profit before tax: add back non-cash and non-operating charges, and remove non-operating income.', 'More receivables is a use of cash; less inventory and more payables are sources of cash. Deduct tax paid last.'],
         working: [`Step 1: ${R(pbt)} + ${R(dep)} + ${R(ie)} − ${R(dv)} = ${R(s1)}`, `Step 2: −${R(dd)} + ${R(di)} + ${R(ic)} = ${R(s2)}`, `Step 3: ${R(s1)} + (${R(s2)}) = ${R(s3)}`, `Step 4: ${R(s3)} − ${R(tax)} = ${R(s4)}`],
         distractors: [dist(0, pbt + dep + ie + dv, 'You added the dividend received.', 'Dividend received is an investing inflow, so it is deducted from operating profit.')],
+        hi: {
+          stem: `कर से पहले शुद्ध लाभ ${R(pbt)}, ह्रास ${R(dep)} और ऋण पर ब्याज ${R(ie)} घटाने के बाद तथा प्राप्त लाभांश ${R(dv)} जोड़ने के बाद। वर्ष में व्यापारिक प्राप्य ${R(dd)} बढ़े, मालसूची ${R(di)} घटी और व्यापारिक देय ${R(ic)} बढ़े। चुकाया गया आयकर ${R(tax)}। प्रचालन गतिविधियों से रोकड़ प्रवाह (अप्रत्यक्ष विधि) चरण-दर-चरण ज्ञात कीजिए।`,
+          parts: ['चरण 1: कार्यशील पूँजी परिवर्तनों से पहले प्रचालन लाभ', 'चरण 2: कार्यशील पूँजी परिवर्तनों का शुद्ध प्रभाव (रोकड़ के उपयोग के लिए −)', 'चरण 3: प्रचालन से उत्पन्न रोकड़', 'चरण 4: प्रचालन गतिविधियों से शुद्ध रोकड़'],
+          hints: ['कर से पहले लाभ से शुरू कीजिए: गैर-रोकड़ और गैर-प्रचालन प्रभार वापस जोड़िए, और गैर-प्रचालन आय हटाइए।', 'प्राप्यों में वृद्धि रोकड़ का उपयोग है; मालसूची में कमी और देयों में वृद्धि रोकड़ के स्रोत हैं। चुकाया गया कर अंत में घटाइए।'],
+          working: [`चरण 1: ${R(pbt)} + ${R(dep)} + ${R(ie)} − ${R(dv)} = ${R(s1)}`, `चरण 2: −${R(dd)} + ${R(di)} + ${R(ic)} = ${R(s2)}`, `चरण 3: ${R(s1)} + (${R(s2)}) = ${R(s3)}`, `चरण 4: ${R(s3)} − ${R(tax)} = ${R(s4)}`],
+        },
       };
     },
   },
@@ -89,6 +110,12 @@ const STEPWISE: Gen[] = [
         parts: [step('Step 1: credited to Share Forfeiture Account on forfeiture', sfa), step('Step 2: discount allowed on re-issue (debited to Share Forfeiture)', disc), step('Step 3: transferred to Capital Reserve', cr)],
         hints: HINTS_STEP, working: [`Step 1: ${n} × ₹${paid} = ${R(sfa)}`, `Step 2: ${n} × (₹10 − ₹${p}) = ${R(disc)}`, `Step 3: ${R(sfa)} − ${R(disc)} = ${R(cr)}`],
         distractors: [dist(2, sfa, 'You transferred the whole forfeited amount, forgetting the discount allowed on re-issue.', 'Only the balance left in Share Forfeiture after the discount goes to Capital Reserve.')],
+        hi: {
+          stem: `₹10 वाले ${n} अंश (पूरे याचित) अंतिम याचना न चुकाने पर हरण किए गए; प्रति अंश ₹${paid} प्राप्त हो चुके थे। सभी ${n} अंश ₹${p} प्रति अंश पर पूर्णदत्त के रूप में पुनः निर्गमित किए गए। लेखांकन चरण-दर-चरण कीजिए।`,
+          parts: ['चरण 1: हरण पर अंश हरण खाते में क्रेडिट', 'चरण 2: पुनः निर्गमन पर दिया गया बट्टा (अंश हरण खाते में डेबिट)', 'चरण 3: पूँजी संचय में हस्तांतरित'],
+          hints: STEP_HINTS_HI,
+          working: [`चरण 1: ${n} × ₹${paid} = ${R(sfa)}`, `चरण 2: ${n} × (₹10 − ₹${p}) = ${R(disc)}`, `चरण 3: ${R(sfa)} − ${R(disc)} = ${R(cr)}`],
+        },
       };
     },
   },
@@ -151,11 +178,24 @@ const CASES: Gen[] = [
     make: r => {
       const [a, b] = r.pick([[3, 2], [2, 1], [3, 1], [4, 1]] as const), n = r.pick([4, 5]), g = r.multiple(60000, 300000, 60000);
       const x = a * (n - 1), y = b * (n - 1), z = a + b, k = gcd(gcd(x, y), z), nr = `${x / k} : ${y / k} : ${z / k}`, old = `${a} : ${b}`;
+        const parts = [textChoice(r, 'Q1. New profit-sharing ratio of A, B and C', nr, [`${a} : ${b} : ${a + b}`, `${a + 1} : ${b + 1} : 1`, `1 : 1 : 1`]), textChoice(r, 'Q2. Sacrificing ratio of A and B', old, [`${b} : ${a}`, '1 : 1', `${a} : ${b + 1}`]), numChoice(r, 'Q3. Goodwill brought in by C', g / n, [g, (g * (n - 1)) / n, g / (n - 1)]), textChoice(r, 'Q4. The goodwill brought in by C is credited to', 'the old partners’ capital accounts in the sacrificing ratio', ['C’s capital account', 'the Profit and Loss Account', 'the old partners in the new ratio'])];
       return {
         stem: `A and B share profits ${a} : ${b}. C is admitted for a 1/${n} share, taken from A and B in their old ratio. The goodwill of the firm is ${R(g)}; C brings his share of it in cash.`,
-        parts: [textChoice(r, 'Q1. New profit-sharing ratio of A, B and C', nr, [`${a} : ${b} : ${a + b}`, `${a + 1} : ${b + 1} : 1`, `1 : 1 : 1`]), textChoice(r, 'Q2. Sacrificing ratio of A and B', old, [`${b} : ${a}`, '1 : 1', `${a} : ${b + 1}`]), numChoice(r, 'Q3. Goodwill brought in by C', g / n, [g, (g * (n - 1)) / n, g / (n - 1)]), textChoice(r, 'Q4. The goodwill brought in by C is credited to', 'the old partners’ capital accounts in the sacrificing ratio', ['C’s capital account', 'the Profit and Loss Account', 'the old partners in the new ratio'])],
+        parts,
         hints: HINTS_CASE, working: [`Old shares: A ${a}/${a + b}, B ${b}/${a + b}. After C takes 1/${n}, the other ${n - 1}/${n} is shared in ${old}, so A : B : C = ${nr}.`, `Sacrificing ratio = old ratio ${old} (C takes from each in the old ratio).`, `Goodwill brought in = ${R(g)} × 1/${n} = ${R(g / n)}`, 'The old partners gave up the share, so they are compensated.'],
         distractors: [],
+        hi: {
+          stem: `A और B लाभ ${a} : ${b} के अनुपात में बाँटते हैं। C को 1/${n} हिस्से के लिए प्रवेश दिया जाता है, जो A और B से उनके पुराने अनुपात में लिया जाता है। फ़र्म की ख्याति ${R(g)} है; C इसमें अपना हिस्सा नकद लाता है।`,
+          parts: ['प्र1. A, B और C का नया लाभ-विभाजन अनुपात', 'प्र2. A और B का त्याग अनुपात', 'प्र3. C द्वारा लाई गई ख्याति', 'प्र4. C द्वारा लाई गई ख्याति किसमें क्रेडिट होती है?'],
+          hints: CASE_HINTS_HI,
+          working: [`पुराने हिस्से: A ${a}/${a + b}, B ${b}/${a + b}। C के 1/${n} लेने के बाद शेष ${n - 1}/${n} हिस्सा ${old} में बँटता है, इसलिए A : B : C = ${nr}।`, `त्याग अनुपात = पुराना अनुपात ${old} (C हर साझेदार से पुराने अनुपात में लेता है)।`, `लाई गई ख्याति = ${R(g)} × 1/${n} = ${R(g / n)}`, 'पुराने साझेदारों ने हिस्सा छोड़ा, इसलिए उन्हें क्षतिपूर्ति मिलती है।'],
+          options: hiOptions(parts, {
+            'the old partners’ capital accounts in the sacrificing ratio': 'पुराने साझेदारों के पूँजी खातों में, त्याग अनुपात में',
+            'C’s capital account': 'C के पूँजी खाते में',
+            'the Profit and Loss Account': 'लाभ-हानि खाते में',
+            'the old partners in the new ratio': 'पुराने साझेदारों को नए अनुपात में',
+          }),
+        },
       };
     },
   },
@@ -163,11 +203,19 @@ const CASES: Gen[] = [
     skill: 'case-forfeiture', clause: 'XII.2.forfeiture', title: 'Case: shares forfeited and re-issued', typology: 'AEC',
     make: r => {
       const n = r.multiple(100, 500, 100), paid = r.pick([6, 7, 8]), p = r.pick([8, 9]), sfa = n * paid, cr = n * (paid - (10 - p));
+        const parts = [numChoice(r, 'Q1. Amount credited to Share Forfeiture Account', sfa, [n * 10, n * (10 - paid), (n * paid) / 2]), numChoice(r, 'Q2. Share Capital debited on forfeiture', n * 10, [sfa, n * (10 - paid), n * p]), numChoice(r, 'Q3. Capital Reserve after the re-issue', cr, [sfa, n * (10 - p), sfa + n * (10 - p)]), textChoice(r, 'Q4. The discount allowed on re-issue is debited to', 'Share Forfeiture Account', ['Profit and Loss Account', 'Securities Premium Account', 'Bank Account'])];
       return {
         stem: `${n} shares of ₹10 each, fully called up, are forfeited because the final call was not paid; ₹${paid} per share had been received. The company re-issues all of them as fully paid at ₹${p} per share.`,
-        parts: [numChoice(r, 'Q1. Amount credited to Share Forfeiture Account', sfa, [n * 10, n * (10 - paid), (n * paid) / 2]), numChoice(r, 'Q2. Share Capital debited on forfeiture', n * 10, [sfa, n * (10 - paid), n * p]), numChoice(r, 'Q3. Capital Reserve after the re-issue', cr, [sfa, n * (10 - p), sfa + n * (10 - p)]), textChoice(r, 'Q4. The discount allowed on re-issue is debited to', 'Share Forfeiture Account', ['Profit and Loss Account', 'Securities Premium Account', 'Bank Account'])],
+        parts,
         hints: HINTS_CASE, working: [`Forfeited amount = ${n} × ₹${paid} = ${R(sfa)}`, `Share capital debited at the called-up value = ${n} × ₹10 = ${R(n * 10)}`, `Discount on re-issue = ${n} × ₹${10 - p} = ${R(n * (10 - p))}; capital reserve = ${R(sfa)} − ${R(n * (10 - p))} = ${R(cr)}`, 'The discount is a loss met out of the forfeited amount.'],
         distractors: [],
+        hi: {
+          stem: `₹10 वाले ${n} अंश, पूरे याचित, अंतिम याचना न चुकाने के कारण हरण किए गए; प्रति अंश ₹${paid} प्राप्त हो चुके थे। कंपनी इन सभी को ₹${p} प्रति अंश पर पूर्णदत्त के रूप में पुनः निर्गमित करती है।`,
+          parts: ['प्र1. अंश हरण खाते में क्रेडिट राशि', 'प्र2. हरण पर डेबिट की गई अंश पूँजी', 'प्र3. पुनः निर्गमन के बाद पूँजी संचय', 'प्र4. पुनः निर्गमन पर दिया गया बट्टा किसमें डेबिट होता है?'],
+          hints: CASE_HINTS_HI,
+          working: [`हरण की गई राशि = ${n} × ₹${paid} = ${R(sfa)}`, `याचित मूल्य पर डेबिट अंश पूँजी = ${n} × ₹10 = ${R(n * 10)}`, `पुनः निर्गमन पर बट्टा = ${n} × ₹${10 - p} = ${R(n * (10 - p))}; पूँजी संचय = ${R(sfa)} − ${R(n * (10 - p))} = ${R(cr)}`, 'बट्टा एक हानि है जो हरण की गई राशि से पूरी की जाती है।'],
+          options: hiOptions(parts, { 'Share Forfeiture Account': 'अंश हरण खाते में', 'Profit and Loss Account': 'लाभ-हानि खाते में', 'Securities Premium Account': 'प्रतिभूति प्रीमियम खाते में', 'Bank Account': 'बैंक खाते में' }),
+        },
       };
     },
   },
@@ -181,11 +229,20 @@ CASES.push({
   skill: 'case-cfs', clause: 'XII.4.classification', title: 'Case: classify the cash flows', typology: 'AEC',
   make: r => {
     const items = shuffle(r, CFS_POOL).slice(0, 4), amts = items.map(() => R(r.multiple(10000, 90000, 5000))), opts = ['Operating activity', 'Investing activity', 'Financing activity'];
+    const parts = items.map(([t, k], i) => textChoice(r, `Q${i + 1}. Classify: ${t}`, k, opts.filter(o => o !== k).concat('Not a cash flow').slice(0, 3) as [string, string, string]));
+    const th = (t: string) => CFS_TEXT_HI[t] ?? t;
     return {
       stem: `A non-financial company reports these cash flows for the year: ${items.map(([t], i) => `(${i + 1}) ${t} ${amts[i]}`).join('; ')}. Classify each as it will appear in the cash flow statement under AS 3 (Revised).`,
-      parts: items.map(([t, k], i) => textChoice(r, `Q${i + 1}. Classify: ${t}`, k, opts.filter(o => o !== k).concat('Not a cash flow').slice(0, 3) as [string, string, string])),
+      parts,
       hints: HINTS_CASE, working: items.map(([t, k]) => `${t}: ${k}`),
       distractors: [],
+      hi: {
+        stem: `एक गैर-वित्तीय कंपनी वर्ष के ये रोकड़ प्रवाह बताती है: ${items.map(([t], i) => `(${i + 1}) ${th(t)} ${amts[i]}`).join('; ')}। लेखा मानक 3 (संशोधित) के अनुसार रोकड़ प्रवाह विवरण में हर एक को वर्गीकृत कीजिए।`,
+        parts: items.map(([t], i) => `प्र${i + 1}. वर्गीकृत कीजिए: ${th(t)}`),
+        hints: CASE_HINTS_HI,
+        working: items.map(([t, k]) => `${th(t)}: ${CFS_KIND_HI[k] ?? k}`),
+        options: hiOptions(parts, CFS_KIND_HI),
+      },
     };
   },
 });
@@ -199,13 +256,15 @@ function ar(skill: string, clause: string, title: string, bank: readonly AR[]): 
   return {
     skill, clause, title, typology: 'AEC',
     make: r => {
-      const [a, rs, aT, rT, ex, why] = bank[r.int(0, bank.length - 1)]!, answer = arAnswer(aT, rT, ex);
+      const k = r.int(0, bank.length - 1), [a, rs, aT, rT, ex, why] = bank[k]!, answer = arAnswer(aT, rT, ex), hi = V3_AR_HI[skill]?.[k];
+      const answerHi = AR_OPTIONS_HI[AR_OPTIONS.indexOf(answer)]!;
       return {
         stem: `Assertion (A): ${a}  Reason (R): ${rs}  Choose the correct option.`,
         parts: [{ label: 'Choose the correct option', kind: 'CHOICE', options: AR_OPTIONS, answer, marks: 1 }],
         hints: ['First decide separately whether A is true and whether R is true.', 'If both are true, ask whether R explains WHY A is true. If it is only a separate true fact, the answer is the “not the correct explanation” option.'],
         working: [`${answer} ${why}`],
         distractors: AR_OPTIONS.filter(o => o !== answer).map(o => ({ part: 0, value: o, mistake: 'This option misjudges the truth of A or R, or how they are related.', fix: why })),
+        ...(hi ? { hi: { stem: `अभिकथन (A): ${hi[0]}  कारण (R): ${hi[1]}  सही विकल्प चुनिए।`, parts: ['सही विकल्प चुनें'], hints: AR_HINTS_HI, working: [`${answerHi} ${hi[2]}`], options: [[...AR_OPTIONS_HI]] } } : {}),
       };
     },
   };

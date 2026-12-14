@@ -106,8 +106,8 @@ describe('teacher pages in Hindi', () => {
     state.lang = 'hi';
     const page = worksheetPage();
     document.body.replaceChildren(page);
-    page.querySelector<HTMLInputElement>('[data-ws-topics] input[value="XII.3.liquidity"]')!.checked = true;
-    (page.querySelector('#wsper') as HTMLInputElement).value = '5';
+    page.querySelector<HTMLInputElement>('[data-ws-topics] input[value="XI.2.depreciation"]')!.checked = true;
+    (page.querySelector('#wsper') as HTMLInputElement).value = '10';
     page.querySelector<HTMLButtonElement>('[data-ws-make]')!.click();
     expect(page.querySelector('[data-ws-hinote]')).not.toBeNull();
     const english = [...page.querySelectorAll('[data-ws-q]:not([data-ws-hi]) .ws-stem')];
