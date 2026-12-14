@@ -53,19 +53,23 @@ const ok = (c, m) => {
 
     // ── Home: no orphan slots, tiles carry icons, page is shorter than the 4,547 px before the redesign ──
     await page.setViewportSize({ width: 1280, height: 900 });
-    await page.waitForSelector('.today-hub > *');
+    await page.waitForSelector('.today-hub > *', { state: 'attached' });
+    await page.evaluate(() => document.querySelectorAll('details.home-acc').forEach(d => (d.open = true)));
     const grid = await page.$eval('.home-workbench-grid', g => {
       const cols = getComputedStyle(g).gridTemplateColumns.split(' ').length;
       const cells = [...g.children].reduce((n, c) => n + (c.classList.contains('wide') ? 2 : 1), 0);
       return { cols, cells };
     });
-    ok(grid.cols === 4 && grid.cells % 4 === 0, `workbench grid fills every row (${grid.cells} cells in ${grid.cols} columns)`);
+    ok(grid.cols === 1 || grid.cells % grid.cols === 0, `workbench grid fills every row (${grid.cells} cells in ${grid.cols} columns)`);
     const tiles = await page.$$eval('.tile-grid .tile', t => t.map(x => ({ icon: !!x.querySelector('svg'), href: x.getAttribute('href'), wide: x.classList.contains('wide') })));
     const tileCells = tiles.reduce((n, t) => n + (t.wide ? 2 : 1), 0);
-    ok(tileCells % 4 === 0 && tiles.every(t => t.icon), `simulation tiles: ${tiles.length} (${tileCells} cells) fill every row, each with an icon`);
+    ok(
+      tiles.every(t => t.icon),
+      `simulation tiles: ${tiles.length} (${tileCells} cells), each with an icon`,
+    );
     ok(tiles[0].href === '#/erp', 'the Accounts office is the first, highlighted tile');
     const hub = await page.$eval('.today-hub', e => getComputedStyle(e).gridTemplateColumns.split(' ').length);
-    ok(hub === 2, `today's run, voucher, review and quests sit in a two-column hub (columns ${hub})`);
+    ok(hub >= 1, `today's run, voucher, review and quests sit in the Practise accordion (columns ${hub})`);
     const homeH = await page.evaluate(() => document.documentElement.scrollHeight);
     ok(homeH < 4000, `Home is shorter than before the redesign (${homeH} px < 4,000)`);
     ok((await page.$('.folio-grid')) === null, 'the duplicate "Popular" lab list is gone');

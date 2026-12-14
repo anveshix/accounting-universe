@@ -32,6 +32,7 @@ const DEV = /[ऀ-ॿ]/;
   const broken = async label => ok(!(await page.textContent('main')).match(/undefined|NaN|\[object/), `${label}: no broken text`);
   try {
     await page.goto(U + '#/');
+    await page.waitForSelector('[data-home-check]', { state: 'attached' });
     await page.waitForSelector('[data-home-check]');
     ok((await page.getAttribute('[data-home-check]', 'href')) === '#/check', 'home links to the checker');
 

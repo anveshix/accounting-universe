@@ -9113,3 +9113,182 @@ li[data-status='OK'] .hw-tag {
 .ps-table td:nth-child(2) {
   white-space: pre-line;
 }
+
+/* ==========================================================================
+   Home: workbench + accounting cycle (left, ~2/3) beside the four groups as a stacked accordion column (right, ~1/3)
+   One column below 1100px: hero first, then the accordions.
+   ========================================================================== */
+.home-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+.home-main,
+.home-side {
+  min-width: 0;
+  container-type: inline-size;
+}
+.home-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.home-main > .hero {
+  margin-top: 0;
+}
+@media (min-width: 1100px) {
+  .home-split {
+    grid-template-columns: minmax(0, 2fr) minmax(20rem, 1fr);
+    gap: 1.5rem;
+  }
+  .home-side {
+    position: sticky;
+    top: 4.5rem;
+    max-height: calc(100vh - 5.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding-right: 0.15rem;
+  }
+}
+/* the hero keeps its two columns only while its own column is wide enough */
+@container (max-width: 780px) {
+  .hero.hero-split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+/* jump bar: a compact 2 × 2 grid in the side column */
+.home-side .home-jump {
+  margin: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+/* beside the hero the accordion headings are the navigation: the jump bar is redundant (kept in the DOM, shown when stacked) */
+@media (min-width: 1100px) {
+  .home-side .home-jump {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .home-side .home-jump {
+    display: flex;
+  }
+}
+
+/* accordion */
+.home-acc {
+  margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+}
+.home-acc[open] {
+  border-color: var(--brand);
+}
+.home-acc-sum {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 3.5rem;
+  padding: 0.7rem 0.9rem;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.home-acc-sum::-webkit-details-marker {
+  display: none;
+}
+.home-acc-sum:hover {
+  background: var(--surface-2);
+}
+.home-acc-sum:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+}
+.home-acc-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 0.1rem;
+}
+.home-acc-text h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.home-acc-text small {
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+.home-acc-chev {
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg);
+  transition: transform var(--t-fast) var(--ease);
+}
+.home-acc[open] > .home-acc-sum .home-acc-chev {
+  transform: rotate(-135deg);
+}
+.home-acc-body {
+  padding: 0.85rem 0.9rem 1rem;
+  border-top: 1px solid var(--line);
+}
+.home-acc-actions {
+  margin: 0 0 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+/* Learn + Teach are plain stacked accordions here, not side-by-side panels */
+.home-side .home-foot-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+}
+.home-acc.teacher-band {
+  display: block;
+  padding: 0;
+}
+.home-acc .launch-list {
+  margin-inline: -0.4rem;
+}
+/* narrow column: every inner grid collapses to one column */
+@container (max-width: 640px) {
+  .home-side .tile-grid,
+  .home-side .home-workbench-grid,
+  .home-side .home-practise-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-side .tile.wide,
+  .home-side .home-workbench-grid > .wide {
+    grid-column: auto;
+  }
+  .home-side .home-practise-grid .launch-list {
+    display: block;
+  }
+  .home-side .home-practise-grid .launch-list li:nth-child(n + 3) {
+    border-top: 0;
+  }
+  .home-side .home-practise-grid .launch-list li + li {
+    border-top: 1px solid var(--line-2);
+  }
+  .home-side .home-practise-grid .home-drill-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-acc-chev {
+    transition: none;
+  }
+}
+.home-side > *,
+.home-side .home-foot-grid > * {
+  flex: none;
+}

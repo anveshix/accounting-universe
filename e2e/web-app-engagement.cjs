@@ -53,6 +53,8 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
   try {
     // fresh learner: three quests, none done, no combo
     await go('#/');
+    await page.waitForSelector('[data-quests]', { state: 'attached' });
+    await page.evaluate(() => document.querySelectorAll('details.home-acc').forEach(d => (d.open = true)));
     await page.waitForSelector('[data-quests]');
     ok((await page.$$eval('[data-quest]', q => q.length)) === 3 && (await page.getAttribute('[data-quests]', 'data-quests')) === '0', 'home: three quests, none done yet');
     ok(/Rules of debit and credit/.test(await page.textContent('[data-quest="weak"]')), 'home: a new learner is pointed at Rules of debit and credit');

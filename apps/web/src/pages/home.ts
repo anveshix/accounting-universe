@@ -595,15 +595,6 @@ function launchList(links: readonly HomeLink[], label: string): HTMLElement {
   );
 }
 
-function groupHead(id: string, ic: IconName, title: string, sub: string | null, actions?: HTMLElement): HTMLElement {
-  return h(
-    'div',
-    { class: 'section-head home-group-head' },
-    h('div', {}, h('h3', { id }, h('span', { class: 'home-group-icon' }, icon(ic, 20)), title), sub ? h('p', { class: 'muted-line flush-bottom' }, sub) : null),
-    actions ?? null,
-  );
-}
-
 interface Resolved {
   readonly href: string;
   readonly title: Node | string;
@@ -749,153 +740,181 @@ export function homePage(rerender: () => void): HTMLElement {
     ['home-teach', 'chalkboard', 'home.g.teach'],
   ] as const;
 
+  const hero = h(
+    'section',
+    { class: 'hero hero-split' },
+    h(
+      'div',
+      { class: 'hero-copy' },
+      h('p', { class: 'eyebrow' }, tr('home.eyebrow')),
+      h('h2', {}, tr('home.h2a'), h('span', { class: 'hero-accent' }, tr('home.h2b')), tr('home.h2c')),
+      h('p', { class: 'lead' }, tr('home.lead')),
+      h(
+        'div',
+        { class: 'classpick', role: 'radiogroup', 'aria-label': tr('home.chooseClass') },
+        ...(['XI', 'XII'] as ClassLevel[]).map(c =>
+          h(
+            'button',
+            {
+              type: 'button',
+              role: 'radio',
+              'aria-checked': String(c === cls),
+              class: 'bigchoice' + (c === cls ? ' on' : ''),
+              onclick: () => choose(c),
+            },
+            h('b', {}, tr('ui.class', { cls: c })),
+            h('span', {}, tr(c === 'XI' ? 'home.xi.sub' : 'home.xii.sub')),
+          ),
+        ),
+      ),
+      cls === 'XII'
+        ? h(
+            'fieldset',
+            { class: 'routebox' },
+            h('legend', {}, tr('home.route.legend')),
+            ...(
+              [
+                ['OPTION_I_ANALYSIS', tr('home.route.1')],
+                ['OPTION_II_COMPUTERISED', tr('home.route.2')],
+              ] as const
+            ).map(([v, label]) =>
+              h(
+                'label',
+                { class: 'radio' },
+                h('input', {
+                  type: 'radio',
+                  name: 'route',
+                  value: v,
+                  ...(route === v ? { checked: true } : {}),
+                  onchange: () => {
+                    state.profile = { ...state.profile, route: v };
+                    void setProfile(state.profile);
+                    rerender();
+                  },
+                }),
+                ' ',
+                label,
+              ),
+            ),
+            route === 'OPTION_II_COMPUTERISED' ? h('p', { class: 'note info route-note' }, tr('home.route.note')) : null,
+          )
+        : null,
+      h(
+        'div',
+        { class: 'actions hero-actions' },
+        h('button', { type: 'button', class: 'primary', 'data-start': '', onclick: () => navigate(firstHref) }, tr('home.start'), en(firstTitle)),
+        h('button', { type: 'button', onclick: () => navigate('#/practice') }, tr('home.practise')),
+      ),
+      // the live accounting cycle fills the space under the buttons on wide screens
+      accountingCycle(),
+    ),
+    buildHeroLedgerPreview(cls, route),
+  );
+
   return h(
     'div',
     { class: 'home' },
-    // HERO: who you are (class), the one first step, and a live voucher to try straight away
+    // MAIN (left, ~2/3): the workbench + accounting cycle hero. SIDE (right, ~1/3): the four groups as a stacked accordion column.
     h(
-      'section',
-      { class: 'hero hero-split' },
+      'div',
+      { class: 'home-split' },
+      h('div', { class: 'home-main' }, hero, continueSlot),
       h(
         'div',
-        { class: 'hero-copy' },
-        h('p', { class: 'eyebrow' }, tr('home.eyebrow')),
-        h('h2', {}, tr('home.h2a'), h('span', { class: 'hero-accent' }, tr('home.h2b')), tr('home.h2c')),
-        h('p', { class: 'lead' }, tr('home.lead')),
+        { class: 'home-side' },
         h(
           'div',
-          { class: 'classpick', role: 'radiogroup', 'aria-label': tr('home.chooseClass') },
-          ...(['XI', 'XII'] as ClassLevel[]).map(c =>
+          { class: 'home-jump', role: 'navigation', 'aria-label': tr('home.jump.aria') },
+          ...groups.map(([id, ic, key]) => h('a', { class: 'home-jump-link', href: `#${id}`, 'data-home-jump': id, onclick: (e: Event) => jumpTo(e, id) }, icon(ic, 18), h('span', {}, tr(key)))),
+        ),
+        accordion(
+          'home-simulate',
+          'home-simulate-h',
+          'flask',
+          tr('home.g.sim.t'),
+          tr('home.g.sim.sub'),
+          true,
+          'home-simulate',
+          h(
+            'div',
+            { class: 'actions flush home-acc-actions' },
+            h('a', { class: 'button small', href: '#/labs', 'data-home-labs': '' }, tr('home.labs.t')),
+            h('a', { class: 'button small primary', href: '#/sims' }, tr('home.wb.more')),
+          ),
+          h('div', { class: 'tile-grid' }, ...SIMULATE_FEATURES.map((l, i) => tile(l, i < featureWide))),
+          h('h4', { class: 'home-sub-h', id: 'home-workbenches-title' }, tr('home.workbenches.t', { cls })),
+          h('p', { class: 'muted-line home-sub-line' }, tr('home.workbenches.sub')),
+          workbenchGrid,
+        ),
+        accordion(
+          'home-practise',
+          'home-practise-h',
+          'target',
+          tr('home.g.practise.t'),
+          tr('home.g.practise.sub'),
+          true,
+          'home-practise home-explore',
+          todayBox,
+          h('div', { class: 'home-practise-grid' }, buildQuickDrillWidget(cls), h('div', { class: 'panel home-launch-panel' }, launchList(PRACTISE_LINKS, tr('home.g.practise.t')))),
+        ),
+        // LEARN + TEACH: both short; the grid class stays as the stacking hook
+        h(
+          'div',
+          { class: 'home-foot-grid' },
+          accordion(
+            'home-learn',
+            'home-learn-h',
+            'book',
+            tr('home.g.learn.t'),
+            tr('home.g.learn.sub'),
+            false,
+            'home-learn coverage-folio',
+            launchList(
+              [
+                { href: `#/class/${cls}`, hook: 'data-home-map', icon: 'compass', title: () => tr('home.map', { cls }), sub: () => tr('home.map.d') },
+                { href: '#/cards', hook: 'data-home-cards', icon: 'lightbulb', title: () => tr('home.cards'), sub: () => tr('home.cards.d') },
+              ],
+              tr('home.g.learn.t'),
+            ),
+            h('p', { class: 'muted-line home-cover-line' }, h('b', {}, tr('home.cover.t', { cls })), ' ', tr('home.cover.line', { a: cov.interactive, b: cov.total, c: cov.cardsOnly, d: cov.none })),
+            h('div', { class: 'meter', role: 'img', 'aria-label': tr('home.cover.aria', { a: cov.interactive, b: cov.total, pct }) }, h('div', { class: 'meterfill', style: `width:${pct}%` })),
+          ),
+          accordion(
+            'home-teach',
+            'teacher-band-title',
+            'chalkboard',
+            tr('home.teacher.t'),
+            tr('home.teacher.d'),
+            false,
+            'home-teach teacher-band',
             h(
-              'button',
-              {
-                type: 'button',
-                role: 'radio',
-                'aria-checked': String(c === cls),
-                class: 'bigchoice' + (c === cls ? ' on' : ''),
-                onclick: () => choose(c),
-              },
-              h('b', {}, tr('ui.class', { cls: c })),
-              h('span', {}, tr(c === 'XI' ? 'home.xi.sub' : 'home.xii.sub')),
+              'div',
+              { class: 'actions' },
+              h('a', { class: 'button primary', href: '#/teacher' }, tr('home.teacher.btn')),
+              h('a', { class: 'button', href: '#/tlm', 'data-home-tlm': '' }, tr('home.tlm.btn')),
             ),
           ),
-        ),
-        cls === 'XII'
-          ? h(
-              'fieldset',
-              { class: 'routebox' },
-              h('legend', {}, tr('home.route.legend')),
-              ...(
-                [
-                  ['OPTION_I_ANALYSIS', tr('home.route.1')],
-                  ['OPTION_II_COMPUTERISED', tr('home.route.2')],
-                ] as const
-              ).map(([v, label]) =>
-                h(
-                  'label',
-                  { class: 'radio' },
-                  h('input', {
-                    type: 'radio',
-                    name: 'route',
-                    value: v,
-                    ...(route === v ? { checked: true } : {}),
-                    onchange: () => {
-                      state.profile = { ...state.profile, route: v };
-                      void setProfile(state.profile);
-                      rerender();
-                    },
-                  }),
-                  ' ',
-                  label,
-                ),
-              ),
-              route === 'OPTION_II_COMPUTERISED' ? h('p', { class: 'note info route-note' }, tr('home.route.note')) : null,
-            )
-          : null,
-        h(
-          'div',
-          { class: 'actions hero-actions' },
-          h('button', { type: 'button', class: 'primary', 'data-start': '', onclick: () => navigate(firstHref) }, tr('home.start'), en(firstTitle)),
-          h('button', { type: 'button', onclick: () => navigate('#/practice') }, tr('home.practise')),
-        ),
-        // the live accounting cycle fills the space under the buttons on wide screens
-        accountingCycle(),
-      ),
-      buildHeroLedgerPreview(cls, route),
-    ),
-
-    continueSlot,
-
-    // JUMP BAR: the four groups below, so nothing has to be found by scrolling (a div, not <nav>: the header nav stays the only one)
-    h(
-      'div',
-      { class: 'home-jump', role: 'navigation', 'aria-label': tr('home.jump.aria') },
-      ...groups.map(([id, ic, key]) => h('a', { class: 'home-jump-link', href: `#${id}`, 'data-home-jump': id, onclick: (e: Event) => jumpTo(e, id) }, icon(ic, 18), h('span', {}, tr(key)))),
-    ),
-
-    // SIMULATE — the heart of the app: real-work simulations, then the flagship workbenches
-    h(
-      'section',
-      { class: 'home-group home-simulate', id: 'home-simulate', 'aria-labelledby': 'home-simulate-h', tabindex: -1 },
-      groupHead(
-        'home-simulate-h',
-        'flask',
-        tr('home.g.sim.t'),
-        tr('home.g.sim.sub'),
-        h(
-          'div',
-          { class: 'actions flush' },
-          h('a', { class: 'button small', href: '#/labs', 'data-home-labs': '' }, tr('home.labs.t')),
-          h('a', { class: 'button small primary', href: '#/sims' }, tr('home.wb.more')),
-        ),
-      ),
-      h('div', { class: 'tile-grid' }, ...SIMULATE_FEATURES.map((l, i) => tile(l, i < featureWide))),
-      h('h4', { class: 'home-sub-h', id: 'home-workbenches-title' }, tr('home.workbenches.t', { cls })),
-      h('p', { class: 'muted-line home-sub-line' }, tr('home.workbenches.sub')),
-      workbenchGrid,
-    ),
-
-    // PRACTISE — today's tasks first, then a drill to try right here, then every practice route and challenge
-    h(
-      'section',
-      { class: 'home-group home-practise home-explore', id: 'home-practise', 'aria-labelledby': 'home-practise-h', tabindex: -1 },
-      groupHead('home-practise-h', 'target', tr('home.g.practise.t'), tr('home.g.practise.sub')),
-      todayBox,
-      h('div', { class: 'home-practise-grid' }, buildQuickDrillWidget(cls), h('div', { class: 'panel home-launch-panel' }, launchList(PRACTISE_LINKS, tr('home.g.practise.t')))),
-    ),
-
-    // LEARN + TEACH side by side at the foot: both short
-    h(
-      'div',
-      { class: 'home-foot-grid' },
-      h(
-        'section',
-        { class: 'panel home-group home-learn coverage-folio', id: 'home-learn', 'aria-labelledby': 'home-learn-h', tabindex: -1 },
-        groupHead('home-learn-h', 'book', tr('home.g.learn.t'), tr('home.g.learn.sub')),
-        launchList(
-          [
-            { href: `#/class/${cls}`, hook: 'data-home-map', icon: 'compass', title: () => tr('home.map', { cls }), sub: () => tr('home.map.d') },
-            { href: '#/cards', hook: 'data-home-cards', icon: 'lightbulb', title: () => tr('home.cards'), sub: () => tr('home.cards.d') },
-          ],
-          tr('home.g.learn.t'),
-        ),
-        h('p', { class: 'muted-line home-cover-line' }, h('b', {}, tr('home.cover.t', { cls })), ' ', tr('home.cover.line', { a: cov.interactive, b: cov.total, c: cov.cardsOnly, d: cov.none })),
-        h('div', { class: 'meter', role: 'img', 'aria-label': tr('home.cover.aria', { a: cov.interactive, b: cov.total, pct }) }, h('div', { class: 'meterfill', style: `width:${pct}%` })),
-      ),
-      h(
-        'section',
-        { class: 'panel home-group home-teach teacher-band', id: 'home-teach', 'aria-labelledby': 'teacher-band-title', tabindex: -1 },
-        h('div', { class: 'teacher-band-icon' }, icon('chalkboard', 24)),
-        h('div', { class: 'teacher-band-text' }, h('h3', { id: 'teacher-band-title' }, tr('home.teacher.t')), h('p', {}, tr('home.teacher.d'))),
-        h(
-          'div',
-          { class: 'actions' },
-          h('a', { class: 'button primary', href: '#/teacher' }, tr('home.teacher.btn')),
-          h('a', { class: 'button', href: '#/tlm', 'data-home-tlm': '' }, tr('home.tlm.btn')),
         ),
       ),
     ),
   );
+}
+
+/** One home group as a native accordion (<details>): keyboard, screen-reader and no-JS behaviour come free; content stays in the DOM when closed. */
+function accordion(id: string, labelId: string, ic: IconName, title: string, sub: string | null, open: boolean, extra: string, ...body: (Node | null)[]): HTMLElement {
+  const d = h(
+    'details',
+    { class: `home-group home-acc ${extra}`, id, tabindex: -1, ...(open ? { open: '' } : {}) },
+    h(
+      'summary',
+      { class: 'home-acc-sum' },
+      h('span', { class: 'home-group-icon' }, icon(ic, 20)),
+      h('span', { class: 'home-acc-text' }, h('h3', { id: labelId }, title), sub ? h('small', { class: 'muted-line' }, sub) : null),
+      h('span', { class: 'home-acc-chev', 'aria-hidden': 'true' }),
+    ),
+    h('div', { class: 'home-acc-body' }, ...body),
+  );
+  return d;
 }
 
 /** Jump-bar links scroll to their group without changing the address (the hash is the app's router). */
@@ -903,6 +922,7 @@ function jumpTo(e: Event, id: string): void {
   e.preventDefault();
   const el = document.getElementById(id);
   if (!el) return;
+  if (el instanceof HTMLDetailsElement) el.open = true;
   const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   el.focus({ preventScroll: true });
