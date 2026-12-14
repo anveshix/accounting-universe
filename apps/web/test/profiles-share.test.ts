@@ -130,16 +130,16 @@ describe('teacher bulk import', () => {
     const pickFiles = async (list: File[]) => {
       Object.defineProperty(input, 'files', { value: list, configurable: true });
       input.dispatchEvent(new Event('change'));
-      await flush();
     };
+    // reading files is asynchronous: wait for the page to finish, not for a fixed time
     await pickFiles([week1, week2, bina]);
-    expect(page.querySelector('[data-loaded]')!.textContent).toBe('3 files loaded, 2 students.');
+    await vi.waitFor(() => expect(page.querySelector('[data-loaded]')?.textContent).toBe('3 files loaded, 2 students.'));
     expect(page.querySelector('[data-combined]')!.textContent).toContain('Asha: asha-1.json, asha-2.json');
     const rows = [...page.querySelectorAll('table.data tbody tr')].slice(0, 2).map(r => r.textContent);
     expect(rows[0]).toContain('Asha');
     expect(rows[0]).toContain('3');
     await pickFiles([bina]);
-    expect(page.querySelector('[data-dupes]')!.textContent).toContain('bina.json');
+    await vi.waitFor(() => expect(page.querySelector('[data-dupes]')?.textContent).toContain('bina.json'));
     expect(page.querySelector('[data-loaded]')!.textContent).toBe('3 files loaded, 2 students.');
     expect(page.querySelector('#tfolder')!.hasAttribute('webkitdirectory')).toBe(true);
   });
