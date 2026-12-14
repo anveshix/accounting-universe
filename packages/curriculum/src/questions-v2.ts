@@ -7,6 +7,7 @@
 import { Money } from '../../engine/src';
 import type { Distractor, Gen, Part } from './questions';
 import type { Rng } from './rng';
+import { V2_MCQ_HI } from './questions-v2-hi';
 
 const M = (n: number) => Money.rupees(n), R = (n: number) => M(n).format().replace(/\.00$/, ''), A = (n: number) => M(n).toString();
 const money = (label: string, n: number, marks = 1): Part => ({ label, kind: 'MONEY', answer: A(n), marks });
@@ -125,6 +126,12 @@ const NUMERIC: Gen[] = [
         hints: ['With FIXED capitals, only additional capital introduced or withdrawn changes the capital account.', 'Interest, salary, share of profit and drawings all go through the CURRENT account.'],
         working: [`Capital account = ${R(c)} + ${R(add)} = ${R(c + add)}`, `Interest = ${R(c)} × ${rate}% = ${R(interest)}`, `Current account = ${R(cur)} + ${R(interest)} + ${R(sh)} − ${R(dr)} = ${R(current)}`],
         distractors: [dist(0, c, 'You ignored the additional capital.', 'Capital introduced is credited to the capital account even when capitals are fixed.')],
+        hi: {
+          stem: `साझेदार A की पूँजी स्थिर है। प्रारंभिक पूँजी खाता ${R(c)}, प्रारंभिक चालू खाता (क्रेडिट) ${R(cur)}। वर्ष में A ने ${R(add)} अतिरिक्त पूँजी लगाई। प्रारंभिक पूँजी पर ${rate}% वार्षिक ब्याज दिया जाता है, A का लाभ में हिस्सा ${R(sh)} और A का आहरण ${R(dr)} है। A के पूँजी खाते और चालू खाते का अंतिम शेष ज्ञात कीजिए।`,
+          parts: ['पूँजी खाता (अंतिम शेष)', 'चालू खाता (अंतिम शेष, क्रेडिट)'],
+          hints: ['स्थिर पूँजी में केवल लगाई गई या निकाली गई अतिरिक्त पूँजी ही पूँजी खाते को बदलती है।', 'ब्याज, वेतन, लाभ का हिस्सा और आहरण सब चालू खाते से होकर जाते हैं।'],
+          working: [`पूँजी खाता = ${R(c)} + ${R(add)} = ${R(c + add)}`, `ब्याज = ${R(c)} × ${rate}% = ${R(interest)}`, `चालू खाता = ${R(cur)} + ${R(interest)} + ${R(sh)} − ${R(dr)} = ${R(current)}`],
+        },
       };
     },
   },
@@ -138,6 +145,12 @@ const NUMERIC: Gen[] = [
         hints: ['Total salary due = annual salary × number of years. A is credited with all of it, and the firm’s partners (A and B) bear it in the profit-sharing ratio.', 'Net effect: only the part of the salary that B has to bear is a real transfer from B to A.'],
         working: [`Total salary due = ${R(s)} × ${n} = ${R(t)}`, `A’s own share of this burden = ${R((t * a) / (a + b))}`, `B bears ${b}/${a + b} of ${R(t)} = ${R(pay)}`],
         distractors: [dist(0, t, 'You treated the entire salary as paid by B.', 'A also bears a share of the salary as a partner; only B’s share is a transfer.')],
+        hi: {
+          stem: `A और B लाभ ${a} : ${b} के अनुपात में बाँटते हैं। संलेख के अनुसार A को ${R(s)} वार्षिक वेतन मिलना है, पर पिछले ${n} वर्षों से यह नहीं दिया गया। साझेदार अब इसका समायोजन करते हैं। B के चालू खाते को कितनी राशि से डेबिट करना होगा (और A को, अपने हिस्से को घटाकर, उतना ही लाभ होगा)?`,
+          parts: ['B द्वारा वहन और A को प्राप्त शुद्ध राशि'],
+          hints: ['कुल देय वेतन = वार्षिक वेतन × वर्षों की संख्या। A को पूरी राशि क्रेडिट होती है और इसका भार फ़र्म के साझेदार (A और B) लाभ-अनुपात में उठाते हैं।', 'शुद्ध प्रभाव: वेतन का केवल वह भाग जो B वहन करता है, B से A को वास्तविक हस्तांतरण है।'],
+          working: [`कुल देय वेतन = ${R(s)} × ${n} = ${R(t)}`, `इस भार में A का अपना हिस्सा = ${R((t * a) / (a + b))}`, `B वहन करता है ${R(t)} का ${b}/${a + b} = ${R(pay)}`],
+        },
       };
     },
   },
@@ -151,6 +164,12 @@ const NUMERIC: Gen[] = [
         hints: ['Profit for the period = previous year’s profit × months ÷ 12.', 'Then take A’s share of that profit in the profit-sharing ratio.'],
         working: [`Profit for ${m} months = ${R(p)} × ${m}/12 = ${R((p * m) / 12)}`, `A’s share = ${a}/${a + b} × ${R((p * m) / 12)} = ${R(share)}`],
         distractors: [dist(0, (p * a) / (a + b), 'You took a full year’s profit.', 'A was alive only for part of the year: scale by months ÷ 12.')],
+        hi: {
+          stem: `A और B साझेदार हैं और लाभ ${a} : ${b} के अनुपात में बाँटते हैं। वित्तीय वर्ष के ${m} महीने बाद A की मृत्यु हो गई। पिछले वर्ष का लाभ ${R(p)} था, और संलेख के अनुसार मृत्यु की तिथि तक लाभ का हिस्सा पिछले वर्ष के लाभ के आधार पर दिया जाता है। मृत्यु की तिथि तक A का लाभ में हिस्सा ज्ञात कीजिए।`,
+          parts: ['मृत्यु तक A का लाभ में हिस्सा'],
+          hints: ['अवधि का लाभ = पिछले वर्ष का लाभ × महीने ÷ 12।', 'फिर उस लाभ में से लाभ-अनुपात के अनुसार A का हिस्सा लीजिए।'],
+          working: [`${m} महीनों का लाभ = ${R(p)} × ${m}/12 = ${R((p * m) / 12)}`, `A का हिस्सा = ${a}/${a + b} × ${R((p * m) / 12)} = ${R(share)}`],
+        },
       };
     },
   },
@@ -164,6 +183,12 @@ const NUMERIC: Gen[] = [
         hints: ['If C’s share is 1/n and his capital is X, the total capital of the new firm = n × X.', 'Goodwill = total capital of the new firm − (existing capitals + C’s capital).'],
         working: [`Total capital of the new firm = ${n} × ${R(x)} = ${R(n * x)}`, `Actual capital = ${R(a)} + ${R(b)} + ${R(x)} = ${R(a + b + x)}`, `Goodwill = ${R(n * x)} − ${R(a + b + x)} = ${R(g)}`],
         distractors: [dist(0, n * x, 'You gave the total capital, not the goodwill.', 'Goodwill is only the excess over the capital actually available.')],
+        hi: {
+          stem: `A और B की पूँजी ${R(a)} और ${R(b)} है। C को 1/${n} हिस्से के लिए प्रवेश दिया जाता है और वह अपनी पूँजी के रूप में ${R(x)} लाता है। C की पूँजी उसके हिस्से के अनुपात में है, इसलिए उससे नई फ़र्म की कुल पूँजी तय होती है। फ़र्म की ख्याति ज्ञात कीजिए।`,
+          parts: ['फ़र्म की ख्याति'],
+          hints: ['यदि C का हिस्सा 1/n है और उसकी पूँजी X है, तो नई फ़र्म की कुल पूँजी = n × X।', 'ख्याति = नई फ़र्म की कुल पूँजी − (पुरानी पूँजियाँ + C की पूँजी)।'],
+          working: [`नई फ़र्म की कुल पूँजी = ${n} × ${R(x)} = ${R(n * x)}`, `वास्तविक पूँजी = ${R(a)} + ${R(b)} + ${R(x)} = ${R(a + b + x)}`, `ख्याति = ${R(n * x)} − ${R(a + b + x)} = ${R(g)}`],
+        },
       };
     },
   },
@@ -177,6 +202,12 @@ const NUMERIC: Gen[] = [
         hints: ['Cash per share = face value + premium.', 'Share capital is credited at face value only; the premium goes to Securities Premium (a reserve), never to share capital.'],
         working: [`Cash = ${n} × ₹${10 + p} = ${R(n * (10 + p))}`, `Share capital = ${n} × ₹10 = ${R(n * 10)}`, `Securities premium = ${n} × ₹${p} = ${R(n * p)}`],
         distractors: [dist(1, n * (10 + p), 'You credited the premium to share capital.', 'Only the face value is share capital.')],
+        hi: {
+          stem: `एक कंपनी ने ₹10 वाले ${n} समता अंश ₹${p} प्रति अंश प्रीमियम पर निर्गमित किए। पूरी राशि आवेदन पर प्राप्त हुई और सभी अंश आबंटित हुए। प्राप्त कुल रोकड़, समता अंश पूँजी में क्रेडिट राशि और प्रतिभूति प्रीमियम में क्रेडिट राशि ज्ञात कीजिए।`,
+          parts: ['प्राप्त रोकड़', 'समता अंश पूँजी', 'प्रतिभूति प्रीमियम'],
+          hints: ['प्रति अंश रोकड़ = अंकित मूल्य + प्रीमियम।', 'अंश पूँजी केवल अंकित मूल्य पर क्रेडिट होती है; प्रीमियम प्रतिभूति प्रीमियम (एक संचय) में जाता है, अंश पूँजी में कभी नहीं।'],
+          working: [`रोकड़ = ${n} × ₹${10 + p} = ${R(n * (10 + p))}`, `अंश पूँजी = ${n} × ₹10 = ${R(n * 10)}`, `प्रतिभूति प्रीमियम = ${n} × ₹${p} = ${R(n * p)}`],
+        },
       };
     },
   },
@@ -190,6 +221,12 @@ const NUMERIC: Gen[] = [
         hints: ['Called-up capital = shares × amount called per share.', 'Paid-up capital = called-up capital − calls in arrears.'],
         working: [`Called-up = ${n} × ₹${c} = ${R(n * c)}`, `Paid-up = ${R(n * c)} − ${R(arr)} = ${R(n * c - arr)}`],
         distractors: [dist(0, n * c, 'You did not deduct the calls in arrears.', 'Calls in arrears were called but not received; they are not paid-up.')],
+        hi: {
+          stem: `एक कंपनी ने ₹10 वाले ${n} अंश निर्गमित किए और वे पूरे अभिदत्त हुए, जिनमें से ₹${c} प्रति अंश की याचना की गई है। बकाया याचनाएँ ${R(arr)} हैं। तुलन पत्र में दिखाई जाने वाली अभिदत्त और प्रदत्त पूँजी कितनी है?`,
+          parts: ['प्रदत्त पूँजी'],
+          hints: ['याचित पूँजी = अंशों की संख्या × प्रति अंश याचित राशि।', 'प्रदत्त पूँजी = याचित पूँजी − बकाया याचनाएँ।'],
+          working: [`याचित पूँजी = ${n} × ₹${c} = ${R(n * c)}`, `प्रदत्त पूँजी = ${R(n * c)} − ${R(arr)} = ${R(n * c - arr)}`],
+        },
       };
     },
   },
@@ -203,6 +240,12 @@ const NUMERIC: Gen[] = [
         hints: ['Absolute change = current year − previous year.', 'Percentage change = absolute change ÷ PREVIOUS year × 100. The previous year is always the base.'],
         working: [`Change = ${R(cur)} − ${R(prev)} = ${R(cur - prev)}`, `% change = ${R(cur - prev)} ÷ ${R(prev)} × 100 = ${p}%`],
         distractors: [],
+        hi: {
+          stem: `एक फ़र्म का प्रचालन से आगम पिछले वर्ष ${R(prev)} और इस वर्ष ${R(cur)} था। निरपेक्ष परिवर्तन और प्रतिशत परिवर्तन ज्ञात कीजिए (कमी को ऋण चिह्न के साथ लिखें, और प्रतिशत को सादी संख्या के रूप में)।`,
+          parts: ['निरपेक्ष परिवर्तन', 'प्रतिशत परिवर्तन'],
+          hints: ['निरपेक्ष परिवर्तन = चालू वर्ष − पिछला वर्ष।', 'प्रतिशत परिवर्तन = निरपेक्ष परिवर्तन ÷ पिछला वर्ष × 100। आधार हमेशा पिछला वर्ष होता है।'],
+          working: [`परिवर्तन = ${R(cur)} − ${R(prev)} = ${R(cur - prev)}`, `प्रतिशत परिवर्तन = ${R(cur - prev)} ÷ ${R(prev)} × 100 = ${p}%`],
+        },
       };
     },
   },
@@ -216,6 +259,12 @@ const NUMERIC: Gen[] = [
         hints: ['Common-size % = item ÷ base × 100.', 'For the statement of profit and loss the base is revenue from operations.'],
         working: [`${R((base * p1) / 100)} ÷ ${R(base)} × 100 = ${p1}%`, `${R((base * p2) / 100)} ÷ ${R(base)} × 100 = ${p2}%`],
         distractors: [],
+        hi: {
+          stem: `समान आकार लाभ-हानि विवरण में प्रचालन से आगम (${R(base)}) को 100 माना गया है। उपभोग की गई सामग्री की लागत ${R((base * p1) / 100)} और कर्मचारी लाभ व्यय ${R((base * p2) / 100)} है। प्रत्येक को आगम के प्रतिशत के रूप में ज्ञात कीजिए (सादी संख्या में)।`,
+          parts: ['सामग्री की लागत (%)', 'कर्मचारी लाभ व्यय (%)'],
+          hints: ['समान आकार प्रतिशत = मद ÷ आधार × 100।', 'लाभ-हानि विवरण में आधार प्रचालन से आगम होता है।'],
+          working: [`सामग्री की लागत = ${R((base * p1) / 100)} ÷ ${R(base)} × 100 = ${p1}%`, `कर्मचारी लाभ व्यय = ${R((base * p2) / 100)} ÷ ${R(base)} × 100 = ${p2}%`],
+        },
       };
     },
   },
@@ -229,6 +278,12 @@ const NUMERIC: Gen[] = [
         hints: ['Gross profit = revenue − cost of revenue from operations.', 'Operating ratio = (cost of revenue + operating expenses) ÷ revenue × 100. Operating profit ratio = 100 − operating ratio.'],
         working: [`Gross profit ratio = (${R(rev)} − ${R((rev * pc) / 100)}) ÷ ${R(rev)} × 100 = ${100 - pc}%`, `Operating ratio = ${pc + ox}%`, `Operating profit ratio = ${100 - pc - ox}%`],
         distractors: [],
+        hi: {
+          stem: `प्रचालन से आगम ${R(rev)}; प्रचालन से आगम की लागत ${R((rev * pc) / 100)}; प्रचालन व्यय ${R((rev * ox) / 100)}। सकल लाभ अनुपात, प्रचालन अनुपात और प्रचालन लाभ अनुपात की गणना कीजिए (सादी संख्या, % में)।`,
+          parts: ['सकल लाभ अनुपात (%)', 'प्रचालन अनुपात (%)', 'प्रचालन लाभ अनुपात (%)'],
+          hints: ['सकल लाभ = आगम − प्रचालन से आगम की लागत।', 'प्रचालन अनुपात = (आगम की लागत + प्रचालन व्यय) ÷ आगम × 100। प्रचालन लाभ अनुपात = 100 − प्रचालन अनुपात।'],
+          working: [`सकल लाभ अनुपात = (${R(rev)} − ${R((rev * pc) / 100)}) ÷ ${R(rev)} × 100 = ${100 - pc}%`, `प्रचालन अनुपात = ${pc + ox}%`, `प्रचालन लाभ अनुपात = ${100 - pc - ox}%`],
+        },
       };
     },
   },
@@ -242,6 +297,12 @@ const NUMERIC: Gen[] = [
         hints: ['Turnover = net credit revenue ÷ AVERAGE trade receivables.', 'Average collection period = 12 months ÷ turnover.'],
         working: [`Average receivables = (${R(avg - d)} + ${R(avg + d)}) ÷ 2 = ${R(avg)}`, `Turnover = ${R(rev)} ÷ ${R(avg)} = ${t} times`, `Collection period = 12 ÷ ${t} = ${12 / t} months`],
         distractors: [],
+        hi: {
+          stem: `शुद्ध उधार प्रचालन आगम ${R(rev)}। व्यापारिक प्राप्य वर्ष के आरंभ में ${R(avg - d)} और अंत में ${R(avg + d)}। व्यापारिक प्राप्य आवर्त अनुपात (गुना) और औसत संग्रह अवधि (महीनों में) ज्ञात कीजिए।`,
+          parts: ['प्राप्य आवर्त (गुना)', 'औसत संग्रह अवधि (महीने)'],
+          hints: ['आवर्त = शुद्ध उधार आगम ÷ औसत व्यापारिक प्राप्य।', 'औसत संग्रह अवधि = 12 महीने ÷ आवर्त।'],
+          working: [`औसत प्राप्य = (${R(avg - d)} + ${R(avg + d)}) ÷ 2 = ${R(avg)}`, `आवर्त = ${R(rev)} ÷ ${R(avg)} = ${t} गुना`, `संग्रह अवधि = 12 ÷ ${t} = ${12 / t} महीने`],
+        },
       };
     },
   },
@@ -256,26 +317,35 @@ const NUMERIC: Gen[] = [
         hints: ['Investing: purchase and sale of fixed assets and investments, and interest/dividend received (for a non-financial company).', 'Financing: raising or repaying share capital and borrowings, and dividend and interest paid.'],
         working: [`Investing = ${R(sell)} + ${R(intr)} − ${R(buy)} = ${R(inv)}`, `Financing = ${R(sh)} + ${R(loan)} − ${R(rep)} − ${R(div)} = ${R(fin)}`],
         distractors: [dist(1, sh + loan - rep, 'You left the dividend paid out of financing.', 'Dividend paid to shareholders is a financing outflow.')],
+        hi: {
+          stem: `एक गैर-वित्तीय कंपनी: मशीनरी खरीदी ${R(buy)}, पुरानी मशीनरी बेची ${R(sell)}, निवेश पर ब्याज प्राप्त ${R(intr)}, नकद के लिए समता अंश निर्गमित ${R(sh)}, दीर्घकालीन ऋण लिया ${R(loan)}, ऋण चुकाया ${R(rep)} और लाभांश दिया ${R(div)}। निवेश गतिविधियों से शुद्ध रोकड़ और वित्तीय गतिविधियों से शुद्ध रोकड़ ज्ञात कीजिए (बहिर्वाह के लिए ऋण चिह्न लगाएँ)।`,
+          parts: ['निवेश से शुद्ध रोकड़', 'वित्तीय गतिविधियों से शुद्ध रोकड़'],
+          hints: ['निवेश: स्थायी परिसंपत्तियों और निवेशों की खरीद-बिक्री, और प्राप्त ब्याज/लाभांश (गैर-वित्तीय कंपनी के लिए)।', 'वित्तीय: अंश पूँजी और उधार लेना या चुकाना, तथा दिया गया लाभांश और ब्याज।'],
+          working: [`निवेश = ${R(sell)} + ${R(intr)} − ${R(buy)} = ${R(inv)}`, `वित्तीय = ${R(sh)} + ${R(loan)} − ${R(rep)} − ${R(div)} = ${R(fin)}`],
+        },
       };
     },
   },
 ];
 
 // ───────────────────────────── concept (MCQ) banks ─────────────────────────────
+const MCQ_HINTS_HI = ['विकल्प देखने से पहले इस विषय का कॉन्सेप्ट कार्ड याद कीजिए।', 'हर विकल्प को प्रश्न के सटीक शब्दों से मिलाइए; प्रायः दो विकल्प तुरंत हट जाते हैं।'];
 type Item = readonly [q: string, correct: string, wrong: readonly [string, string, string], why: string];
 function shuffle<T>(r: Rng, xs: readonly T[]): T[] { const o = [...xs]; for (let i = o.length - 1; i > 0; i--) { const j = r.int(0, i), t = o[i]!; o[i] = o[j]!; o[j] = t; } return o; }
 function mcq(skill: string, clause: string, title: string, bank: readonly Item[]): Gen {
   return {
     skill, clause, title, typology: 'RU',
     make: r => {
-      const [q, correct, wrong, why] = bank[r.int(0, bank.length - 1)]!;
-      const options = shuffle(r, [correct, ...wrong]);
+      const k = r.int(0, bank.length - 1), [q, correct, wrong, why] = bank[k]!, hi = V2_MCQ_HI[skill]?.[k];
+      // English and Hindi options are shuffled together (same random draws as before), so the Hindi list stays aligned
+      const pairs = shuffle(r, [[correct, hi?.[1]], ...wrong.map((w, i) => [w, hi?.[2][i]])] as [string, string | undefined][]);
       return {
         stem: q.length > 30 ? q : `Complete the statement: ${q}`,
-        parts: [{ label: 'Choose the correct option', kind: 'CHOICE', options, answer: correct, marks: 1 }],
+        parts: [{ label: 'Choose the correct option', kind: 'CHOICE', options: pairs.map(x => x[0]), answer: correct, marks: 1 }],
         hints: ['Recall the concept card for this topic before looking at the options.', 'Check each option against the exact wording of the question; usually two can be dropped at once.'],
         working: [`${correct}. ${why}`],
         distractors: wrong.map(w => ({ part: 0, value: w, mistake: `“${w}” does not fit what the question asks.`, fix: why })),
+        ...(hi ? { hi: { stem: hi[0], parts: ['सही विकल्प चुनें'], hints: MCQ_HINTS_HI, working: [`${hi[1]}। ${hi[3]}`], options: [pairs.map(x => x[1]!)] } } : {}),
       };
     },
   };
