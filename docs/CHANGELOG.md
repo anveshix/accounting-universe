@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Gap fixes, batch 2: journal and ledger answers with step marks (चरण अंक)
+
+- **Answer the way the board asks:** a question part can now be a journal entry or a ledger account. The student fills
+  rows (Dr/Cr, account, amount), adds or removes lines, and gets step marks: one point for the right side and one for
+  the right amount on each line, one point off for an extra account, rounded down to the half mark. Narration is not
+  marked, lines can come in any order, and "Ram's Capital A/c", "Capital A/c - Ram" or the Hindi name all count.
+- **Seven Class XII question types:** premium for goodwill, share application and allotment at a premium, forfeiture,
+  debentures at a discount redeemable at a premium, retiring partner's goodwill, interest on capital (fixed or
+  fluctuating) and the Revaluation account. Every amount comes from the engine. Feedback names each wrong line
+  (English or Hindi) and shows the model entry as a table.
+- **Where:** the practice page, daily run, boss and weak-topic cards, and the sample paper.
+- **Tests:** `packages/curriculum/test/journal-answer.test.ts` (20, hand-worked marking oracles and 40 seeds per type),
+  `apps/web/test/journal-entry.test.ts` (jsdom, 4), browser suite `e2e/web-app-journal-answers.cjs` at phone and
+  laptop sizes with axe, added to CI and `tools/check-all.sh`.
+
 ### Gap fixes, batch 1: quick wins from the December review
 
 - **Practice topic list:** grouped by chapter, and the 162 thinking-skill questions now carry their topic name

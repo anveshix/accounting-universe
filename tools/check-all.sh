@@ -30,6 +30,7 @@ echo "== browser: weak-topic practice"; node e2e/web-app-weak.cjs
 echo "== browser: Accountant's Desk and credits"; node e2e/web-app-desk.cjs
 echo "== browser: Past Adjustments simulator"; node e2e/web-app-adjust.cjs
 echo "== browser: gap fixes batch 1"; node e2e/web-app-gaps-batch1.cjs
+echo "== browser: journal and ledger answers"; node e2e/web-app-journal-answers.cjs
 echo "== browser: homework checker"; node e2e/web-app-check.cjs
 echo "== browser: Home groups, jump bar, continue"; node e2e/web-app-home.cjs
 echo "== browser: chapter materials"; node e2e/web-app-materials.cjs

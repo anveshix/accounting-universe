@@ -9013,3 +9013,103 @@ li[data-status='OK'] .hw-tag {
   background: var(--surface);
   color: var(--ink);
 }
+
+/* ───────── Journal and ledger answer rows (entry-input.ts) ───────── */
+.field-entry > .label {
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--ink-2);
+}
+.entry-input {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.entry-input .entry-how {
+  margin: 0 0 0.4rem;
+}
+.entry-rows {
+  display: grid;
+  gap: 0.4rem;
+}
+.entry-row {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr) 9rem 2.75rem;
+  gap: 0.4rem;
+  align-items: center;
+}
+.entry-row select,
+.entry-row input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+}
+.entry-remove {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.entry-add {
+  margin-top: 0.4rem;
+  min-height: 44px;
+}
+@media (max-width: 560px) {
+  .entry-row {
+    grid-template-columns: 6rem minmax(0, 1fr) 2.75rem;
+    grid-template-areas: 'side account remove' 'amount amount amount';
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .entry-row select {
+    grid-area: side;
+  }
+  .entry-row [data-entry-account] {
+    grid-area: account;
+  }
+  .entry-row [data-entry-amount] {
+    grid-area: amount;
+  }
+  .entry-row .entry-remove {
+    grid-area: remove;
+  }
+}
+.entry-feedback {
+  margin-top: 0.5rem;
+}
+.entry-verdicts {
+  margin: 0.25rem 0 0.5rem;
+  padding-left: 1.25rem;
+}
+.entry-model {
+  width: 100%;
+  max-width: 36rem;
+  border-collapse: collapse;
+  background: var(--surface);
+  color: var(--ink);
+  margin: 0.25rem 0;
+}
+.entry-model caption {
+  text-align: left;
+  font-weight: 600;
+  padding: 0.25rem 0;
+}
+.entry-model th,
+.entry-model td {
+  border: 1px solid var(--line-strong);
+  padding: 0.35rem 0.5rem;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.entry-model .num {
+  text-align: right;
+  white-space: nowrap;
+}
+.entry-model .entry-to {
+  padding-left: 1.75rem;
+}
+.ps-table td:nth-child(2) {
+  white-space: pre-line;
+}
