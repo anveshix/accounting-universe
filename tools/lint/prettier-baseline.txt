@@ -28,7 +28,6 @@ apps/web/src/pages/practice.ts
 apps/web/src/pages/progress.ts
 apps/web/src/pages/project.ts
 apps/web/src/pages/rescue.ts
-apps/web/src/pages/teacher.ts
 apps/web/src/pages/trainer.ts
 apps/web/src/pages/tutor.ts
 apps/web/src/render.ts

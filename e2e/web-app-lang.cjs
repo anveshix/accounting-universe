@@ -169,6 +169,20 @@ const ALLOWED = new Set(['CBSE', 'depreciation', 'goodwill', 'ratio', 'XI', 'XII
       'Hindi business: journal lines are Hindi, no English left: ' + (await leftovers()).slice(0, 4).join('; '),
     );
     await axe('business (HI)');
+    await checkPage('#/teacher', 'teacher dashboard');
+    ok(DEV.test(await page.textContent('main h2')) && DEV.test(await page.textContent('[data-bulk]')), 'Hindi teacher: heading and the load-the-class panel are Hindi');
+    await axe('teacher (HI)');
+    await checkPage('#/teacher/worksheet', 'worksheets');
+    await page.check('[data-ws-topics] input[value="XI.2.journal"]');
+    await page.click('[data-ws-make]');
+    await page.waitForSelector('[data-ws-summary]');
+    ok(/प्रश्न/.test(await page.textContent('[data-ws-summary]')) && /उत्तर कुंजी/.test(await page.textContent('[data-print-btn="ws-key"]')), 'Hindi worksheet: summary and print buttons are Hindi');
+    ok(
+      await page.$$eval('[data-ws-q]', qs => qs.length > 0 && qs.every(q => q.hasAttribute('data-ws-hi') && /[\u0900-\u097F]/.test(q.querySelector('.ws-stem').textContent))),
+      'Hindi worksheet: a topic whose question types all have Hindi prints every question in Hindi',
+    );
+    ok(DEV.test(await page.textContent('.ws-key .sheet-head')) && DEV.test(await page.textContent('.ws-topic')), 'Hindi worksheet: the key heading and topic name are Hindi');
+    await axe('worksheet (HI)');
     await go('#/crisis/7');
     ok((await page.$$eval('[data-hindi-draft]', e => e.length)) === 1, 'crisis: one draft notice, not one per block');
 
@@ -176,7 +190,7 @@ const ALLOWED = new Set(['CBSE', 'depreciation', 'goodwill', 'ratio', 'XI', 'XII
     for (const [hash, name] of [
       ['#/ledger', 'ledger'],
       ['#/cards', 'concept cards'],
-      ['#/teacher', 'teacher'],
+      ['#/notes', 'notes'],
       ['#/lab/xi-depreciation', 'a lab'],
       ['#/tutor', 'help'],
     ]) {

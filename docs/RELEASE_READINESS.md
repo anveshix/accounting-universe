@@ -328,6 +328,15 @@ Quick wins from the review: clearer practice topics, an exam clock, a way to rep
 | Teacher verification note on study pages, from `verification.ts` | `gaps-batch1.test.ts` (list empty until a signed review), `apps/web/test/gaps-batch1.test.ts` | Verified; no unit is marked checked yet |
 | Not yet: student profiles and sharing work with a teacher, worksheets, Hindi teacher pages and the 116 English-only question types, Class XII TLM kits, loading pages on demand | — | Planned in later batches |
 
+## Gap fixes, batch 5a (Dec 2026): teacher pages in Hindi, Hindi worksheets, Hindi for 19 Class XII question types
+First part of batch 5 from the Dec 11 review ("Hindi teacher pages and the 116 English-only question types"). Draft Hindi (D10): a qualified reviewer must sign it off.
+| Feature | Test | Status |
+|---|---|---|
+| Teacher dashboard and worksheet page fully Hindi when Hindi is chosen (both on the translated-pages list); text from students' files, lab names and topics without a Hindi title kept English and marked `lang="en"`; English page unchanged | `apps/web/test/teacher-hindi.test.ts` (no English outside `lang="en"` before and after loading files; English headings unchanged; Hindi error), `e2e/web-app-lang.cjs` (no English left, axe, at the app's sizes) | jsdom verified; browser suite added to CI (no browser download in the build sandbox) |
+| Worksheet items carry the question's Hindi; the Hindi page prints it, a choice's answer is the Hindi option at the same place; types with no Hindi print English with a note; own questions print as written | `packages/curriculum/test/worksheet.test.ts` (every item matches `makeQuestion`, index-aligned), `teacher-hindi.test.ts`, `e2e/web-app-lang.cjs` (a topic whose types all have Hindi prints all in Hindi) | Verified (unit, jsdom); browser suite added to CI |
+| Hindi for the 19 Class XII types of the first bank: Devanagari stem, parts, hints and working; parts and hints index-aligned; every amount in the English stem appears in the Hindi stem; every answer appears in the Hindi working | `packages/curriculum/test/hindi-batch5.test.ts` (5 seeds each) | Verified (unit); wording not yet reviewed |
+| Not yet | 97 question types are still English only (Class XII in banks v2 to v5 first, then Class XI); the outcome texts and remedial reasons in the class report are English | Planned in batch 5b onward |
+
 ## Gap fixes, batch 4 (Dec 2026): worksheets with answer keys, the teacher's own questions
 Closes the "printable worksheet for any topic" and "own-question import" gaps from the Dec 11 review. Nothing is uploaded; own questions stay on the teacher's device. Headings bilingual; questions English (Hindi teacher pages are batch 5).
 | Feature | Test | Status |

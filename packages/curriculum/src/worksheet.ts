@@ -5,7 +5,7 @@
  * same sheet can be printed again next year or by a colleague.
  */
 import { Money } from '../../engine/src';
-import { makeQuestion, SKILLS, type PartKind } from './questions';
+import { makeQuestion, SKILLS, type PartKind, type Question } from './questions';
 import { ownAnswerText, type OwnQuestion } from './own-questions';
 import { Rng } from './rng';
 import { CLAUSES, clauseById } from './syllabus';
@@ -33,6 +33,18 @@ export interface WsItem {
   readonly parts: readonly WsPart[];
   readonly marks: number;
   readonly working: readonly string[];
+  /** The Hindi version, where the question type has one (draft Hindi, see HindiText): used when the app is in Hindi. */
+  readonly hi?: WsHindi;
+}
+export interface WsHindi {
+  readonly stem: string;
+  /** One per part, index-aligned with parts. */
+  readonly labels: readonly string[];
+  /** Choice options in Hindi, one list per part (undefined for a part that is not a choice). */
+  readonly options: readonly (readonly string[] | undefined)[];
+  /** The answer as printed in the Hindi key: the Hindi option for a choice, otherwise the same as the English answer. */
+  readonly answers: readonly string[];
+  readonly working: readonly string[];
 }
 export interface Worksheet {
   readonly title: string;
@@ -50,6 +62,18 @@ const shown = (kind: PartKind, answer: string, unit?: string) => {
   const a = kind === 'MONEY' ? Money.parse(answer).format() : answer;
   return unit ? (unit === '%' ? `${a}%` : `${a} ${unit}`) : a;
 };
+
+function hindiOf(q: Question): WsHindi {
+  const hi = q.hi!;
+  const options = q.parts.map((p, k) => (p.options ? (hi.options?.[k] ?? p.options) : undefined));
+  return {
+    stem: hi.stem,
+    labels: q.parts.map((p, k) => hi.parts[k] ?? p.label),
+    options,
+    answers: q.parts.map((p, k) => (p.kind === 'CHOICE' && p.options ? (options[k]?.[p.options.indexOf(p.answer)] ?? p.answer) : shown(p.kind, p.answer, p.unit))),
+    working: hi.working,
+  };
+}
 
 /** Topic codes in syllabus order, so the set code is short: W-<seed>-<per topic>-<topic numbers in base 36>. */
 export function worksheetCode(seed: number, perTopic: number, clauses: readonly string[]): string {
@@ -106,6 +130,7 @@ export function makeWorksheet(o: { title?: string; clauses: readonly string[]; p
         })),
         marks: q.marks,
         working: q.working,
+        ...(q.hi ? { hi: hindiOf(q) } : {}),
       });
     }
     for (const q of own.filter(x => x.clause === clause))
