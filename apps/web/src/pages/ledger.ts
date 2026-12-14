@@ -11,6 +11,7 @@ import { TYPE_WORD, ruleText } from '../rules';
 import { recordSeen } from '../store';
 import { mountBalanceScale, type BalanceHandle } from '../experience/scale';
 import { download } from './progress';
+import { scoped } from '../profiles';
 
 interface Step { narration: string; lines: { a: string; s: Side; amt: string }[] }
 const SCENARIO: Step[] = [
@@ -25,7 +26,7 @@ const SCENARIO: Step[] = [
 
 export function ledgerPage(): HTMLElement {
   const chart = chartWithParties(500);                               // 130+ named accounts plus 500 debtors and 500 creditors
-  const CUSTOM = 'au-custom-accounts';
+  const CUSTOM = scoped('au-custom-accounts');
   const saveCustom = (a: { id: string; name: string; type: AccountType }[]) => { try { localStorage.setItem(CUSTOM, JSON.stringify(a)); } catch { /* storage blocked: kept for this visit only */ } };
   const customs: { id: string; name: string; type: AccountType }[] = (() => { try { const v = JSON.parse(localStorage.getItem(CUSTOM) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; } })();
   for (const a of customs) if (a && typeof a.id === 'string' && ACCOUNT_TYPES.includes(a.type) && !chart.has(a.id)) chart.add(a);

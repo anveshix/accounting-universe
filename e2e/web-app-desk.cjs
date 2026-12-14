@@ -106,7 +106,7 @@ const DEV = /[ऀ-ॿ]/;
     ok(/Paras Pranav/.test(foot), 'footer names the developer');
     ok(foot.indexOf('Paras Pranav') < foot.indexOf('Shristi Kumari'), 'student reviewer is credited after the developer');
     ok(/Shristi Kumari, Class XI, CM SoE Girls['’], Dumka/.test(foot), 'footer credits Shristi Kumari with class and school');
-    await page.evaluate(() => document.querySelectorAll('details.home-acc').forEach(d => (d.open = true)));
+    await page.click('[data-home-acc="home-simulate"]');
     ok(await page.isVisible('[data-home-desk]'), 'home links to the desk');
     await page.goto(U + '#/about');
     await page.waitForSelector('[data-credits]');

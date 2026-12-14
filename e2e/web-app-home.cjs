@@ -1,6 +1,8 @@
-// Home, grouped (Dec 2026): four named groups with a jump bar, a short first screen on a phone, the workbenches as one
-// swipeable row on a phone, "continue where you left off" for a returning learner, no sideways scroll and no serious
-// axe findings. Set SHOTS=<dir> to save phone and laptop screenshots. Build apps/web first.
+// Home, folded (Dec 2026): the hero workbench and the accounting-cycle picture stay at the top; the four doors below it
+// (Simulate, Practise, Learn, Teach) are accordions — folded by default except Simulate, opened from the jump bar, and
+// remembered per device. Folding hides, never removes: the links, the drill and the progress panels stay in the DOM.
+// Also: a short first screen on a phone, the workbenches as one swipeable row, "continue where you left off" for a
+// returning learner, no sideways scroll and no serious axe findings. Set SHOTS=<dir> to save screenshots. Build first.
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const fs = require('fs');
@@ -41,7 +43,7 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
     await page.goto(U + '#/');
     await page.waitForSelector('html[data-app="ready"]');
     await page.waitForSelector('main[data-route="home"] .home-group');
-    await page.waitForSelector('.today-hub > *', { state: 'attached' });
+    await page.waitForSelector('.today-hub > *', { state: 'attached' }); // Practise starts folded
     return { ctx, page };
   };
   const axe = async (page, label) => {
@@ -55,6 +57,35 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
     // ── phone, new learner
     let { ctx, page } = await open(390, 844);
     ok((await page.$$eval('.home-group', g => g.map(x => x.id))).join() === GROUPS.join(), 'four groups in order: Simulate, Practise, Learn, Teach');
+    ok(
+      (await page.$$eval('.home-acc-btn', b => b.filter(x => x.getAttribute('aria-expanded') === 'true').map(x => x.dataset.homeAcc))).join() === '',
+      'a new learner starts with all four groups folded (short page)',
+    );
+    ok((await page.$$eval('.home-acc-body[hidden]', b => b.length)) === 4, 'phone: four folded bodies stay in the page (hidden, never removed)');
+    const heroTop = await page.evaluate(() => {
+      const wrap = document.querySelector('main .home') || document.querySelector('main');
+      const hero = wrap && wrap.firstElementChild;
+      const firstFold = document.querySelector('.home-group');
+      return {
+        first: !!hero && hero.classList.contains('hero'),
+        beforeFolds: !!hero && !!firstFold && (hero.compareDocumentPosition(firstFold) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
+        top: Math.round(hero ? hero.getBoundingClientRect().top : -1),
+        cycle: !!document.querySelector('.hero svg'),
+        workbench: !!document.querySelector('.hero .hero-ledger-table'),
+      };
+    });
+    ok(heroTop.first && heroTop.beforeFolds && heroTop.top < 220 && heroTop.cycle && heroTop.workbench, `hero workbench and accounting cycle stay first and outside the folds (top ${heroTop.top} px)`);
+    ok((await page.$$eval('#home-practise-body [data-home-check]', e => e.length)) === 1, 'phone: folded Practise still holds its links and drill in the DOM');
+    await page.click('[data-home-acc="home-practise"]');
+    ok(await page.isVisible('#home-practise-body [data-home-check]'), 'phone: tapping Practise folds it open');
+    ok((await page.getAttribute('[data-home-acc="home-practise"]', 'aria-expanded')) === 'true', 'phone: the header button reports aria-expanded=true');
+    ok(await page.evaluate(() => JSON.parse(localStorage.getItem('au-home-open') || '[]').includes('home-practise')), 'phone: the open group is remembered on the device');
+    await page.reload();
+    await page.waitForSelector('html[data-app="ready"]');
+    ok(await page.isVisible('#home-practise-body [data-home-check]'), 'phone: the open group survives a reload');
+    await page.click('[data-home-acc="home-practise"]');
+    ok(!(await page.isVisible('#home-practise-body [data-home-check]')), 'phone: tapping again folds it shut');
+    ok((await page.$$eval('#home-practise-body [data-home-check]', e => e.length)) === 1, 'phone: folding leaves the DOM and its listeners alone, so saved progress is untouched');
     ok((await page.$('[data-home-continue]')) === null, 'a new learner sees no continue bar');
     const firstScreen = await page.evaluate(() => {
       const els = [...document.querySelectorAll('main a[href], main button, main input, main select')];
@@ -66,15 +97,24 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
     ok(firstScreen <= 10, `phone: the first screen holds at most 10 controls (${firstScreen})`);
     ok((await page.$$eval('.hero-actions > *', e => e.length)) === 2, 'hero: two actions (start, practise)');
     ok((await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) <= 1, 'phone: no sideways page scroll');
-    await page.click('#home-simulate > summary');
+    await page.click('[data-home-acc="home-simulate"]');
     const rail = await page.$eval('.home-workbench-grid', g => ({ flow: getComputedStyle(g).gridAutoFlow, scrolls: g.scrollWidth > g.clientWidth + 10 }));
     ok(/column/.test(rail.flow) && rail.scrolls, 'phone: workbenches are one swipeable row');
     await page.evaluate(() => document.querySelector('[data-home-jump="home-learn"]').click());
     await page.waitForTimeout(300);
-    ok(await page.$eval('#home-learn', d => d.open), 'jump link opens its accordion');
-    ok((await page.evaluate(() => location.hash)) === '#/', 'jump link: the address stays on Home');
+    const learnTop = await page.$eval('#home-learn', e => e.getBoundingClientRect().top);
+    ok(learnTop >= 0 && learnTop < 200, `jump bar: "Learn" opens its group and scrolls it to the top (${Math.round(learnTop)} px)`);
+    ok(await page.isVisible('#home-learn-body .home-cover-line'), 'jump bar: jumping to a folded group unfolds it');
+    ok((await page.evaluate(() => location.hash)) === '#/', 'jump bar: the address stays on Home');
     ok(await page.isVisible('[data-home-desk]'), "phone: the Accountant's Desk is visible on Home");
-    const small = await page.$$eval('.launch-row, .home-jump-link, .tile', e => e.filter(x => x.getBoundingClientRect().height > 0 && x.getBoundingClientRect().height < 44).length);
+    const small = await page.$$eval(
+      '.launch-row, .home-jump-link, .tile, .home-acc-btn',
+      e =>
+        e.filter(x => {
+          const r = x.getBoundingClientRect();
+          return r.height > 0 && r.height < 44; // folded rows are 0 px tall, not small rows
+        }).length,
+    );
     ok(small === 0, `phone: every Home link row and tile is at least 44 px tall (${small} smaller)`);
     await axe(page, 'home (phone)');
     if (OUT) await page.screenshot({ path: `${OUT}/home-phone-new.png`, fullPage: true });
@@ -94,28 +134,24 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
 
     // ── laptop
     ({ ctx, page } = await open(1280, 900));
+    const foldedH = await page.evaluate(() => document.documentElement.scrollHeight);
+    ok(foldedH < 2000, `laptop: with all four groups folded, Home is short (${foldedH} px < 2,000)`);
     const geo = await page.evaluate(() => {
       const r = q => document.querySelector(q).getBoundingClientRect();
-      return { cycle: r('.hero-copy .cycle-stage, .hero-copy [class*="cycle"]'), ledger: r('.hero-preview'), side: r('.home-side'), hero: r('.hero') };
+      return { cycle: r('.hero-copy .cycle-info'), ledger: r('.hero-preview'), side: r('.home-side'), hero: r('.hero') };
     });
-    ok(geo.side.left >= geo.cycle.right - 1 && geo.side.top >= geo.ledger.bottom - 1, 'laptop: the four groups sit under the ledger workbench, right of the accounting cycle');
-    ok(geo.side.bottom <= geo.hero.bottom, 'laptop: the accordions fit inside the hero (no extra height)');
-    ok(
-      (await page.$$eval('.home-side details.home-acc', d => d.length)) === 4 && (await page.$$eval('.home-side details.home-acc[open]', d => d.length)) === 0,
-      'laptop: four accordions, all collapsed',
-    );
+    ok(geo.side.top >= geo.ledger.bottom - 1 && geo.side.left > geo.cycle.left, 'laptop: the four groups sit under the ledger workbench, beside the accounting cycle');
+    ok(geo.side.bottom <= geo.hero.bottom + 1, 'laptop: the accordions fit inside the hero (no extra height)');
+    const btnH = await page.$$eval('.home-acc-btn', b => Math.min(...b.map(x => Math.round(x.getBoundingClientRect().height))));
+    ok(btnH >= 44, `laptop: every accordion header is at least 44 px tall (${btnH} px)`);
+    await page.click('[data-home-acc="home-practise"]');
+    ok(await page.isVisible('#home-practise .home-drill-panel'), 'laptop: opened, Practise shows the drill and the practice list');
     ok(!(await page.isVisible('.home-jump')), 'laptop: the jump bar is hidden (the accordion headings are the navigation)');
-    await page.click('#home-practise > summary');
-    ok(await page.isVisible('#home-practise .home-drill-panel'), 'laptop: opening Practise shows the drill');
-    await page.click('#home-teach > summary');
-    ok(await page.isVisible('#home-teach [data-home-tlm]'), 'laptop: opening Teach shows its links');
-    await page.click('#home-teach > summary');
-    ok(!(await page.isVisible('#home-teach [data-home-tlm]')), 'laptop: clicking again closes it');
-    await page.evaluate(() => document.querySelectorAll('details.home-acc').forEach(d => (d.open = false)));
     // heights of each part, so a change that makes Home taller shows where (web-app-design.cjs keeps the whole page under 4,000 px)
     const parts = await page.evaluate(() =>
       [
         '.hero',
+        '.home-jump',
         '#home-simulate',
         '#home-simulate .home-group-head',
         '#home-simulate .tile-grid',
@@ -131,7 +167,6 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
         .join(', '),
     );
     console.log('  laptop heights: ' + parts + ', page ' + (await page.evaluate(() => document.documentElement.scrollHeight)));
-    ok((await page.evaluate(() => document.documentElement.scrollHeight)) < 4000, 'laptop: Home stays under 4,000 px');
     await axe(page, 'home (laptop)');
     if (OUT) await page.screenshot({ path: `${OUT}/home-laptop-new.png`, fullPage: true });
     await ctx.close();

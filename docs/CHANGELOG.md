@@ -2,6 +2,42 @@
 
 ## Unreleased
 
+### Gap fixes, batch 4: worksheets with answer keys (उत्तर कुंजी सहित वर्कशीट), the teacher's own questions
+
+- **Worksheets for any topic:** a new page at Teacher → Worksheets (`#/teacher/worksheet`). Pick topics (Class XII
+  first, grouped by unit), how many questions each (1 to 10) and a title. The sheet has a name line, instructions,
+  questions grouped by topic with marks, answer lines, ruled journal tables and working space; the answer key lists
+  every part's answer (money in Indian format) with the engine's working. Print the worksheet, the key or both on A4,
+  or save as PDF from the print window. Different question types in a topic are used before any repeats.
+- **Set code:** each sheet gets a code such as `W-4242-2-1f.20` (set number, count per topic, topics). Opening
+  `#/teacher/worksheet/<code>` brings back the same questions, so a colleague or next year's class gets the same sheet.
+- **The teacher's own questions (अपने प्रश्न):** download a CSV template (columns topic, question, answer, marks,
+  type, options, explanation, author, with every topic code listed), fill it in a spreadsheet and import it. Each row
+  is checked as it comes in (known topic, whole marks 1 to 8, an answer, a money answer that is an amount, a choice
+  answer that is one of its options, no repeated question) and every bad row is reported by its line number. Good rows
+  arrive as **drafts**: the teacher reads each one and marks it checked, and only checked questions go on a worksheet.
+  Importing the same file twice adds nothing. The list stays on this device and can be saved back to CSV; the author
+  is never printed on a student's sheet.
+
+### Gap fixes, batch 3: students on one device (एक डिवाइस पर कई विद्यार्थी), send to teacher, bulk import
+
+- **Who is learning? (कौन सीख रहा है?):** My Progress lists the students on this device. Add a student, switch with
+  one tap (the page reloads into that student's data), or remove one with a confirm. Each student has their own
+  IndexedDB database and their own copy of every saved-work key (crisis, homework checker, weak-topic set, paper clock,
+  custom ledger accounts, lab inputs), so two students on a shared school computer never mix. The first student keeps
+  the original database, so progress saved before this release stays where it was. With two or more students the
+  header shows who is learning.
+- **Send to my teacher (शिक्षक को भेजें):** one button on My Progress. On a phone the share sheet opens with the
+  progress file attached (WhatsApp, email, Bluetooth); where the browser cannot share files it downloads the file and
+  says to send it. The file is named after the student, class and date. The app still uploads nothing: the student
+  chooses where the file goes.
+- **Teacher bulk import:** the Teacher page takes every file at once, a whole folder, or files dropped on it. Several
+  files from the same student (by saved name) become one row with each attempt counted once; a file loaded twice is
+  not added again; the page says how many files and students are loaded.
+- **Tests:** `packages/curriculum/test/class-files.test.ts` (6, hand-worked), `apps/web/test/profiles-share.test.ts`
+  (jsdom, 10), browser suite `e2e/web-app-profiles.cjs` at phone and laptop sizes with axe, added to CI and
+  `tools/check-all.sh`.
+
 ### Gap fixes, batch 2: journal and ledger answers with step marks (चरण अंक)
 
 - **Answer the way the board asks:** a question part can now be a journal entry or a ledger account. The student fills

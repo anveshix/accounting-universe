@@ -32,8 +32,9 @@ const DEV = /[ऀ-ॿ]/;
   const broken = async label => ok(!(await page.textContent('main')).match(/undefined|NaN|\[object/), `${label}: no broken text`);
   try {
     await page.goto(U + '#/');
-    await page.waitForSelector('[data-home-check]', { state: 'attached' });
-    await page.click('#home-practise > summary');
+    // the checker link lives inside Home's Practise group, which starts folded
+    await page.waitForSelector('main[data-route="home"] .home-acc-btn');
+    await page.evaluate(() => [...document.querySelectorAll('.home-acc-btn[aria-expanded="false"]')].forEach(b => b.click()));
     await page.waitForSelector('[data-home-check]');
     ok((await page.getAttribute('[data-home-check]', 'href')) === '#/check', 'home links to the checker');
 

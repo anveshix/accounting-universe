@@ -13,6 +13,8 @@ import { register, runDisposers } from './machine-dom';
 import { state } from './state';
 import { t } from '@accounting-universe/curriculum/i18n';
 import { getProfile, ready, setProfile, storage, storageMode } from './store';
+import { activeProfile, MAIN, profiles } from './profiles';
+import { displayName } from './who-ui';
 import { SOURCE, UNITS, CLAUSES } from '@accounting-universe/curriculum';
 import { labById } from './labs';
 import { homePage } from './pages/home';
@@ -27,6 +29,7 @@ import { hudElement, initRewards } from './rewards-ui';
 import { materialsPage } from './pages/materials';
 import { notesPage } from './pages/notes';
 import { teacherPage } from './pages/teacher';
+import { worksheetPage } from './pages/worksheet';
 import { tutorPage } from './pages/tutor';
 import { cardPage, cardsIndex } from './pages/cards';
 import { trainerPage } from './pages/trainer';
@@ -41,6 +44,7 @@ import { rescuePage } from './pages/rescue';
 import { weakPage } from './pages/weak';
 import { deskPage } from './pages/desk';
 import { adjustPage } from './pages/adjust';
+import { chaptersPage } from './pages/chapters';
 import { checkPage } from './pages/check';
 import { CONTRIBUTORS, DEVELOPER } from './credits';
 import { assignmentPage } from './pages/assignment';
@@ -305,6 +309,9 @@ function render() {
       case 'adjust':
         page = adjustPage(a);
         break;
+      case 'chapter':
+        page = chaptersPage(r.rest);
+        break;
       case 'check':
         page = checkPage(a);
         break;
@@ -351,7 +358,7 @@ function render() {
         page = progressPage();
         break;
       case 'teacher':
-        page = teacherPage();
+        page = r.rest[0] === 'worksheet' ? worksheetPage(r.rest.slice(1)) : teacherPage();
         break;
       case 'notes':
         page = notesPage(a);
@@ -497,10 +504,20 @@ async function boot() {
   drawBanner();
   storage.subscribe(drawBanner);
   const p = await getProfile();
+  const who = activeProfile();
   if (p) {
     state.profile = p;
     state.lang = p.lang ?? 'en';
-  } else await setProfile(state.profile);
+  } else {
+    // a student just added on this device starts with the name they were added under, and the device's language
+    if (who.id !== MAIN) state.profile = { ...state.profile, name: who.name, lang: state.lang };
+    await setProfile(state.profile);
+  }
+  if (profiles().length > 1) {
+    const chip = h('a', { class: 'who-chip', href: '#/progress', 'data-who-chip': '' }, '👤 ', h('span', {}, displayName({ ...who, name: state.profile.name || who.name })));
+    relabel.push(() => chip.setAttribute('aria-label', tr('who.chip', { n: state.profile.name || displayName(who) })));
+    app.querySelector('header.top .brand')?.after(chip);
+  }
   drawLang();
   window.addEventListener('hashchange', () => {
     nav.classList.remove('open');

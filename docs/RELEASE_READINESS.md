@@ -268,6 +268,17 @@ Real-world practice for Class XI: read a source document the way an office recei
 | Reached from Home (a tile in the Simulate group since the Home regrouping below); not a card on the labs page, which keeps the phone labs page under its 6,500 px budget | `web-app-polish.cjs`, `web-app-desk.cjs` | Browser suites in CI |
 | Petty cash, GST input tax credit set-off and printing vouchers are not included | — | Limitation |
 
+## Chapter studio, Classes XI and XII (Dec 2026)
+Every chapter gets a mind map and 25 questions, written to the CBSE 2026-27 syllabus clauses in `packages/curriculum/src/syllabus.ts` (no topic outside them). Labels and maps are English with Hindi in brackets (draft Hindi, D10). Questions were written and checked by hand, not generated; a subject teacher has not reviewed them yet.
+
+| Feature | Test | Status |
+|---|---|---|
+| 23 chapters (XI: 10, XII: 13), every syllabus clause except the project work in exactly one chapter; Option II lists XII chapters 1 to 8 and Computerised Accounting | `chapters.test.ts` | Verified |
+| 25 questions per chapter (575): at least 4 kinds, 2 assertion-reason, 1 true/false, 5 numerical or case based, 5 at each level; every clause of the chapter asked; three distinct wrong options; rupee figures in Indian grouping; reason for every answer; no repeats | `chapters.test.ts` | Content checks verified; answers checked by hand on a sample of numericals; teacher review pending |
+| Mind map: 4 to 6 branches with Hindi, 2 to 4 points each; drawn map on wide screens, colour cards under 720 px | `chapters.test.ts`, `chapters-page.test.ts`, `web-app-chapters.cjs` | Unit and DOM tests verified; browser suite added to CI |
+| Confidence-based marking (UCL scheme +3/−6, +2/−2, +1/0), calibration verdict, "sure but wrong" list; quiz in progress kept on leaving; refusal with a reason when no option is picked (`chapter-quiz` machine) | `chapters.test.ts` (hand-worked oracles), `machines.test.ts`, `chapters-page.test.ts`, `web-app-chapters.cjs` | Unit and DOM tests verified; browser suite added to CI |
+| Blank-map recall (hide, reveal, mark; best kept; weak branches named) and 3-2-1 exit ticket (refused with a reason when incomplete; saved on this device only) | `chapters.test.ts`, `chapters-page.test.ts`, `web-app-chapters.cjs` | Unit and DOM tests verified; browser suite added to CI |
+
 ## Past Adjustments simulator, Class XII (Dec 2026)
 Clause XII.1.past-adjustments (interest on capital, interest on drawings, salary, commission, profit-sharing ratio) had engine support (`pastAdjustment`) but no screen; the appropriation lab only computes the current year. Every figure comes from the engine: `appropriate` runs on the terms as applied and on the terms as they should have been, and `pastAdjustment` gives the net, checked against the row-by-row table. Labels are English with Hindi in brackets (draft Hindi, D10).
 | Feature | Test | Status |
@@ -316,6 +327,27 @@ Quick wins from the review: clearer practice topics, an exam clock, a way to rep
 | Report an error on practice, sample paper, study pages and the footer: kind, details (up to 500 characters), page, question code and seed, date; shared through the device's share sheet or copied; nothing is sent by the app | `gaps-batch1.test.ts` (exact report text, note limit, bilingual kinds), `apps/web/test/gaps-batch1.test.ts`, `web-app-gaps-batch1.cjs` | Unit and jsdom verified; browser suite added to CI |
 | Teacher verification note on study pages, from `verification.ts` | `gaps-batch1.test.ts` (list empty until a signed review), `apps/web/test/gaps-batch1.test.ts` | Verified; no unit is marked checked yet |
 | Not yet: student profiles and sharing work with a teacher, worksheets, Hindi teacher pages and the 116 English-only question types, Class XII TLM kits, loading pages on demand | — | Planned in later batches |
+
+## Gap fixes, batch 4 (Dec 2026): worksheets with answer keys, the teacher's own questions
+Closes the "printable worksheet for any topic" and "own-question import" gaps from the Dec 11 review. Nothing is uploaded; own questions stay on the teacher's device. Headings bilingual; questions English (Hindi teacher pages are batch 5).
+| Feature | Test | Status |
+|---|---|---|
+| Worksheet for chosen topics: topics in syllabus order, 1 to 10 per topic, different question types before repeats, 120 questions at most; every answer from the same generators as practice (engine-computed); money in Indian format, choice answers among their options | `packages/curriculum/test/worksheet.test.ts` (same set ⇒ same sheet, stems and marks match `makeQuestion`, refusals) | Verified (unit) |
+| Set code reopens the same sheet; bad codes refused | `worksheet.test.ts`, `apps/web/test/worksheet-page.test.ts` | Verified (unit, jsdom) |
+| Page: sheet and key previews, the student's sheet shows no answer, print worksheet / key / both on A4 (form and site header not printed) | `worksheet-page.test.ts`, `e2e/web-app-worksheet.cjs` (print media at phone and laptop sizes, axe) | jsdom verified; browser suite added to CI (no browser download in the build sandbox) |
+| Own questions from CSV: quotes, line breaks, BOM and Hindi read correctly; unknown topic, empty question or answer, marks not 1 to 8, money that is not an amount, choice answer not an option, one option, unknown type and repeated rows each reported by line; repeats of saved questions counted, not added; template imports cleanly | `worksheet.test.ts` (hand-written rows) | Verified (unit) |
+| Own questions arrive as drafts; only those the teacher marks checked go on a worksheet; remove needs a confirm; the list survives a reload; a damaged saved list is ignored; the author is not printed | `worksheet-page.test.ts`, `e2e/web-app-worksheet.cjs` | jsdom verified; browser suite added to CI |
+| Not yet | Questions are English only on the sheet; own questions are one-part (money, short text or choice), no journal-entry own questions; a set code reproduces only the generated questions on another device | n/a |
+
+## Gap fixes, batch 3 (Dec 2026): students on one device, send to teacher, bulk import
+Closes the classroom-loop gap (B3 in docs/STUDENT_GAP_ANALYSIS.md) as far as it can go without a server: progress still never leaves the device unless the student sends the file. A short-code or sync hand-off is not built. Draft Hindi (D10).
+| Feature | Test | Status |
+|---|---|---|
+| Several students on one device: add (empty or repeated names refused, 40 at most), switch (reload into that student's data), remove (first and active student cannot be removed; removes that student's database and saved keys only); the first student keeps the original database and keys | `apps/web/test/profiles-share.test.ts` (jsdom), `e2e/web-app-profiles.cjs` (two students keep their own names and attempt counts across a switch and back) | jsdom verified; browser suite added to CI (no browser download in the build sandbox) |
+| Saved work scoped per student: crisis, homework checker, weak-topic set, paper clock, custom ledger accounts, lab inputs. Theme, projector mode and the notes plan stay device-wide | `profiles-share.test.ts` (scoped keys and removal) | jsdom verified |
+| Send to my teacher: share sheet with the file on a phone, download with a message elsewhere, closing the sheet is not an error; file named student-class-date (Hindi names kept) | `profiles-share.test.ts`, `e2e/web-app-profiles.cjs` (phone: share sheet gets the file; laptop: download) | jsdom verified; browser suite added to CI |
+| Teacher bulk import: many files, a folder or a drop; one student's files combined by saved name with each attempt counted once; a file loaded twice is not added again; unnamed and bad files pass through to the existing "skipped" list | `packages/curriculum/test/class-files.test.ts` (hand-worked), `profiles-share.test.ts`, `e2e/web-app-profiles.cjs` | Verified (unit); browser suite added to CI |
+| Not yet | Two different students with the same saved name are combined (the page says so and asks for full names); no QR or short-code hand-off; the Teacher page is still English only (batch 5) | n/a |
 
 ## Gap fixes, batch 2 (Dec 2026): journal and ledger answers with step marks
 A question part can now be answered the way the board asks: a journal entry or a ledger account, line by line (Dr/Cr, account, amount). Class XII first. Draft Hindi (D10); not reviewed by a subject teacher (D11).

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { Machine, toMermaid, validateSpec, targetsOf, type MachineSpec } from '../../engine/src';
-import { ERP_BOOKS, LEAGUE_BOARD, EXAM_COUNTDOWN, STORY_ARC, BUSINESS_STORY, ESCAPE_ROOM, CHAPTER_BOSS, MYSTERY_VOUCHER, DAILY_RUN, TLM_STAGE, AI_ASK, ASYNC_RESOURCE, CARD_CHECK, CAS_VOUCHER, CAS_YEAR, LAB_RUN, LEDGER_PLAYER, MACHINES, NETWORK, PRACTICE_QUESTION, SHARE_LIFECYCLE, STORAGE, TRAINER_ROUND, shareStages, type QuestionCtx } from '../src';
+import { CHAPTER_QUIZ, ERP_BOOKS, LEAGUE_BOARD, EXAM_COUNTDOWN, STORY_ARC, BUSINESS_STORY, ESCAPE_ROOM, CHAPTER_BOSS, MYSTERY_VOUCHER, DAILY_RUN, TLM_STAGE, AI_ASK, ASYNC_RESOURCE, CARD_CHECK, CAS_VOUCHER, CAS_YEAR, LAB_RUN, LEDGER_PLAYER, MACHINES, NETWORK, PRACTICE_QUESTION, SHARE_LIFECYCLE, STORAGE, TRAINER_ROUND, shareStages, type QuestionCtx } from '../src';
 
 describe('every machine in the registry', () => {
   it('is well-formed: known targets, reachable states, no dead ends, documented', () => { for (const { spec } of MACHINES) expect(validateSpec(spec as MachineSpec<string, string, unknown>), spec.id).toEqual([]); });
@@ -14,6 +14,7 @@ describe('every machine in the registry', () => {
       'cas-voucher': () => ({ role: (['ACCOUNTANT', 'CHECKER', 'VIEWER'] as const)[Math.floor(rnd() * 3)], yearClosed: rnd() < 0.3 }),
       'cas-year': () => ({ role: (['ACCOUNTANT', 'CHECKER', 'VIEWER'] as const)[Math.floor(rnd() * 3)], pending: Math.floor(rnd() * 3) }),
       'weak-practice': () => ({ ready: rnd() < 0.5, answered: rnd() < 0.5, last: rnd() < 0.5 }),
+      'chapter-quiz': () => ({ chosen: rnd() < 0.5, last: rnd() < 0.5 }),
     };
     for (const { spec } of MACHINES) {
       const s = spec as MachineSpec<string, string, unknown>, names = Object.keys(s.states), events = [...new Set(names.flatMap(n => targetsOf(s.states[n]!).map(t => t.event)))];
@@ -217,5 +218,20 @@ describe('docs/STATE_MACHINES.md', () => {
     m.ctx.answered = true; expect(m.send('NEXT').to).toBe('FIGHT'); expect(m.send('FINISH').ok).toBe(false);
     m.ctx.last = true; expect(m.send('NEXT').ok).toBe(false); expect(m.send('FINISH').to).toBe('RESULT');
     expect(m.why('FINISH')).toMatch(/fight is over/); expect(m.send('RETRY').to).toBe('FIGHT');
+  });
+});
+
+describe('chapter quiz', () => {
+  it('needs an option before CHECK, then moves to the next question or the results', () => {
+    const m = new Machine(CHAPTER_QUIZ, { chosen: false, last: false });
+    expect(m.send('CHECK').reason).toBe('Pick an option first, then say how sure you are.');
+    m.ctx.chosen = true;
+    expect(m.send('CHECK').to).toBe('CHECKED');
+    expect(m.why('FINISH')).toBe('There are more questions in this chapter.');
+    expect(m.send('NEXT').to).toBe('ANSWERING');
+    m.ctx.last = true;
+    m.send('CHECK');
+    expect(m.send('FINISH').to).toBe('RESULTS');
+    expect(m.send('AGAIN').to).toBe('ANSWERING');
   });
 });

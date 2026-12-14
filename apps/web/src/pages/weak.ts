@@ -30,6 +30,7 @@ import { loadInto } from '../async';
 import { en, topicTitle, tr } from '../i18n';
 import { onDispose, track, unregister } from '../machine-dom';
 import { questionCard } from './run';
+import { scoped } from '../profiles';
 
 const SAVE_KEY = 'au-weak-set',
   BI_KEY = 'au-weak-bilingual';
@@ -46,7 +47,7 @@ interface Saved {
 
 function load(): Saved | null {
   try {
-    const s = JSON.parse(localStorage.getItem(SAVE_KEY) ?? 'null') as Saved | null;
+    const s = JSON.parse(localStorage.getItem(scoped(SAVE_KEY)) ?? 'null') as Saved | null;
     if (!s || s.v !== 1 || !Array.isArray(s.items) || !Array.isArray(s.results) || s.items.length === 0) return null;
     if (s.cls !== state.profile.cls || s.route !== state.profile.route) return null;
     return s.items.every(it => clauseById(it.clause)) ? s : null;
@@ -56,8 +57,8 @@ function load(): Saved | null {
 }
 function save(s: Saved | null): void {
   try {
-    if (s) localStorage.setItem(SAVE_KEY, JSON.stringify(s));
-    else localStorage.removeItem(SAVE_KEY);
+    if (s) localStorage.setItem(scoped(SAVE_KEY), JSON.stringify(s));
+    else localStorage.removeItem(scoped(SAVE_KEY));
   } catch {
     /* private mode: the set simply is not kept */
   }

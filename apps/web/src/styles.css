@@ -1198,6 +1198,10 @@ html[data-lang='hi'] .hero h2 .hero-accent {
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
 }
+.tablewrap[tabindex]:focus-visible {
+  outline: 3px solid var(--focus, #1a5fb4);
+  outline-offset: 2px;
+}
 .tablewrap table {
   border: 0;
 }
@@ -8517,6 +8521,125 @@ dl.credits dd {
   background: var(--brand);
   color: var(--brand-ink);
 }
+/* Accordions: the hero stays put; the four doors below it fold away one at a time.
+   Collapsed content is `hidden`, never removed, so nothing inside loses state. */
+.home-acc {
+  padding: 0.35rem;
+  border-top: 2px solid var(--line-strong);
+}
+.home-acc.open {
+  border-top-color: var(--brand);
+  box-shadow: var(--shadow-2);
+}
+.home-acc.teacher-band {
+  display: block; /* .teacher-band is a flex band elsewhere; here it is a folding card */
+}
+.home-acc .home-acc-head {
+  position: relative;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 0;
+  /* room for the disclosure arrow, so header links never sit under it */
+  padding: 0 2.6rem 0 0;
+  border-bottom: 0;
+}
+.home-acc .home-acc-h {
+  flex: 1 1 15rem;
+  min-width: 0;
+  margin: 0;
+  font-size: inherit;
+}
+.home-acc-btn {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start; /* the global button rule centres its text; a header row starts at the left */
+  gap: 0.75rem;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0.45rem 0.55rem;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.home-acc-btn:hover {
+  background: var(--surface-2);
+}
+.home-acc-btn:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.home-acc-copy {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+.home-acc-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.home-acc-sub {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+.home-acc-chev {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.45rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  cursor: pointer;
+  transition:
+    transform 0.18s ease,
+    background 0.18s ease,
+    color 0.18s ease;
+}
+.home-acc.open .home-acc-chev {
+  transform: rotate(180deg);
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+.home-acc-body {
+  margin-top: 0.4rem;
+  padding: 0.9rem 0.75rem 0.75rem;
+  border-top: 1px solid var(--line);
+}
+.home-acc-body[hidden] {
+  display: none;
+}
+@media (max-width: 639px) {
+  .home-acc-body {
+    padding: 0.8rem 0.35rem 0.5rem;
+  }
+  .home-acc .home-acc-head {
+    padding-right: 2.4rem;
+  }
+  .home-acc-head .actions {
+    width: 100%;
+  }
+  .home-acc-head .actions > * {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-acc-chev {
+    transition: none;
+  }
+}
+
 .home-sub-h {
   margin: 1rem 0 0.2rem;
   font-size: 1.08rem;
@@ -8945,6 +9068,517 @@ li[data-status='OK'] .hw-tag {
   margin: 0.25rem 0 0;
 }
 
+/* ───────── Chapter studio (#/chapter): colourful mind maps, CBM quiz, exit ticket ───────── */
+.mm-c0 {
+  --mm: #2563eb;
+}
+.mm-c1 {
+  --mm: #059669;
+}
+.mm-c2 {
+  --mm: #9333ea;
+}
+.mm-c3 {
+  --mm: #e11d48;
+}
+.mm-c4 {
+  --mm: #d97706;
+}
+.mm-c5 {
+  --mm: #0891b2;
+}
+.chapter-studio {
+  --mm-tint: 13%;
+}
+.chapter-head[data-cls='XII'] h2 {
+  color: var(--ink);
+}
+.chapter-cards {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+}
+.chapter-card a {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  padding: 0.85rem 1rem;
+  min-height: var(--tap);
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--mm) 40%, var(--line));
+  border-left: 6px solid var(--mm);
+  background: color-mix(in srgb, var(--mm) var(--mm-tint), var(--surface));
+  color: var(--ink);
+  text-decoration: none;
+}
+.chapter-card a:hover,
+.chapter-card a:focus-visible {
+  border-color: var(--mm);
+}
+.chapter-no {
+  flex: 0 0 auto;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--mm);
+  color: #fff;
+  font-weight: 700;
+}
+.chapter-titles {
+  flex: 1 1 12rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.chapter-chips {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.chapter-chip {
+  font-size: 0.8rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+}
+.chapter-chip.done {
+  border-color: var(--good);
+  color: var(--good);
+  background: var(--good-bg);
+}
+.chapter-idea {
+  margin: 1rem 0 0;
+  padding: 0.6rem 0.85rem;
+  border-radius: 12px;
+  border: 1px dashed color-mix(in srgb, var(--c3) 60%, var(--line));
+  background: color-mix(in srgb, var(--c3) 8%, var(--surface));
+  color: var(--ink-2);
+  font-size: 0.92rem;
+}
+.chapter-idea b {
+  color: var(--c3);
+  margin-right: 0.25rem;
+}
+
+.mm-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  padding: 0.5rem;
+}
+.mindmap-svg {
+  display: block;
+  width: 100%;
+  min-width: 900px;
+  height: auto;
+  font-family: inherit;
+}
+.mm-link {
+  fill: none;
+  stroke: var(--mm);
+  stroke-width: 2.2;
+  opacity: 0.75;
+}
+.mm-link-main {
+  stroke-width: 4;
+  opacity: 0.9;
+}
+.mm-node {
+  fill: var(--mm);
+}
+.mm-node-en {
+  fill: #fff;
+  font-size: 15px;
+  font-weight: 700;
+}
+.mm-node-hi {
+  fill: #fff;
+  font-size: 13px;
+  opacity: 0.92;
+}
+.mm-leaf {
+  fill: color-mix(in srgb, var(--mm) 14%, var(--surface));
+  stroke: var(--mm);
+  stroke-width: 1.5;
+}
+.mm-leaf-en {
+  fill: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.mm-leaf-hi {
+  fill: var(--muted);
+  font-size: 12px;
+}
+.mm-root {
+  fill: var(--ink);
+}
+.mm-root-en {
+  fill: var(--surface);
+  font-size: 16px;
+  font-weight: 800;
+}
+.mm-root-hi {
+  fill: var(--surface);
+  font-size: 13px;
+  opacity: 0.85;
+}
+.mm-phone-only {
+  display: none;
+}
+.mm-cards {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+}
+.mm-card {
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--mm) 45%, var(--line));
+  border-top: 6px solid var(--mm);
+  background: color-mix(in srgb, var(--mm) 9%, var(--surface));
+  padding: 0.75rem 0.9rem;
+}
+.mm-card h4 {
+  margin: 0 0 0.4rem;
+  color: var(--ink);
+}
+.mm-card ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.4rem;
+}
+.mm-cards.recalling ul {
+  list-style: none;
+  padding-left: 0;
+}
+.mm-card li[data-mark] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.mm-reveal {
+  width: 100%;
+  min-height: var(--tap);
+  border: 2px dashed color-mix(in srgb, var(--mm) 60%, var(--line));
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+}
+.mm-judge {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+.mm-judge button {
+  min-height: var(--tap);
+}
+.good-btn {
+  border-color: var(--good) !important;
+  color: var(--good) !important;
+}
+.bad-btn {
+  border-color: var(--bad) !important;
+  color: var(--bad) !important;
+}
+.mm-card li[data-mark='recalled'] .mm-mark {
+  color: var(--good);
+  font-weight: 800;
+}
+.mm-card li[data-mark='missed'] .mm-mark {
+  color: var(--bad);
+  font-weight: 800;
+}
+.mm-card li[data-mark='missed'] .mm-leaf-words {
+  text-decoration: underline wavy var(--bad);
+}
+@media (max-width: 719px) {
+  .mm-scroll {
+    display: none;
+  }
+  .mm-phone-only {
+    display: block;
+  }
+}
+
+.quiz-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 0.75rem 0;
+}
+.quiz-progress {
+  flex: 1 1 8rem;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.quiz-progress > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--c1), var(--c3));
+}
+.quiz-running {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.q-card {
+  --k: var(--c1);
+  border: 1px solid color-mix(in srgb, var(--k) 40%, var(--line));
+  border-left: 6px solid var(--k);
+  border-radius: 16px;
+  padding: 1rem;
+  background: color-mix(in srgb, var(--k) 6%, var(--surface));
+}
+.kind-MCQ {
+  --k: #2563eb;
+}
+.kind-AR {
+  --k: #9333ea;
+}
+.kind-CASE {
+  --k: #0891b2;
+}
+.kind-NUM {
+  --k: #d97706;
+}
+.kind-TF {
+  --k: #059669;
+}
+.q-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 0.5rem;
+}
+.q-kind {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--k);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.q-kind .bi-alt {
+  color: #fff;
+  opacity: 0.9;
+}
+.q-lv {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.q-text {
+  white-space: pre-line;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.q-options {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+.q-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  min-height: var(--tap);
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  cursor: pointer;
+}
+.q-option:has(input:checked) {
+  border-color: var(--k);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--k) 35%, transparent);
+}
+.q-option input {
+  margin-top: 0.3rem;
+}
+.q-letter {
+  flex: 0 0 auto;
+  font-weight: 700;
+  color: var(--k);
+}
+.q-option.is-right {
+  border-color: var(--good);
+  background: var(--good-bg);
+}
+.q-option.is-wrong {
+  border-color: var(--bad);
+  background: var(--bad-bg);
+}
+.conf-ask {
+  margin: 0.5rem 0 0.35rem;
+  font-weight: 600;
+}
+.conf-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.conf-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  min-height: calc(var(--tap) + 8px);
+  padding: 0.45rem 0.4rem;
+  border-radius: 12px;
+  border: 2px solid var(--cf);
+  background: color-mix(in srgb, var(--cf) 12%, var(--surface));
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+}
+.conf-btn.conf-3 {
+  --cf: #e11d48;
+}
+.conf-btn.conf-2 {
+  --cf: #d97706;
+}
+.conf-btn.conf-1 {
+  --cf: #0891b2;
+}
+.conf-btn.unavailable {
+  opacity: 0.55;
+}
+.conf-btn:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.conf-marks {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.q-feedback p {
+  margin: 0.25rem 0;
+}
+.quiz-scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.6rem;
+}
+.quiz-score {
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--c1) 10%, var(--surface));
+  border: 1px solid var(--line);
+}
+.quiz-score.cbm {
+  background: color-mix(in srgb, var(--c3) 10%, var(--surface));
+}
+.quiz-score.warn {
+  background: var(--bad-bg);
+}
+.quiz-score b {
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+}
+.calib {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0.5rem 0 1rem;
+}
+.calib-row {
+  display: grid;
+  grid-template-columns: minmax(7rem, 11rem) 1fr minmax(5.5rem, auto);
+  align-items: center;
+  gap: 0.6rem;
+}
+.calib-row.conf-3 {
+  --cf: #e11d48;
+}
+.calib-row.conf-2 {
+  --cf: #d97706;
+}
+.calib-row.conf-1 {
+  --cf: #0891b2;
+}
+.calib-bar {
+  height: 14px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.calib-fill {
+  display: block;
+  height: 100%;
+  background: var(--cf);
+}
+.calib-num {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.quiz-gaps li {
+  margin-bottom: 0.75rem;
+}
+.ticket fieldset {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin: 0 0 0.75rem;
+  padding: 0.6rem 0.85rem;
+}
+.ticket-3 {
+  border-left: 6px solid #2563eb !important;
+}
+.ticket-2 {
+  border-left: 6px solid #d97706 !important;
+}
+.ticket-1 {
+  border-left: 6px solid #e11d48 !important;
+}
+.ticket-field {
+  display: grid;
+  grid-template-columns: 1.6rem 1fr;
+  gap: 0.4rem;
+  margin: 0.35rem 0;
+  align-items: start;
+}
+.ticket-field textarea {
+  width: 100%;
+  min-height: var(--tap);
+  font: inherit;
+  padding: 0.4rem 0.5rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  resize: vertical;
+  box-sizing: border-box;
+}
+@media (max-width: 480px) {
+  .calib-row {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+}
 /* ───────── Exam clock on the practice paper (gap fix, Dec 2026) ───────── */
 .paper-clock .clock-face {
   font-size: clamp(1.8rem, 6vw, 2.6rem);
@@ -9114,10 +9748,221 @@ li[data-status='OK'] .hw-tag {
   white-space: pre-line;
 }
 
-/* ==========================================================================
-   Home: the four groups are accordions in the free space under the ledger workbench, beside the accounting cycle.
-   Collapsed by default, so Home stays short; one column below 960px (the hero's own breakpoint).
-   ========================================================================== */
+/* ── Who is learning? (gap fixes, batch 3) ── */
+.who-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 44px;
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  color: inherit;
+  text-decoration: none;
+  font-size: 0.9rem;
+  max-width: 12rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.who-chip:focus-visible {
+  outline: 3px solid var(--focus, #1a5fb4);
+  outline-offset: 2px;
+}
+.who-list {
+  list-style: none;
+  margin: 0.5rem 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.who-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+}
+.who-row.current {
+  border-width: 2px;
+}
+.who-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  overflow-wrap: anywhere;
+}
+.who-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.who-actions button {
+  min-height: 44px;
+}
+.dropzone {
+  border: 2px dashed var(--line-strong);
+  border-radius: 12px;
+  padding: 1rem;
+  text-align: center;
+}
+.dropzone.over {
+  border-style: solid;
+}
+@media (max-width: 560px) {
+  .who-chip {
+    max-width: 8rem;
+  }
+  .who-actions {
+    width: 100%;
+  }
+  .who-actions button {
+    flex: 1;
+  }
+}
+
+/* ---------- Gap fixes, batch 4: worksheets with answer keys, the teacher's own questions ---------- */
+.ws-unit + .ws-unit {
+  margin-top: 0.6rem;
+}
+.ws-unit-title {
+  margin: 0.4rem 0 0.2rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.ws-topics {
+  max-height: 26rem;
+}
+.ws-bar code {
+  font-family: var(--mono);
+  word-break: break-all;
+}
+.ws-sheet .ws-topic {
+  font-size: 1rem;
+  border-bottom: 1px solid #999;
+  padding-bottom: 0.15rem;
+}
+.ws-list,
+.ws-keylist {
+  padding-left: 1.6rem;
+}
+.ws-q {
+  margin: 0.6rem 0 1rem;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.ws-stem,
+.ws-plabel {
+  margin: 0.2rem 0;
+}
+.ws-marks {
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.ws-part {
+  margin-left: 0.6rem;
+}
+.ws-options {
+  margin: 0.2rem 0 0.4rem;
+  padding-left: 1.6rem;
+}
+.ws-line {
+  display: flex;
+  gap: 0.4rem;
+  align-items: flex-end;
+  margin: 0.4rem 0;
+}
+.ws-rule {
+  flex: 1;
+  max-width: 18rem;
+  border-bottom: 1px solid #000;
+  min-height: 1.2rem;
+}
+.ws-space {
+  border: 1px dashed #bbb;
+  border-radius: var(--r-sm);
+  margin-top: 0.3rem;
+}
+.ws-journal td.blank {
+  height: 1.6rem;
+}
+.ws-keylist > li {
+  margin: 0.5rem 0;
+  break-inside: avoid;
+}
+.ws-keylist p {
+  margin: 0;
+}
+.ws-answers {
+  margin: 0.15rem 0;
+  padding-left: 1.2rem;
+}
+.ws-ans {
+  white-space: pre-line;
+}
+.ws-working {
+  margin: 0.15rem 0 0;
+  padding-left: 1.4rem;
+  font-size: 0.85rem;
+  color: #333;
+}
+.ws-own-tag {
+  font-size: 0.85rem;
+  font-style: italic;
+}
+.own-list {
+  padding-left: 1.4rem;
+}
+.own-row {
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 0.6rem 0.8rem;
+  margin: 0.5rem 0;
+  background: var(--surface);
+}
+.own-row.ok {
+  border-color: var(--good);
+}
+.own-row p {
+  margin: 0.25rem 0;
+}
+.own-status {
+  display: inline-block;
+  padding: 0.05rem 0.5rem;
+  border-radius: var(--r-sm);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.own-status.draft {
+  background: var(--warn-bg);
+  color: var(--ink);
+  border: 1px solid var(--warn);
+}
+.own-status.checked {
+  background: var(--good-bg);
+  color: var(--ink);
+  border: 1px solid var(--good);
+}
+@media print {
+  body[data-print] .ws-head,
+  body[data-print] .ws > .panel,
+  body[data-print] .ws-bar {
+    display: none !important;
+  }
+  body[data-print='ws-sheet'] .sheet:not([data-sheet='ws-sheet']),
+  body[data-print='ws-key'] .sheet:not([data-sheet='ws-key']) {
+    display: none !important;
+  }
+  body[data-print] .ws-space {
+    border: 0;
+  }
+}
+
+/* Home: the four groups are accordions in the free space under the ledger workbench, beside the accounting cycle */
 .hero-right {
   min-width: 0;
   display: flex;
@@ -9135,96 +9980,18 @@ li[data-status='OK'] .hw-tag {
 .home-side > *,
 .home-side .home-foot-grid > * {
   flex: none;
-}
-/* the four accordion headings are the navigation, so the jump bar is not shown (kept in the DOM) */
-.home-side .home-jump {
-  display: none;
-}
-
-/* accordion */
-.home-acc {
   margin: 0;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  box-shadow: var(--shadow-1);
-  overflow: hidden;
-  color: var(--ink);
 }
-.home-acc[open] {
-  border-color: var(--brand);
-}
-.home-acc-sum {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  min-height: 3.5rem;
-  padding: 0.7rem 0.9rem;
-  cursor: pointer;
-  list-style: none;
-  user-select: none;
-}
-.home-acc-sum::-webkit-details-marker {
-  display: none;
-}
-.home-acc-sum:hover {
-  background: var(--surface-2);
-}
-.home-acc-sum:focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: -2px;
-}
-.home-acc-text {
-  flex: 1;
-  min-width: 0;
-  display: grid;
-  gap: 0.1rem;
-}
-.home-acc-text h3 {
-  margin: 0;
-  font-size: 1.1rem;
-}
-.home-acc-text small {
-  font-size: 0.82rem;
-  line-height: 1.35;
-}
-.home-acc-chev {
-  flex: none;
-  width: 0.6rem;
-  height: 0.6rem;
-  border-right: 2px solid var(--muted);
-  border-bottom: 2px solid var(--muted);
-  transform: rotate(45deg);
-  transition: transform var(--t-fast) var(--ease);
-}
-.home-acc[open] > .home-acc-sum .home-acc-chev {
-  transform: rotate(-135deg);
-}
-.home-acc-body {
-  padding: 0.85rem 0.9rem 1rem;
-  border-top: 1px solid var(--line);
-}
-.home-acc-actions {
-  margin: 0 0 0.75rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-/* Learn + Teach are plain stacked accordions here, not side-by-side panels */
 .home-side .home-foot-grid {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.6rem;
   margin: 0;
 }
-.home-acc.teacher-band {
-  display: block;
-  padding: 0;
+/* the accordion headings are the navigation here; the jump bar stays in the DOM */
+.home-side .home-jump {
+  display: none;
 }
-.home-acc .launch-list {
-  margin-inline: -0.4rem;
-}
-/* narrow column: every inner grid collapses to one column */
 @container (max-width: 640px) {
   .home-side .tile-grid,
   .home-side .home-workbench-grid,
@@ -9238,18 +10005,12 @@ li[data-status='OK'] .hw-tag {
   .home-side .home-practise-grid .launch-list {
     display: block;
   }
-  .home-side .home-practise-grid .launch-list li:nth-child(n + 3) {
-    border-top: 0;
-  }
-  .home-side .home-practise-grid .launch-list li + li {
-    border-top: 1px solid var(--line-2);
-  }
   .home-side .home-practise-grid .home-drill-options {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .home-acc-chev {
-    transition: none;
-  }
+.home-side .home-acc {
+  background: var(--surface);
+  border-radius: var(--r);
+  color: var(--ink);
 }
