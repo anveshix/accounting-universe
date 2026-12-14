@@ -328,6 +328,15 @@ Quick wins from the review: clearer practice topics, an exam clock, a way to rep
 | Teacher verification note on study pages, from `verification.ts` | `gaps-batch1.test.ts` (list empty until a signed review), `apps/web/test/gaps-batch1.test.ts` | Verified; no unit is marked checked yet |
 | Not yet: student profiles and sharing work with a teacher, worksheets, Hindi teacher pages and the 116 English-only question types, Class XII TLM kits, loading pages on demand | — | Planned in later batches |
 
+## Gap fixes, batch 5c (Dec 2026): Hindi for 13 more Class XII question types
+Third part of batch 5 from the Dec 11 review. Draft Hindi (D10): a qualified reviewer must sign it off.
+| Feature | Test | Status |
+|---|---|---|
+| Hindi for the 4 Class XII step-wise types: Devanagari stem, parts, hints and working, index-aligned; every amount in the English stem appears in the Hindi stem; every answer appears in the Hindi working | `packages/curriculum/test/hindi-batch5c.test.ts` (5 seeds each) | Verified (unit); wording not yet reviewed |
+| Hindi for the 3 Class XII case types: Hindi options at the same places as the English ones (numbers and ratios unchanged, words translated); every cash-flow item and kind has Hindi | `hindi-batch5c.test.ts` (200 seeds each) | Verified (unit); wording not yet reviewed |
+| Hindi for the 6 Class XII assertion-reason banks (38 items): one Hindi item per English item; the four options in Hindi in the same order; Hindi working opens with the Hindi answer; English questions unchanged (checked against the previous build for 60 seeds of every third-bank type) | `hindi-batch5c.test.ts` (400 seeds each), `packages/curriculum/test/questions-v3.test.ts` | Verified (unit); wording not yet reviewed |
+| Not yet | 62 question types are still English only (Class XII in banks v4 and v5 first, then Class XI); the outcome texts and remedial reasons in the class report are English | Planned in batch 5d onward |
+
 ## Gap fixes, batch 5b (Dec 2026): Hindi for 22 more Class XII question types
 Second part of batch 5 from the Dec 11 review. Draft Hindi (D10): a qualified reviewer must sign it off.
 | Feature | Test | Status |

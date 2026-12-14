@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Gap fixes, batch 5c: Hindi (हिंदी) for 13 more Class XII question types
+
+- **Hindi for the 4 step-wise questions:** goodwill on admission, amount due to a retiring partner, cash from
+  operating activities and forfeiture with re-issue. Stem, step names, hints and working; the amounts and answers are
+  the same as the English.
+- **Hindi for the 3 case-based questions:** admission of a partner, forfeiture and re-issue, and classifying cash
+  flows. The Hindi options are the English options at the same places, so the Hindi answer sits where the English
+  answer sits.
+- **Hindi for the 6 assertion-reason banks (38 items):** admission, retirement, forfeiture, debentures, ratios and cash
+  flows, with the four standard options in Hindi in the same order. The English questions are unchanged.
+- **Still English only:** 62 question types (Class XII in banks v4 and v5, then Class XI).
+
 ### Gap fixes, batch 5b: Hindi (हिंदी) for 22 more Class XII question types
 
 - **Hindi for the 11 Class XII number questions of the second bank:** fixed and fluctuating capital, omitted partner's
