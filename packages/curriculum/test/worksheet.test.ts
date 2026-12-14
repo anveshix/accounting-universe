@@ -144,3 +144,35 @@ describe('worksheets', () => {
     for (const bad of ['', 'W-0-1-0', 'W-5-0-0', 'W-5-11-0', 'W-5-1-zz', 'X-5-1-0', 'W-5-1-0;drop']) expect(parseWorksheetCode(bad)).toBeNull();
   });
 });
+
+describe('Hindi on worksheets (batch 5)', () => {
+  it('a generated question with a Hindi version carries it, index-aligned with its parts', () => {
+    const clauses = CLAUSES.map(c => c.id);
+    const ws = makeWorksheet({ clauses, perTopic: 2, seed: 2026 });
+    const withHi = ws.items.filter(i => i.hi);
+    expect(withHi.length).toBeGreaterThan(50);
+    for (const it of ws.items) {
+      const [skill, seed] = it.ref.split('#');
+      const q = makeQuestion(skill!, Number(seed));
+      expect(Boolean(it.hi)).toBe(Boolean(q.hi));
+      if (!it.hi) continue;
+      expect(it.hi.stem).toBe(q.hi!.stem);
+      expect(it.hi.labels).toHaveLength(it.parts.length);
+      expect(it.hi.answers).toHaveLength(it.parts.length);
+      it.parts.forEach((p, k) => {
+        if (p.kind === 'CHOICE') {
+          // the Hindi answer is the Hindi option at the same place as the English answer
+          const at = p.options!.indexOf(p.answer);
+          expect(at).toBeGreaterThanOrEqual(0);
+          expect(it.hi!.answers[k]).toBe((it.hi!.options[k] ?? p.options!)[at]);
+        } else expect(it.hi!.answers[k]).toBe(p.answer);
+      });
+    }
+  });
+
+  it("the teacher's own questions have no Hindi version (they print as written)", () => {
+    const own = parseOwnQuestions('topic,question,answer,marks\nXII.2.issue,Own question?,300,1\n', []).questions.map(q => ({ ...q, checked: true }));
+    const ws = makeWorksheet({ clauses: ['XII.2.issue'], perTopic: 1, seed: 5, own });
+    expect(ws.items.find(i => i.source === 'own')!.hi).toBeUndefined();
+  });
+});

@@ -199,6 +199,9 @@ export const GENERATORS: readonly Gen[] = [
         hints: ['First find C\'s ordinary share of the profit.', 'Deficiency = guaranteed amount − C\'s ordinary share. Then split it as the deed says (equally here).'],
         working: [`C's share = ${R(cShare)}`, `Deficiency = ${R(M(min))} − ${R(cShare)} = ${R(M(min).sub(cShare))}`, `A bears ${R(a.guaranteeBorne.A!)} and B bears ${R(a.guaranteeBorne.B!)}`],
         distractors: [{ part: 0, value: ans(M(min).sub(cShare)), mistake: 'You made A bear the whole deficiency.', fix: 'Split the deficiency between A and B in the ratio the question gives.' }],
+        hi: { stem: `A, B और C लाभ ${w.join(':')} के अनुपात में बाँटते हैं। C को प्रति वर्ष ${R(M(min))} के न्यूनतम लाभ की गारंटी दी गई है; कोई भी कमी A और B बराबर वहन करेंगे। वर्ष का लाभ ${R(M(profit))} है। A और B प्रत्येक कितनी कमी वहन करेंगे?`, parts: ['A द्वारा वहन की गई कमी', 'B द्वारा वहन की गई कमी'],
+          hints: ['पहले लाभ में C का सामान्य हिस्सा ज्ञात कीजिए।', 'कमी = गारंटी राशि − C का सामान्य हिस्सा। फिर इसे साझेदारी संलेख के अनुसार (यहाँ बराबर) बाँटिए।'],
+          working: [`C का हिस्सा = ${R(cShare)}`, `कमी = ${R(M(min))} − ${R(cShare)} = ${R(M(min).sub(cShare))}`, `A वहन करेगा ${R(a.guaranteeBorne.A!)} और B वहन करेगा ${R(a.guaranteeBorne.B!)}`] },
       };
     },
   },
@@ -213,6 +216,9 @@ export const GENERATORS: readonly Gen[] = [
         hints: ['When dates are not given, the average period is taken as 6 months.', 'Interest = drawings × rate × 6/12.'],
         working: [`Interest = ${R(M(dr))} × ${rate}% × 6/12 = ${R(i)}`],
         distractors: [{ part: 0, value: ans(interestPA(M(dr), BigInt(rate), 12n)), mistake: 'You charged a full year\'s interest.', fix: 'Without dates, assume the money was drawn on average for 6 months.' }],
+        hi: { stem: `एक साझेदार ने वर्ष में अलग-अलग तिथियों पर ${R(M(dr))} निकाले (तिथियाँ नहीं दी गई हैं)। आहरण पर ब्याज ${rate}% प्रति वर्ष की दर से लगाया जाता है। ब्याज की गणना कीजिए।`, parts: ['आहरण पर ब्याज'],
+          hints: ['तिथियाँ न दी हों तो औसत अवधि 6 माह मानी जाती है।', 'ब्याज = आहरण × दर × 6/12।'],
+          working: [`ब्याज = ${R(M(dr))} × ${rate}% × 6/12 = ${R(i)}`] },
       };
     },
   },
@@ -232,6 +238,9 @@ export const GENERATORS: readonly Gen[] = [
         hints: ['Average profit = total profit ÷ number of years.', 'Goodwill = average profit × number of years\' purchase.'],
         working: [`Average profit = ${R(M(ps[0]! + ps[1]! + ps[2]!))} ÷ 3 = ${R(avg)}`, `Goodwill = ${R(avg)} × ${yrs} = ${R(gw)}`],
         distractors: [{ part: 1, value: ans(M(ps[0]! + ps[1]! + ps[2]!).mulRatio(BigInt(yrs), 1n, 'HALF_UP')), mistake: 'You multiplied the TOTAL profit instead of the average.', fix: 'Divide by the number of years first.' }],
+        hi: { stem: `पिछले तीन वर्षों के लाभ ${ps.map(p => R(M(p))).join(', ')} थे। ख्याति का मूल्यांकन औसत लाभ के ${yrs} वर्षों के क्रय पर किया जाता है। ख्याति ज्ञात कीजिए।`, parts: ['औसत लाभ', 'ख्याति'],
+          hints: ['औसत लाभ = कुल लाभ ÷ वर्षों की संख्या।', 'ख्याति = औसत लाभ × क्रय के वर्षों की संख्या।'],
+          working: [`औसत लाभ = ${R(M(ps[0]! + ps[1]! + ps[2]!))} ÷ 3 = ${R(avg)}`, `ख्याति = ${R(avg)} × ${yrs} = ${R(gw)}`] },
       };
     },
   },
@@ -246,6 +255,9 @@ export const GENERATORS: readonly Gen[] = [
         hints: ['Normal profit = capital employed × normal rate of return.', 'Super profit = average profit − normal profit. Goodwill = super profit × years\' purchase.'],
         working: [`Normal profit = ${nr}% × ${R(M(ce))} = ${R(g.normalProfit)}`, `Super profit = ${R(M(avg))} − ${R(g.normalProfit)} = ${R(g.superProfit)}`, `Goodwill = ${R(g.superProfit)} × ${yrs} = ${R(g.goodwill)}`],
         distractors: [{ part: 2, value: ans(M(avg).mulRatio(BigInt(yrs), 1n, 'HALF_UP')), mistake: 'You used the whole average profit instead of the super profit.', fix: 'Only the profit ABOVE the normal return counts as super profit.' }],
+        hi: { stem: `एक फर्म का औसत लाभ ${R(M(avg))} है। विनियोजित पूँजी ${R(M(ce))} है और प्रत्याय की सामान्य दर ${nr}% है। ख्याति का मूल्यांकन अधिलाभ के ${yrs} वर्षों के क्रय पर किया जाता है। ख्याति ज्ञात कीजिए।`, parts: ['सामान्य लाभ', 'अधिलाभ', 'ख्याति'],
+          hints: ['सामान्य लाभ = विनियोजित पूँजी × प्रत्याय की सामान्य दर।', 'अधिलाभ = औसत लाभ − सामान्य लाभ। ख्याति = अधिलाभ × क्रय के वर्ष।'],
+          working: [`सामान्य लाभ = ${nr}% × ${R(M(ce))} = ${R(g.normalProfit)}`, `अधिलाभ = ${R(M(avg))} − ${R(g.normalProfit)} = ${R(g.superProfit)}`, `ख्याति = ${R(g.superProfit)} × ${yrs} = ${R(g.goodwill)}`] },
       };
     },
   },
@@ -263,6 +275,9 @@ export const GENERATORS: readonly Gen[] = [
         hints: ['Write each partner\'s old and new share as a fraction.', 'New share − old share: negative = sacrifice, positive = gain.'],
         working: names.map(n => `${n}: ${os[n]!.toString()} → ${ns[n]!.toString()} = ${ch.delta[n]!.isNegative() ? 'sacrifices ' + ch.delta[n]!.neg().toString() : 'gains ' + ch.delta[n]!.toString()}`),
         distractors: [],
+        hi: { stem: `A, B और C लाभ ${oldW.join(':')} के अनुपात में बाँटते हैं। वे भविष्य के लाभ ${newW.join(':')} के अनुपात में बाँटने का निर्णय लेते हैं। ${gainer} का त्याग (या लाभ) भिन्न के रूप में ज्ञात कीजिए। (लाभ को धनात्मक भिन्न के रूप में लिखिए।)`, parts: [`${gainer} का लाभ`],
+          hints: ['हर साझेदार का पुराना और नया हिस्सा भिन्न के रूप में लिखिए।', 'नया हिस्सा − पुराना हिस्सा: ऋणात्मक = त्याग, धनात्मक = लाभ।'],
+          working: names.map(n => `${n}: ${os[n]!.toString()} → ${ns[n]!.toString()} = ${ch.delta[n]!.isNegative() ? 'त्याग ' + ch.delta[n]!.neg().toString() : 'लाभ ' + ch.delta[n]!.toString()}`) },
       };
     },
   },
@@ -280,6 +295,9 @@ export const GENERATORS: readonly Gen[] = [
         hints: ['Z brings his SHARE of the firm\'s goodwill: his fraction × total goodwill.', 'The premium is shared by the old partners in their SACRIFICING ratio. Z takes from X and Y in their old ratio, so the sacrificing ratio equals the old ratio.'],
         working: [`Premium = ${sh[0]}/${sh[1]} × ${R(M(gw))} = ${R(a.premium)}`, `Sacrificing ratio = old ratio ${w.join(':')}`, `X receives ${R(a.premiumShare.X!)}, Y receives ${R(a.premiumShare.Y!)}`],
         distractors: [{ part: 0, value: ans(M(gw)), mistake: 'You took the whole goodwill as Z\'s premium.', fix: 'Z pays only for the share he is getting.' }],
+        hi: { stem: `X और Y लाभ ${w.join(':')} के अनुपात में बाँटते हैं। Z को ${sh[0]}/${sh[1]} हिस्से के लिए प्रवेश दिया जाता है। फर्म की ख्याति का मूल्य ${R(M(gw))} आँका गया है। Z ख्याति का अपना हिस्सा नकद लाता है। Z ख्याति का कितना प्रीमियम लाता है, और उसमें से कितना X के खाते में जमा होता है?`, parts: ['Z का प्रीमियम', 'X के खाते में जमा'],
+          hints: ['Z फर्म की ख्याति का अपना हिस्सा लाता है: उसका भिन्न × कुल ख्याति।', 'प्रीमियम पुराने साझेदारों में उनके त्याग अनुपात में बँटता है। Z, X और Y से उनके पुराने अनुपात में हिस्सा लेता है, इसलिए त्याग अनुपात पुराने अनुपात के बराबर है।'],
+          working: [`प्रीमियम = ${sh[0]}/${sh[1]} × ${R(M(gw))} = ${R(a.premium)}`, `त्याग अनुपात = पुराना अनुपात ${w.join(':')}`, `X को ${R(a.premiumShare.X!)}, Y को ${R(a.premiumShare.Y!)} मिलते हैं`] },
       };
     },
   },
@@ -296,6 +314,9 @@ export const GENERATORS: readonly Gen[] = [
         hints: ['A is compensated for his share of goodwill: his old fraction × total goodwill.', 'B and C pay it in their GAINING ratio. Because they continue in the old ratio, the gaining ratio = their old ratio.'],
         working: [`A's share = ${os.A!.toString()} × ${R(M(gw))} = ${R(e.goodwillCompensation.A!)}`, `B pays ${R(e.goodwillCompensation.B!.neg())}, C pays ${R(e.goodwillCompensation.C!.neg())}`],
         distractors: [{ part: 1, value: ans(e.goodwillCompensation.A!.mulRatio(1n, 2n, 'HALF_UP')), mistake: 'You split A\'s goodwill equally between B and C.', fix: 'Use the gaining ratio, not equal shares.' }],
+        hi: { stem: `A, B और C लाभ ${w.join(':')} के अनुपात में बाँटते हैं। A सेवानिवृत्त होता है और B तथा C अपने पुराने अनुपात में व्यवसाय जारी रखते हैं। फर्म की ख्याति ${R(M(gw))} है। A को ख्याति का कितना भाग देय है, और B कितना चुकाता है?`, parts: ['A को देय ख्याति', 'B द्वारा भुगतान'],
+          hints: ['A को ख्याति में उसके हिस्से की क्षतिपूर्ति मिलती है: उसका पुराना भिन्न × कुल ख्याति।', 'B और C इसे अपने अभिलाभ अनुपात में चुकाते हैं। चूँकि वे पुराने अनुपात में जारी रखते हैं, अभिलाभ अनुपात = उनका पुराना अनुपात।'],
+          working: [`A का हिस्सा = ${os.A!.toString()} × ${R(M(gw))} = ${R(e.goodwillCompensation.A!)}`, `B चुकाता है ${R(e.goodwillCompensation.B!.neg())}, C चुकाता है ${R(e.goodwillCompensation.C!.neg())}`] },
       };
     },
   },
@@ -311,6 +332,9 @@ export const GENERATORS: readonly Gen[] = [
         hints: ['Loss on realisation = book value of assets − amount realised.', 'The loss is shared in the profit-sharing ratio and deducted from each partner\'s capital; what is left is paid to him.'],
         working: [`Loss = ${R(M(book))} − ${R(M(book - loss))} = ${R(d.profitOnRealisation.neg())}`, `A's share of loss = ${R(d.profitShare.A!.neg())}`, `Paid to A = ${R(cap.A)} − ${R(d.profitShare.A!.neg())} = ${R(d.finalCapital.A!)}`],
         distractors: [],
+        hi: { stem: `A और B लाभ ${w.join(':')} के अनुपात में बाँटते हैं। विघटन पर ${R(M(book))} पुस्तक मूल्य की परिसंपत्तियों से ${R(M(book - loss))} वसूल हुए; कोई बाहरी देयता नहीं थी। पूँजी A ${R(cap.A)} और B ${R(cap.B)} थी। वसूली पर हानि और A को किया गया अंतिम भुगतान ज्ञात कीजिए।`, parts: ['वसूली पर हानि', 'A को अंतिम भुगतान'],
+          hints: ['वसूली पर हानि = परिसंपत्तियों का पुस्तक मूल्य − वसूल राशि।', 'हानि लाभ-विभाजन अनुपात में बँटती है और हर साझेदार की पूँजी से घटाई जाती है; जो बचता है वह उसे चुकाया जाता है।'],
+          working: [`हानि = ${R(M(book))} − ${R(M(book - loss))} = ${R(d.profitOnRealisation.neg())}`, `हानि में A का हिस्सा = ${R(d.profitShare.A!.neg())}`, `A को भुगतान = ${R(cap.A)} − ${R(d.profitShare.A!.neg())} = ${R(d.finalCapital.A!)}`] },
       };
     },
   },
@@ -331,6 +355,9 @@ export const GENERATORS: readonly Gen[] = [
         hints: [`The pro-rata ratio is shares available ÷ shares applied for = ${offered} : ${pro}, i.e. ${plan.proRataRatio.toString()}.`, 'Excess application money (paid on shares NOT allotted) is adjusted against the allotment money due.'],
         working: [`Ratio = ${offered} : ${pro} = ${plan.proRataRatio.toString()}`, `Shares allotted = ${applied} × ${plan.proRataRatio.toString()} = ${q.allotted}`, `Allotment due = ${q.allotted} × ₹${allot} = ${R(due)}`, `Less excess application money (${applied} − ${q.allotted} shares × ₹${app}) = ${R(q.excessApplication)}`, `Payable = ${R(q.payable)}`],
         distractors: [{ part: 1, value: ans(due), mistake: 'You ignored the excess application money.', fix: 'Deduct the application money paid on shares that were not allotted.' }],
+        hi: { stem: `एक कंपनी ने ₹10 प्रत्येक के ${offered} अंश प्रस्तावित किए। ${reject} अंशों के आवेदन सीधे अस्वीकार कर दिए गए। शेष आवेदकों ने कुल ${pro} अंशों के लिए आवेदन किया था, उन्हें आनुपातिक आधार पर ${offered} अंश आवंटित किए गए। आवेदन राशि ₹${app} और आवंटन राशि ₹${allot} प्रति अंश थी। एक आवेदक ने ${applied} अंशों के लिए आवेदन किया था। उसे कितने अंश आवंटित होते हैं, और आवंटन पर उसे कितना चुकाना होगा?`, parts: ['आवंटित अंश', 'आवंटन पर देय राशि'],
+          hints: [`आनुपातिक अनुपात = उपलब्ध अंश ÷ आवेदित अंश = ${offered} : ${pro}, अर्थात् ${plan.proRataRatio.toString()}।`, 'अतिरिक्त आवेदन राशि (जो अंश आवंटित नहीं हुए उन पर चुकाई गई) आवंटन पर देय राशि में समायोजित होती है।'],
+          working: [`अनुपात = ${offered} : ${pro} = ${plan.proRataRatio.toString()}`, `आवंटित अंश = ${applied} × ${plan.proRataRatio.toString()} = ${q.allotted}`, `आवंटन पर देय = ${q.allotted} × ₹${allot} = ${R(due)}`, `घटाइए अतिरिक्त आवेदन राशि (${applied} − ${q.allotted} अंश × ₹${app}) = ${R(q.excessApplication)}`, `देय = ${R(q.payable)}`] },
       };
     },
   },
@@ -346,6 +373,9 @@ export const GENERATORS: readonly Gen[] = [
         hints: ['Only the amount received on SHARE CAPITAL is credited to Share Forfeited.', 'Premium already received stays in the Securities Premium account — do not forfeit it.'],
         working: [`Received per share on application = ₹${appPer + prem}, of which premium ₹${prem}`, `Credited to Share Forfeited = ${n} × ₹${appPer} = ${R(f.forfeitedCredit)}`],
         distractors: [{ part: 0, value: ans(M(appPer + prem).mulRatio(BigInt(n), 1n, 'HALF_UP')), mistake: 'You included the premium received.', fix: 'Premium received is not forfeited.' }],
+        hi: { stem: `₹10 प्रत्येक के ${n} अंश (₹${prem} के प्रीमियम पर निर्गमित) हरण कर लिए गए, क्योंकि धारक ने ₹4 की आवंटन राशि नहीं चुकाई। उसने केवल ₹${appPer + prem} प्रति अंश की आवेदन राशि (₹${prem} प्रीमियम सहित) चुकाई थी। अंश हरण खाते में कितनी राशि जमा की जाएगी?`, parts: ['अंश हरण खाते में जमा'],
+          hints: ['अंश हरण खाते में केवल अंश पूँजी पर प्राप्त राशि जमा होती है।', 'पहले से प्राप्त प्रीमियम प्रतिभूति प्रीमियम खाते में ही रहता है; उसका हरण नहीं होता।'],
+          working: [`आवेदन पर प्रति अंश प्राप्त = ₹${appPer + prem}, जिसमें प्रीमियम ₹${prem}`, `अंश हरण खाते में जमा = ${n} × ₹${appPer} = ${R(f.forfeitedCredit)}`] },
       };
     },
   },
@@ -360,6 +390,9 @@ export const GENERATORS: readonly Gen[] = [
         hints: ['Discount on re-issue = face value − price received (per share × shares re-issued).', 'Capital reserve = forfeited amount on the shares re-issued − discount allowed.'],
         working: [`Discount = (₹10 − ₹${price}) × ${re} = ${R(x.discount)}`, `Forfeited amount on these shares = ${re} × ₹${forf} = ${R(M(forf).mulRatio(BigInt(re), 1n, 'HALF_UP'))}`, `Capital reserve = ${R(M(forf).mulRatio(BigInt(re), 1n, 'HALF_UP'))} − ${R(x.discount)} = ${R(x.capitalReserve)}`],
         distractors: [{ part: 1, value: ans(M(forf).mulRatio(BigInt(n), 1n, 'HALF_UP').sub(x.discount)), mistake: 'You used the forfeiture on ALL the shares, not just those re-issued.', fix: 'Only the forfeiture relating to the re-issued shares can be transferred.' }],
+        hi: { stem: `₹10 के ${n} अंश, जिन पर ₹${forf} प्रति अंश प्राप्त हुए थे, हरण कर लिए गए। इनमें से ${re} अंश ₹${price} प्रति अंश पर पूर्ण प्रदत्त के रूप में पुनः निर्गमित किए गए। पूँजी संचय में कितनी राशि हस्तांतरित होगी?`, parts: ['पुनर्निर्गमन पर दी गई छूट', 'पूँजी संचय'],
+          hints: ['पुनर्निर्गमन पर छूट = अंकित मूल्य − प्राप्त मूल्य (प्रति अंश × पुनर्निर्गमित अंश)।', 'पूँजी संचय = पुनर्निर्गमित अंशों पर हरण की गई राशि − दी गई छूट।'],
+          working: [`छूट = (₹10 − ₹${price}) × ${re} = ${R(x.discount)}`, `इन अंशों पर हरण की गई राशि = ${re} × ₹${forf} = ${R(M(forf).mulRatio(BigInt(re), 1n, 'HALF_UP'))}`, `पूँजी संचय = ${R(M(forf).mulRatio(BigInt(re), 1n, 'HALF_UP'))} − ${R(x.discount)} = ${R(x.capitalReserve)}`] },
       };
     },
   },
@@ -374,6 +407,9 @@ export const GENERATORS: readonly Gen[] = [
         hints: ['Discount on issue = (face − issue price) × number of debentures.', 'The premium payable on redemption is a loss now: it is debited as "Loss on issue of debentures" and credited as "Premium on redemption of debentures".'],
         working: [`Discount = ₹${disc} × ${n} = ${R(d.discountOnIssue)}`, `Premium on redemption = ₹${rp} × ${n} = ${R(d.premiumOnRedemption)} (= loss on issue)`],
         distractors: [{ part: 1, value: ans(d.discountOnIssue), mistake: 'You called the discount the "loss on issue".', fix: 'Discount and loss are separate: the loss equals the premium on redemption.' }],
+        hi: { stem: `एक कंपनी ₹100 प्रत्येक के ${n} 10% ऋणपत्र ${disc}% की छूट पर निर्गमित करती है, जिनका शोधन ${rp}% प्रीमियम पर होगा। निर्गमन पर छूट और ऋणपत्रों के निर्गमन पर हानि ज्ञात कीजिए।`, parts: ['निर्गमन पर छूट', 'ऋणपत्रों के निर्गमन पर हानि'],
+          hints: ['निर्गमन पर छूट = (अंकित मूल्य − निर्गमन मूल्य) × ऋणपत्रों की संख्या।', 'शोधन पर देय प्रीमियम अभी की हानि है: इसे "ऋणपत्रों के निर्गमन पर हानि" में नाम और "ऋणपत्रों के शोधन पर प्रीमियम" में जमा किया जाता है।'],
+          working: [`छूट = ₹${disc} × ${n} = ${R(d.discountOnIssue)}`, `शोधन पर प्रीमियम = ₹${rp} × ${n} = ${R(d.premiumOnRedemption)} (= निर्गमन पर हानि)`] },
       };
     },
   },
@@ -390,6 +426,9 @@ export const GENERATORS: readonly Gen[] = [
         hints: ['Current ratio = current assets ÷ current liabilities.', 'Quick assets exclude inventory AND prepaid expenses.'],
         working: [c.working, q.working, c.reading],
         distractors: [{ part: 1, value: quickRatio(M(ca), M(inv), M(0), M(cl)).display.replace(' : 1', ''), mistake: 'You left the prepaid expenses in the quick assets.', fix: 'Quick assets = current assets − inventory − prepaid expenses.' }],
+        hi: { stem: `चालू देयताएँ ${R(M(cl))} हैं। चालू परिसंपत्तियाँ ${R(M(ca))} हैं, जिनमें मालसूची ${R(M(inv))} और पूर्वदत्त व्यय ${R(M(pre))} शामिल हैं। चालू अनुपात और तरल अनुपात (दशमलव के 2 स्थानों तक, x : 1 के रूप में) की गणना कीजिए।`, parts: ['चालू अनुपात (x : 1)', 'तरल अनुपात (x : 1)'],
+          hints: ['चालू अनुपात = चालू परिसंपत्तियाँ ÷ चालू देयताएँ।', 'तरल परिसंपत्तियों में मालसूची और पूर्वदत्त व्यय दोनों शामिल नहीं होते।'],
+          working: [`चालू अनुपात = ${R(M(ca))} ÷ ${R(M(cl))} = ${c.display}`, `तरल परिसंपत्तियाँ = ${R(M(ca))} − ${R(M(inv))} − ${R(M(pre))} = ${R(M(liquid))}; तरल अनुपात = ${R(M(liquid))} ÷ ${R(M(cl))} = ${q.display}`] },
       };
     },
   },
@@ -405,6 +444,9 @@ export const GENERATORS: readonly Gen[] = [
         hints: ['Cost of revenue = opening inventory + purchases + direct expenses − closing inventory.', 'Turnover = cost of revenue ÷ AVERAGE inventory (average of opening and closing).'],
         working: [`Cost of revenue = ${R(cost)}`, t.working, t.reading],
         distractors: [],
+        hi: { stem: `प्रारंभिक मालसूची ${R(M(open))}, अंतिम मालसूची ${R(M(close))}, क्रय ${R(M(purchases))}, प्रत्यक्ष व्यय ${R(M(direct))}। प्रचालन से आगम की लागत और मालसूची आवर्त अनुपात (2 दशमलव) ज्ञात कीजिए।`, parts: ['प्रचालन से आगम की लागत', 'मालसूची आवर्त (बार)'],
+          hints: ['आगम की लागत = प्रारंभिक मालसूची + क्रय + प्रत्यक्ष व्यय − अंतिम मालसूची।', 'आवर्त = आगम की लागत ÷ औसत मालसूची (प्रारंभिक और अंतिम का औसत)।'],
+          working: [`आगम की लागत = ${R(cost)}`, `औसत मालसूची = (${R(M(open))} + ${R(M(close))}) ÷ 2`, `मालसूची आवर्त = ${t.display.replace(' times', ' बार')}`] },
       };
     },
   },
@@ -419,6 +461,9 @@ export const GENERATORS: readonly Gen[] = [
         hints: ['Debt-equity = long-term debt ÷ shareholders\' funds.', 'Interest coverage = profit BEFORE interest and tax ÷ interest.'],
         working: [de.working, ic.working, ic.reading],
         distractors: [],
+        hi: { stem: `दीर्घकालीन ऋण ${R(M(debt))} है और अंशधारकों की निधि ${R(M(eq))} है। ब्याज और कर से पूर्व लाभ ${R(M(pbit))} है और दीर्घकालीन उधार पर ब्याज ${R(M(int))} है। ऋण-समता अनुपात (x : 1) और ब्याज आवरण अनुपात (बार) ज्ञात कीजिए।`, parts: ['ऋण-समता अनुपात (x : 1)', 'ब्याज आवरण (बार)'],
+          hints: ['ऋण-समता = दीर्घकालीन ऋण ÷ अंशधारकों की निधि।', 'ब्याज आवरण = ब्याज और कर से पूर्व लाभ ÷ ब्याज।'],
+          working: [`ऋण-समता अनुपात = ${R(M(debt))} ÷ ${R(M(eq))} = ${de.display}`, `ब्याज आवरण = ${R(M(pbit))} ÷ ${R(M(int))} = ${ic.display.replace(' times', ' बार')}`] },
       };
     },
   },
@@ -436,6 +481,9 @@ export const GENERATORS: readonly Gen[] = [
         hints: ['Add back non-cash expenses (depreciation). Deduct gains that belong to INVESTING (sale of machinery).', 'An INCREASE in receivables means cash was tied up — deduct it. Then deduct tax paid.'],
         working: [`Operating profit before WC changes = ${R(M(pbt))} + ${R(M(dep))} − ${R(M(gain))} = ${R(c.operatingProfitBeforeWorkingCapital)}`, `Cash generated = ${R(c.cashGeneratedFromOperations)}`, `Less tax ${R(M(tax))} ⇒ ${R(c.cashFromOperating)}`],
         distractors: [{ part: 1, value: ans(c.cashFromOperating.add(M(gain).mulRatio(2n, 1n, 'HALF_UP'))), mistake: 'You ADDED the gain on sale instead of deducting it.', fix: 'A gain is already inside profit but its cash belongs to investing, so it is deducted here.' }],
+        hi: { stem: `कर से पूर्व शुद्ध लाभ ${R(M(pbt))} है, जो ${R(M(dep))} मूल्यह्रास घटाने और मशीनरी की बिक्री पर ${R(M(gain))} का लाभ जोड़ने के बाद है। व्यापारिक प्राप्य ${R(M(rec))} से बढ़े। चुकाया गया कर ${R(M(tax))} था। प्रचालन गतिविधियों से रोकड़ प्रवाह (अप्रत्यक्ष विधि) ज्ञात कीजिए।`, parts: ['कार्यशील पूँजी परिवर्तनों से पूर्व प्रचालन लाभ', 'प्रचालन गतिविधियों से रोकड़ प्रवाह'],
+          hints: ['गैर-रोकड़ व्यय (मूल्यह्रास) वापस जोड़िए। निवेश गतिविधि से जुड़े लाभ (मशीनरी की बिक्री) घटाइए।', 'प्राप्यों में वृद्धि का अर्थ है रोकड़ फँसी है: इसे घटाइए। फिर चुकाया गया कर घटाइए।'],
+          working: [`कार्यशील पूँजी परिवर्तनों से पूर्व प्रचालन लाभ = ${R(M(pbt))} + ${R(M(dep))} − ${R(M(gain))} = ${R(c.operatingProfitBeforeWorkingCapital)}`, `प्रचालन से सृजित रोकड़ = ${R(c.cashGeneratedFromOperations)}`, `घटाइए कर ${R(M(tax))} ⇒ ${R(c.cashFromOperating)}`] },
       };
     },
   },
@@ -498,6 +546,9 @@ export const GENERATORS: readonly Gen[] = [
         hints: ['A fall in an asset and a NEW liability are both losses; a rise in an asset is a gain. Net them.', 'The net amount is shared in the OLD profit-sharing ratio. Share with the largest-remainder rule so no paisa is lost.'],
         working: rv.rows.map(x => `${x.item.name}: ${x.effect.isNegative() ? 'loss' : 'gain'} ${R(x.effect.abs())}`).concat([`Net = ${R(rv.profit)}`, `A’s share = ${R(rv.partnerShare.A!)}`]),
         distractors: [{ part: 0, value: ans(noLiab), mistake: 'You left out the newly recorded liability, which is a loss on revaluation.', fix: 'An increase in a liability is debited to Revaluation Account.' }],
+        hi: { stem: `फर्म में परिवर्तन पर स्टॉक ${R(M(stockDown))} से घटाया जाता है, भवन का मूल्य ${R(M(buildUp))} से बढ़ाया जाता है और ${R(M(owing))} का एक अलिखित व्यय देयता के रूप में पुस्तकों में लाया जाता है। साझेदार A और B लाभ ${a}:${b} के अनुपात में बाँटते हैं। ज्ञात कीजिए (a) पुनर्मूल्यांकन पर लाभ या हानि (हानि को ऋण चिह्न के साथ लिखिए) और (b) उसमें A का हिस्सा।`, parts: ['(a) लाभ (+) या हानि (−)', '(b) A का हिस्सा'],
+          hints: ['परिसंपत्ति में कमी और नई देयता दोनों हानि हैं; परिसंपत्ति में वृद्धि लाभ है। इन्हें आपस में समायोजित कीजिए।', 'शुद्ध राशि पुराने लाभ-विभाजन अनुपात में बँटती है। सबसे बड़े शेष के नियम से बाँटिए ताकि कोई पैसा न छूटे।'],
+          working: rv.rows.map(x => `${x.item.name === 'Stock' ? 'स्टॉक' : x.item.name === 'Building' ? 'भवन' : 'बकाया व्यय'}: ${x.effect.isNegative() ? 'हानि' : 'लाभ'} ${R(x.effect.abs())}`).concat([`शुद्ध = ${R(rv.profit)}`, `A का हिस्सा = ${R(rv.partnerShare.A!)}`]) },
       };
     },
   },
@@ -513,6 +564,9 @@ export const GENERATORS: readonly Gen[] = [
         hints: ['Interest each month is the monthly rate (annual rate ÷ 12) on the balance at the start of that month.', 'The instalment is the same every month and is worked out so that the balance ends at exactly zero (PMT).'],
         working: [`Monthly rate = ${rate}% ÷ 12`, `Instalment (PMT) = ${R(ls.emi)}`, `Month 1 interest = ${R(M(principal))} × ${rate}% ÷ 12 = ${R(ls.rows[0]!.interest)}`],
         distractors: [{ part: 0, value: ans(simple), mistake: 'You used simple interest on the full loan for the whole period.', fix: 'On a reducing-balance loan interest falls as the principal is repaid.' }],
+        hi: { stem: `${R(M(principal))} का ऋण ${rate}% प्रति वर्ष पर ${months} बराबर मासिक किस्तों (घटते शेष पर) में चुकाया जाता है। स्प्रेडशीट में आप PMT का उपयोग करेंगे। ज्ञात कीजिए (a) मासिक किस्त और (b) पहली किस्त में ब्याज का भाग।`, parts: ['(a) मासिक किस्त', '(b) पहले माह का ब्याज'],
+          hints: ['हर माह का ब्याज = उस माह के आरंभ के शेष पर मासिक दर (वार्षिक दर ÷ 12)।', 'किस्त हर माह समान रहती है और इस तरह निकाली जाती है कि शेष ठीक शून्य पर समाप्त हो (PMT)।'],
+          working: [`मासिक दर = ${rate}% ÷ 12`, `किस्त (PMT) = ${R(ls.emi)}`, `पहले माह का ब्याज = ${R(M(principal))} × ${rate}% ÷ 12 = ${R(ls.rows[0]!.interest)}`] },
       };
     },
   },
@@ -528,6 +582,9 @@ export const GENERATORS: readonly Gen[] = [
         hints: ['Money received before it is due is a liability — it sits in Calls in Advance until the call is made.', 'When the call falls due, the advance is adjusted against what those holders owe; only the remainder is collected in cash.'],
         working: [`Calls in Advance = ${advShares} × ₹${advPer} = ${R(ca.received)}`, `Total call due = ${shares} × ₹${call} = ${R(total)}`, `Cash still due = ${R(total)} − ${R(ca.received)} = ${R(total.sub(ca.received))}`],
         distractors: [{ part: 1, value: ans(total), mistake: 'You collected the full call again, forgetting that part of it was already received in advance.', fix: 'Adjust the advance against the call before working out the cash due.' }],
+        hi: { stem: `एक कंपनी के ${shares} अंशों पर ₹${call} प्रति अंश की अंतिम याचना देय है। ${advShares} अंशों के धारक याचना माँगे जाने से पहले ₹${advPer} प्रति अंश अग्रिम चुका देते हैं। (अग्रिम याचना पर कोई ब्याज नहीं दिया जाता।) ज्ञात कीजिए (a) अग्रिम याचना की राशि और (b) याचना देय होने पर अभी वसूल की जाने वाली रोकड़, यह मानते हुए कि बाकी सभी अंशधारक पूरी राशि चुकाते हैं।`, parts: ['(a) अग्रिम याचना', '(b) याचना पर अभी देय रोकड़'],
+          hints: ['देय होने से पहले मिली राशि एक देयता है: याचना माँगे जाने तक यह अग्रिम याचना खाते में रहती है।', 'याचना देय होने पर अग्रिम राशि उन धारकों के देय में समायोजित होती है; केवल शेष रोकड़ में वसूल होता है।'],
+          working: [`अग्रिम याचना = ${advShares} × ₹${advPer} = ${R(ca.received)}`, `कुल देय याचना = ${shares} × ₹${call} = ${R(total)}`, `अभी देय रोकड़ = ${R(total)} − ${R(ca.received)} = ${R(total.sub(ca.received))}`] },
       };
     },
   },

@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+### Gap fixes, batch 5a: teacher pages in Hindi (हिंदी में शिक्षक पृष्ठ), Hindi worksheets, Hindi for 19 Class XII question types
+
+- **Teacher dashboard in Hindi:** with Hindi chosen in the header, the Teacher page (`#/teacher`) is fully Hindi: the
+  assignment builder, loading the class, the student, topic, outcome, heat-map, remedial and mistake panels. What comes
+  from the students' files (names, file names, mistakes, lab names) and topics without a Hindi title stay in English,
+  marked as English for screen readers. The English page reads as before.
+- **Worksheet page in Hindi:** the form, topic picker (Hindi topic and unit names), own-questions panel, messages and
+  errors, and the printed sheet and key (name line, instructions, journal columns, headings) are Hindi.
+- **Hindi questions on worksheets:** a question type that has a Hindi version prints in Hindi on the Hindi page, with
+  the Hindi option as the answer to a choice question. A type with no Hindi yet prints in English, and the page says so.
+  The teacher's own questions print as written.
+- **Hindi for 19 Class XII question types** in the first question bank: guarantee of profit, interest on drawings,
+  goodwill (average and super profit), sacrificing ratio, revaluation, admission premium, retirement goodwill,
+  dissolution, pro-rata allotment, calls in advance, forfeiture, re-issue, debentures, liquidity, activity and solvency
+  ratios, cash from operations, loan instalment. Stem, part names, hints and working; amounts are the same as the
+  English. Draft Hindi until reviewed (D10).
+
 ### Gap fixes, batch 4: worksheets with answer keys (उत्तर कुंजी सहित वर्कशीट), the teacher's own questions
 
 - **Worksheets for any topic:** a new page at Teacher → Worksheets (`#/teacher/worksheet`). Pick topics (Class XII

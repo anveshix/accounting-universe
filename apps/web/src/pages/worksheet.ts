@@ -2,11 +2,11 @@
  * Teacher worksheets (gap fixes, batch 4): pick topics, print a worksheet and its answer key on A4. The teacher's own
  * questions come in from a CSV, are listed as drafts, and go on a sheet only after the teacher has marked each one
  * checked. Nothing leaves the device; no school name is printed unless the teacher types one into the title.
+ * Batch 5: the page is in Hindi when the app is, and a question type that has a Hindi version prints in Hindi.
  */
 import {
   CLAUSES,
   UNITS,
-  clauseById,
   makeWorksheet,
   ownAnswerText,
   ownTemplateCsv,
@@ -14,13 +14,18 @@ import {
   parseWorksheetCode,
   toCsv,
   OWN_COLUMNS,
+  WS_MAX_ITEMS,
+  WS_MAX_PER_TOPIC,
   type OwnQuestion,
   type Worksheet,
   type WsItem,
   type WsPart,
 } from '@accounting-universe/curriculum';
+import { t, type Key } from '@accounting-universe/curriculum/i18n';
 import { h, mount } from '../dom';
+import { en, topicText, tr, unitTitle } from '../i18n';
 import { loadOwn, saveOwn } from '../own-store';
+import { state } from '../state';
 import { download } from './progress';
 
 const readText = (f: File): Promise<string> =>
@@ -44,70 +49,130 @@ function printSheet(what: string) {
 }
 
 const newSeed = () => 1 + Math.floor(Math.random() * 999_999_998);
-const marksText = (m: number) => `${m} mark${m === 1 ? '' : 's'}`;
+const marksText = (m: number) => tr(m === 1 ? 'ws.marks1' : 'ws.marksN', { n: m });
+const plural = (n: number, one: Key, many: Key, vars: Record<string, string | number> = {}) => tr(n === 1 ? one : many, { n, ...vars });
+const hiOn = () => state.lang === 'hi';
+/** Text that may be English or Hindi (typed by the teacher, or a draft Hindi line that kept an English term): marked lang="en" when it has no Devanagari in it. */
+const typed = (s: string) => (/[\u0900-\u097F]/.test(s) ? s : en(s));
 
-function partBlank(p: WsPart): HTMLElement {
-  if (p.kind === 'CHOICE') return h('ol', { class: 'ws-options', type: 'a' }, ...(p.options ?? []).map(o => h('li', {}, o)));
+/** The library's error messages in the page language; anything else stays English, marked lang="en". */
+function errorText(e: unknown): HTMLElement | string {
+  if (!(e instanceof RangeError)) return tr('ws.fail');
+  const known: [Key, Record<string, number>][] = [
+    ['ws.errTopic', {}],
+    ['ws.errUnknown', {}],
+    ['ws.errPer', { max: WS_MAX_PER_TOPIC }],
+    ['ws.errSeed', {}],
+    ['ws.errMax', { max: WS_MAX_ITEMS }],
+  ];
+  for (const [k, v] of known) if (t('en', k, v) === e.message) return tr(k, v);
+  return en(e.message);
+}
+
+/** What one question looks like in the page language: its Hindi version where it has one, otherwise the English marked lang="en". */
+interface Shown {
+  stem: HTMLElement | string;
+  label: (k: number) => HTMLElement | string;
+  options: (k: number) => readonly (HTMLElement | string)[];
+  answer: (k: number) => HTMLElement | string;
+  working: readonly (HTMLElement | string)[];
+}
+function shownOf(it: WsItem): Shown {
+  const hi = hiOn() ? it.hi : undefined;
+  if (hi)
+    return {
+      stem: typed(hi.stem),
+      label: k => (hi.labels[k] ? typed(hi.labels[k]) : ''),
+      options: k => (hi.options[k] ?? it.parts[k]?.options ?? []).map(typed),
+      // a choice is answered with its Hindi option; amounts, entries and words stay as the engine wrote them
+      answer: k => (it.parts[k]!.kind === 'CHOICE' ? typed(hi.answers[k] ?? it.parts[k]!.answer) : en(it.parts[k]!.answer)),
+      working: hi.working.map(typed),
+    };
+  return {
+    stem: it.source === 'own' ? typed(it.stem) : en(it.stem),
+    label: k => (it.parts[k]!.label ? en(it.parts[k]!.label) : ''),
+    options: k => (it.parts[k]!.options ?? []).map(o => (it.source === 'own' ? typed(o) : en(o))),
+    answer: k => (it.source === 'own' ? typed(it.parts[k]!.answer) : en(it.parts[k]!.answer)),
+    working: it.working.map(w => (it.source === 'own' ? typed(w) : en(w))),
+  };
+}
+
+function partBlank(p: WsPart, options: readonly (HTMLElement | string)[]): HTMLElement {
+  if (p.kind === 'CHOICE') return h('ol', { class: 'ws-options', type: 'a' }, ...options.map(o => h('li', {}, o)));
   if (p.kind === 'JOURNAL' || p.kind === 'LEDGER') {
     const rows = Math.max(3, p.answer.split('\n').length + 1);
+    const cols: Key[] = ['ws.colDate', 'ws.colPart', 'ws.colLf', 'ws.colDr', 'ws.colCr'];
     return h(
       'table',
       { class: 'sheet-table ws-journal' },
-      h('thead', {}, h('tr', {}, ...['Date', 'Particulars', 'L.F.', 'Dr ₹', 'Cr ₹'].map(t => h('th', { scope: 'col' }, t)))),
+      h('thead', {}, h('tr', {}, ...cols.map(k => h('th', { scope: 'col' }, tr(k))))),
       h('tbody', {}, ...Array.from({ length: rows }, () => h('tr', {}, ...[0, 1, 2, 3, 4].map(() => h('td', { class: 'blank' }, ' '))))),
     );
   }
-  return h('p', { class: 'ws-line' }, 'Answer (उत्तर): ', h('span', { class: 'ws-rule' }, ' '));
+  return h('p', { class: 'ws-line' }, tr('ws.answerLine'), h('span', { class: 'ws-rule' }, ' '));
 }
 
 function questionBlock(it: WsItem): HTMLElement {
   const parts = it.parts;
+  const s = shownOf(it);
   const single = parts.length === 1 && !parts[0]!.label;
   return h(
     'li',
-    { class: 'ws-q', value: it.no, 'data-ws-q': it.no },
-    h('p', { class: 'ws-stem' }, it.stem, ' ', h('span', { class: 'ws-marks' }, `[${marksText(it.marks)}]`)),
-    single ? partBlank(parts[0]!) : parts.map(p => h('div', { class: 'ws-part' }, h('p', { class: 'ws-plabel' }, p.label, ' ', h('span', { class: 'ws-marks' }, `(${p.marks})`)), partBlank(p))),
+    { class: 'ws-q', value: it.no, 'data-ws-q': it.no, 'data-ws-hi': hiOn() && it.hi ? '' : undefined },
+    h('p', { class: 'ws-stem' }, s.stem, ' ', h('span', { class: 'ws-marks' }, `[${marksText(it.marks)}]`)),
+    single
+      ? partBlank(parts[0]!, s.options(0))
+      : parts.map((p, k) => h('div', { class: 'ws-part' }, h('p', { class: 'ws-plabel' }, s.label(k), ' ', h('span', { class: 'ws-marks' }, `(${p.marks})`)), partBlank(p, s.options(k)))),
     parts.some(p => p.kind === 'MONEY' || p.kind === 'FRACTION') ? h('div', { class: 'ws-space', style: `min-height:${Math.min(it.marks, 6) * 1.6}rem`, 'aria-hidden': 'true' }) : null,
   );
 }
 
-function groups(ws: Worksheet): { clause: string; topic: string; items: WsItem[] }[] {
-  const out: { clause: string; topic: string; items: WsItem[] }[] = [];
+function groups(ws: Worksheet): { clause: string; items: WsItem[] }[] {
+  const out: { clause: string; items: WsItem[] }[] = [];
   for (const it of ws.items) {
     const g = out.at(-1);
     if (g && g.clause === it.clause) g.items.push(it);
-    else out.push({ clause: it.clause, topic: it.topic, items: [it] });
+    else out.push({ clause: it.clause, items: [it] });
   }
   return out;
 }
 
-function sheets(ws: Worksheet, working: boolean): HTMLElement[] {
-  const head = (what: string) => h('div', { class: 'sheet-head' }, h('b', {}, `Accounting Universe · ${ws.title}`), h('span', {}, `${what} · Set ${ws.code} · ${ws.marks} marks`));
+function sheets(ws: Worksheet, working: boolean, typedTitle: string): HTMLElement[] {
+  // with no title typed, the library names the sheet "Worksheet"; the Hindi page says it in Hindi
+  const name = typedTitle.trim() ? typed(ws.title) : tr('ws.sheetHead');
+  const head = (what: string) => h('div', { class: 'sheet-head' }, h('b', {}, en('Accounting Universe'), ' · ', name), h('span', {}, tr('ws.head', { what, code: ws.code, m: ws.marks })));
   const sheet = h(
     'section',
-    { class: 'sheet ws-sheet', 'data-sheet': 'ws-sheet', 'aria-label': 'Worksheet preview' },
-    head('Worksheet (वर्कशीट)'),
-    h('p', { class: 'sheet-name' }, 'Name (नाम): ______________________  Class/Section (कक्षा/वर्ग): __________  Date (दिनांक): ____________'),
-    h('p', { class: 'sheet-task' }, h('b', {}, 'Instructions (निर्देश). '), 'Answer every question. Show your working; money to the nearest paisa (₹). Marks are shown in brackets.'),
-    ...groups(ws).map(g => h('div', { class: 'ws-group' }, h('h4', { class: 'ws-topic' }, g.topic), h('ol', { class: 'ws-list', start: g.items[0]!.no }, ...g.items.map(questionBlock)))),
+    { class: 'sheet ws-sheet', 'data-sheet': 'ws-sheet', 'aria-label': tr('ws.sheetAria') },
+    head(tr('ws.sheetHead')),
+    h('p', { class: 'sheet-name' }, tr('ws.nameLine')),
+    h('p', { class: 'sheet-task' }, h('b', {}, tr('ws.instrHead')), tr('ws.instr')),
+    ...groups(ws).map(g => h('div', { class: 'ws-group' }, h('h4', { class: 'ws-topic' }, topicText(g.clause)), h('ol', { class: 'ws-list', start: g.items[0]!.no }, ...g.items.map(questionBlock)))),
   );
   const key = h(
     'section',
-    { class: 'sheet ws-key', 'data-sheet': 'ws-key', 'aria-label': 'Answer key preview' },
-    head('Answer key (उत्तर कुंजी)'),
+    { class: 'sheet ws-key', 'data-sheet': 'ws-key', 'aria-label': tr('ws.keyAria') },
+    head(tr('ws.keyHead')),
     h(
       'ol',
       { class: 'ws-keylist' },
-      ...ws.items.map(it =>
-        h(
+      ...ws.items.map(it => {
+        const s = shownOf(it);
+        return h(
           'li',
           { value: it.no, 'data-ws-key': it.no },
-          h('p', {}, h('b', {}, `Q${it.no}`), ` · ${marksText(it.marks)}`, it.source === 'own' ? h('span', { class: 'ws-own-tag' }, ' · your own question') : null),
-          h('ul', { class: 'ws-answers' }, ...it.parts.map(p => h('li', {}, p.label ? h('span', {}, `${p.label}: `) : null, h('b', { class: 'ws-ans' }, p.answer), ` (${p.marks})`))),
-          working && it.working.length ? h('ol', { class: 'ws-working' }, ...it.working.map(w => h('li', {}, w))) : null,
-        ),
-      ),
+          h('p', {}, h('b', {}, tr('ws.qNo', { n: it.no })), ` · ${marksText(it.marks)}`, it.source === 'own' ? h('span', { class: 'ws-own-tag' }, tr('ws.ownTag')) : null),
+          h(
+            'ul',
+            { class: 'ws-answers' },
+            ...it.parts.map((p, k) => {
+              const label = s.label(k);
+              return h('li', {}, label ? h('span', {}, label, ': ') : null, h('b', { class: 'ws-ans' }, s.answer(k)), ` (${p.marks})`);
+            }),
+          ),
+          working && s.working.length ? h('ol', { class: 'ws-working' }, ...s.working.map(w => h('li', {}, w))) : null,
+        );
+      }),
     ),
   );
   return [sheet, key];
@@ -120,18 +185,18 @@ function topicPicker(chosen: ReadonlySet<string>): { el: HTMLElement; picked: ()
   const el = h(
     'fieldset',
     { class: 'topicpick ws-topics', 'data-ws-topics': '' },
-    h('legend', {}, 'Topics (विषय)'),
+    h('legend', {}, tr('ws.topics')),
     ...order
       .filter(u => CLAUSES.some(c => c.unit === u.id))
       .map(u =>
         h(
           'div',
           { class: 'ws-unit' },
-          h('p', { class: 'ws-unit-title' }, `Class ${u.cls} · ${u.title}`),
+          h('p', { class: 'ws-unit-title' }, tr('ws.unit', { cls: u.cls, t: unitTitle(u) })),
           ...CLAUSES.filter(c => c.unit === u.id).map(c => {
             const b = h('input', { type: 'checkbox', value: c.id, checked: chosen.has(c.id) });
             boxes.push(b);
-            return h('label', { class: 'radio' }, b, ' ', `${c.title} `, h('span', { class: 'cid' }, c.id));
+            return h('label', { class: 'radio' }, b, ' ', topicText(c.id), ' ', h('span', { class: 'cid', lang: 'en' }, c.id));
           }),
         ),
       ),
@@ -145,7 +210,7 @@ function ownPanel(onChange: () => void): HTMLElement {
   const listEl = h('div', { 'data-own-list': '' });
   const save = (next: OwnQuestion[]) => {
     if (!saveOwn(next)) {
-      mount(report, h('p', { class: 'formerr', role: 'alert' }, 'This device has no room left to save these questions. Remove some, or import a smaller file.'));
+      mount(report, h('p', { class: 'formerr', role: 'alert' }, tr('ws.noRoom')));
       return false;
     }
     list = next;
@@ -153,17 +218,18 @@ function ownPanel(onChange: () => void): HTMLElement {
     onChange();
     return true;
   };
+  // the teacher's own questions are shown as written: they may be in English or in Hindi
   const draw = () => {
     const drafts = list.filter(q => !q.checked).length;
     mount(
       listEl,
       list.length === 0
-        ? h('p', { class: 'empty' }, 'No questions of your own yet.')
+        ? h('p', { class: 'empty' }, tr('ws.noOwn'))
         : [
             h(
               'p',
               { class: 'hint', 'data-own-count': `${list.length - drafts}/${list.length}` },
-              `${list.length} question${list.length === 1 ? '' : 's'}: ${list.length - drafts} checked, ${drafts} waiting for you to check. Only checked questions can go on a worksheet.`,
+              tr('ws.ownSummary', { qs: plural(list.length, 'ws.q1', 'ws.qN'), c: list.length - drafts, d: drafts }),
             ),
             h(
               'ol',
@@ -175,26 +241,29 @@ function ownPanel(onChange: () => void): HTMLElement {
                   h(
                     'p',
                     {},
-                    h(
-                      'span',
-                      { class: q.checked ? 'own-status checked' : 'own-status draft', 'data-own-status': q.checked ? 'checked' : 'draft' },
-                      q.checked ? 'Checked (जाँचा गया)' : 'Draft (जाँच बाकी)',
-                    ),
+                    h('span', { class: q.checked ? 'own-status checked' : 'own-status draft', 'data-own-status': q.checked ? 'checked' : 'draft' }, q.checked ? tr('ws.checked') : tr('ws.draft')),
                     ' ',
-                    h('span', { class: 'cid' }, q.clause),
+                    h('span', { class: 'cid', lang: 'en' }, q.clause),
                     ' ',
-                    clauseById(q.clause)?.title ?? '',
+                    topicText(q.clause),
                   ),
-                  h('p', { class: 'own-stem' }, q.stem, ' ', h('span', { class: 'ws-marks' }, `[${marksText(q.marks)}]`)),
-                  q.options ? h('ol', { class: 'ws-options', type: 'a' }, ...q.options.map(o => h('li', {}, o))) : null,
-                  h('p', {}, 'Answer: ', h('b', {}, ownAnswerText(q)), q.explanation ? ` · ${q.explanation}` : '', q.author ? h('span', { class: 'hint' }, ` · from ${q.author}`) : null),
+                  h('p', { class: 'own-stem' }, typed(q.stem), ' ', h('span', { class: 'ws-marks' }, `[${marksText(q.marks)}]`)),
+                  q.options ? h('ol', { class: 'ws-options', type: 'a' }, ...q.options.map(o => h('li', {}, typed(o)))) : null,
+                  h(
+                    'p',
+                    {},
+                    tr('ws.answer'),
+                    h('b', {}, typed(ownAnswerText(q))),
+                    q.explanation ? [' · ', typed(q.explanation)] : '',
+                    q.author ? h('span', { class: 'hint' }, tr('ws.from'), typed(q.author)) : null,
+                  ),
                   h(
                     'div',
                     { class: 'actions' },
                     h(
                       'button',
                       { type: 'button', class: q.checked ? 'secondary' : 'primary', 'data-own-check': q.id, onclick: () => save(list.map(x => (x.id === q.id ? { ...x, checked: !x.checked } : x))) },
-                      q.checked ? 'Back to draft' : 'Mark as checked',
+                      q.checked ? tr('ws.uncheck') : tr('ws.check'),
                     ),
                     h(
                       'button',
@@ -203,10 +272,10 @@ function ownPanel(onChange: () => void): HTMLElement {
                         class: 'secondary',
                         'data-own-remove': q.id,
                         onclick: () => {
-                          if (confirm('Remove this question from this device?')) save(list.filter(x => x.id !== q.id));
+                          if (confirm(tr('ws.removeAsk'))) save(list.filter(x => x.id !== q.id));
                         },
                       },
-                      'Remove',
+                      tr('ws.remove'),
                     ),
                   ),
                 ),
@@ -215,7 +284,7 @@ function ownPanel(onChange: () => void): HTMLElement {
           ],
     );
   };
-  const file = h('input', { type: 'file', id: 'owncsv', accept: '.csv,text/csv', 'aria-label': 'CSV file of your questions' });
+  const file = h('input', { type: 'file', id: 'owncsv', accept: '.csv,text/csv', 'aria-label': tr('ws.importAria') });
   file.addEventListener('change', async () => {
     const f = file.files?.[0];
     if (!f) return;
@@ -223,7 +292,7 @@ function ownPanel(onChange: () => void): HTMLElement {
     try {
       text = await readText(f);
     } catch {
-      mount(report, h('p', { class: 'formerr', role: 'alert' }, 'Could not read that file.'));
+      mount(report, h('p', { class: 'formerr', role: 'alert' }, tr('ws.readFail')));
       return;
     }
     file.value = '';
@@ -232,20 +301,14 @@ function ownPanel(onChange: () => void): HTMLElement {
     if (added && !save([...list, ...r.questions])) return;
     mount(
       report,
-      h(
-        'p',
-        { 'data-own-added': added },
-        `${added} new question${added === 1 ? '' : 's'} added as draft${added === 1 ? '' : 's'}.`,
-        r.repeats ? ` ${r.repeats} already in your list, not added again.` : '',
-        added ? ' Read each one below and mark it checked.' : '',
-      ),
+      h('p', { 'data-own-added': added }, plural(added, 'ws.added1', 'ws.addedN'), r.repeats ? tr('ws.repeats', { n: r.repeats }) : '', added ? tr('ws.readEach') : ''),
       r.problems.length
         ? h(
             'div',
             { class: 'note', 'data-own-problems': r.problems.length },
-            h('b', {}, `${r.problems.length} line${r.problems.length === 1 ? '' : 's'} not added. Fix them in the spreadsheet and import the file again:`),
-            h('ul', {}, ...r.problems.slice(0, 50).map(p => h('li', {}, `Line ${p.line}: ${p.message}`))),
-            r.problems.length > 50 ? h('p', { class: 'hint' }, `…and ${r.problems.length - 50} more.`) : null,
+            h('b', {}, plural(r.problems.length, 'ws.problems1', 'ws.problemsN')),
+            h('ul', {}, ...r.problems.slice(0, 50).map(p => h('li', {}, tr('ws.line', { n: p.line }), en(p.message)))),
+            r.problems.length > 50 ? h('p', { class: 'hint' }, tr('ws.more', { n: r.problems.length - 50 })) : null,
           )
         : null,
     );
@@ -254,19 +317,15 @@ function ownPanel(onChange: () => void): HTMLElement {
   return h(
     'section',
     { class: 'panel', 'data-own': '' },
-    h('h3', {}, 'Your own questions (अपने प्रश्न)'),
-    h(
-      'p',
-      { class: 'hint' },
-      'Bring in questions written by you or your department from a spreadsheet saved as CSV. Each row is checked as it comes in, and each question waits as a draft until you read it and mark it checked. They stay on this device only.',
-    ),
+    h('h3', {}, tr('ws.ownTitle')),
+    h('p', { class: 'hint' }, tr('ws.ownHint')),
     h(
       'div',
       { class: 'actions' },
       h(
         'button',
         { type: 'button', class: 'secondary', 'data-own-template': '', onclick: () => download('accounting-universe-questions-template.csv', ownTemplateCsv(CLAUSES), 'text/csv') },
-        '⬇ Download the CSV template',
+        tr('ws.template'),
       ),
       h(
         'button',
@@ -284,10 +343,10 @@ function ownPanel(onChange: () => void): HTMLElement {
               'text/csv',
             ),
         },
-        '⬇ Save my list as CSV',
+        tr('ws.export'),
       ),
     ),
-    h('label', { class: 'stack' }, 'Import a CSV file', file),
+    h('label', { class: 'stack' }, tr('ws.import'), file),
     report,
     listEl,
   );
@@ -296,31 +355,31 @@ function ownPanel(onChange: () => void): HTMLElement {
 export function worksheetPage(rest: readonly string[] = []): HTMLElement {
   const fromCode = rest[0] ? parseWorksheetCode(rest[0]) : null;
   const out = h('div', { class: 'ws-out', 'data-ws-out': '', 'aria-live': 'polite' });
-  const title = h('input', { type: 'text', id: 'wstitle', maxlength: 80, placeholder: 'e.g. Class XII · Shares revision' });
+  const title = h('input', { type: 'text', id: 'wstitle', maxlength: 80, placeholder: tr('ws.titlePh') });
   const per = h('input', { type: 'number', id: 'wsper', min: 1, max: 10, value: String(fromCode?.perTopic ?? 2), inputmode: 'numeric' });
-  const seed = h('input', { type: 'text', id: 'wsseed', inputmode: 'numeric', maxlength: 9, placeholder: 'new set', value: fromCode ? String(fromCode.seed) : '' });
+  const seed = h('input', { type: 'text', id: 'wsseed', inputmode: 'numeric', maxlength: 9, placeholder: tr('ws.seedPh'), value: fromCode ? String(fromCode.seed) : '' });
   const working = h('input', { type: 'checkbox', id: 'wswork', checked: true });
   const useOwn = h('input', { type: 'checkbox', id: 'wsown', checked: true });
   const ownCount = h('span', { 'data-ws-owncount': '' });
   const showOwn = () => {
-    const n = loadOwn().filter(q => q.checked).length;
-    ownCount.textContent = ` (${n} checked)`;
+    ownCount.textContent = tr('ws.ownCount', { n: loadOwn().filter(q => q.checked).length });
   };
   showOwn();
   const msg = h('p', { class: 'formerr', role: 'alert' });
   const picker = topicPicker(new Set(fromCode?.clauses ?? []));
   const make = () => {
-    msg.textContent = '';
+    mount(msg);
     const s = seed.value.trim() ? Number(seed.value.trim()) : newSeed();
     let ws: Worksheet;
     try {
       ws = makeWorksheet({ title: title.value, clauses: picker.picked(), perTopic: Number(per.value), seed: s, own: useOwn.checked ? loadOwn() : [] });
     } catch (e) {
-      msg.textContent = e instanceof RangeError ? e.message : 'Could not make the worksheet.';
+      mount(msg, errorText(e));
       mount(out);
       return;
     }
     seed.value = String(ws.seed);
+    const someEnglish = hiOn() && ws.items.some(it => it.source === 'bank' && !it.hi);
     mount(
       out,
       h(
@@ -329,28 +388,23 @@ export function worksheetPage(rest: readonly string[] = []): HTMLElement {
         h(
           'p',
           { 'data-ws-summary': '' },
-          h('b', {}, `${ws.items.length} questions, ${ws.marks} marks`),
-          ws.own ? ` (${ws.own} of your own)` : '',
-          '. Set code ',
-          h('code', { 'data-ws-code': ws.code }, ws.code),
-          ': keep it to print the same questions again.',
+          h('b', {}, tr('ws.summary', { n: ws.items.length, m: ws.marks })),
+          ws.own ? tr('ws.summaryOwn', { n: ws.own }) : '',
+          tr('ws.setCode'),
+          h('code', { 'data-ws-code': ws.code, lang: 'en' }, ws.code),
+          tr('ws.keepCode'),
         ),
-        h(
-          'p',
-          { class: 'hint' },
-          'Reopen this set: ',
-          h('a', { href: `#/teacher/worksheet/${ws.code}` }, 'link to this set'),
-          ws.own ? '. Your own questions are added from this device, so another device prints only the generated ones.' : '.',
-        ),
+        h('p', { class: 'hint' }, tr('ws.reopen'), h('a', { href: `#/teacher/worksheet/${ws.code}` }, tr('ws.link')), ws.own ? tr('ws.ownDevice') : hiOn() ? '।' : '.'),
+        someEnglish ? h('p', { class: 'hint', 'data-ws-hinote': '' }, tr('ws.hiNote')) : null,
         h(
           'div',
           { class: 'actions' },
-          h('button', { type: 'button', class: 'primary', 'data-print-btn': 'ws-sheet', onclick: () => printSheet('ws-sheet') }, 'Print worksheet'),
-          h('button', { type: 'button', class: 'secondary', 'data-print-btn': 'ws-key', onclick: () => printSheet('ws-key') }, 'Print answer key'),
-          h('button', { type: 'button', class: 'secondary', 'data-print-btn': 'ws-both', onclick: () => printSheet('ws-both') }, 'Print both'),
+          h('button', { type: 'button', class: 'primary', 'data-print-btn': 'ws-sheet', onclick: () => printSheet('ws-sheet') }, tr('ws.printSheet')),
+          h('button', { type: 'button', class: 'secondary', 'data-print-btn': 'ws-key', onclick: () => printSheet('ws-key') }, tr('ws.printKey')),
+          h('button', { type: 'button', class: 'secondary', 'data-print-btn': 'ws-both', onclick: () => printSheet('ws-both') }, tr('ws.printBoth')),
         ),
       ),
-      h('div', { class: 'tlm-sheets ws-sheets' }, ...sheets(ws, working.checked)),
+      h('div', { class: 'tlm-sheets ws-sheets' }, ...sheets(ws, working.checked, title.value)),
     );
   };
   const root = h(
@@ -359,31 +413,25 @@ export function worksheetPage(rest: readonly string[] = []): HTMLElement {
     h(
       'header',
       { class: 'labhead ws-head' },
-      h('p', { class: 'eyebrow' }, h('a', { href: '#/teacher' }, 'Teacher dashboard'), ' · Worksheets'),
-      h('h2', {}, 'Print a worksheet with its answer key (उत्तर कुंजी सहित वर्कशीट)'),
-      h('p', { class: 'lead' }, 'Pick topics and how many questions each. Every answer in the key is worked out by the accounting engine. Print on A4, or save as PDF from the print window.'),
+      h('p', { class: 'eyebrow' }, h('a', { href: '#/teacher' }, tr('tch.eyebrow')), tr('ws.eyebrow')),
+      h('h2', {}, tr('ws.title')),
+      h('p', { class: 'lead' }, tr('ws.lead')),
     ),
     h(
       'section',
       { class: 'panel', 'data-ws-form': '' },
-      h('h3', {}, 'Make a worksheet'),
-      h(
-        'div',
-        { class: 'formgrid' },
-        h('label', {}, 'Title (printed at the top)', title),
-        h('label', {}, 'Questions per topic (1 to 10)', per),
-        h('label', {}, 'Set number (leave blank for new questions)', seed),
-      ),
-      h('label', { class: 'radio' }, useOwn, ' Add my checked questions on these topics', ownCount),
-      h('label', { class: 'radio' }, working, ' Show the working in the answer key'),
+      h('h3', {}, tr('ws.make')),
+      h('div', { class: 'formgrid' }, h('label', {}, tr('ws.titleLabel'), title), h('label', {}, tr('ws.perLabel'), per), h('label', {}, tr('ws.seedLabel'), seed)),
+      h('label', { class: 'radio' }, useOwn, tr('ws.useOwn'), ownCount),
+      h('label', { class: 'radio' }, working, tr('ws.working')),
       picker.el,
-      h('div', { class: 'actions' }, h('button', { type: 'button', class: 'primary', 'data-ws-make': '', onclick: make }, 'Make worksheet')),
+      h('div', { class: 'actions' }, h('button', { type: 'button', class: 'primary', 'data-ws-make': '', onclick: make }, tr('ws.makeBtn'))),
       msg,
     ),
     out,
     ownPanel(showOwn),
   );
-  if (rest[0] && !fromCode) msg.textContent = 'That set code is not valid. Pick topics below to make a new worksheet.';
+  if (rest[0] && !fromCode) mount(msg, tr('ws.badCode'));
   if (fromCode) make();
   return root;
 }
