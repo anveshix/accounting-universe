@@ -29,6 +29,8 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
   page.on('console', m => {
     if (m.type() === 'error') errors.push('console: ' + m.text());
   });
+  // Home's four groups start folded except Simulate; the voucher card lives in Practise, so open the groups first
+  const openHomeFolds = () => page.evaluate(() => [...document.querySelectorAll('.home-acc-btn[aria-expanded="false"]')].forEach(b => b.click()));
   const go = async hash => {
     await page.goto(BASE + '#/');
     await page.goto(BASE + hash);
@@ -107,6 +109,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     await page.waitForSelector('[data-machine="mystery-voucher"][data-state="DONE"]', { timeout: 6000 }).catch(() => {});
     ok((await vState()) === 'DONE' && (await page.$('[data-voucher-open]')) === null, 'voucher: revisiting after the answer shows the result, no second try');
     await go('#/');
+    await openHomeFolds();
     await page.waitForSelector('[data-voucher-card]');
     ok((await page.getAttribute('[data-voucher-card]', 'data-voucher-card')) === 'used', 'home: voucher card says it is used for today');
     await go('#/boss/XI.2');
@@ -131,6 +134,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
 
     // ── main learner: locked voucher, refusal, unlock, WIN; boss WIN with stamp; QR ──
     await go('#/');
+    await openHomeFolds();
     await page.waitForSelector('[data-voucher-card]');
     ok((await page.getAttribute('[data-voucher-card]', 'data-voucher-card')) === 'locked', 'home: a new learner’s voucher is locked');
     await go('#/voucher');
@@ -146,6 +150,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     await unlockVoucher();
     ok((await page.locator('.toast', { hasText: 'Mystery voucher unlocked' }).count()) >= 1, 'a fully-right answer shows “Mystery voucher unlocked”');
     await go('#/');
+    await openHomeFolds();
     await page.waitForSelector('[data-voucher-card]');
     ok((await page.getAttribute('[data-voucher-card]', 'data-voucher-card')) === 'ready', 'home: voucher card is ready after a fully-right answer');
     await shot('voucher-home-ready');
