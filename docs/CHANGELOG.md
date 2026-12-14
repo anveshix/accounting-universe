@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Gap fixes, batch 5d: Hindi (हिंदी) for the last 17 Class XII question types
+
+- **Every Class XII question type now has Hindi.** The 17 added here are the step-by-step board-style problems:
+  appropriation account, guarantee of profit, dissolution, admission with goodwill, retirement, death of a partner,
+  past adjustments, fixed and fluctuating capitals, issue of shares with over-subscription, forfeiture and re-issue,
+  debentures at a discount or premium, profitability and solvency ratios, the cash flow statement (two kinds) and the
+  two spreadsheet schedules. Stem, step names, hints and working; the amounts and answers are the same as the English,
+  and the English questions are unchanged.
+- **Still English only:** 45 question types, all in Class XI.
+
 ### Gap fixes, batch 5c: Hindi (हिंदी) for 13 more Class XII question types
 
 - **Hindi for the 4 step-wise questions:** goodwill on admission, amount due to a retiring partner, cash from
