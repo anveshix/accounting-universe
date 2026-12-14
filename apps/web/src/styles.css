@@ -9064,6 +9064,517 @@ li[data-status='OK'] .hw-tag {
   margin: 0.25rem 0 0;
 }
 
+/* ───────── Chapter studio (#/chapter): colourful mind maps, CBM quiz, exit ticket ───────── */
+.mm-c0 {
+  --mm: #2563eb;
+}
+.mm-c1 {
+  --mm: #059669;
+}
+.mm-c2 {
+  --mm: #9333ea;
+}
+.mm-c3 {
+  --mm: #e11d48;
+}
+.mm-c4 {
+  --mm: #d97706;
+}
+.mm-c5 {
+  --mm: #0891b2;
+}
+.chapter-studio {
+  --mm-tint: 13%;
+}
+.chapter-head[data-cls='XII'] h2 {
+  color: var(--ink);
+}
+.chapter-cards {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+}
+.chapter-card a {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  padding: 0.85rem 1rem;
+  min-height: var(--tap);
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--mm) 40%, var(--line));
+  border-left: 6px solid var(--mm);
+  background: color-mix(in srgb, var(--mm) var(--mm-tint), var(--surface));
+  color: var(--ink);
+  text-decoration: none;
+}
+.chapter-card a:hover,
+.chapter-card a:focus-visible {
+  border-color: var(--mm);
+}
+.chapter-no {
+  flex: 0 0 auto;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--mm);
+  color: #fff;
+  font-weight: 700;
+}
+.chapter-titles {
+  flex: 1 1 12rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.chapter-chips {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.chapter-chip {
+  font-size: 0.8rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+}
+.chapter-chip.done {
+  border-color: var(--good);
+  color: var(--good);
+  background: var(--good-bg);
+}
+.chapter-idea {
+  margin: 1rem 0 0;
+  padding: 0.6rem 0.85rem;
+  border-radius: 12px;
+  border: 1px dashed color-mix(in srgb, var(--c3) 60%, var(--line));
+  background: color-mix(in srgb, var(--c3) 8%, var(--surface));
+  color: var(--ink-2);
+  font-size: 0.92rem;
+}
+.chapter-idea b {
+  color: var(--c3);
+  margin-right: 0.25rem;
+}
+
+.mm-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  padding: 0.5rem;
+}
+.mindmap-svg {
+  display: block;
+  width: 100%;
+  min-width: 900px;
+  height: auto;
+  font-family: inherit;
+}
+.mm-link {
+  fill: none;
+  stroke: var(--mm);
+  stroke-width: 2.2;
+  opacity: 0.75;
+}
+.mm-link-main {
+  stroke-width: 4;
+  opacity: 0.9;
+}
+.mm-node {
+  fill: var(--mm);
+}
+.mm-node-en {
+  fill: #fff;
+  font-size: 15px;
+  font-weight: 700;
+}
+.mm-node-hi {
+  fill: #fff;
+  font-size: 13px;
+  opacity: 0.92;
+}
+.mm-leaf {
+  fill: color-mix(in srgb, var(--mm) 14%, var(--surface));
+  stroke: var(--mm);
+  stroke-width: 1.5;
+}
+.mm-leaf-en {
+  fill: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.mm-leaf-hi {
+  fill: var(--muted);
+  font-size: 12px;
+}
+.mm-root {
+  fill: var(--ink);
+}
+.mm-root-en {
+  fill: var(--surface);
+  font-size: 16px;
+  font-weight: 800;
+}
+.mm-root-hi {
+  fill: var(--surface);
+  font-size: 13px;
+  opacity: 0.85;
+}
+.mm-phone-only {
+  display: none;
+}
+.mm-cards {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+}
+.mm-card {
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--mm) 45%, var(--line));
+  border-top: 6px solid var(--mm);
+  background: color-mix(in srgb, var(--mm) 9%, var(--surface));
+  padding: 0.75rem 0.9rem;
+}
+.mm-card h4 {
+  margin: 0 0 0.4rem;
+  color: var(--ink);
+}
+.mm-card ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.4rem;
+}
+.mm-cards.recalling ul {
+  list-style: none;
+  padding-left: 0;
+}
+.mm-card li[data-mark] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.mm-reveal {
+  width: 100%;
+  min-height: var(--tap);
+  border: 2px dashed color-mix(in srgb, var(--mm) 60%, var(--line));
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+}
+.mm-judge {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+.mm-judge button {
+  min-height: var(--tap);
+}
+.good-btn {
+  border-color: var(--good) !important;
+  color: var(--good) !important;
+}
+.bad-btn {
+  border-color: var(--bad) !important;
+  color: var(--bad) !important;
+}
+.mm-card li[data-mark='recalled'] .mm-mark {
+  color: var(--good);
+  font-weight: 800;
+}
+.mm-card li[data-mark='missed'] .mm-mark {
+  color: var(--bad);
+  font-weight: 800;
+}
+.mm-card li[data-mark='missed'] .mm-leaf-words {
+  text-decoration: underline wavy var(--bad);
+}
+@media (max-width: 719px) {
+  .mm-scroll {
+    display: none;
+  }
+  .mm-phone-only {
+    display: block;
+  }
+}
+
+.quiz-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 0.75rem 0;
+}
+.quiz-progress {
+  flex: 1 1 8rem;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.quiz-progress > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--c1), var(--c3));
+}
+.quiz-running {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.q-card {
+  --k: var(--c1);
+  border: 1px solid color-mix(in srgb, var(--k) 40%, var(--line));
+  border-left: 6px solid var(--k);
+  border-radius: 16px;
+  padding: 1rem;
+  background: color-mix(in srgb, var(--k) 6%, var(--surface));
+}
+.kind-MCQ {
+  --k: #2563eb;
+}
+.kind-AR {
+  --k: #9333ea;
+}
+.kind-CASE {
+  --k: #0891b2;
+}
+.kind-NUM {
+  --k: #d97706;
+}
+.kind-TF {
+  --k: #059669;
+}
+.q-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 0.5rem;
+}
+.q-kind {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--k);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.q-kind .bi-alt {
+  color: #fff;
+  opacity: 0.9;
+}
+.q-lv {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.q-text {
+  white-space: pre-line;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.q-options {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+.q-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  min-height: var(--tap);
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  cursor: pointer;
+}
+.q-option:has(input:checked) {
+  border-color: var(--k);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--k) 35%, transparent);
+}
+.q-option input {
+  margin-top: 0.3rem;
+}
+.q-letter {
+  flex: 0 0 auto;
+  font-weight: 700;
+  color: var(--k);
+}
+.q-option.is-right {
+  border-color: var(--good);
+  background: var(--good-bg);
+}
+.q-option.is-wrong {
+  border-color: var(--bad);
+  background: var(--bad-bg);
+}
+.conf-ask {
+  margin: 0.5rem 0 0.35rem;
+  font-weight: 600;
+}
+.conf-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.conf-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  min-height: calc(var(--tap) + 8px);
+  padding: 0.45rem 0.4rem;
+  border-radius: 12px;
+  border: 2px solid var(--cf);
+  background: color-mix(in srgb, var(--cf) 12%, var(--surface));
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+}
+.conf-btn.conf-3 {
+  --cf: #e11d48;
+}
+.conf-btn.conf-2 {
+  --cf: #d97706;
+}
+.conf-btn.conf-1 {
+  --cf: #0891b2;
+}
+.conf-btn.unavailable {
+  opacity: 0.55;
+}
+.conf-btn:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.conf-marks {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.q-feedback p {
+  margin: 0.25rem 0;
+}
+.quiz-scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.6rem;
+}
+.quiz-score {
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--c1) 10%, var(--surface));
+  border: 1px solid var(--line);
+}
+.quiz-score.cbm {
+  background: color-mix(in srgb, var(--c3) 10%, var(--surface));
+}
+.quiz-score.warn {
+  background: var(--bad-bg);
+}
+.quiz-score b {
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+}
+.calib {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0.5rem 0 1rem;
+}
+.calib-row {
+  display: grid;
+  grid-template-columns: minmax(7rem, 11rem) 1fr minmax(5.5rem, auto);
+  align-items: center;
+  gap: 0.6rem;
+}
+.calib-row.conf-3 {
+  --cf: #e11d48;
+}
+.calib-row.conf-2 {
+  --cf: #d97706;
+}
+.calib-row.conf-1 {
+  --cf: #0891b2;
+}
+.calib-bar {
+  height: 14px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.calib-fill {
+  display: block;
+  height: 100%;
+  background: var(--cf);
+}
+.calib-num {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.quiz-gaps li {
+  margin-bottom: 0.75rem;
+}
+.ticket fieldset {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin: 0 0 0.75rem;
+  padding: 0.6rem 0.85rem;
+}
+.ticket-3 {
+  border-left: 6px solid #2563eb !important;
+}
+.ticket-2 {
+  border-left: 6px solid #d97706 !important;
+}
+.ticket-1 {
+  border-left: 6px solid #e11d48 !important;
+}
+.ticket-field {
+  display: grid;
+  grid-template-columns: 1.6rem 1fr;
+  gap: 0.4rem;
+  margin: 0.35rem 0;
+  align-items: start;
+}
+.ticket-field textarea {
+  width: 100%;
+  min-height: var(--tap);
+  font: inherit;
+  padding: 0.4rem 0.5rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  resize: vertical;
+  box-sizing: border-box;
+}
+@media (max-width: 480px) {
+  .calib-row {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+}
 /* ───────── Exam clock on the practice paper (gap fix, Dec 2026) ───────── */
 .paper-clock .clock-face {
   font-size: clamp(1.8rem, 6vw, 2.6rem);

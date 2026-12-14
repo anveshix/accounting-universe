@@ -32,6 +32,7 @@ echo "== browser: Past Adjustments simulator"; node e2e/web-app-adjust.cjs
 echo "== browser: gap fixes batch 1"; node e2e/web-app-gaps-batch1.cjs
 echo "== browser: journal and ledger answers"; node e2e/web-app-journal-answers.cjs
 echo "== browser: homework checker"; node e2e/web-app-check.cjs
+echo "== browser: chapter studio"; node e2e/web-app-chapters.cjs
 echo "== browser: Home groups, jump bar, continue"; node e2e/web-app-home.cjs
 echo "== browser: chapter materials"; node e2e/web-app-materials.cjs
 echo "== browser: published site layout (/ and /legacy/)"; node e2e/web-app-site.cjs

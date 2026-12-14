@@ -382,6 +382,22 @@ export const WEAK_PRACTICE: MachineSpec<WeakPracticeState, WeakPracticeEvent, We
   },
 };
 
+export type ChapterQuizState = 'ANSWERING' | 'CHECKED' | 'RESULTS';
+export type ChapterQuizEvent = 'CHECK' | 'NEXT' | 'FINISH' | 'AGAIN';
+export interface ChapterQuizCtx { chosen: boolean; last: boolean }
+export const CHAPTER_QUIZ: MachineSpec<ChapterQuizState, ChapterQuizEvent, ChapterQuizCtx> = {
+  id: 'chapter-quiz', doc: 'Chapter studio quiz: 25 questions, each answered with a confidence level (confidence-based marking), then the score, the calibration chart and the confident mistakes.', initial: 'ANSWERING',
+  states: {
+    ANSWERING: { doc: 'The student picks an option, then checks it by choosing how sure they are (sure, think so, guessing).', on: { CHECK: { to: 'CHECKED', guard: c => c.chosen, reason: 'Pick an option first, then say how sure you are.' } }, blocked: { NEXT: 'Check this answer first.', FINISH: 'Check this answer first.', AGAIN: 'The quiz is still running.' } },
+    CHECKED: {
+      doc: 'Right or wrong is shown with the marks for that confidence level and the reason.',
+      on: { NEXT: { to: 'ANSWERING', guard: c => !c.last, reason: 'That was the last question — see your results.' }, FINISH: { to: 'RESULTS', guard: c => c.last, reason: 'There are more questions in this chapter.' } },
+      blocked: { CHECK: 'Already checked — go to the next question.' },
+    },
+    RESULTS: { doc: 'Score, confidence-based marks, calibration by confidence level and the questions answered "sure" but wrong.', on: { AGAIN: 'ANSWERING' }, blocked: { CHECK: 'The quiz is finished — start again.', NEXT: 'The quiz is finished — start again.', FINISH: 'The quiz is finished — start again.' } },
+  },
+};
+
 // ───────────────────────── Practice paper: the 3-hour clock ─────────────────────────
 export type PaperTimerState = 'READY' | 'RUNNING' | 'PAUSED' | 'TIME_UP';
 export type PaperTimerEvent = 'START' | 'PAUSE' | 'RESUME' | 'TICK' | 'EXPIRE' | 'RESET';
@@ -412,5 +428,6 @@ export const MACHINES = [
   { spec: LEAGUE_BOARD, where: 'apps/web/src/pages/league.ts', kind: 'UI' },
   { spec: ERP_BOOKS, where: 'apps/web/src/pages/erp.ts', kind: 'UI' },
   { spec: WEAK_PRACTICE, where: 'apps/web/src/pages/weak.ts', kind: 'UI' },
+  { spec: CHAPTER_QUIZ, where: 'apps/web/src/pages/chapters.ts', kind: 'UI' },
   { spec: PAPER_TIMER, where: 'apps/web/src/pages/paper.ts', kind: 'UI' },
 ] as const;
