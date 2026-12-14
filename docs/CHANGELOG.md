@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Gap fixes, batch 5b: Hindi (हिंदी) for 22 more Class XII question types
+
+- **Hindi for the 11 Class XII number questions of the second bank:** fixed and fluctuating capital, omitted partner's
+  salary, profit up to death, goodwill from the new partner's capital, shares at a premium, paid-up capital, comparative
+  and common-size statements, profitability ratios, receivables turnover, investing and financing cash flows. Stem,
+  part names, hints and working; the amounts and answers are the same as the English.
+- **Hindi for the 11 Class XII concept banks (77 multiple-choice questions):** partnership, companies and share
+  capital, private placement and ESOP, disclosure of share capital, Schedule III heads, comparative and common-size
+  statements, classifying cash flows, computerised accounting and spreadsheets. The Hindi options are shuffled with
+  the English ones, so the Hindi answer sits where the English answer sits; the English questions are unchanged.
+- **Still English only:** 75 question types (Class XII in banks v3 to v5, then Class XI).
+
 ### Gap fixes, batch 5a: teacher pages in Hindi (हिंदी में शिक्षक पृष्ठ), Hindi worksheets, Hindi for 19 Class XII question types
 
 - **Teacher dashboard in Hindi:** with Hindi chosen in the header, the Teacher page (`#/teacher`) is fully Hindi: the

@@ -328,6 +328,14 @@ Quick wins from the review: clearer practice topics, an exam clock, a way to rep
 | Teacher verification note on study pages, from `verification.ts` | `gaps-batch1.test.ts` (list empty until a signed review), `apps/web/test/gaps-batch1.test.ts` | Verified; no unit is marked checked yet |
 | Not yet: student profiles and sharing work with a teacher, worksheets, Hindi teacher pages and the 116 English-only question types, Class XII TLM kits, loading pages on demand | — | Planned in later batches |
 
+## Gap fixes, batch 5b (Dec 2026): Hindi for 22 more Class XII question types
+Second part of batch 5 from the Dec 11 review. Draft Hindi (D10): a qualified reviewer must sign it off.
+| Feature | Test | Status |
+|---|---|---|
+| Hindi for the 11 Class XII number types of the second bank: Devanagari stem, parts, hints and working; parts and hints index-aligned; every amount in the English stem appears in the Hindi stem; every answer appears in the Hindi working | `packages/curriculum/test/hindi-batch5b.test.ts` (5 seeds each) | Verified (unit); wording not yet reviewed |
+| Hindi for the 11 Class XII concept banks (77 items): one Hindi item per English item; four distinct Hindi options; the Hindi correct option at the English answer's place; Hindi working names the Hindi answer; English questions unchanged | `hindi-batch5b.test.ts` (400 seeds each), `packages/curriculum/test/questions-v2.test.ts` | Verified (unit); wording not yet reviewed |
+| Not yet | 75 question types are still English only (Class XII in banks v3 to v5 first, then Class XI); the outcome texts and remedial reasons in the class report are English | Planned in batch 5c onward |
+
 ## Gap fixes, batch 5a (Dec 2026): teacher pages in Hindi, Hindi worksheets, Hindi for 19 Class XII question types
 First part of batch 5 from the Dec 11 review ("Hindi teacher pages and the 116 English-only question types"). Draft Hindi (D10): a qualified reviewer must sign it off.
 | Feature | Test | Status |
