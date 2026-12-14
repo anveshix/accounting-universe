@@ -35,6 +35,8 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     await page.waitForSelector('html[data-app="ready"]');
     await page.waitForSelector('main[data-route]');
   };
+  // Home's four groups start folded except Simulate, so anything read inside them is opened first
+  const openHomeFolds = () => page.evaluate(() => [...document.querySelectorAll('.home-acc-btn[aria-expanded="false"]')].forEach(b => b.click()));
   const axe = async label => {
     await page.waitForFunction(() => !document.querySelector('.toast'), null, { timeout: 12000 }).catch(() => {});
     await page.evaluate(AXE);
@@ -53,6 +55,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
   try {
     // fresh learner: three quests, none done, no combo
     await go('#/');
+    await openHomeFolds();
     await page.waitForSelector('[data-quests]');
     ok((await page.$$eval('[data-quest]', q => q.length)) === 3 && (await page.getAttribute('[data-quests]', 'data-quests')) === '0', 'home: three quests, none done yet');
     ok(/Rules of debit and credit/.test(await page.textContent('[data-quest="weak"]')), 'home: a new learner is pointed at Rules of debit and credit');

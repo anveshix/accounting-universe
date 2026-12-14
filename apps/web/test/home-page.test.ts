@@ -157,10 +157,59 @@ describe('Home page', () => {
     expect(continueBar(recentActivities([], [{ lab: 'removed-lab', tab: 'try', t: 9 }]), 0)).toBeNull();
   });
 
+  it('keeps the hero outside four folding doors, with only Simulate open for a newcomer', () => {
+    const root = render();
+    const btns = [...root.querySelectorAll<HTMLButtonElement>('.home-acc-btn')];
+    expect(btns.map(b => b.dataset.homeAcc)).toEqual(['home-simulate', 'home-practise', 'home-learn', 'home-teach']);
+    expect(btns.map(b => b.getAttribute('aria-expanded'))).toEqual(['true', 'false', 'false', 'false']);
+    expect(btns.map(b => b.getAttribute('aria-controls'))).toEqual(['home-simulate-body', 'home-practise-body', 'home-learn-body', 'home-teach-body']);
+    // the hero workbench and the cycle picture are the one part of Home that never folds
+    const hero = root.querySelector('.hero')!;
+    expect(hero).not.toBeNull();
+    expect(hero.closest('.home-acc')).toBeNull();
+    expect(hero.compareDocumentPosition(root.querySelector('.home-acc')!) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    // folded means hidden, not gone: the drill, the links and the coverage panel stay mounted
+    for (const id of ['home-practise', 'home-learn', 'home-teach']) expect(root.querySelector<HTMLElement>(`#${id}-body`)!.hidden).toBe(true);
+    expect(root.querySelector('#home-practise-body [data-drill-opt="0"]')).not.toBeNull();
+    expect(root.querySelector('#home-practise-body [data-home-check]')).not.toBeNull();
+    expect(root.querySelector('#home-learn-body .home-cover-line')).not.toBeNull();
+    expect(root.querySelector('#home-teach-body [data-home-tlm]')).not.toBeNull();
+  });
+
+  it('opens and folds a group, remembers the choice, and keeps its content mounted', () => {
+    const root = render();
+    const btn = root.querySelector<HTMLButtonElement>('[data-home-acc="home-practise"]')!;
+    const body = root.querySelector<HTMLElement>('#home-practise-body')!;
+    btn.click();
+    expect(body.hidden).toBe(false);
+    expect(btn.getAttribute('aria-expanded')).toBe('true');
+    expect(JSON.parse(localStorage.getItem('au-home-open') ?? '[]')).toContain('home-practise');
+    btn.click();
+    expect(body.hidden).toBe(true);
+    expect(btn.getAttribute('aria-expanded')).toBe('false');
+    expect(root.querySelector('#home-practise-body [data-drill-opt="0"]')).not.toBeNull(); // folding is not unmounting
+    // a reload reads the remembered choice, and Simulate's own state is untouched by folding another group
+    btn.click();
+    const again = render();
+    expect(again.querySelector<HTMLElement>('#home-practise-body')!.hidden).toBe(false);
+    expect(again.querySelector<HTMLElement>('#home-simulate-body')!.hidden).toBe(false);
+  });
+
+  it('jump-bar links unfold their group before scrolling to it', () => {
+    const root = render();
+    const link = root.querySelector<HTMLAnchorElement>('[data-home-jump="home-learn"]')!;
+    link.click();
+    expect(root.querySelector<HTMLElement>('#home-learn-body')!.hidden).toBe(false);
+    expect(root.querySelector('[data-home-acc="home-learn"]')!.getAttribute('aria-expanded')).toBe('true');
+    // a folded target is opened, so a jump never lands on a closed header
+    expect(location.hash).toBe('');
+  });
+
   it('speaks Hindi on the group headings and the jump bar', () => {
     state.lang = 'hi';
     const root = render();
-    const heads = [...root.querySelectorAll('#home-simulate-h, #home-practise-h, #home-learn-h, #teacher-band-title')].map(h => h.textContent ?? '');
+    // every folding group's heading, in order: the ids are the accordion's own (the old #teacher-band-title is gone)
+    const heads = [...root.querySelectorAll('#home-simulate-h, #home-practise-h, #home-learn-h, #home-teach-h')].map(h => h.textContent ?? '');
     expect(heads.length).toBe(4);
     for (const t of heads) expect(t).toMatch(/[ऀ-ॿ]/);
     for (const j of root.querySelectorAll('[data-home-jump]')) expect(j.textContent).toMatch(/[ऀ-ॿ]/);

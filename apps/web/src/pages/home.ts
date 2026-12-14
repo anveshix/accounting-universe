@@ -24,6 +24,7 @@ import { state } from '../state';
 import { seen, setProfile } from '../store';
 import { navigate } from '../router';
 import { en, topicTitle, tr } from '../i18n';
+import { announce } from '../ui';
 import { currentRewards, questsPanel, runCard, voucherCard } from '../rewards-ui';
 import { todayPanel } from '../review-ui';
 import { renderBalanceBeamSvg } from '../sim-labs/shell';
@@ -595,12 +596,103 @@ function launchList(links: readonly HomeLink[], label: string): HTMLElement {
   );
 }
 
-function groupHead(id: string, ic: IconName, title: string, sub: string | null, actions?: HTMLElement): HTMLElement {
+/**
+ * The four doors below the hero are accordions, not a wall of cards.
+ *
+ * The hero (live voucher workbench + the accounting-cycle picture) stays where it is, at the top of the page, and is
+ * never collapsed: it is the product. Everything below it folds away, so a student on a 390 px phone meets one
+ * decision at a time instead of ~8,000 px of scrolling.
+ *
+ * Collapsed content is `hidden`, not removed: every link, drill and progress panel keeps its DOM node, its ids and its
+ * listeners, so saved progress, hooks and deep links are untouched. Open/closed is remembered per device.
+ */
+const HOME_OPEN_KEY = 'au-home-open';
+const HOME_OPEN_DEFAULT = ['home-simulate'];
+function readOpenGroups(): Set<string> {
+  try {
+    const raw = localStorage.getItem(HOME_OPEN_KEY);
+    if (raw === null) return new Set(HOME_OPEN_DEFAULT);
+    const v: unknown = JSON.parse(raw);
+    return new Set(Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : HOME_OPEN_DEFAULT);
+  } catch {
+    return new Set(HOME_OPEN_DEFAULT);
+  }
+}
+const openGroups = readOpenGroups();
+function rememberOpen(): void {
+  try {
+    localStorage.setItem(HOME_OPEN_KEY, JSON.stringify([...openGroups]));
+  } catch {
+    /* storage blocked: the fold state lasts for this visit only */
+  }
+}
+
+/** Open or close one group in place (no re-render, so nothing inside loses focus or state). */
+function setGroupOpen(id: string, on: boolean, opts: { announce?: boolean } = {}): boolean {
+  const section = document.getElementById(id);
+  const btn = section?.querySelector<HTMLButtonElement>('.home-acc-btn');
+  const body = document.getElementById(`${id}-body`);
+  if (!section || !btn || !body) return false;
+  if (on) openGroups.add(id);
+  else openGroups.delete(id);
+  rememberOpen();
+  body.hidden = !on;
+  btn.setAttribute('aria-expanded', String(on));
+  section.classList.toggle('open', on);
+  if (opts.announce) announce(`${btn.dataset['accTitle'] ?? id}: ${tr(on ? 'home.acc.open' : 'home.acc.closed')}`);
+  return true;
+}
+
+interface AccordionSpec {
+  readonly id: string;
+  readonly iconName: IconName;
+  readonly title: string;
+  readonly sub: string;
+  readonly actions?: HTMLElement | null;
+  readonly className?: string;
+  readonly children: readonly (Node | string | null | false)[];
+}
+
+function accordion(o: AccordionSpec): HTMLElement {
+  const bodyId = `${o.id}-body`;
+  const isOpen = openGroups.has(o.id);
+  const btn = h(
+    'button',
+    {
+      type: 'button',
+      class: 'home-acc-btn',
+      'data-home-acc': o.id,
+      'aria-expanded': String(isOpen),
+      'aria-controls': bodyId,
+      'data-acc-title': o.title,
+    },
+    h('span', { class: 'home-group-icon' }, icon(o.iconName, 20)),
+    h('span', { class: 'home-acc-copy' }, h('span', { class: 'home-acc-title' }, o.title), h('span', { class: 'muted-line home-acc-sub' }, o.sub)),
+  );
+  btn.addEventListener('click', () => {
+    const next = !openGroups.has(o.id);
+    if (setGroupOpen(o.id, next, { announce: true }) && next) {
+      // reveal the first line of what just opened, so the click visibly did something on a phone
+      const section = document.getElementById(o.id);
+      if (section && section.getBoundingClientRect().top > window.innerHeight - 80) section.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+  });
+  // the arrow is decoration (aria-hidden); it forwards taps to the real button so the whole right edge works
+  const chev = h('span', { class: 'home-acc-chev', 'aria-hidden': 'true' }, icon('chevron', 18));
+  chev.addEventListener('click', () => btn.click());
+  const body = h('div', { class: 'home-acc-body', id: bodyId }, ...o.children);
+  body.hidden = !isOpen;
   return h(
-    'div',
-    { class: 'section-head home-group-head' },
-    h('div', {}, h('h3', { id }, h('span', { class: 'home-group-icon' }, icon(ic, 20)), title), sub ? h('p', { class: 'muted-line flush-bottom' }, sub) : null),
-    actions ?? null,
+    'section',
+    {
+      // keep the group's own class (home-simulate, home-practise, …): existing CSS and hooks hang off it
+      class: `home-group home-acc ${o.id}${o.className ? ' ' + o.className : ''}${isOpen ? ' open' : ''}`,
+      id: o.id,
+      'aria-labelledby': `${o.id}-h`,
+      tabindex: -1,
+    },
+    h('div', { class: 'section-head home-group-head home-acc-head' }, h('h3', { id: `${o.id}-h`, class: 'home-acc-h' }, btn), o.actions ?? null, chev),
+    body,
   );
 }
 
@@ -834,77 +926,83 @@ export function homePage(rerender: () => void): HTMLElement {
     ),
 
     // SIMULATE — the heart of the app: real-work simulations, then the flagship workbenches
-    h(
-      'section',
-      { class: 'home-group home-simulate', id: 'home-simulate', 'aria-labelledby': 'home-simulate-h', tabindex: -1 },
-      groupHead(
-        'home-simulate-h',
-        'flask',
-        tr('home.g.sim.t'),
-        tr('home.g.sim.sub'),
-        h(
-          'div',
-          { class: 'actions flush' },
-          h('a', { class: 'button small', href: '#/labs', 'data-home-labs': '' }, tr('home.labs.t')),
-          h('a', { class: 'button small primary', href: '#/sims' }, tr('home.wb.more')),
-        ),
+    accordion({
+      id: 'home-simulate',
+      iconName: 'flask',
+      title: tr('home.g.sim.t'),
+      sub: tr('home.g.sim.sub'),
+      actions: h(
+        'div',
+        { class: 'actions flush' },
+        h('a', { class: 'button small', href: '#/labs', 'data-home-labs': '' }, tr('home.labs.t')),
+        h('a', { class: 'button small primary', href: '#/sims' }, tr('home.wb.more')),
       ),
-      h('div', { class: 'tile-grid' }, ...SIMULATE_FEATURES.map((l, i) => tile(l, i < featureWide))),
-      h('h4', { class: 'home-sub-h', id: 'home-workbenches-title' }, tr('home.workbenches.t', { cls })),
-      h('p', { class: 'muted-line home-sub-line' }, tr('home.workbenches.sub')),
-      workbenchGrid,
-    ),
+      children: [
+        h('div', { class: 'tile-grid' }, ...SIMULATE_FEATURES.map((l, i) => tile(l, i < featureWide))),
+        h('h4', { class: 'home-sub-h', id: 'home-workbenches-title' }, tr('home.workbenches.t', { cls })),
+        h('p', { class: 'muted-line home-sub-line' }, tr('home.workbenches.sub')),
+        workbenchGrid,
+      ],
+    }),
 
     // PRACTISE — today's tasks first, then a drill to try right here, then every practice route and challenge
-    h(
-      'section',
-      { class: 'home-group home-practise home-explore', id: 'home-practise', 'aria-labelledby': 'home-practise-h', tabindex: -1 },
-      groupHead('home-practise-h', 'target', tr('home.g.practise.t'), tr('home.g.practise.sub')),
-      todayBox,
-      h('div', { class: 'home-practise-grid' }, buildQuickDrillWidget(cls), h('div', { class: 'panel home-launch-panel' }, launchList(PRACTISE_LINKS, tr('home.g.practise.t')))),
-    ),
+    accordion({
+      id: 'home-practise',
+      iconName: 'target',
+      title: tr('home.g.practise.t'),
+      sub: tr('home.g.practise.sub'),
+      className: 'home-explore',
+      children: [todayBox, h('div', { class: 'home-practise-grid' }, buildQuickDrillWidget(cls), h('div', { class: 'panel home-launch-panel' }, launchList(PRACTISE_LINKS, tr('home.g.practise.t'))))],
+    }),
 
-    // LEARN + TEACH side by side at the foot: both short
+    // LEARN + TEACH side by side at the foot: both short, both folded by default
     h(
       'div',
       { class: 'home-foot-grid' },
-      h(
-        'section',
-        { class: 'panel home-group home-learn coverage-folio', id: 'home-learn', 'aria-labelledby': 'home-learn-h', tabindex: -1 },
-        groupHead('home-learn-h', 'book', tr('home.g.learn.t'), tr('home.g.learn.sub')),
-        launchList(
-          [
-            { href: `#/class/${cls}`, hook: 'data-home-map', icon: 'compass', title: () => tr('home.map', { cls }), sub: () => tr('home.map.d') },
-            { href: '#/chapter', hook: 'data-home-chapters', icon: 'book', title: () => tr('home.chapters.t'), sub: () => tr('home.chapters.d') },
-            { href: '#/cards', hook: 'data-home-cards', icon: 'lightbulb', title: () => tr('home.cards'), sub: () => tr('home.cards.d') },
-          ],
-          tr('home.g.learn.t'),
-        ),
-        h('p', { class: 'muted-line home-cover-line' }, h('b', {}, tr('home.cover.t', { cls })), ' ', tr('home.cover.line', { a: cov.interactive, b: cov.total, c: cov.cardsOnly, d: cov.none })),
-        h('div', { class: 'meter', role: 'img', 'aria-label': tr('home.cover.aria', { a: cov.interactive, b: cov.total, pct }) }, h('div', { class: 'meterfill', style: `width:${pct}%` })),
-      ),
-      h(
-        'section',
-        { class: 'panel home-group home-teach teacher-band', id: 'home-teach', 'aria-labelledby': 'teacher-band-title', tabindex: -1 },
-        h('div', { class: 'teacher-band-icon' }, icon('chalkboard', 24)),
-        h('div', { class: 'teacher-band-text' }, h('h3', { id: 'teacher-band-title' }, tr('home.teacher.t')), h('p', {}, tr('home.teacher.d'))),
-        h(
-          'div',
-          { class: 'actions' },
-          h('a', { class: 'button primary', href: '#/teacher' }, tr('home.teacher.btn')),
-          h('a', { class: 'button', href: '#/tlm', 'data-home-tlm': '' }, tr('home.tlm.btn')),
-        ),
-      ),
+      accordion({
+        id: 'home-learn',
+        iconName: 'book',
+        title: tr('home.g.learn.t'),
+        sub: tr('home.g.learn.sub'),
+        className: 'panel coverage-folio',
+        children: [
+          launchList(
+            [
+              { href: `#/class/${cls}`, hook: 'data-home-map', icon: 'compass', title: () => tr('home.map', { cls }), sub: () => tr('home.map.d') },
+              { href: '#/cards', hook: 'data-home-cards', icon: 'lightbulb', title: () => tr('home.cards'), sub: () => tr('home.cards.d') },
+            ],
+            tr('home.g.learn.t'),
+          ),
+          h('p', { class: 'muted-line home-cover-line' }, h('b', {}, tr('home.cover.t', { cls })), ' ', tr('home.cover.line', { a: cov.interactive, b: cov.total, c: cov.cardsOnly, d: cov.none })),
+          h('div', { class: 'meter', role: 'img', 'aria-label': tr('home.cover.aria', { a: cov.interactive, b: cov.total, pct }) }, h('div', { class: 'meterfill', style: `width:${pct}%` })),
+        ],
+      }),
+      accordion({
+        id: 'home-teach',
+        iconName: 'chalkboard',
+        title: tr('home.teacher.t'),
+        sub: tr('home.teacher.d'),
+        className: 'panel teacher-band',
+        children: [
+          h(
+            'div',
+            { class: 'actions' },
+            h('a', { class: 'button primary', href: '#/teacher' }, tr('home.teacher.btn')),
+            h('a', { class: 'button', href: '#/tlm', 'data-home-tlm': '' }, tr('home.tlm.btn')),
+          ),
+        ],
+      }),
     ),
   );
 }
 
-/** Jump-bar links scroll to their group without changing the address (the hash is the app's router). */
+/** Jump-bar links open their group, then scroll to it, without changing the address (the hash is the app's router). */
 function jumpTo(e: Event, id: string): void {
   e.preventDefault();
+  setGroupOpen(id, true); // a jump to a folded section must actually show it
   const el = document.getElementById(id);
   if (!el) return;
   const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  el.scrollIntoView?.({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); // optional: jsdom has no scrolling
   el.focus({ preventScroll: true });
 }

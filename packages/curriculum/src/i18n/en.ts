@@ -997,6 +997,8 @@ export const EN = {
   // Home, grouped (Dec 2026): four sections, a jump bar and "continue where you left off"
   'home.jump.aria': 'Sections of this page',
   'home.g.sim': 'Simulate',
+  'home.acc.open': 'opened',
+  'home.acc.closed': 'collapsed',
   'home.g.sim.t': 'Simulate real accounting work',
   'home.g.sim.sub': 'Workbenches, accounting software and real documents. Change the figures and the books update at once.',
   'home.g.practise': 'Practise',
