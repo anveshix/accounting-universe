@@ -328,6 +328,17 @@ Quick wins from the review: clearer practice topics, an exam clock, a way to rep
 | Teacher verification note on study pages, from `verification.ts` | `gaps-batch1.test.ts` (list empty until a signed review), `apps/web/test/gaps-batch1.test.ts` | Verified; no unit is marked checked yet |
 | Not yet: student profiles and sharing work with a teacher, worksheets, Hindi teacher pages and the 116 English-only question types, Class XII TLM kits, loading pages on demand | — | Planned in later batches |
 
+## Gap fixes, batch 4 (Dec 2026): worksheets with answer keys, the teacher's own questions
+Closes the "printable worksheet for any topic" and "own-question import" gaps from the Dec 11 review. Nothing is uploaded; own questions stay on the teacher's device. Headings bilingual; questions English (Hindi teacher pages are batch 5).
+| Feature | Test | Status |
+|---|---|---|
+| Worksheet for chosen topics: topics in syllabus order, 1 to 10 per topic, different question types before repeats, 120 questions at most; every answer from the same generators as practice (engine-computed); money in Indian format, choice answers among their options | `packages/curriculum/test/worksheet.test.ts` (same set ⇒ same sheet, stems and marks match `makeQuestion`, refusals) | Verified (unit) |
+| Set code reopens the same sheet; bad codes refused | `worksheet.test.ts`, `apps/web/test/worksheet-page.test.ts` | Verified (unit, jsdom) |
+| Page: sheet and key previews, the student's sheet shows no answer, print worksheet / key / both on A4 (form and site header not printed) | `worksheet-page.test.ts`, `e2e/web-app-worksheet.cjs` (print media at phone and laptop sizes, axe) | jsdom verified; browser suite added to CI (no browser download in the build sandbox) |
+| Own questions from CSV: quotes, line breaks, BOM and Hindi read correctly; unknown topic, empty question or answer, marks not 1 to 8, money that is not an amount, choice answer not an option, one option, unknown type and repeated rows each reported by line; repeats of saved questions counted, not added; template imports cleanly | `worksheet.test.ts` (hand-written rows) | Verified (unit) |
+| Own questions arrive as drafts; only those the teacher marks checked go on a worksheet; remove needs a confirm; the list survives a reload; a damaged saved list is ignored; the author is not printed | `worksheet-page.test.ts`, `e2e/web-app-worksheet.cjs` | jsdom verified; browser suite added to CI |
+| Not yet | Questions are English only on the sheet; own questions are one-part (money, short text or choice), no journal-entry own questions; a set code reproduces only the generated questions on another device | n/a |
+
 ## Gap fixes, batch 3 (Dec 2026): students on one device, send to teacher, bulk import
 Closes the classroom-loop gap (B3 in docs/STUDENT_GAP_ANALYSIS.md) as far as it can go without a server: progress still never leaves the device unless the student sends the file. A short-code or sync hand-off is not built. Draft Hindi (D10).
 | Feature | Test | Status |

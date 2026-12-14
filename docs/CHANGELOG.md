@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+### Gap fixes, batch 4: worksheets with answer keys (उत्तर कुंजी सहित वर्कशीट), the teacher's own questions
+
+- **Worksheets for any topic:** a new page at Teacher → Worksheets (`#/teacher/worksheet`). Pick topics (Class XII
+  first, grouped by unit), how many questions each (1 to 10) and a title. The sheet has a name line, instructions,
+  questions grouped by topic with marks, answer lines, ruled journal tables and working space; the answer key lists
+  every part's answer (money in Indian format) with the engine's working. Print the worksheet, the key or both on A4,
+  or save as PDF from the print window. Different question types in a topic are used before any repeats.
+- **Set code:** each sheet gets a code such as `W-4242-2-1f.20` (set number, count per topic, topics). Opening
+  `#/teacher/worksheet/<code>` brings back the same questions, so a colleague or next year's class gets the same sheet.
+- **The teacher's own questions (अपने प्रश्न):** download a CSV template (columns topic, question, answer, marks,
+  type, options, explanation, author, with every topic code listed), fill it in a spreadsheet and import it. Each row
+  is checked as it comes in (known topic, whole marks 1 to 8, an answer, a money answer that is an amount, a choice
+  answer that is one of its options, no repeated question) and every bad row is reported by its line number. Good rows
+  arrive as **drafts**: the teacher reads each one and marks it checked, and only checked questions go on a worksheet.
+  Importing the same file twice adds nothing. The list stays on this device and can be saved back to CSV; the author
+  is never printed on a student's sheet.
+
 ### Gap fixes, batch 3: students on one device (एक डिवाइस पर कई विद्यार्थी), send to teacher, bulk import
 
 - **Who is learning? (कौन सीख रहा है?):** My Progress lists the students on this device. Add a student, switch with

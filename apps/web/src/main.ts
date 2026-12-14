@@ -29,6 +29,7 @@ import { hudElement, initRewards } from './rewards-ui';
 import { materialsPage } from './pages/materials';
 import { notesPage } from './pages/notes';
 import { teacherPage } from './pages/teacher';
+import { worksheetPage } from './pages/worksheet';
 import { tutorPage } from './pages/tutor';
 import { cardPage, cardsIndex } from './pages/cards';
 import { trainerPage } from './pages/trainer';
@@ -357,7 +358,7 @@ function render() {
         page = progressPage();
         break;
       case 'teacher':
-        page = teacherPage();
+        page = r.rest[0] === 'worksheet' ? worksheetPage(r.rest.slice(1)) : teacherPage();
         break;
       case 'notes':
         page = notesPage(a);

@@ -81,6 +81,7 @@ export function teacherPage(): HTMLElement {
   draw();
   return h('div', { class: 'teacher' },
     h('header', { class: 'labhead' }, h('p', { class: 'eyebrow' }, 'Teacher dashboard'), h('h2', {}, 'See where the class is stuck'), h('p', { class: 'lead' }, 'There are no accounts and no server. Each student exports a progress file from “My Progress” and gives it to you; you load the files here. Everything is calculated in your browser and nothing is uploaded, so one student’s data is never visible to another.')),
+    h('section', { class: 'panel', 'data-ws-link': '' }, h('h3', {}, 'Worksheets with answer keys (उत्तर कुंजी सहित वर्कशीट)'), h('p', { class: 'hint' }, 'Print a worksheet on any topic, with its answer key, and add questions you or your department wrote.'), h('div', { class: 'actions' }, h('a', { class: 'btn primary', href: '#/teacher/worksheet' }, 'Make a worksheet'))),
     builder(),
     h('section', { class: 'panel', 'data-bulk': '' }, h('h3', {}, 'Load the class'), h('p', { class: 'hint' }, 'Select every progress file at once (hold Ctrl, or tap “Select all” on a phone), or pick the folder where WhatsApp or email saved them. Several files from the same student are combined.'),
       h('div', { class: 'field' }, h('label', { for: 'tfiles' }, 'Students’ progress files (.json)'), input),
