@@ -3,7 +3,7 @@
  * The plan is pure (packages/curriculum/src/run.ts); the steps are driven by the DAILY_RUN machine (docs/STATE_MACHINES.md).
  * Every answer is a recorded attempt; finishing the run records one `daily-run` completion (paid once per day in rewards.ts).
  */
-import { DAILY_RUN, RUN_LAB, RUN_XP, checkAnswer, clauseById, dayKey, makeQuestion, planRun, skillTitle, type Question, type RunPlan } from '@accounting-universe/curriculum';
+import { DAILY_RUN, RUN_LAB, RUN_XP, checkAnswer, clauseById, isEntryPart, partMarks, dayKey, makeQuestion, planRun, skillTitle, type Question, type RunPlan } from '@accounting-universe/curriculum';
 import { Machine, starterChartClassXI } from '@accounting-universe/engine';
 import { titleHiOf } from '@accounting-universe/curriculum';
 import { accountHi, hindiTermsIn, t } from '@accounting-universe/curriculum/i18n';
@@ -16,6 +16,7 @@ import { state } from '../state';
 import { announce } from '../ui';
 import { currentRewards, drawHud, notify, questsPanel } from '../rewards-ui';
 import { detectiveCard } from './detective';
+import { entryFeedback, entryInput } from '../entry-input';
 
 const tz = () => -new Date().getTimezoneOffset();
 const STEPS = ['WARMUP', 'SPEED', 'BOSS', 'REWARD'] as const;
@@ -260,15 +261,17 @@ export function questionCard(q: Question, mode: 'PRACTICE' | 'BOARD', onDone: (m
   const hintsT = hi ? hi.hints : q.hints,
     workingT = hi ? hi.working : q.working;
   const inputs = q.parts.map((p, i) =>
-    p.kind === 'CHOICE'
-      ? h('select', { id: `rq-${i}` }, h('option', { value: '' }, tr('run.choose')), ...(p.options ?? []).map(o => h('option', { value: o }, optLabel(i, o))))
-      : h('input', {
-          id: `rq-${i}`,
-          type: 'text',
-          autocomplete: 'off',
-          inputmode: p.kind === 'FRACTION' || p.kind === 'TEXT' ? 'text' : 'decimal',
-          placeholder: tr(p.kind === 'FRACTION' ? 'run.phFrac' : p.kind === 'TEXT' ? 'run.phText' : 'run.phAmt'),
-        }),
+    isEntryPart(p)
+      ? entryInput(p, `rq-${i}`)
+      : p.kind === 'CHOICE'
+        ? h('select', { id: `rq-${i}` }, h('option', { value: '' }, tr('run.choose')), ...(p.options ?? []).map(o => h('option', { value: o }, optLabel(i, o))))
+        : h('input', {
+            id: `rq-${i}`,
+            type: 'text',
+            autocomplete: 'off',
+            inputmode: p.kind === 'FRACTION' || p.kind === 'TEXT' ? 'text' : 'decimal',
+            placeholder: tr(p.kind === 'FRACTION' ? 'run.phFrac' : p.kind === 'TEXT' ? 'run.phText' : 'run.phAmt'),
+          }),
   );
   const out = h('div', { 'aria-live': 'polite' }),
     hintBox = h('div', { class: 'hintbox' });
@@ -306,10 +309,10 @@ export function questionCard(q: Question, mode: 'PRACTICE' | 'BOARD', onDone: (m
           correctParts = 0;
         const mistakes: string[] = [];
         q.parts.forEach((p, i) => {
-          if (checkAnswer(p, inputs[i]!.value)) {
-            marks += p.marks;
-            correctParts++;
-          } else {
+          const got = partMarks(p, inputs[i]!.value); // journal and ledger parts earn step marks (halves)
+          marks += got;
+          if (got === p.marks) correctParts++;
+          else if (!isEntryPart(p)) {
             const d = q.distractors.find(x => x.part === i && checkAnswer({ ...p, answer: x.value }, inputs[i]!.value));
             if (d) mistakes.push(d.mistake);
           }
@@ -325,9 +328,11 @@ export function questionCard(q: Question, mode: 'PRACTICE' | 'BOARD', onDone: (m
           out,
           h('p', { class: 'note ' + (full ? 'good' : 'bad'), role: 'status' }, tr(full ? 'run.correctMarks' : 'run.reviewMarks', { m: marks, n: q.marks })),
           ...q.parts.flatMap((p, i) =>
-            checkAnswer(p, inputs[i]!.value)
+            partMarks(p, inputs[i]!.value) === p.marks
               ? []
-              : [h('p', { class: 'note bad', 'data-part': String(i), 'data-answer': p.answer }, h('b', {}, hi?.parts[i] ?? qt(p.label)), tr('run.answer', { a: optLabel(i, p.answer) }))],
+              : isEntryPart(p)
+                ? [h('div', { class: 'note bad', 'data-part': String(i) }, h('b', {}, hi?.parts[i] ?? qt(p.label)), entryFeedback(p, inputs[i]!.value))]
+                : [h('p', { class: 'note bad', 'data-part': String(i), 'data-answer': p.answer }, h('b', {}, hi?.parts[i] ?? qt(p.label)), tr('run.answer', { a: optLabel(i, p.answer) }))],
           ),
           h('ol', { class: 'walk' }, ...workingT.map(w => h('li', {}, qt(w)))),
         );
@@ -339,7 +344,19 @@ export function questionCard(q: Question, mode: 'PRACTICE' | 'BOARD', onDone: (m
     h('p', { class: 'stem' }, hi ? hi.stem : qt(q.stem)),
     second,
     ...q.parts.map((p, i) =>
-      h('div', { class: 'field' }, h('label', { for: `rq-${i}` }, hi?.parts[i] ?? qt(p.label), ' ', h('span', { class: 'marks' }, `[${p.marks}]`)), inputs[i]!, p.unit ? h('small', {}, p.unit) : null),
+      h(
+        'div',
+        { class: 'field' + (isEntryPart(p) ? ' field-entry' : '') },
+        h(
+          isEntryPart(p) ? 'div' : 'label',
+          isEntryPart(p) ? { id: `rq-${i}-label`, class: 'label' } : { for: `rq-${i}` },
+          hi?.parts[i] ?? qt(p.label),
+          ' ',
+          h('span', { class: 'marks' }, `[${p.marks}]`),
+        ),
+        inputs[i]!,
+        p.unit ? h('small', {}, p.unit) : null,
+      ),
     ),
     h('div', { class: 'actions' }, submit, hintBtn),
     hintBox,

@@ -1,4 +1,5 @@
-import { CLAUSES, SKILLS, UNITS, checkAnswer, makeQuestion, nextSkill, type Question } from '@accounting-universe/curriculum';
+import { CLAUSES, SKILLS, UNITS, checkAnswer, isEntryPart, makeQuestion, nextSkill, partMarks, type Question } from '@accounting-universe/curriculum';
+import { entryFeedback, entryInput, type EntryField } from '../entry-input';
 import { Money } from '@accounting-universe/engine';
 import { Machine } from '@accounting-universe/engine';
 import { PRACTICE_QUESTION, type QuestionCtx, type QuestionEvent, type QuestionState } from '@accounting-universe/curriculum';
@@ -47,7 +48,7 @@ export function practicePage(skillArg?: string, seedArg?: string, modeArg?: stri
     let qArticle!: HTMLElement;
     const q: Question = makeQuestion(skill, seed);
     let hintsShown = 0, stepsShown = 0;
-    const inputs: (HTMLInputElement | HTMLSelectElement)[] = [];
+    const inputs: (HTMLInputElement | HTMLSelectElement | EntryField)[] = [];
     // Hindi (draft) when chosen and available; otherwise English, and say so
     const hi = state.lang === 'hi' && q.hi ? q.hi : null, T = (en: string, k?: number, arr?: readonly string[]) => (hi && arr && k !== undefined && arr[k] ? arr[k]! : en);
     const L = state.lang;                                              // language of the page chrome (buttons, feedback lines)
@@ -72,10 +73,11 @@ export function practicePage(skillArg?: string, seedArg?: string, modeArg?: stri
       let marks = 0, correctParts = 0; const mistakes: string[] = [];
       const rows = q.parts.map((p, i) => {
         const v = inputs[i]!.value;
-        const ok = checkAnswer(p, v);
-        if (ok) { marks += p.marks; correctParts++; }
+        const got = partMarks(p, v), ok = got === p.marks;   // journal and ledger parts earn step marks (halves)
+        marks += got;
+        if (ok) correctParts++;
         else {
-          const d = q.distractors.find(x => x.part === i && checkAnswer({ ...p, answer: x.value }, v));
+          const d = isEntryPart(p) ? undefined : q.distractors.find(x => x.part === i && checkAnswer({ ...p, answer: x.value }, v));
           if (d) mistakes.push(d.mistake);
           return { ok, p, v, d };
         }
@@ -98,7 +100,7 @@ export function practicePage(skillArg?: string, seedArg?: string, modeArg?: stri
       showWorking(working.length);
       mount(feedback,
         h('p', { class: 'note ' + (finished ? 'good' : 'warn'), role: 'status' }, `${t(L, finished ? 'practice.correct' : 'practice.notThisTime')} ${t(L, 'practice.scored', { marks, outOf: q.marks })}`),
-        ...rows.filter(r => !r.ok).map(r => h('div', { class: 'note bad' }, h('p', {}, h('b', {}, qc(T(r.p.label, q.parts.indexOf(r.p), hi?.parts))), t(L, 'practice.youWrote'), (r.p.kind === 'CHOICE' ? optLabel(q.parts.indexOf(r.p), r.v) : r.v) || t(L, 'practice.blank'), t(L, 'practice.answerIs'), h('b', {}, r.p.kind === 'MONEY' ? Money.parse(r.p.answer).format() : r.p.kind === 'CHOICE' ? optLabel(q.parts.indexOf(r.p), r.p.answer) : r.p.answer), t(L, 'practice.end')), r.d ? h('p', {}, h('b', {}, r.d.mistake), ' ', r.d.fix) : null)));
+        ...rows.filter(r => !r.ok).map(r => isEntryPart(r.p) ? h('div', { class: 'note bad' }, h('p', {}, h('b', {}, qc(T(r.p.label, q.parts.indexOf(r.p), hi?.parts)))), entryFeedback(r.p, r.v)) : h('div', { class: 'note bad' }, h('p', {}, h('b', {}, qc(T(r.p.label, q.parts.indexOf(r.p), hi?.parts))), t(L, 'practice.youWrote'), (r.p.kind === 'CHOICE' ? optLabel(q.parts.indexOf(r.p), r.v) : r.v) || t(L, 'practice.blank'), t(L, 'practice.answerIs'), h('b', {}, r.p.kind === 'MONEY' ? Money.parse(r.p.answer).format() : r.p.kind === 'CHOICE' ? optLabel(q.parts.indexOf(r.p), r.p.answer) : r.p.answer), t(L, 'practice.end')), r.d ? h('p', {}, h('b', {}, r.d.mistake), ' ', r.d.fix) : null)));
       announce(finished ? 'Correct' : 'Incorrect, see the working below');
     };
 
@@ -122,11 +124,11 @@ export function practicePage(skillArg?: string, seedArg?: string, modeArg?: stri
     };
     const partsUi = q.parts.map((p, i) => {
       const label = T(p.label, i, hi?.parts);
-      const inp: HTMLInputElement | HTMLSelectElement = p.kind === 'CHOICE'
+      const inp: HTMLInputElement | HTMLSelectElement | EntryField = isEntryPart(p) ? entryInput(p, `ans-${i}`) : p.kind === 'CHOICE'
         ? h('select', { id: `ans-${i}` }, h('option', { value: '' }, t(L, 'practice.choose')), ...(p.options ?? []).map(o => h('option', { value: o, ...qlang }, optLabel(i, o))))
         : h('input', { type: 'text', id: `ans-${i}`, inputmode: p.kind === 'FRACTION' ? 'text' : 'decimal', autocomplete: 'off', placeholder: p.kind === 'FRACTION' ? 'e.g. 3/10' : p.kind === 'TEXT' ? 'type your answer' : t(L, 'practice.amount') });
       inputs.push(inp);
-      return h('div', { class: 'field' }, h('label', { for: `ans-${i}` }, qc(label), ' ', h('span', { class: 'marks' }, state.lang === 'hi' ? `[${p.marks} अंक]` : `[${p.marks} mark${p.marks > 1 ? 's' : ''}]`)), inp, p.unit ? h('small', {}, p.unit) : null);
+      return h('div', { class: 'field' + (isEntryPart(p) ? ' field-entry' : '') }, h(isEntryPart(p) ? 'div' : 'label', isEntryPart(p) ? { id: `ans-${i}-label`, class: 'label' } : { for: `ans-${i}` }, qc(label), ' ', h('span', { class: 'marks' }, state.lang === 'hi' ? `[${p.marks} अंक]` : `[${p.marks} mark${p.marks > 1 ? 's' : ''}]`)), inp, p.unit ? h('small', {}, p.unit) : null);
     });
     qm.subscribe(() => refresh());
     mount(root,
