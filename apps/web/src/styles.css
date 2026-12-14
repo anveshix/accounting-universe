@@ -8180,6 +8180,207 @@ a.study-link {
     transition: none;
   }
 }
+
+/* ── Cash-flow band: the three activities of the cash-flow statement, with cash running down through them ──
+   Sits in the hero under the accounting cycle, on the dark hero in both themes and on the white hero in projector mode,
+   so every colour is either a fixed vivid accent or a translucent white; no theme token is assumed. */
+.cashflow {
+  position: relative;
+  margin-top: 1.15rem;
+  padding-left: 1.45rem;
+  isolation: isolate;
+}
+/* the rail the coins travel down: a dashed line whose dashes move, so it reads as a flow even in a still frame */
+.cashflow-rail {
+  position: absolute;
+  left: 0.3rem;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  width: 2px;
+  background-image: repeating-linear-gradient(to bottom, rgba(125, 211, 252, 0.65) 0 10px, rgba(125, 211, 252, 0.12) 10px 22px);
+  background-size: 2px 22px;
+  animation: cashflow-down 1.1s linear infinite;
+}
+.cashflow-coins {
+  position: absolute;
+  left: 0.3rem;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  width: 0;
+  pointer-events: none;
+}
+.cashflow-coin {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translate(-50%, -50%);
+  width: 1.05rem;
+  height: 1.05rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #0b1638;
+  background: radial-gradient(circle at 35% 30%, #fde68a, #f59e0b);
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.75);
+  opacity: 0;
+  animation: cashflow-coin 5.2s linear infinite;
+}
+@keyframes cashflow-down {
+  to {
+    background-position-y: 22px;
+  }
+}
+@keyframes cashflow-coin {
+  0% {
+    top: 0;
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  94% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+.cashflow-stops {
+  position: relative;
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cashflow-stop {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'bulb name tags'
+    'what what what';
+  align-items: center;
+  gap: 0.2rem 0.55rem;
+  padding: 0.5rem 0.7rem 0.55rem;
+  border-radius: 12px;
+  background: rgba(8, 15, 35, 0.55);
+  border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+  border-left: 3px solid var(--c);
+  box-shadow:
+    0 6px 18px rgba(2, 6, 23, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.cashflow-bulb {
+  grid-area: bulb;
+  width: 0.62rem;
+  height: 0.62rem;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 22%, transparent);
+  animation: cashflow-bulb 5.2s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+}
+.cashflow-name {
+  grid-area: name;
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.25;
+  color: #fff;
+}
+.cashflow-tags {
+  grid-area: tags;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.cashflow-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--c) 18%, transparent);
+  color: color-mix(in srgb, var(--c) 78%, #fff);
+  border: 1px solid color-mix(in srgb, var(--c) 38%, transparent);
+}
+.cashflow-tag::before {
+  content: '';
+  width: 0;
+  height: 0;
+  border-left: 0.28rem solid transparent;
+  border-right: 0.28rem solid transparent;
+}
+.cashflow-tag.in::before {
+  border-bottom: 0.38rem solid currentcolor;
+}
+.cashflow-tag.out::before {
+  border-top: 0.38rem solid currentcolor;
+}
+.cashflow-what {
+  grid-area: what;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.74);
+}
+@keyframes cashflow-bulb {
+  0%,
+  22%,
+  100% {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 22%, transparent);
+  }
+  8% {
+    box-shadow:
+      0 0 0 5px color-mix(in srgb, var(--c) 30%, transparent),
+      0 0 16px 2px color-mix(in srgb, var(--c) 70%, transparent);
+  }
+}
+@media (max-width: 520px) {
+  /* a phone has no room for the tags beside the name: they drop under the line instead of disappearing */
+  .cashflow-stop {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'bulb name'
+      'what what'
+      'tags tags';
+  }
+}
+/* Projector mode paints the hero white: swap the glass chips for paper ones */
+.projector .cashflow-stop {
+  background: #fff;
+  border-color: var(--line);
+  box-shadow: none;
+}
+.projector .cashflow-name {
+  color: var(--ink);
+}
+.projector .cashflow-what {
+  color: var(--muted);
+}
+.projector .cashflow-rail {
+  background-image: repeating-linear-gradient(to bottom, rgba(13, 148, 136, 0.7) 0 10px, rgba(13, 148, 136, 0.15) 10px 22px);
+}
+/* on paper the tinted chips turn into pale yellow on pale yellow: darken the words, keep the tint as the surface */
+.projector .cashflow-tag {
+  background: color-mix(in srgb, var(--c) 14%, #fff);
+  color: color-mix(in srgb, var(--c) 42%, #0b1638);
+  border-color: color-mix(in srgb, var(--c) 55%, #fff);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cashflow-rail,
+  .cashflow-coin,
+  .cashflow-bulb {
+    animation: none;
+  }
+  .cashflow-coin {
+    display: none;
+  }
+}
 /* Weak-topic practice (pages/weak.ts) */
 .weak-card {
   border-left: 6px solid var(--line);

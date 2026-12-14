@@ -75,6 +75,26 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
       };
     });
     ok(heroTop.first && heroTop.beforeFolds && heroTop.top < 220 && heroTop.cycle && heroTop.workbench, `hero workbench and accounting cycle stay first and outside the folds (top ${heroTop.top} px)`);
+    const band = await page.evaluate(() => {
+      const cf = document.querySelector('[data-cashflow]');
+      const cyc = document.querySelector('.hero-copy .hero-cycle');
+      if (!cf || !cyc) return null;
+      const r = cf.getBoundingClientRect();
+      return {
+        stops: [...cf.querySelectorAll('[data-cashflow-stop]')].map(s => s.getAttribute('data-cashflow-stop')),
+        tags: cf.querySelectorAll('.cashflow-tag').length,
+        underCycle: Math.round(r.top) >= Math.round(cyc.getBoundingClientRect().bottom) - 1 && cf.previousElementSibling === cyc,
+        inCopy: !!cf.closest('.hero-copy'),
+        label: cf.getAttribute('aria-label') ?? '',
+        pictures: cf.querySelectorAll('img, canvas').length,
+        rupees: /₹\s?[\d,]/.test(cf.textContent ?? ''),
+        visible: r.width > 0 && r.height > 0,
+      };
+    });
+    ok(band !== null && band.stops.join() === 'op,inv,fin', 'phone: the cash-flow band shows Operating, Investing and Financing in statement order');
+    ok(band !== null && band.inCopy && band.underCycle && band.visible, 'phone: it sits in the hero, directly under the accounting cycle');
+    ok(band !== null && band.tags === 6 && band.label.length > 10, 'phone: each activity says what cash comes in and goes out, and the picture is named for screen readers');
+    ok(band !== null && band.pictures === 0 && !band.rupees, 'phone: it is drawn in the page (no image) and invents no rupee figure');
     ok((await page.$$eval('#home-practise-body [data-home-check]', e => e.length)) === 1, 'phone: folded Practise still holds its links and drill in the DOM');
     await page.click('[data-home-acc="home-practise"]');
     ok(await page.isVisible('#home-practise-body [data-home-check]'), 'phone: tapping Practise folds it open');
@@ -142,6 +162,12 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
     });
     ok(geo.side.top >= geo.ledger.bottom - 1 && geo.side.left > geo.cycle.left, 'laptop: the four groups sit under the ledger workbench, beside the accounting cycle');
     ok(geo.side.bottom <= geo.hero.bottom + 1, 'laptop: the accordions fit inside the hero (no extra height)');
+    const cfFit = await page.evaluate(() => {
+      const cf = document.querySelector('[data-cashflow]').getBoundingClientRect();
+      const hero = document.querySelector('.hero').getBoundingClientRect();
+      return { bottom: Math.round(cf.bottom), heroBottom: Math.round(hero.bottom) };
+    });
+    ok(cfFit.bottom <= cfFit.heroBottom + 1, `laptop: the cash-flow band fits inside the hero, so Home grows no taller (${cfFit.bottom} <= ${cfFit.heroBottom})`);
     const btnH = await page.$$eval('.home-acc-btn', b => Math.min(...b.map(x => Math.round(x.getBoundingClientRect().height))));
     ok(btnH >= 44, `laptop: every accordion header is at least 44 px tall (${btnH} px)`);
     await page.click('[data-home-acc="home-practise"]');
@@ -151,6 +177,7 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
     const parts = await page.evaluate(() =>
       [
         '.hero',
+        '[data-cashflow]',
         '.home-jump',
         '#home-simulate',
         '#home-simulate .home-group-head',
@@ -171,6 +198,31 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
     if (OUT) await page.screenshot({ path: `${OUT}/home-laptop-new.png`, fullPage: true });
     await ctx.close();
 
+    // ── motion: the cash moves only when the visitor allows animation
+    {
+      const still = await b.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+      const sp = await still.newPage();
+      await sp.goto(U + '#/');
+      await sp.waitForSelector('html[data-app="ready"]');
+      const off = await sp.evaluate(() => ({
+        rail: getComputedStyle(document.querySelector('.cashflow-rail')).animationName,
+        coins: [...document.querySelectorAll('.cashflow-coin')].every(c => getComputedStyle(c).display === 'none'),
+      }));
+      ok(off.rail === 'none' && off.coins, 'reduced motion: the band holds still (rail stopped, coins out of the picture)');
+      await still.close();
+
+      const live = await b.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'no-preference' });
+      const lp = await live.newPage();
+      await lp.goto(U + '#/');
+      await lp.waitForSelector('html[data-app="ready"]');
+      const coinTop = () => lp.evaluate(() => Math.round(document.querySelector('.cashflow-coin').getBoundingClientRect().top));
+      const t0 = await coinTop();
+      await lp.waitForTimeout(900);
+      const t1 = await coinTop();
+      ok(t1 !== t0, `motion: cash travels down the rail while you watch (${t0} → ${t1} px)`);
+      await live.close();
+    }
+
     // ── Hindi on a phone: group names in Hindi, still no sideways scroll
     ({ ctx, page } = await open(1280, 900));
     await page.click('[data-lang-toggle]');
@@ -180,6 +232,7 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
     await page.waitForSelector('main[data-route="home"] .home-group');
     ok(/[ऀ-ॿ]/.test(await page.textContent('.home-jump')) && /[ऀ-ॿ]/.test(await page.textContent('#home-simulate-h')), 'Hindi: jump bar and group headings in Hindi');
     ok((await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) <= 1, 'Hindi, 360 px: no sideways scroll');
+    ok(/[ऀ-ॿ]/.test(await page.textContent('[data-cashflow]')), 'Hindi: the cash-flow activities speak Hindi too');
     if (OUT) await page.screenshot({ path: `${OUT}/home-phone-hindi.png`, fullPage: true });
     await ctx.close();
   } catch (e) {
