@@ -43,3 +43,4 @@ export * from './paper-timer';
 export * from './report-error';
 export * from './verification';
 export * from './journal-answer';
+export * from './class-files';

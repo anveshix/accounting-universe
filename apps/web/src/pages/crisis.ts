@@ -26,6 +26,7 @@ import { onDispose, track, unregister } from '../machine-dom';
 import { state } from '../state';
 import { recordAttempt, recordSeen } from '../store';
 import { announce } from '../ui';
+import { scoped } from '../profiles';
 
 /** XP, streak of solved crises and badges live on this device only (same rule as all progress data). */
 interface Saved {
@@ -36,7 +37,7 @@ interface Saved {
 const KEY = 'au-crisis';
 const load = (): Saved => {
   try {
-    const v = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+    const v = JSON.parse(localStorage.getItem(scoped(KEY)) ?? 'null');
     if (v && typeof v.xp === 'number' && typeof v.row === 'number' && Array.isArray(v.badges)) return v;
   } catch {
     /* blocked or corrupt */
@@ -45,7 +46,7 @@ const load = (): Saved => {
 };
 const save = (s: Saved) => {
   try {
-    localStorage.setItem(KEY, JSON.stringify(s));
+    localStorage.setItem(scoped(KEY), JSON.stringify(s));
   } catch {
     /* storage may be blocked */
   }

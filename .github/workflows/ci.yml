@@ -75,6 +75,8 @@ jobs:
         run: NODE_PATH="$(npm root -g)" node e2e/web-app-gaps-batch1.cjs
       - name: Browser - journal and ledger answers with step marks (phone and laptop)
         run: NODE_PATH="$(npm root -g)" node e2e/web-app-journal-answers.cjs
+      - name: Browser - students on one device, send to teacher, bulk import (phone and laptop)
+        run: NODE_PATH="$(npm root -g)" node e2e/web-app-profiles.cjs
       - name: Browser - homework checker (Bring your own question)
         run: NODE_PATH="$(npm root -g)" node e2e/web-app-check.cjs
       - name: Browser - chapter studio (mind maps, 25 questions, exit ticket; phone and laptop)

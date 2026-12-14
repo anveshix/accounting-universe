@@ -21,6 +21,7 @@ import { reportPanel } from '../report-ui';
 import { announce } from '../ui';
 import { en, tr } from '../i18n';
 import { state } from '../state';
+import { scoped } from '../profiles';
 
 const ROUTE_CODE: Record<string, PaperRoute> = { I: 'OPTION_I_ANALYSIS', II: 'OPTION_II_COMPUTERISED' };
 const codeOf = (r: PaperRoute) => (r === 'OPTION_I_ANALYSIS' ? 'I' : 'II');
@@ -172,7 +173,7 @@ function questionView(q: PaperQuestion): HTMLElement {
 
 // ───────────────────────── the exam clock ─────────────────────────
 /** The clock is kept per paper on this device, so a reload or a quick look at another page does not reset it. */
-const clockKey = (p: Paper) => `au.paperClock.${p.cls}-${codeOf(p.route)}-${p.seed}`;
+const clockKey = (p: Paper) => scoped(`au.paperClock.${p.cls}-${codeOf(p.route)}-${p.seed}`);
 function loadClock(p: Paper): ClockState | null {
   try {
     const v = JSON.parse(localStorage.getItem(clockKey(p)) ?? 'null') as ClockState | null;
