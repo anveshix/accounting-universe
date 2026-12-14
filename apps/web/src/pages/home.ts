@@ -29,6 +29,7 @@ import { currentRewards, questsPanel, runCard, voucherCard } from '../rewards-ui
 import { todayPanel } from '../review-ui';
 import { renderBalanceBeamSvg } from '../sim-labs/shell';
 import { accountingCycle } from '../experience/cycle';
+import { cashFlowBand } from '../experience/cashflow';
 
 interface HeroVoucherLine {
   readonly lf: string;
@@ -990,6 +991,8 @@ export function homePage(rerender: () => void): HTMLElement {
       ),
       // the live accounting cycle fills the space under the buttons on wide screens
       accountingCycle(),
+      // …and under it, the same cash seen through the three activities of the cash-flow statement
+      cashFlowBand(),
     ),
     h('div', { class: 'hero-right' }, buildHeroLedgerPreview(cls, route), side),
   );

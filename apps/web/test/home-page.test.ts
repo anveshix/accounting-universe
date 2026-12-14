@@ -207,6 +207,30 @@ describe('Home page', () => {
     expect(location.hash).toBe('');
   });
 
+  it('shows cash flowing through the three activities, right under the accounting cycle', () => {
+    const root = render();
+    const band = root.querySelector<HTMLElement>('[data-cashflow]')!;
+    expect(band).not.toBeNull();
+    // it belongs to the hero copy, directly under the cycle, and never folds with the four doors
+    const copy = root.querySelector('.hero-copy')!;
+    expect(copy.contains(band)).toBe(true);
+    expect(band.previousElementSibling?.classList.contains('hero-cycle')).toBe(true);
+    expect(band.closest('.home-acc')).toBeNull();
+    // the three activities in statement order, each with a description and both directions of cash
+    expect([...band.querySelectorAll('[data-cashflow-stop]')].map(s => s.getAttribute('data-cashflow-stop'))).toEqual(['op', 'inv', 'fin']);
+    expect(band.querySelectorAll('.cashflow-stop .cashflow-what').length).toBe(3);
+    expect(band.querySelectorAll('.cashflow-stop .cashflow-tag').length).toBe(6);
+    // the moving parts are decoration for assistive tech, and the group is named
+    expect(band.getAttribute('role')).toBe('group');
+    expect(band.getAttribute('aria-label')).toBeTruthy();
+    expect(band.querySelectorAll('.cashflow-rail[aria-hidden="true"]').length).toBe(1);
+    expect(band.querySelector('.cashflow-coins[aria-hidden="true"]')).not.toBeNull();
+    expect(band.querySelectorAll('.cashflow-coin').length).toBeGreaterThanOrEqual(2);
+    // a picture, not a calculator: no image, no canvas, and no rupee figure invented for the lesson
+    expect(band.querySelectorAll('img, canvas')).toHaveLength(0);
+    expect(band.textContent).not.toMatch(/₹\s?[\d,]/);
+  });
+
   it('speaks Hindi on the group headings and the jump bar', () => {
     state.lang = 'hi';
     const root = render();
@@ -215,6 +239,7 @@ describe('Home page', () => {
     expect(heads.length).toBe(4);
     for (const t of heads) expect(t).toMatch(/[ऀ-ॿ]/);
     for (const j of root.querySelectorAll('[data-home-jump]')) expect(j.textContent).toMatch(/[ऀ-ॿ]/);
+    expect(root.querySelector('[data-cashflow]')!.textContent).toMatch(/[ऀ-ॿ]/); // the cash-flow stations too
   });
 
   it('leaves no unmarked English in the new Hindi parts of Home (group heads, lists, jump bar, continue bar)', async () => {

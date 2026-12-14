@@ -995,6 +995,16 @@ export const EN = {
   'weak.keyTerms': 'Key terms (मुख्य शब्द):',
   'weak.home': 'Weak-topic practice: 30 or 50 questions',
   // Home, grouped (Dec 2026): four sections, a jump bar and "continue where you left off"
+  // Home hero: the cash-flow band under the accounting cycle (three activities, cash in and out, no figures)
+  'cash.aria': 'Cash moving in and out through operating, investing and financing activities',
+  'cash.op': 'Operating activities',
+  'cash.op.d': 'Everyday running: cash from customers, cash paid to suppliers and staff.',
+  'cash.inv': 'Investing activities',
+  'cash.inv.d': 'Long-term assets: buying or selling equipment, property and investments.',
+  'cash.fin': 'Financing activities',
+  'cash.fin.d': 'Owners and lenders: share capital, loans taken or repaid, interest and dividends.',
+  'cash.in': 'cash in',
+  'cash.out': 'cash out',
   'home.jump.aria': 'Sections of this page',
   'home.g.sim': 'Simulate',
   'home.acc.open': 'opened',
