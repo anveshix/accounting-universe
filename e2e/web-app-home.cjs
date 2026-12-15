@@ -87,6 +87,9 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
         inCopy: !!cf.closest('.hero-copy'),
         label: cf.getAttribute('aria-label') ?? '',
         pictures: cf.querySelectorAll('img, canvas').length,
+        scenes: cf.querySelectorAll('.cashflow-stop .cashflow-art svg').length,
+        belt: !!cf.querySelector('svg.cashflow-track'),
+        coins: cf.querySelectorAll('.cashflow-coin').length,
         rupees: /₹\s?[\d,]/.test(cf.textContent ?? ''),
         visible: r.width > 0 && r.height > 0,
       };
@@ -95,6 +98,10 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
     ok(band !== null && band.inCopy && band.underCycle && band.visible, 'phone: it sits in the hero, directly under the accounting cycle');
     ok(band !== null && band.tags === 6 && band.label.length > 10, 'phone: each activity says what cash comes in and goes out, and the picture is named for screen readers');
     ok(band !== null && band.pictures === 0 && !band.rupees, 'phone: it is drawn in the page (no image) and invents no rupee figure');
+    ok(
+      band !== null && band.scenes === 3 && band.belt && band.coins >= 3,
+      `phone: the three activities are illustrated scenes over a drawn money belt (${band && band.scenes} scenes, ${band && band.coins} coins)`,
+    );
     ok((await page.$$eval('#home-practise-body [data-home-check]', e => e.length)) === 1, 'phone: folded Practise still holds its links and drill in the DOM');
     await page.click('[data-home-acc="home-practise"]');
     ok(await page.isVisible('#home-practise-body [data-home-check]'), 'phone: tapping Practise folds it open');
@@ -204,22 +211,27 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
       const sp = await still.newPage();
       await sp.goto(U + '#/');
       await sp.waitForSelector('html[data-app="ready"]');
+      const coinLeft = p => p.evaluate(() => Math.round(document.querySelector('.cashflow-coin').getBoundingClientRect().left));
       const off = await sp.evaluate(() => ({
-        rail: getComputedStyle(document.querySelector('.cashflow-rail')).animationName,
-        coins: [...document.querySelectorAll('.cashflow-coin')].every(c => getComputedStyle(c).display === 'none'),
+        belt: getComputedStyle(document.querySelector('.cashflow-belt-flow')).animationName,
+        coins: [...document.querySelectorAll('.cashflow-coin')].map(c => getComputedStyle(c).animationName),
+        shown: [...document.querySelectorAll('.cashflow-coin')].every(c => c.getBoundingClientRect().width > 8),
       }));
-      ok(off.rail === 'none' && off.coins, 'reduced motion: the band holds still (rail stopped, coins out of the picture)');
+      const stillA = await coinLeft(sp);
+      await sp.waitForTimeout(700);
+      const stillB = await coinLeft(sp);
+      ok(off.belt === 'none' && off.coins.every(n => n === 'none') && off.shown && stillA === stillB, 'reduced motion: the band holds still (belt stopped, coins resting in place, still drawn)');
       await still.close();
 
       const live = await b.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'no-preference' });
       const lp = await live.newPage();
       await lp.goto(U + '#/');
       await lp.waitForSelector('html[data-app="ready"]');
-      const coinTop = () => lp.evaluate(() => Math.round(document.querySelector('.cashflow-coin').getBoundingClientRect().top));
-      const t0 = await coinTop();
+      const beltLive = await lp.evaluate(() => getComputedStyle(document.querySelector('.cashflow-belt-flow')).animationName);
+      const t0 = await coinLeft(lp);
       await lp.waitForTimeout(900);
-      const t1 = await coinTop();
-      ok(t1 !== t0, `motion: cash travels down the rail while you watch (${t0} → ${t1} px)`);
+      const t1 = await coinLeft(lp);
+      ok(beltLive !== 'none' && t1 > t0, `motion: money rides the belt while you watch (${t0} → ${t1} px)`);
       await live.close();
     }
 

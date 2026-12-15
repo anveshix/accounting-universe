@@ -220,14 +220,17 @@ describe('Home page', () => {
     expect([...band.querySelectorAll('[data-cashflow-stop]')].map(s => s.getAttribute('data-cashflow-stop'))).toEqual(['op', 'inv', 'fin']);
     expect(band.querySelectorAll('.cashflow-stop .cashflow-what').length).toBe(3);
     expect(band.querySelectorAll('.cashflow-stop .cashflow-tag').length).toBe(6);
-    // the moving parts are decoration for assistive tech, and the group is named
+    // each activity is illustrated: one drawn scene per stop, no bitmap, no canvas
+    expect(band.querySelectorAll('.cashflow-stop .cashflow-art svg').length).toBe(3);
+    expect(band.querySelectorAll('img, canvas')).toHaveLength(0);
+    // the money travels along a drawn belt: the art is decoration for assistive tech, the group is named
     expect(band.getAttribute('role')).toBe('group');
     expect(band.getAttribute('aria-label')).toBeTruthy();
-    expect(band.querySelectorAll('.cashflow-rail[aria-hidden="true"]').length).toBe(1);
-    expect(band.querySelector('.cashflow-coins[aria-hidden="true"]')).not.toBeNull();
+    expect(band.querySelectorAll('.cashflow-flow[aria-hidden="true"]').length).toBe(1);
+    expect(band.querySelector('svg.cashflow-track')).not.toBeNull();
+    expect(band.querySelectorAll('svg.cashflow-track path').length).toBe(2);
     expect(band.querySelectorAll('.cashflow-coin').length).toBeGreaterThanOrEqual(2);
-    // a picture, not a calculator: no image, no canvas, and no rupee figure invented for the lesson
-    expect(band.querySelectorAll('img, canvas')).toHaveLength(0);
+    // a picture, not a calculator: no rupee figure invented for the lesson
     expect(band.textContent).not.toMatch(/₹\s?[\d,]/);
   });
 
