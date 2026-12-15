@@ -223,13 +223,22 @@ describe('Home page', () => {
     // each activity is illustrated: one drawn scene per stop, no bitmap, no canvas
     expect(band.querySelectorAll('.cashflow-stop .cashflow-art svg').length).toBe(3);
     expect(band.querySelectorAll('img, canvas')).toHaveLength(0);
-    // the money travels along a drawn belt: the art is decoration for assistive tech, the group is named
+    // the activities are wired together: operating drops into a lane that feeds investing and financing
+    const web = band.querySelector('.cashflow-web')!;
+    expect(web.getAttribute('aria-hidden')).toBe('true');
+    expect([...web.querySelectorAll('.cashflow-wire')].map(w => w.className.replace('cashflow-wire ', ''))).toEqual(['drop', 'lane', 'riser inv', 'riser fin', 'settle']);
+    expect(web.querySelectorAll('.cashflow-dot').length).toBeGreaterThanOrEqual(5);
+    // …and everything settles in one bank account, with the coins that land there
+    const bank = band.querySelector('.cashflow-bank')!;
+    expect(bank.querySelector('.cashflow-bank-art svg')).not.toBeNull();
+    expect(bank.querySelector('.cashflow-bank-name')!.textContent).toBeTruthy();
+    expect(bank.querySelector('.cashflow-bank-what')!.textContent).toBeTruthy();
+    expect(bank.querySelectorAll('.cashflow-coin').length).toBe(3);
+    // the relation is said out loud as well as drawn
+    expect(web.querySelector('.cashflow-route')!.textContent).toBeTruthy();
+    // the group is named for assistive tech
     expect(band.getAttribute('role')).toBe('group');
     expect(band.getAttribute('aria-label')).toBeTruthy();
-    expect(band.querySelectorAll('.cashflow-flow[aria-hidden="true"]').length).toBe(1);
-    expect(band.querySelector('svg.cashflow-track')).not.toBeNull();
-    expect(band.querySelectorAll('svg.cashflow-track path').length).toBe(2);
-    expect(band.querySelectorAll('.cashflow-coin').length).toBeGreaterThanOrEqual(2);
     // a picture, not a calculator: no rupee figure invented for the lesson
     expect(band.textContent).not.toMatch(/₹\s?[\d,]/);
   });

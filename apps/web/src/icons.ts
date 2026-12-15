@@ -37,7 +37,8 @@ export type IconName =
   | 'chevron'
   | 'factory'
   | 'assets'
-  | 'vault';
+  | 'vault'
+  | 'bank';
 
 const P: Record<IconName, string> = {
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -45,6 +46,7 @@ const P: Record<IconName, string> = {
   // the three cash-flow activities: the shop floor, long-term assets, the vault
   factory: '<path d="M3 20h18"/><path d="M4 20v-9l4.5 3V11l4.5 3V8.5L20 11v9"/><path d="M8 20v-3h3v3"/><path d="M18 8V4h2v4"/>',
   assets: '<path d="M3.5 20.5V8.5l4.5-2.5 4.5 2.5v12"/><path d="M2 20.5h14"/><path d="M6 12h1.2M6 15.6h1.2"/><path d="M15.5 9 20 4.5"/><path d="M15.8 4.5H20V8.7"/>',
+  bank: '<path d="M3 9.4 12 3.6l9 5.8"/><path d="M4.6 9.4h14.8"/><path d="M6.6 12.2v6.6M12 12.2v6.6M17.4 12.2v6.6"/><path d="M3.4 20.4h17.2"/>',
   vault: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="11" cy="12" r="3.6"/><path d="M11 8.4v7.2M7.4 12h7.2"/><path d="M18 10v4"/>',
   ledger: '<path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z"/><path d="M6 3v18"/><path d="M10 8h6M10 12h6M10 16h4"/>',
   scale: '<path d="M12 3v18M7 21h10"/><path d="M5 7h14"/><path d="M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/>',

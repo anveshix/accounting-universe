@@ -996,7 +996,7 @@ export const EN = {
   'weak.home': 'Weak-topic practice: 30 or 50 questions',
   // Home, grouped (Dec 2026): four sections, a jump bar and "continue where you left off"
   // Home hero: the cash-flow band under the accounting cycle (three activities, cash in and out, no figures)
-  'cash.aria': 'Cash moving in and out through operating, investing and financing activities',
+  'cash.aria': 'Cash flow from operating, investing and financing: operating cash pays for investing and financing, and every flow passes through one bank account',
   'cash.op': 'Operating activities',
   'cash.op.d': 'Everyday running: cash from customers, cash paid to suppliers and staff.',
   'cash.inv': 'Investing activities',
@@ -1004,6 +1004,9 @@ export const EN = {
   'cash.fin': 'Financing activities',
   'cash.fin.d': 'Owners and lenders: share capital, loans taken or repaid, interest and dividends.',
   'cash.in': 'cash in',
+  'cash.route': 'Operating cash pays for investing and financing',
+  'cash.bank': 'Bank account',
+  'cash.bank.d': 'All three flows meet here — the balance the statement explains.',
   'cash.out': 'cash out',
   'home.jump.aria': 'Sections of this page',
   'home.g.sim': 'Simulate',

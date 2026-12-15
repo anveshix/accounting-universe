@@ -1,50 +1,37 @@
 /**
  * The cash-flow picture under the accounting cycle on Home: the three activities of the cash-flow statement
- * (CBSE 055, Class XII — Operating, Investing, Financing) drawn as three illustrated panels over one money belt.
+ * (CBSE 055, Class XII — Operating, Investing, Financing) drawn as three illustrated panels wired into one bank.
  *
- * It is a *visual*, not a calculator: each panel is a scene (the shop floor, a building site, the vault), the heading,
- * what goes in and out, and one line of what belongs in it. Under them a belt carries the same cash from operating,
- * through investing, to financing. No rupee figure is invented — the numbers belong to the labs and the ledger.
+ * It is a *picture of the relation*, not three separate chips:
+ *   operating ──▶ investing        (the cash an ordinary trading day earns pays for long-term assets)
+ *            └──▶ financing        (…and for what the owners and lenders are owed)
+ *   all three ──▶ one bank account (the balance the statement explains is a bank balance)
  *
- * Everything is inline SVG plus CSS animation: no image, no canvas, no library, no listener, so it mounts in one node,
- * never catches a tap, and still reads as a picture when motion is off (the coins rest on the belt instead of moving).
+ * So under the panels a pipe leaves Operating, branches into Investing and Financing, and then the same cash
+ * settles down into a drawn bank that holds the coins. Dots run along every pipe in the direction the money moves.
+ * No rupee figure is invented — the numbers belong to the labs and the ledger.
+ *
+ * Everything is inline markup (drawn icons + CSS pipes and animation): no image, no canvas, no library, no listener,
+ * so it mounts in one node, never catches a tap, and still reads as a picture when motion is off.
  */
-import { h, svg } from '../dom';
+import { h } from '../dom';
 import { icon, type IconName } from '../icons';
 import { tr } from '../i18n';
 import type { Key } from '@accounting-universe/curriculum/i18n';
 
-/** The three stations, in statement order, each with its own colour, scene and the moment its coin passes. */
+/** The three stations, in statement order, each with its own colour, scene and the moment its plate glows. */
 const STOPS: readonly { key: string; icon: IconName; color: string; delay: string }[] = [
   { key: 'op', icon: 'factory', color: '#38bdf8', delay: '0s' },
   { key: 'inv', icon: 'assets', color: '#a78bfa', delay: '1.9s' },
   { key: 'fin', icon: 'vault', color: '#fbbf24', delay: '3.8s' },
 ];
 
-/** The belt: one wavy line that the coins ride, drawn thin and stretched to any width. */
-const TRACK = 'M 0 6 C 12 2.5 20 9.5 32 6 S 56 2.5 68 6 S 88 9.5 100 6 S 112 2.5 120 6';
-/** Where the coins rest when motion is off: spread across the belt so the still picture still shows cash moving. */
-const REST = ['12%', '38%', '63%', '86%'];
-const COIN_DELAYS = ['0s', '1.7s', '3.4s', '5.1s'];
-
-let seq = 0;
+/** One pipe of the web, with one or more ₹ dots travelling along it. */
+function wire(cls: string, dots = 1): HTMLElement {
+  return h('span', { class: `cashflow-wire ${cls}` }, ...Array.from({ length: dots }, (_, i) => h('i', { class: i === 0 ? 'cashflow-dot' : `cashflow-dot d${i + 1}` })));
+}
 
 export function cashFlowBand(): HTMLElement {
-  const uid = `au-cash-${++seq}`;
-  const track = svg(
-    'svg',
-    { class: 'cashflow-track', viewBox: '0 0 120 12', preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false' },
-    svg(
-      'defs',
-      {},
-      svg('linearGradient', { id: `${uid}-belt`, x1: '0', y1: '0', x2: '1', y2: '0' }, ...STOPS.map((s, i) => svg('stop', { offset: String(i / (STOPS.length - 1)), 'stop-color': s.color }))),
-    ),
-    svg('path', { d: TRACK, class: 'cashflow-belt-line', 'vector-effect': 'non-scaling-stroke', pathLength: 1000, stroke: `url(#${uid}-belt)` }),
-    svg('path', { d: TRACK, class: 'cashflow-belt-flow', 'vector-effect': 'non-scaling-stroke', pathLength: 1000 }),
-  );
-
-  const coins = REST.map((left, i) => h('i', { class: 'cashflow-coin', style: `left:${left};animation-delay:${COIN_DELAYS[i] ?? '0s'}`, 'data-cashflow-coin': String(i) }, h('span', {}, '₹')));
-
   const stops = STOPS.map(s =>
     h(
       'li',
@@ -56,10 +43,25 @@ export function cashFlowBand(): HTMLElement {
     ),
   );
 
-  return h(
+  // the pipes: operating drops, the lane feeds investing and financing, then everything settles into the bank
+  const web = h(
     'div',
-    { class: 'cashflow', role: 'group', 'aria-label': tr('cash.aria'), 'data-cashflow': '' },
-    h('ol', { class: 'cashflow-stops' }, ...stops),
-    h('div', { class: 'cashflow-flow', 'aria-hidden': 'true' }, track, ...coins),
+    { class: 'cashflow-web', 'aria-hidden': 'true' },
+    wire('drop'),
+    wire('lane', 2),
+    wire('riser inv'),
+    wire('riser fin'),
+    h('span', { class: 'cashflow-route' }, tr('cash.route')),
+    wire('settle'),
   );
+
+  const bank = h(
+    'div',
+    { class: 'cashflow-bank' },
+    h('span', { class: 'cashflow-bank-art', 'aria-hidden': 'true' }, icon('bank', 24)),
+    h('span', { class: 'cashflow-bank-text' }, h('span', { class: 'cashflow-bank-name' }, tr('cash.bank')), h('span', { class: 'cashflow-bank-what' }, tr('cash.bank.d'))),
+    h('span', { class: 'cashflow-stack', 'aria-hidden': 'true' }, ...Array.from({ length: 3 }, (_, i) => h('i', { class: 'cashflow-coin', style: `--i:${i}` }, h('span', {}, '₹')))),
+  );
+
+  return h('div', { class: 'cashflow', role: 'group', 'aria-label': tr('cash.aria'), 'data-cashflow': '' }, h('ol', { class: 'cashflow-stops' }, ...stops), web, bank);
 }
