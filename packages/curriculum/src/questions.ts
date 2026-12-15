@@ -53,6 +53,7 @@ const R = (m: Money) => m.format();
 const part = (label: string, answer: string, marks = 1, kind: PartKind = 'MONEY', unit?: string): Part => (unit ? { label, kind, answer, marks, unit } : { label, kind, answer, marks });
 const ans = (m: Money) => m.toString();
 const names = ['A', 'B', 'C'];
+const CASHBOOK_HI: Readonly<Record<string, string>> = { 'Cash sales': 'नकद विक्रय', 'Deposited into bank': 'बैंक में जमा', 'Supplier paid by cheque': 'आपूर्तिकर्ता को चेक से भुगतान', 'Cash withdrawn from bank': 'बैंक से नकद निकाला' };
 
 export const GENERATORS: readonly Gen[] = [
   // ───────────────────────────── Class XI ─────────────────────────────
@@ -68,6 +69,9 @@ export const GENERATORS: readonly Gen[] = [
         hints: ['WDV means each year\'s depreciation is charged on the balance left AFTER the previous years\' depreciation — not on the original cost.', `Year 1: ${rate}% of ${R(M(cost))}. Year 2 starts from the closing value of year 1.`],
         working: rows.map(x => `Year ${x.year}: opening ${R(x.opening)}, depreciation ${rate}% = ${R(x.depreciation)}, closing ${R(x.closing)}`),
         distractors: [{ part: 0, value: ans(slm), mistake: 'You charged depreciation on the original cost every year (that is the Straight Line method).', fix: 'Under WDV the base shrinks each year: use the opening book value of that year.' }],
+        hi: { stem: `${R(M(cost))} लागत की एक मशीन पर ह्रासमान शेष (WDV) पद्धति से ${rate}% वार्षिक ह्रास लगाया जाता है। वर्ष ${years} के अंत में इसका पुस्तक मूल्य क्या है?`, parts: [`वर्ष ${years} के अंत में पुस्तक मूल्य`],
+          hints: ['WDV में हर वर्ष का ह्रास पिछले वर्षों के ह्रास के बाद बचे शेष पर लगता है, मूल लागत पर नहीं।', `वर्ष 1: ${R(M(cost))} का ${rate}%। वर्ष 2 वर्ष 1 के अंतिम मूल्य से शुरू होता है।`],
+          working: rows.map(x => `वर्ष ${x.year}: प्रारंभिक ${R(x.opening)}, ह्रास ${rate}% = ${R(x.depreciation)}, अंतिम ${R(x.closing)}`) },
       };
     },
   },
@@ -82,6 +86,9 @@ export const GENERATORS: readonly Gen[] = [
         hints: ['Depreciable amount = cost − scrap value. The scrap value is what you expect to recover, so it is never depreciated.', `Divide the depreciable amount by ${life} years.`],
         working: [`Depreciable amount = ${R(M(cost))} − ${R(M(scrap))} = ${R(M(cost).sub(M(scrap)))}`, `Annual depreciation = ${R(M(cost).sub(M(scrap)))} ÷ ${life} = ${R(annual)}`],
         distractors: scrap ? [{ part: 0, value: ans(M(cost).mulRatio(1n, BigInt(life), 'HALF_UP')), mistake: 'You divided the full cost by the life and forgot to deduct the scrap value first.', fix: 'Subtract the scrap value, then divide.' }] : [],
+        hi: { stem: `एक परिसंपत्ति की लागत ${R(M(cost))} है, अनुमानित जीवन ${life} वर्ष और अवशिष्ट मूल्य ${R(M(scrap))} है। सीधी रेखा पद्धति से वार्षिक ह्रास ज्ञात कीजिए।`, parts: ['वार्षिक ह्रास'],
+          hints: ['ह्रास योग्य राशि = लागत − अवशिष्ट मूल्य। अवशिष्ट मूल्य वापस मिलने की आशा होती है, इसलिए उस पर कभी ह्रास नहीं लगता।', `ह्रास योग्य राशि को ${life} वर्षों से भाग दीजिए।`],
+          working: [`ह्रास योग्य राशि = ${R(M(cost))} − ${R(M(scrap))} = ${R(M(cost).sub(M(scrap)))}`, `वार्षिक ह्रास = ${R(M(cost).sub(M(scrap)))} ÷ ${life} = ${R(annual)}`] },
       };
     },
   },
@@ -100,6 +107,9 @@ export const GENERATORS: readonly Gen[] = [
         hints: ['Book value = cost − depreciation charged so far.', 'Profit or loss = sale price − book value. Negative means a loss.'],
         working: [...rows.map(x => `Year ${x.year}: depreciation ${R(x.depreciation)}, closing ${R(x.closing)}`), `Profit/(loss) = ${R(sale)} − ${R(d.bookValue)} = ${R(d.profitOrLoss)}`],
         distractors: [{ part: 1, value: ans(M(cost).sub(sale)), mistake: 'You compared the sale price with the ORIGINAL cost.', fix: 'Compare it with the book value — the cost after depreciation.' }],
+        hi: { stem: `${R(M(cost))} में खरीदी गई मशीनरी पर 2 वर्ष तक ${rate}% WDV ह्रास लगाया गया और फिर वह ${R(sale)} में बेची गई। बिक्री की तिथि पर पुस्तक मूल्य और बिक्री पर लाभ (+) या हानि (−) ज्ञात कीजिए।`, parts: ['बिक्री की तिथि पर पुस्तक मूल्य', 'बिक्री पर लाभ (+) / हानि (−)'],
+          hints: ['पुस्तक मूल्य = लागत − अब तक लगाया गया ह्रास।', 'लाभ या हानि = बिक्री मूल्य − पुस्तक मूल्य। ऋणात्मक का अर्थ हानि है।'],
+          working: [...rows.map(x => `वर्ष ${x.year}: ह्रास ${R(x.depreciation)}, अंतिम ${R(x.closing)}`), `लाभ/(हानि) = ${R(sale)} − ${R(d.bookValue)} = ${R(d.profitOrLoss)}`] },
       };
     },
   },
@@ -115,6 +125,9 @@ export const GENERATORS: readonly Gen[] = [
         hints: ['A cheque you issued has reduced YOUR cash book but the bank has not paid it yet — so the bank still shows the higher balance.', 'Bank charges have already reduced the bank\'s balance but not yet yours.'],
         working: [`Cash book balance ${R(M(cb))}`, `Add: cheques issued but not presented ${R(M(unpres))}`, `Less: bank charges ${R(M(charges))}`, `Pass book balance = ${R(res.end)}`],
         distractors: [{ part: 0, value: ans(M(cb).sub(M(unpres)).sub(M(charges))), mistake: 'You deducted the unpresented cheques again.', fix: 'The cash book already deducted them; the bank has not, so ADD them back.' }],
+        hi: { stem: `रोकड़ बही के अनुसार बैंक शेष ${R(M(cb))} है। ${R(M(unpres))} के जारी चेक अभी भुगतान के लिए प्रस्तुत नहीं हुए, और बैंक ने ${R(M(charges))} प्रभार लगाया है जो अभी रोकड़ बही में दर्ज नहीं है। पासबुक के अनुसार शेष ज्ञात कीजिए।`, parts: ['पासबुक के अनुसार शेष'],
+          hints: ['आपके जारी किए चेक ने आपकी रोकड़ बही घटा दी है पर बैंक ने अभी भुगतान नहीं किया, इसलिए बैंक में शेष अधिक है।', 'बैंक प्रभार ने बैंक का शेष पहले ही घटा दिया है, पर आपका नहीं।'],
+          working: [`रोकड़ बही शेष ${R(M(cb))}`, `जोड़ें: जारी पर प्रस्तुत न हुए चेक ${R(M(unpres))}`, `घटाएँ: बैंक प्रभार ${R(M(charges))}`, `पासबुक शेष = ${R(res.end)}`] },
       };
     },
   },
@@ -132,6 +145,9 @@ export const GENERATORS: readonly Gen[] = [
         hints: ['Trade discount comes off the list price first; freight billed is added. That is the taxable value.', `GST (${g}%) is charged on the taxable value, not on the list price.`],
         working: [`Trade discount = ${R(inv.tradeDiscount)}`, `Taxable value = ${R(M(list))} − ${R(inv.tradeDiscount)} + ${R(M(fr))} = ${R(inv.taxable)}`, `GST ${g}% = ${R(inv.totalTax)} (CGST ${R(inv.cgst)} + SGST ${R(inv.sgst)})`, `Invoice total = ${R(inv.total)}`],
         distractors: [{ part: 1, value: ans(wrong), mistake: 'You calculated GST on the list price instead of the taxable value.', fix: 'Deduct trade discount and add freight BEFORE applying GST.' }],
+        hi: { stem: `माल का सूची मूल्य ${R(M(list))} है, उस पर ${td}% व्यापारिक बट्टा है। ${R(M(fr))} का भाड़ा क्रेता से लिया जाता है। GST ${g}% (राज्य के भीतर) लगता है। बीजक का कुल मूल्य क्या है?`, parts: ['कर योग्य मूल्य', 'बीजक का कुल मूल्य'],
+          hints: ['पहले सूची मूल्य से व्यापारिक बट्टा घटता है; बिल में लिया गया भाड़ा जुड़ता है। यही कर योग्य मूल्य है।', `GST (${g}%) कर योग्य मूल्य पर लगता है, सूची मूल्य पर नहीं।`],
+          working: [`व्यापारिक बट्टा = ${R(inv.tradeDiscount)}`, `कर योग्य मूल्य = ${R(M(list))} − ${R(inv.tradeDiscount)} + ${R(M(fr))} = ${R(inv.taxable)}`, `GST ${g}% = ${R(inv.totalTax)} (केंद्रीय CGST ${R(inv.cgst)} + राज्य SGST ${R(inv.sgst)})`, `बीजक का योग = ${R(inv.total)}`] },
       };
     },
   },
@@ -147,6 +163,9 @@ export const GENERATORS: readonly Gen[] = [
         hints: ['Find which side of the trial balance is SHORT.', 'The suspense account is placed on the short side so that both totals become equal.'],
         working: [`Difference = ${R(s.amount)}`, `${debitShort ? 'Debit' : 'Credit'} side is short, so the suspense account is shown on the ${s.side === 'DR' ? 'debit' : 'credit'} side.`],
         distractors: [{ part: 1, value: s.side === 'DR' ? 'Credit' : 'Debit', mistake: 'You put the suspense account on the larger side.', fix: 'It goes on the SHORT side, which makes the totals equal.' }],
+        hi: { stem: `एक तलपट में डेबिट योग ${R(M(d))} और क्रेडिट योग ${R(M(c))} है। इसे मिलाने के लिए उचंत खाता खोला जाता है। उचंत खाते की राशि क्या है और यह किस पक्ष में आएगा?`, parts: ['उचंत खाते की राशि', 'पक्ष (Debit/Credit)'],
+          hints: ['पता कीजिए कि तलपट का कौन-सा पक्ष कम है।', 'उचंत खाता कम वाले पक्ष में रखा जाता है ताकि दोनों योग बराबर हो जाएँ।'],
+          working: [`अंतर = ${R(s.amount)}`, `${debitShort ? 'डेबिट' : 'क्रेडिट'} पक्ष कम है, इसलिए उचंत खाता ${s.side === 'DR' ? 'डेबिट' : 'क्रेडिट'} पक्ष में दिखाया जाता है।`] },
       };
     },
   },
@@ -166,6 +185,9 @@ export const GENERATORS: readonly Gen[] = [
           { part: 0, value: ans(M(debtors).mulRatio(BigInt(rate), 100n, 'HALF_UP')), mistake: 'You applied the rate to the gross debtors.', fix: 'Deduct the further bad debts first.' },
           { part: 1, value: ans(newP), mistake: 'You charged the whole new provision to P&L and ignored the old one.', fix: 'Subtract the existing provision — only the increase (or decrease) is an expense.' },
         ],
+        hi: { stem: `देनदार ${R(M(debtors))} हैं। ${R(M(bad))} के अतिरिक्त डूबत ऋण अपलिखित करने हैं, और शेष देनदारों पर ${rate}% संदिग्ध ऋण प्रावधान रखना है। मौजूदा प्रावधान ${R(M(old))} है। नया प्रावधान और प्रावधान के लिए लाभ-हानि खाते में डेबिट (+) या क्रेडिट (−) होने वाली राशि ज्ञात कीजिए।`, parts: ['नया प्रावधान', 'प्रावधान के लिए लाभ-हानि खाते में भार (+) / क्रेडिट (−)'],
+          hints: ['प्रावधान अतिरिक्त डूबत ऋण घटाने के बाद के देनदारों पर निकाला जाता है।', 'लाभ-हानि खाता केवल परिवर्तन वहन करता है: नया प्रावधान − पुराना प्रावधान।'],
+          working: [`डूबत ऋण के बाद देनदार = ${R(M(debtors))} − ${R(M(bad))} = ${R(base)}`, `नया प्रावधान = ${rate}% × ${R(base)} = ${R(newP)}`, `लाभ-हानि प्रभाव = ${R(newP)} − ${R(M(old))} = ${R(charge)}`] },
       };
     },
   },
@@ -182,6 +204,9 @@ export const GENERATORS: readonly Gen[] = [
         hints: ['Closing capital = opening capital + profit − drawings + fresh capital.', 'Rearrange to find profit.'],
         working: [`Increase in capital = ${R(M(close))} − ${R(M(open))} = ${R(M(close).sub(M(open)))}`, `Add back drawings ${R(M(drawings))}; deduct fresh capital ${R(M(fresh))}`, `Profit = ${R(p)}`],
         distractors: [{ part: 0, value: ans(M(close).sub(M(open))), mistake: 'You took the increase in capital as the profit.', fix: 'Drawings reduced capital and fresh capital increased it — adjust for both.' }],
+        hi: { stem: `एक व्यापारी अपूर्ण अभिलेख रखता है। आरंभ में पूँजी ${R(M(open))} और अंत में ${R(M(close))} थी। वर्ष में उसने ${R(M(drawings))} निकाले और ${R(M(fresh))} की अतिरिक्त पूँजी लगाई। वर्ष का लाभ ज्ञात कीजिए।`, parts: ['वर्ष का लाभ'],
+          hints: ['अंतिम पूँजी = प्रारंभिक पूँजी + लाभ − आहरण + अतिरिक्त पूँजी।', 'लाभ निकालने के लिए इसे पुनर्व्यवस्थित कीजिए।'],
+          working: [`पूँजी में वृद्धि = ${R(M(close))} − ${R(M(open))} = ${R(M(close).sub(M(open)))}`, `आहरण ${R(M(drawings))} वापस जोड़ें; अतिरिक्त पूँजी ${R(M(fresh))} घटाएँ`, `लाभ = ${R(p)}`] },
       };
     },
   },
@@ -500,6 +525,9 @@ export const GENERATORS: readonly Gen[] = [
         hints: ['Write off the further bad debts FIRST; the provision is a percentage of the debtors that are left.', 'The P&L is charged with the new bad debts plus the INCREASE in provision (new provision minus the old one still in the books).'],
         working: [`Debtors after bad debts = ${R(M(debtors))} − ${R(M(bad))} = ${R(res.debtorsAfterBadDebts)}`, `New provision = ${rate}% × ${R(res.debtorsAfterBadDebts)} = ${R(res.newPdd)}`, `Increase = ${R(res.newPdd)} − ${R(M(old))} = ${R(res.pddCharge)}`, `Charge = ${R(M(bad))} + (${R(res.pddCharge)}) = ${R(res.totalCharge)}`],
         distractors: [{ part: 0, value: ans(wrong), mistake: 'You took the provision on the debtors BEFORE writing off the further bad debts.', fix: 'Deduct further bad debts first, then apply the percentage.' }],
+        hi: { stem: `वर्ष के अंत में देनदार ${R(M(debtors))} हैं। ${R(M(bad))} के अतिरिक्त डूबत ऋण अपलिखित करने हैं, और ${rate}% संदिग्ध ऋण प्रावधान रखना है। मौजूदा प्रावधान ${R(M(old))} है। (a) नया प्रावधान और (b) डूबत ऋण व प्रावधान के लिए लाभ-हानि खाते पर कुल भार ज्ञात कीजिए (डूबत ऋण खाते में कोई अन्य शेष नहीं है)।`, parts: ['(a) नया प्रावधान', '(b) लाभ-हानि खाते पर कुल भार'],
+          hints: ['पहले अतिरिक्त डूबत ऋण अपलिखित कीजिए; प्रावधान बचे हुए देनदारों का प्रतिशत है।', 'लाभ-हानि खाते पर नए डूबत ऋण और प्रावधान में वृद्धि (नया प्रावधान − पुस्तकों में पुराना प्रावधान) का भार आता है।'],
+          working: [`डूबत ऋण के बाद देनदार = ${R(M(debtors))} − ${R(M(bad))} = ${R(res.debtorsAfterBadDebts)}`, `नया प्रावधान = ${rate}% × ${R(res.debtorsAfterBadDebts)} = ${R(res.newPdd)}`, `वृद्धि = ${R(res.newPdd)} − ${R(M(old))} = ${R(res.pddCharge)}`, `भार = ${R(M(bad))} + (${R(res.pddCharge)}) = ${R(res.totalCharge)}`] },
       };
     },
   },
@@ -516,6 +544,9 @@ export const GENERATORS: readonly Gen[] = [
         hints: ['Depositing and withdrawing are CONTRA entries: each one appears in both columns, on opposite sides.', 'Cash column: add receipts and withdrawals, subtract payments and deposits. Bank column does the opposite for deposits and withdrawals.'],
         working: cb.rows.map(x => `${x.txn.particulars}: cash ${R(x.cashBalance)}, bank ${R(x.bankBalance)}`),
         distractors: [{ part: 1, value: ans(cb.closingBank.sub(M(dep))), mistake: 'You forgot the contra entry: a deposit raises the bank column as well as lowering the cash column.', fix: 'Record every contra entry on both sides (cash and bank).' }],
+        hi: { stem: `एक व्यापारी रोकड़ ${R(M(cash))} और बैंक शेष ${R(M(bank))} से शुरू करता है। महीने में: नकद विक्रय ${R(M(recv))}; बैंक में नकद जमा ${R(M(dep))}; आपूर्तिकर्ता को चेक से भुगतान ${R(M(pay))}; बैंक से नकद निकाला ${R(M(wd))}। रोकड़ और बैंक खानों का अंतिम शेष ज्ञात कीजिए (ऋणात्मक बैंक शेष का अर्थ अधिविकर्ष है)।`, parts: ['अंतिम रोकड़', 'अंतिम बैंक'],
+          hints: ['जमा करना और निकालना विपरीत (contra) प्रविष्टियाँ हैं: हर एक दोनों खानों में, विपरीत पक्षों पर आती है।', 'रोकड़ खाना: प्राप्तियाँ और निकासी जोड़िए, भुगतान और जमा घटाइए। बैंक खाना जमा और निकासी के लिए उल्टा करता है।'],
+          working: cb.rows.map(x => `${CASHBOOK_HI[x.txn.particulars] ?? x.txn.particulars}: रोकड़ ${R(x.cashBalance)}, बैंक ${R(x.bankBalance)}`) },
       };
     },
   },
@@ -531,6 +562,9 @@ export const GENERATORS: readonly Gen[] = [
         hints: ['Capital is the owner’s claim: Assets − Liabilities (the accounting equation rearranged).', 'Add all the assets, add all the outside liabilities, then subtract.'],
         working: [`Assets = ${R(total)}`, `Liabilities = ${R(M(cred).add(M(loan)))}`, `Capital = ${R(total)} − ${R(M(cred).add(M(loan)))} = ${R(o.capital)}`],
         distractors: [{ part: 0, value: ans(total), mistake: 'You took total assets as capital and ignored what the business owes outsiders.', fix: 'Capital = Assets − Liabilities.' }],
+        hi: { stem: `1 अप्रैल को एक व्यापारी के पास: रोकड़ ${R(M(cash))}, स्टॉक ${R(M(stock))}, फ़र्नीचर ${R(M(furn))}; लेनदार ${R(M(cred))} और ${R(M(loan))} का बैंक ऋण है। प्रारंभिक प्रविष्टि में जाने वाली पूँजी ज्ञात कीजिए।`, parts: ['पूँजी'],
+          hints: ['पूँजी स्वामी का दावा है: परिसंपत्तियाँ − देयताएँ (लेखांकन समीकरण को पुनर्व्यवस्थित करके)।', 'सभी परिसंपत्तियाँ जोड़िए, सभी बाहरी देयताएँ जोड़िए, फिर घटाइए।'],
+          working: [`परिसंपत्तियाँ = ${R(total)}`, `देयताएँ = ${R(M(cred).add(M(loan)))}`, `पूँजी = ${R(total)} − ${R(M(cred).add(M(loan)))} = ${R(o.capital)}`] },
       };
     },
   },

@@ -28,6 +28,12 @@ const NUMERIC: Gen[] = [
         hints: ['Cost of goods sold = opening stock + net purchases + direct expenses (carriage inwards, wages) − closing stock.', 'Gross profit = NET sales (after returns) − cost of goods sold. Net profit = gross profit + indirect incomes − indirect expenses.'],
         working: [`Net sales = ${R(sales)} − ${R(sr)} = ${R(sales - sr)}`, `Cost of goods sold = ${R(open)} + (${R(purch)} − ${R(pr)}) + ${R(carr)} + ${R(wages)} − ${R(close)} = ${R(cogs)}`, `Gross profit = ${R(sales - sr)} − ${R(cogs)} = ${R(gp)}`, `Net profit = ${R(gp)} + ${R(comm)} − ${R(rent)} − ${R(sal)} = ${R(np)}`],
         distractors: [dist(0, gp + carr, 'You left carriage inwards out of the cost of goods sold.', 'Carriage inwards is a DIRECT expense: it goes to the debit of the Trading Account.'), dist(1, np - comm, 'You did not add commission received.', 'Indirect incomes such as commission received are credited to the Profit and Loss Account.')],
+        hi: {
+          stem: `विक्रय ${R(sales)}, विक्रय वापसी ${R(sr)}, प्रारंभिक स्टॉक ${R(open)}, क्रय ${R(purch)}, क्रय वापसी ${R(pr)}, आवक गाड़ी भाड़ा ${R(carr)}, मजदूरी ${R(wages)}, अंतिम स्टॉक ${R(close)}, किराया ${R(rent)}, वेतन ${R(sal)}, प्राप्त कमीशन ${R(comm)}। सकल लाभ और शुद्ध लाभ ज्ञात कीजिए।`,
+          parts: ['सकल लाभ', 'शुद्ध लाभ'],
+          hints: ['बेचे गए माल की लागत = प्रारंभिक स्टॉक + शुद्ध क्रय + प्रत्यक्ष व्यय (आवक गाड़ी भाड़ा, मजदूरी) − अंतिम स्टॉक।', 'सकल लाभ = शुद्ध विक्रय (वापसी के बाद) − बेचे गए माल की लागत। शुद्ध लाभ = सकल लाभ + अप्रत्यक्ष आय − अप्रत्यक्ष व्यय।'],
+          working: [`शुद्ध विक्रय = ${R(sales)} − ${R(sr)} = ${R(sales - sr)}`, `बेचे गए माल की लागत = ${R(open)} + (${R(purch)} − ${R(pr)}) + ${R(carr)} + ${R(wages)} − ${R(close)} = ${R(cogs)}`, `सकल लाभ = ${R(sales - sr)} − ${R(cogs)} = ${R(gp)}`, `शुद्ध लाभ = ${R(gp)} + ${R(comm)} − ${R(rent)} − ${R(sal)} = ${R(np)}`],
+        },
       };
     },
   },
@@ -42,6 +48,12 @@ const NUMERIC: Gen[] = [
         hints: ['Closing capital = opening capital + fresh capital + net profit − drawings.', 'The balance sheet total equals capital plus all outside liabilities (assets = capital + liabilities).'],
         working: [`Closing capital = ${R(open)} + ${R(fresh)} + ${R(profit)} − ${R(draw)} = ${R(close)}`, `Total = ${R(close)} + ${R(loan)} + ${R(cred)} = ${R(close + loan + cred)}`],
         distractors: [dist(0, open + fresh + profit + draw, 'You added the drawings instead of deducting them.', 'Drawings reduce the owner’s capital.')],
+        hi: {
+          stem: `प्रारंभिक पूँजी ${R(open)}। वर्ष में स्वामी ने ${R(fresh)} और लगाए, व्यवसाय ने ${R(profit)} का शुद्ध लाभ कमाया, और स्वामी ने ${R(draw)} निकाले। फ़र्म पर ${R(loan)} का दीर्घकालीन ऋण और ${R(cred)} के लेनदार भी हैं। अंतिम पूँजी और तुलन पत्र का योग ज्ञात कीजिए।`,
+          parts: ['अंतिम पूँजी', 'तुलन पत्र का योग'],
+          hints: ['अंतिम पूँजी = प्रारंभिक पूँजी + अतिरिक्त पूँजी + शुद्ध लाभ − आहरण।', 'तुलन पत्र का योग = पूँजी + सभी बाहरी देयताएँ (परिसंपत्तियाँ = पूँजी + देयताएँ)।'],
+          working: [`अंतिम पूँजी = ${R(open)} + ${R(fresh)} + ${R(profit)} − ${R(draw)} = ${R(close)}`, `योग = ${R(close)} + ${R(loan)} + ${R(cred)} = ${R(close + loan + cred)}`],
+        },
       };
     },
   },
@@ -56,6 +68,12 @@ const NUMERIC: Gen[] = [
         hints: ['Expense of the year = amount paid − outstanding at the beginning (it belongs to last year) + outstanding at the end.', 'Premium per month = annual premium ÷ 12. Prepaid = premium for the months still left after the year end.'],
         working: [`Rent = ${R(paid)} − ${R(o1)} + ${R(o2)} = ${R(charge)}`, `Premium per month = ${R(prem / 12)}; months unexpired = 12 − ${m} = ${12 - m}`, `Prepaid insurance = ${R(prepaid)}`],
         distractors: [dist(0, paid + o1 - o2, 'You reversed the outstanding amounts.', 'Last year’s outstanding rent is DEDUCTED; this year’s outstanding rent is ADDED.'), dist(1, (prem / 12) * m, 'You gave the expired part of the premium, not the unexpired part.', 'Prepaid is the part that relates to the NEXT year.')],
+        hi: {
+          stem: `वर्ष में ${R(paid)} किराया चुकाया गया। आरंभ में बकाया किराया ${R(o1)} और अंत में ${R(o2)} था। अलग से, 12 महीने की बीमा पॉलिसी के लिए ${R(prem)} प्रीमियम चुकाया गया जो वित्तीय वर्ष के अंत से ${m} महीने पहले शुरू हुई। लाभ-हानि खाते में डेबिट होने वाला किराया और वर्ष के अंत में पूर्वदत्त बीमा ज्ञात कीजिए।`,
+          parts: ['लाभ-हानि खाते में किराया', 'पूर्वदत्त बीमा'],
+          hints: ['वर्ष का व्यय = चुकाई गई राशि − आरंभ में बकाया (वह पिछले वर्ष का है) + अंत में बकाया।', 'प्रति माह प्रीमियम = वार्षिक प्रीमियम ÷ 12। पूर्वदत्त = वर्ष के अंत के बाद बचे महीनों का प्रीमियम।'],
+          working: [`किराया = ${R(paid)} − ${R(o1)} + ${R(o2)} = ${R(charge)}`, `प्रति माह प्रीमियम = ${R(prem / 12)}; शेष महीने = 12 − ${m} = ${12 - m}`, `पूर्वदत्त बीमा = ${R(prepaid)}`],
+        },
       };
     },
   },
@@ -70,6 +88,12 @@ const NUMERIC: Gen[] = [
         hints: ['A trial balance that agrees has total debits = total credits.', 'Add all the debit balances, then deduct the credit balances that are already known.'],
         working: [`Total debits = ${R(dr)}`, `Capital = ${R(dr)} − ${R(sales)} − ${R(cred)} = ${R(cap)}`],
         distractors: [dist(0, cap + cred, 'You did not deduct the creditors.', 'Capital = total debits − ALL the other credit balances, including creditors.')],
+        hi: {
+          stem: `एक फ़र्म का तलपट मिलता है। डेबिट शेष: मशीनरी ${R(mach)}, क्रय ${R(purch)}, देनदार ${R(debt)}, रोकड़ ${R(cash)}, किराया ${R(rent)}। क्रेडिट शेष: विक्रय ${R(sales)}, लेनदार ${R(cred)} और पूँजी। पूँजी ज्ञात कीजिए।`,
+          parts: ['पूँजी'],
+          hints: ['मिलने वाले तलपट में कुल डेबिट = कुल क्रेडिट।', 'सभी डेबिट शेष जोड़िए, फिर पहले से ज्ञात क्रेडिट शेष घटाइए।'],
+          working: [`कुल डेबिट = ${R(dr)}`, `पूँजी = ${R(dr)} − ${R(sales)} − ${R(cred)} = ${R(cap)}`],
+        },
       };
     },
   },
@@ -84,6 +108,12 @@ const NUMERIC: Gen[] = [
         hints: ['Trade discount is deducted from the list price BEFORE the purchase is recorded.', 'Net purchases = purchases (net of trade discount) − purchases returns.'],
         working: [`Invoices net of ${td}% = ${nets.map(R).join(' + ')} = ${R(nets[0]! + nets[1]! + nets[2]!)}`, `Net purchases = ${R(nets[0]! + nets[1]! + nets[2]!)} − ${R(ret)} = ${R(net)}`],
         distractors: [dist(0, l[0]! + l[1]! + l[2]! - ret, 'You recorded the purchases at list price.', 'Trade discount is never recorded in the books; use the net price.')],
+        hi: {
+          stem: `तीन बीजकों पर सूची मूल्य ${R(l[0]!)}, ${R(l[1]!)} और ${R(l[2]!)} पर उधार माल खरीदा गया, सब पर ${td}% व्यापारिक बट्टा है। बाद में ${R(ret)} का माल (व्यापारिक बट्टा घटाकर) एक आपूर्तिकर्ता को लौटाया गया। शुद्ध क्रय कितना है?`,
+          parts: ['शुद्ध क्रय'],
+          hints: ['क्रय दर्ज करने से पहले सूची मूल्य से व्यापारिक बट्टा घटाया जाता है।', 'शुद्ध क्रय = क्रय (व्यापारिक बट्टा घटाकर) − क्रय वापसी।'],
+          working: [`${td}% घटाकर बीजक = ${nets.map(R).join(' + ')} = ${R(nets[0]! + nets[1]! + nets[2]!)}`, `शुद्ध क्रय = ${R(nets[0]! + nets[1]! + nets[2]!)} − ${R(ret)} = ${R(net)}`],
+        },
       };
     },
   },
@@ -98,6 +128,12 @@ const NUMERIC: Gen[] = [
         hints: ['Total Debtors Account: debit side = opening balance + credit sales; credit side = cash received, discount, bad debts, returns and closing balance.', 'Credit sales is the balancing figure.'],
         working: [`Credit side total = ${R(cash)} + ${R(disc)} + ${R(bad)} + ${R(ret)} + ${R(close)} = ${R(cash + disc + bad + ret + close)}`, `Credit sales = ${R(cash + disc + bad + ret + close)} − ${R(open)} = ${R(sales)}`],
         distractors: [dist(0, sales - ret, 'You left sales returns out of the Total Debtors Account.', 'Goods returned by customers also reduce the debtors’ balance.')],
+        hi: {
+          stem: `आरंभ में देनदार ${R(open)} और अंत में ${R(close)}। वर्ष में देनदारों से प्राप्त रोकड़ ${R(cash)}, दी गई छूट ${R(disc)}, डूबत ऋण ${R(bad)} और विक्रय वापसी ${R(ret)}। मन में कुल देनदार खाता बनाइए और उधार विक्रय ज्ञात कीजिए।`,
+          parts: ['उधार विक्रय'],
+          hints: ['कुल देनदार खाता: डेबिट पक्ष = प्रारंभिक शेष + उधार विक्रय; क्रेडिट पक्ष = प्राप्त रोकड़, छूट, डूबत ऋण, वापसी और अंतिम शेष।', 'उधार विक्रय संतुलन आँकड़ा है।'],
+          working: [`क्रेडिट पक्ष का योग = ${R(cash)} + ${R(disc)} + ${R(bad)} + ${R(ret)} + ${R(close)} = ${R(cash + disc + bad + ret + close)}`, `उधार विक्रय = ${R(cash + disc + bad + ret + close)} − ${R(open)} = ${R(sales)}`],
+        },
       };
     },
   },
@@ -112,6 +148,12 @@ const NUMERIC: Gen[] = [
         hints: ['A capital item wrongly charged as an expense makes profit too LOW; correct it by adding it back.', 'An unrecorded expense makes profit too HIGH. A personal withdrawal wrongly charged as expense makes profit too LOW.'],
         working: [`(i) Furniture is an asset, not an expense: + ${R(fur)}`, `(ii) Outstanding wages are an expense of the year: − ${R(wag)}`, `(iii) Drawings are not an expense: + ${R(sal)}`, `Correct profit = ${R(p)} + ${R(fur)} − ${R(wag)} + ${R(sal)} = ${R(fixed)}`],
         distractors: [dist(0, p - fur - wag - sal, 'You treated every error as reducing profit.', 'Decide for each error whether profit was understated (add) or overstated (deduct).')],
+        hi: {
+          stem: `एक फ़र्म ने ${R(p)} का शुद्ध लाभ दिखाया। बाद में पता चला कि (i) ${R(fur)} में खरीदा फ़र्नीचर क्रय खाते में डेबिट हुआ था, (ii) ${R(wag)} की बकाया मजदूरी दर्ज नहीं हुई थी, और (iii) स्वामी का ${R(sal)} का निजी आहरण वेतन खाते में डेबिट हुआ था। ह्रास को छोड़कर सही शुद्ध लाभ ज्ञात कीजिए।`,
+          parts: ['सही शुद्ध लाभ'],
+          hints: ['पूँजीगत मद को गलती से व्यय मानने से लाभ कम दिखता है; इसे वापस जोड़कर सुधारिए।', 'दर्ज न हुआ व्यय लाभ को अधिक दिखाता है। व्यय में डाला गया निजी आहरण लाभ को कम दिखाता है।'],
+          working: [`(i) फ़र्नीचर परिसंपत्ति है, व्यय नहीं: + ${R(fur)}`, `(ii) बकाया मजदूरी वर्ष का व्यय है: − ${R(wag)}`, `(iii) आहरण व्यय नहीं है: + ${R(sal)}`, `सही लाभ = ${R(p)} + ${R(fur)} − ${R(wag)} + ${R(sal)} = ${R(fixed)}`],
+        },
       };
     },
   },
