@@ -88,11 +88,14 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
         label: cf.getAttribute('aria-label') ?? '',
         pictures: cf.querySelectorAll('img, canvas').length,
         scenes: cf.querySelectorAll('.cashflow-stop .cashflow-art svg').length,
-        wires: cf.querySelectorAll('.cashflow-web .cashflow-wire').length,
-        dots: cf.querySelectorAll('.cashflow-web .cashflow-dot').length,
+        tubes: cf.querySelectorAll('.cashflow-pipes .cashflow-tube').length,
+        jetsIn: cf.querySelectorAll('.cashflow-pipes .cashflow-jet.in').length,
+        jetsOut: cf.querySelectorAll('.cashflow-pipes .cashflow-jet.out').length,
+        couplers: cf.querySelectorAll('.cashflow-pipes .cashflow-coupler').length,
+        junctions: cf.querySelectorAll('.cashflow-pipes .cashflow-junction').length,
+        outlet: cf.querySelectorAll('.cashflow-pipes .cashflow-outlet').length,
         bank: !!cf.querySelector('.cashflow-bank .cashflow-bank-art svg'),
         coins: cf.querySelectorAll('.cashflow-bank .cashflow-coin').length,
-        route: (cf.querySelector('.cashflow-route') || {}).textContent || '',
         rupees: /₹\s?[\d,]/.test(cf.textContent ?? ''),
         visible: r.width > 0 && r.height > 0,
       };
@@ -103,9 +106,10 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
     ok(band !== null && band.pictures === 0 && !band.rupees, 'phone: it is drawn in the page (no image) and invents no rupee figure');
     ok(band !== null && band.scenes === 3, `phone: each activity is an illustrated scene (${band && band.scenes})`);
     ok(
-      band !== null && band.wires === 5 && band.dots >= 5 && band.route.length > 10,
-      `phone: the activities are wired together — operating feeds investing and financing (${band && band.wires} pipes, ${band && band.dots} rupees on them)`,
+      band !== null && band.tubes === 1 && band.jetsIn === 2 && band.jetsOut === 2 && band.couplers === 3 && band.junctions === 3,
+      `phone: one pipe joins all three activities, with cash running both ways inside it (${band && band.jetsIn} in, ${band && band.jetsOut} out)`,
     );
+    ok(band !== null && band.outlet === 1, 'phone: the pipe ends in one outlet');
     ok(band !== null && band.bank && band.coins === 3, 'phone: every flow settles in one drawn bank account');
     ok((await page.$$eval('#home-practise-body [data-home-check]', e => e.length)) === 1, 'phone: folded Practise still holds its links and drill in the DOM');
     await page.click('[data-home-acc="home-practise"]');
@@ -216,31 +220,30 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
       const sp = await still.newPage();
       await sp.goto(U + '#/');
       await sp.waitForSelector('html[data-app="ready"]');
-      const laneDot = '.cashflow-web .cashflow-wire.lane .cashflow-dot';
-      const laneLeft = p => p.evaluate(sel => Math.round(document.querySelector(sel).getBoundingClientRect().left), laneDot);
-      const off = await sp.evaluate(() => ({
-        dots: [...document.querySelectorAll('.cashflow-web .cashflow-dot')].map(d => getComputedStyle(d).animationName),
-        coins: [...document.querySelectorAll('.cashflow-coin')].map(c => getComputedStyle(c).animationName),
-        shown: [...document.querySelectorAll('.cashflow-web .cashflow-dot')].every(d => d.getBoundingClientRect().width > 4),
-      }));
-      const stillA = await laneLeft(sp);
+      const inLane = '.cashflow-pipes .cashflow-jet.in.coins';
+      const outLane = '.cashflow-pipes .cashflow-jet.out.coins';
+      const dash = (p, sel) => p.evaluate(s => parseFloat(getComputedStyle(document.querySelector(s)).strokeDashoffset), sel);
+      const off = await sp.evaluate(() => [...document.querySelectorAll('.cashflow-pipes .cashflow-jet')].map(j => getComputedStyle(j).animationName));
+      ok(off.length === 5 && off.every(n => n === 'none'), 'reduced motion: no rupee runs through the pipes (all five flows stopped)');
+      const stillA = await dash(sp, inLane);
       await sp.waitForTimeout(700);
-      const stillB = await laneLeft(sp);
-      ok(
-        off.dots.every(n => n === 'none') && off.coins.every(n => n === 'none') && off.shown && stillA === stillB,
-        'reduced motion: the band holds still (no rupee runs along the pipes, the coins rest, the picture stays drawn)',
-      );
+      const stillB = await dash(sp, inLane);
+      ok(stillA === stillB, `reduced motion: the cash in the pipe holds its place (${stillA} → ${stillB})`);
       await still.close();
 
       const live = await b.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'no-preference' });
       const lp = await live.newPage();
       await lp.goto(U + '#/');
       await lp.waitForSelector('html[data-app="ready"]');
-      const liveAnim = await lp.evaluate(sel => getComputedStyle(document.querySelector(sel)).animationName, laneDot);
-      const t0 = await laneLeft(lp);
+      const liveIn = await lp.evaluate(s => getComputedStyle(document.querySelector(s)).animationName, inLane);
+      const liveOut = await lp.evaluate(s => getComputedStyle(document.querySelector(s)).animationName, outLane);
+      const in0 = await dash(lp, inLane);
+      const out0 = await dash(lp, outLane);
       await lp.waitForTimeout(900);
-      const t1 = await laneLeft(lp);
-      ok(liveAnim !== 'none' && t1 > t0, `motion: cash runs from operating along the lane while you watch (${t0} → ${t1} px)`);
+      const in1 = await dash(lp, inLane);
+      const out1 = await dash(lp, outLane);
+      ok(liveIn !== 'none' && liveOut !== 'none', 'motion: both runs of the pipe carry moving cash');
+      ok(in1 < in0 && out1 > out0, `motion: cash goes out one way and comes back the other (in ${in0}→${in1}, out ${out0}→${out1})`);
       await live.close();
     }
 

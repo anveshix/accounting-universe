@@ -223,19 +223,26 @@ describe('Home page', () => {
     // each activity is illustrated: one drawn scene per stop, no bitmap, no canvas
     expect(band.querySelectorAll('.cashflow-stop .cashflow-art svg').length).toBe(3);
     expect(band.querySelectorAll('img, canvas')).toHaveLength(0);
-    // the activities are wired together: operating drops into a lane that feeds investing and financing
-    const web = band.querySelector('.cashflow-web')!;
-    expect(web.getAttribute('aria-hidden')).toBe('true');
-    expect([...web.querySelectorAll('.cashflow-wire')].map(w => w.className.replace('cashflow-wire ', ''))).toEqual(['drop', 'lane', 'riser inv', 'riser fin', 'settle']);
-    expect(web.querySelectorAll('.cashflow-dot').length).toBeGreaterThanOrEqual(5);
+    // the three activities are plumbed together: one pipe, run out along the top and back along the bottom
+    const pipes = band.querySelector('.cashflow-pipes')!;
+    expect(pipes.getAttribute('aria-hidden')).toBe('true');
+    expect(pipes.querySelector('svg.cashflow-plumbing')).not.toBeNull();
+    expect(pipes.querySelectorAll('.cashflow-tube').length).toBe(1);
+    expect(pipes.querySelectorAll('.cashflow-liquid').length).toBe(1);
+    // rupees run both ways inside it: two lanes in, two lanes out, and one down into the bank
+    expect(pipes.querySelectorAll('.cashflow-jet').length).toBe(5);
+    expect(pipes.querySelectorAll('.cashflow-jet.in').length).toBe(2);
+    expect(pipes.querySelectorAll('.cashflow-jet.out').length).toBe(2);
+    // a coupler and a junction at each activity, so the pipework really joins all three
+    expect(pipes.querySelectorAll('.cashflow-coupler').length).toBe(3);
+    expect(pipes.querySelectorAll('.cashflow-junction').length).toBe(3);
+    expect(pipes.querySelectorAll('.cashflow-outlet').length).toBe(1);
     // …and everything settles in one bank account, with the coins that land there
     const bank = band.querySelector('.cashflow-bank')!;
     expect(bank.querySelector('.cashflow-bank-art svg')).not.toBeNull();
     expect(bank.querySelector('.cashflow-bank-name')!.textContent).toBeTruthy();
     expect(bank.querySelector('.cashflow-bank-what')!.textContent).toBeTruthy();
     expect(bank.querySelectorAll('.cashflow-coin').length).toBe(3);
-    // the relation is said out loud as well as drawn
-    expect(web.querySelector('.cashflow-route')!.textContent).toBeTruthy();
     // the group is named for assistive tech
     expect(band.getAttribute('role')).toBe('group');
     expect(band.getAttribute('aria-label')).toBeTruthy();
