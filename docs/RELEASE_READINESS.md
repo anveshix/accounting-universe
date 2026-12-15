@@ -328,6 +328,13 @@ Quick wins from the review: clearer practice topics, an exam clock, a way to rep
 | Teacher verification note on study pages, from `verification.ts` | `gaps-batch1.test.ts` (list empty until a signed review), `apps/web/test/gaps-batch1.test.ts` | Verified; no unit is marked checked yet |
 | Not yet: student profiles and sharing work with a teacher, worksheets, Hindi teacher pages and the 116 English-only question types, Class XII TLM kits, loading pages on demand | — | Planned in later batches |
 
+## Gap fixes, batch 5d (Dec 2026): Hindi for the last 17 Class XII question types
+Fourth part of batch 5 from the Dec 11 review. Draft Hindi (D10): a qualified reviewer must sign it off.
+| Feature | Test | Status |
+|---|---|---|
+| Hindi for the 17 Class XII step-wise types in banks v4 and v5: Devanagari stem, parts, hints and working, index-aligned; every amount in the English stem appears in the Hindi stem; each step's answer appears in the matching Hindi working line; no Class XII type is left without Hindi; English questions unchanged (checked against the previous build for 60 seeds of every v4 and v5 type) | `packages/curriculum/test/hindi-batch5d.test.ts` (6 seeds each), `questions-v4.test.ts`, `questions-v5.test.ts` | Verified (unit); wording not yet reviewed |
+| Not yet | 45 question types are still English only, all Class XI; the outcome texts and remedial reasons in the class report are English | Planned in batch 5e onward |
+
 ## Gap fixes, batch 5c (Dec 2026): Hindi for 13 more Class XII question types
 Third part of batch 5 from the Dec 11 review. Draft Hindi (D10): a qualified reviewer must sign it off.
 | Feature | Test | Status |

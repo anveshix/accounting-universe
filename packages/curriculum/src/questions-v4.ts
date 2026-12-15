@@ -7,6 +7,7 @@
 import { Money } from '../../engine/src';
 import type { Distractor, Gen, Part } from './questions';
 import type { Rng } from './rng';
+import { STEP_HINTS_HI } from './questions-v3-hi';
 
 const M = (n: number) => Money.rupees(n),
   R = (n: number) => M(n).format().replace(/\.00$/, ''),
@@ -76,6 +77,26 @@ const GENS: Gen[] = [
             `Step 5: ${R(avail)} × ${b}/${t} = ${R(sb)}`,
             `Step 6: ${R(ib)} + ${R(sal)} + ${R(sb)} = ${R(totalB)}`,
           ],
+          hi: {
+            stem: `A और B साझेदार हैं जो लाभ ${a} : ${b} के अनुपात में बाँटते हैं। उनकी पूँजियाँ ${R(ca)} (A) और ${R(cb)} (B) हैं। साझेदारी विलेख ${rate}% वार्षिक पूँजी पर ब्याज और B को ${R(sal)} वार्षिक वेतन देने की अनुमति देता है। इन मदों से पहले वर्ष का शुद्ध लाभ ${R(np)} है। विनियोजन चरण-दर-चरण तैयार कीजिए।`,
+            parts: [
+              'चरण 1: A की पूँजी पर ब्याज',
+              'चरण 2: B की पूँजी पर ब्याज',
+              'चरण 3: बाँटने के लिए शेष लाभ (ब्याज और वेतन के बाद)',
+              'चरण 4: उस लाभ में A का हिस्सा',
+              'चरण 5: उस लाभ में B का हिस्सा',
+              'चरण 6: B को कुल क्रेडिट (ब्याज + वेतन + हिस्सा)',
+            ],
+            hints: STEP_HINTS_HI,
+            working: [
+              `चरण 1: ${R(ca)} × ${rate}% = ${R(ia)}`,
+              `चरण 2: ${R(cb)} × ${rate}% = ${R(ib)}`,
+              `चरण 3: ${R(np)} − ${R(ia)} − ${R(ib)} − ${R(sal)} = ${R(avail)}`,
+              `चरण 4: ${R(avail)} × ${a}/${t} = ${R(sa)}`,
+              `चरण 5: ${R(avail)} × ${b}/${t} = ${R(sb)}`,
+              `चरण 6: ${R(ib)} + ${R(sal)} + ${R(sb)} = ${R(totalB)}`,
+            ],
+          },
           distractors: [
             dist(2, np - ia - ib, 'You forgot to deduct B’s salary before sharing.', 'Interest on capital and salary are appropriations first; only the balance is shared in the ratio.'),
             dist(3, Math.floor((np * a) / t), 'You shared the whole net profit instead of the balance left after interest and salary.', 'Share only the profit that remains after the appropriations.'),
@@ -127,6 +148,26 @@ const GENS: Gen[] = [
             `Step 5: ${R(sa)} − ${R(extra)} × ${a}/${t} = ${R(fa)}`,
             `Step 6: ${R(sb)} − ${R(extra)} × ${b}/${t} = ${R(fb)}`,
           ],
+          hi: {
+            stem: `A और B लाभ ${a} : ${b} के अनुपात में बाँटते हैं। वे C को लाभ के 1/${n} हिस्से के लिए प्रवेश देते हैं, और A व B गारंटी देते हैं कि यह ${R(guar)} वार्षिक से कम नहीं होगा। कोई भी कमी A और B अपने पुराने अनुपात ${a} : ${b} में वहन करेंगे। वर्ष का लाभ ${R(p)} है। हर साझेदार का अंतिम हिस्सा ज्ञात कीजिए।`,
+            parts: [
+              'चरण 1: अनुपात के अनुसार C का हिस्सा',
+              'चरण 2: पूरी की जाने वाली कमी',
+              'चरण 3: गारंटी से पहले शेष में A का हिस्सा',
+              'चरण 4: गारंटी से पहले शेष में B का हिस्सा',
+              'चरण 5: A का अंतिम हिस्सा (कमी वहन करने के बाद)',
+              'चरण 6: B का अंतिम हिस्सा (कमी वहन करने के बाद)',
+            ],
+            hints: STEP_HINTS_HI,
+            working: [
+              `चरण 1: ${R(p)} × 1/${n} = ${R(cShare)}`,
+              `चरण 2: गारंटी ${R(guar)} − ${R(cShare)} = ${R(extra)}`,
+              `चरण 3: शेष ${R(rest)} × ${a}/${t} = ${R(sa)}`,
+              `चरण 4: ${R(rest)} × ${b}/${t} = ${R(sb)}`,
+              `चरण 5: ${R(sa)} − ${R(extra)} × ${a}/${t} = ${R(fa)}`,
+              `चरण 6: ${R(sb)} − ${R(extra)} × ${b}/${t} = ${R(fb)}`,
+            ],
+          },
           distractors: [
             dist(1, guar, 'You took the whole guaranteed amount as the shortfall.', 'The shortfall is the guarantee minus what C earns by the ratio.'),
             dist(4, sa, 'You did not charge A with his part of the shortfall.', 'A and B bear the shortfall, so each share falls by his part of it.'),
@@ -184,6 +225,26 @@ const GENS: Gen[] = [
             `Step 5: ${R(loss)} × ${b}/${t} = ${R(sb)}`,
             `Step 6: ${R(cred)} − ${R(paid)} = ${R(gainCred)}`,
           ],
+          hi: {
+            stem: `एक फ़र्म का विघटन होता है। रोकड़ के अलावा उसकी संपत्तियाँ (पुस्तक मूल्य ${R(book)}) ${R(real)} में बेची जाती हैं। ${R(cred)} के लेनदारों को पूर्ण निपटान में ${R(paid)} चुकाए जाते हैं। वसूली व्यय ${R(exp)} चुकाए जाते हैं। A और B लाभ-हानि ${a} : ${b} के अनुपात में बाँटते हैं। वसूली खाता चरण-दर-चरण तैयार कीजिए।`,
+            parts: [
+              'चरण 1: डेबिट पक्ष का योग (संपत्तियाँ + लेनदारों को भुगतान + व्यय)',
+              'चरण 2: क्रेडिट पक्ष का योग (लेनदार + संपत्तियों से रोकड़)',
+              'चरण 3: वसूली पर हानि',
+              'चरण 4: हानि में A का हिस्सा',
+              'चरण 5: हानि में B का हिस्सा',
+              'चरण 6: लेनदारों के निपटान पर लाभ',
+            ],
+            hints: ['वसूली खाते में संपत्तियाँ पुस्तक मूल्य पर, लेनदारों को भुगतान और व्यय डेबिट होते हैं; लेनदार पुस्तक मूल्य पर और संपत्तियों से प्राप्त रोकड़ क्रेडिट होते हैं।', 'शेष राशि लाभ या हानि है; इसे लाभ-विभाजन अनुपात में बाँटिए।'],
+            working: [
+              `चरण 1: ${R(book)} + ${R(paid)} + ${R(exp)} = ${R(debit)}`,
+              `चरण 2: ${R(cred)} + ${R(real)} = ${R(credit)}`,
+              `चरण 3: ${R(debit)} − ${R(credit)} = ${R(loss)} (हानि, क्योंकि डेबिट पक्ष बड़ा है)`,
+              `चरण 4: ${R(loss)} × ${a}/${t} = ${R(sa)}`,
+              `चरण 5: ${R(loss)} × ${b}/${t} = ${R(sb)}`,
+              `चरण 6: ${R(cred)} − ${R(paid)} = ${R(gainCred)}`,
+            ],
+          },
           distractors: [
             dist(2, credit - debit, 'You subtracted the other way round, so the loss looks like a profit.', 'If the debit side is larger the balance is a loss.'),
             ...(paid === cred
@@ -241,6 +302,26 @@ const GENS: Gen[] = [
             `Step 5: capital ${R(capC)} + goodwill ${R(cShare)} = ${R(cash)}`,
             `Step 6: ${R(capA)} + ${R(ga)} = ${R(closeA)}`,
           ],
+          hi: {
+            stem: `A और B लाभ ${a} : ${b} के अनुपात में बाँटते हैं। C को 1/${n} हिस्से के लिए प्रवेश दिया जाता है, जो वह A और B से उनके पुराने अनुपात में लेता है। फ़र्म का औसत लाभ ${R(avg)} है और ख्याति का मूल्यांकन इसके ${yrs} वर्षों के क्रय के बराबर किया जाता है। C पूँजी के रूप में ${R(capC)} और ख्याति का अपना हिस्सा नकद लाता है। प्रवेश से पहले A की पूँजी ${R(capA)} है। प्रविष्टियों की राशियाँ ज्ञात कीजिए।`,
+            parts: [
+              'चरण 1: फ़र्म की ख्याति',
+              'चरण 2: ख्याति में C का हिस्सा',
+              'चरण 3: ख्याति के लिए A को क्रेडिट',
+              'चरण 4: ख्याति के लिए B को क्रेडिट',
+              'चरण 5: C द्वारा लाई गई कुल नकदी',
+              'चरण 6: ख्याति क्रेडिट करने के बाद A की पूँजी',
+            ],
+            hints: STEP_HINTS_HI,
+            working: [
+              `चरण 1: ${R(avg)} × ${yrs} = ${R(g)}`,
+              `चरण 2: ${R(g)} × 1/${n} = ${R(cShare)}`,
+              `चरण 3: त्याग अनुपात = पुराना अनुपात ${a} : ${b}; ${R(cShare)} × ${a}/${t} = ${R(ga)}`,
+              `चरण 4: ${R(cShare)} × ${b}/${t} = ${R(gb)}`,
+              `चरण 5: पूँजी ${R(capC)} + ख्याति ${R(cShare)} = ${R(cash)}`,
+              `चरण 6: ${R(capA)} + ${R(ga)} = ${R(closeA)}`,
+            ],
+          },
           distractors: [
             dist(1, g, 'You took the whole goodwill as C’s share.', 'C pays only for his own share of the goodwill.'),
             dist(4, capC, 'You left out the goodwill that C brings in cash.', 'C brings capital and his share of goodwill.'),
@@ -287,6 +368,26 @@ const GENS: Gen[] = [
             `Step 5: ${R(loss)} × 1/6 = ${R(closs)}`,
             `Step 6: ${R(cap)} + ${R(cg)} + ${R(cres)} − ${R(closs)} = ${R(due)}`,
           ],
+          hi: {
+            stem: `A, B और C लाभ 3 : 2 : 1 के अनुपात में बाँटते हैं। C अवकाश लेता है और A व B लाभ 3 : 2 में बाँटते रहते हैं। फ़र्म की ख्याति ${R(g)} है; सामान्य संचय ${R(res)} है; संपत्तियों के पुनर्मूल्यांकन पर ${R(loss)} की हानि है। C की पूँजी ${R(cap)} है। A और B, C को उसकी ख्याति चुकाते हैं, और वे इसे लाभ प्राप्ति अनुपात में लाते हैं। C को देय राशि ज्ञात कीजिए।`,
+            parts: [
+              'चरण 1: ख्याति में C का हिस्सा',
+              'चरण 2: A द्वारा भुगतान (लाभ प्राप्ति अनुपात 3 : 2 में)',
+              'चरण 3: B द्वारा भुगतान (लाभ प्राप्ति अनुपात 3 : 2 में)',
+              'चरण 4: सामान्य संचय में C का हिस्सा',
+              'चरण 5: पुनर्मूल्यांकन हानि में C का हिस्सा',
+              'चरण 6: C को कुल देय राशि',
+            ],
+            hints: ['हर शेष साझेदार का लाभ प्राप्ति अनुपात = नया हिस्सा − पुराना हिस्सा।', 'संचय और पुनर्मूल्यांकन सभी साझेदारों में पुराने अनुपात में बाँटे जाते हैं।'],
+            working: [
+              `चरण 1: ${R(g)} × 1/6 = ${R(cg)}`,
+              `चरण 2: A का लाभ 3/5 − 3/6 = 1/10 और B का लाभ 2/5 − 2/6 = 1/15, इसलिए लाभ प्राप्ति अनुपात 3 : 2 है; ${R(cg)} × 3/5 = ${R(ga)}`,
+              `चरण 3: ${R(cg)} × 2/5 = ${R(gb)}`,
+              `चरण 4: ${R(res)} × 1/6 = ${R(cres)}`,
+              `चरण 5: ${R(loss)} × 1/6 = ${R(closs)}`,
+              `चरण 6: ${R(cap)} + ${R(cg)} + ${R(cres)} − ${R(closs)} = ${R(due)}`,
+            ],
+          },
           distractors: [
             dist(5, cap + cg + cres + closs, 'You added the revaluation loss instead of deducting it.', 'A loss on revaluation reduces what is due to the retiring partner.'),
             dist(3, res / 5, 'You shared the reserve in the new ratio.', 'Reserves belong to all partners in the old ratio, so C gets 1/6.'),
@@ -335,6 +436,26 @@ const GENS: Gen[] = [
             `Step 5: ${n} × ₹${reis} = ${R(bank)}`,
             `Step 6: ${R(fa)} − ${R(dd)} = ${R(cr)}`,
           ],
+          hi: {
+            stem: `₹${fv} वाले ${n} समता अंश, जो सम मूल्य पर निर्गमित हुए थे और जिन पर ₹${called} प्रति अंश याचित हो चुका था, हरण कर लिए जाते हैं क्योंकि धारक ने केवल ₹${paid} प्रति अंश चुकाए। इन अंशों को ₹${reis} प्रति अंश पर पूर्णदत्त के रूप में पुनः निर्गमित किया जाता है। प्रविष्टियों की राशियाँ चरण-दर-चरण ज्ञात कीजिए।`,
+            parts: [
+              'चरण 1: हरण पर डेबिट अंश पूँजी (याचित राशि)',
+              'चरण 2: अंश हरण खाते में क्रेडिट',
+              'चरण 3: बकाया याचना क्रेडिट',
+              'चरण 4: पुनः निर्गमन पर दिया गया बट्टा (हरण खाते से)',
+              'चरण 5: पुनः निर्गमन पर प्राप्त नकद',
+              'चरण 6: पुनः निर्गमन के बाद पूँजी संचय',
+            ],
+            hints: ['हरण पर अंश पूँजी अंकित मूल्य से नहीं, याचित राशि से डेबिट होती है।', 'पुनः निर्गमन के बट्टे के बाद हरण खाते में बची राशि पूँजीगत लाभ है।'],
+            working: [
+              `चरण 1: ${n} × ₹${called} = ${R(sc)}`,
+              `चरण 2: ${n} × ₹${paid} = ${R(fa)}`,
+              `चरण 3: ${n} × (₹${called} − ₹${paid}) = ${R(ca)}`,
+              `चरण 4: ${n} × (₹${fv} − ₹${reis}) = ${R(dd)}`,
+              `चरण 5: ${n} × ₹${reis} = ${R(bank)}`,
+              `चरण 6: ${R(fa)} − ${R(dd)} = ${R(cr)}`,
+            ],
+          },
           distractors: [
             dist(0, n * fv, 'You debited share capital with the face value.', 'Debit share capital with the amount called up.'),
             dist(5, fa, 'You forgot to deduct the discount on re-issue from the forfeiture balance.', 'Capital reserve = amount forfeited − discount allowed on re-issue.'),
@@ -380,6 +501,19 @@ const GENS: Gen[] = [
             `Step 5: ${R(rev - cost - opx)} ÷ ${R(rev)} × 100 = ${opp}% (= 100 − operating ratio)`,
             `Step 6: ${R(net)} ÷ ${R(rev)} × 100 = ${np}%`,
           ],
+          hi: {
+            stem: `प्रचालन से आगम ${R(rev)} है। प्रचालन से आगम की लागत ${R(cost)}, प्रचालन व्यय ${R(opx)} और कर के बाद शुद्ध लाभ ${R(net)} है। लाभप्रदता अनुपात प्रतिशत में ज्ञात कीजिए।`,
+            parts: ['चरण 1: सकल लाभ', 'चरण 2: सकल लाभ अनुपात (%)', 'चरण 3: प्रचालन अनुपात (%)', 'चरण 4: प्रचालन लाभ', 'चरण 5: प्रचालन लाभ अनुपात (%)', 'चरण 6: शुद्ध लाभ अनुपात (%)'],
+            hints: ['सकल लाभ = आगम − आगम की लागत। प्रचालन लागत = आगम की लागत + प्रचालन व्यय।', 'हर अनुपात = लाभ या लागत की राशि ÷ आगम × 100।'],
+            working: [
+              `चरण 1: ${R(rev)} − ${R(cost)} = ${R(rev - cost)}`,
+              `चरण 2: ${R(rev - cost)} ÷ ${R(rev)} × 100 = ${gpr}%`,
+              `चरण 3: (${R(cost)} + ${R(opx)}) ÷ ${R(rev)} × 100 = ${opr}%`,
+              `चरण 4: ${R(rev)} − (${R(cost)} + ${R(opx)}) = ${R(rev - cost - opx)}`,
+              `चरण 5: ${R(rev - cost - opx)} ÷ ${R(rev)} × 100 = ${opp}% (= 100 − प्रचालन अनुपात)`,
+              `चरण 6: ${R(net)} ÷ ${R(rev)} × 100 = ${np}%`,
+            ],
+          },
           distractors: [],
         };
       }),
@@ -751,6 +885,26 @@ const GENS: Gen[] = [
             `C8: ${R(b2)} × ${rate}% = ${R(d3)}`,
             `D8: ${R(b2)} − ${R(d3)} = ${R(b3)}`,
           ],
+          hi: {
+            stem: `एक स्प्रेडशीट में सेल B2 में लागत ${R(c)} और B3 में अपलिखित मूल्य (WDV) दर ${rate}% है। पंक्ति 6 वर्ष 1, पंक्ति 7 वर्ष 2 और पंक्ति 8 वर्ष 3 है; स्तंभ C ह्रास (=प्रारंभिक मूल्य × B3) और स्तंभ D अंतिम पुस्तक मूल्य है। हर सेल में दिखने वाला मान बताइए।`,
+            parts: [
+              'C6: वर्ष 1 का ह्रास (=B2*B3)',
+              'D6: वर्ष 1 का अंतिम मूल्य (=B2-C6)',
+              'C7: वर्ष 2 का ह्रास (=D6*B3)',
+              'D7: वर्ष 2 का अंतिम मूल्य (=D6-C7)',
+              'C8: वर्ष 3 का ह्रास (=D7*B3)',
+              'D8: वर्ष 3 का अंतिम मूल्य (=D7-C8)',
+            ],
+            hints: ['हर वर्ष का ह्रास पिछले वर्ष के अंतिम मूल्य पर लगता है, लागत पर नहीं।', 'सूत्र को नीचे कॉपी कीजिए: केवल वह पंक्ति बदलती है जिसकी ओर वह संकेत करता है।'],
+            working: [
+              `C6 (वर्ष 1 का ह्रास): ${R(c)} × ${rate}% = ${R(d1)}`,
+              `D6 (वर्ष 1 का अंतिम मूल्य): ${R(c)} − ${R(d1)} = ${R(b1)}`,
+              `C7 (वर्ष 2 का ह्रास): ${R(b1)} × ${rate}% = ${R(d2)}`,
+              `D7 (वर्ष 2 का अंतिम मूल्य): ${R(b1)} − ${R(d2)} = ${R(b2)}`,
+              `C8 (वर्ष 3 का ह्रास): ${R(b2)} × ${rate}% = ${R(d3)}`,
+              `D8 (वर्ष 3 का अंतिम मूल्य): ${R(b2)} − ${R(d3)} = ${R(b3)}`,
+            ],
+          },
           distractors: [dist(2, d1, 'You applied the rate to the cost again in year 2.', 'In row 7 the formula uses D6 (the closing value of year 1), not B2.')],
         };
       }),
@@ -791,6 +945,19 @@ const GENS: Gen[] = [
             `Year 3 interest: (${R(o2)} − ${R(pr)}) × ${rate}% = ${R(o3)} × ${rate}% = ${R(i3)}`,
             `Total: ${R(i1)} + ${R(i2)} + ${R(i3)} = ${R(i1 + i2 + i3)}`,
           ],
+          hi: {
+            stem: `${R(loan)} का ऋण मूलधन की तीन समान वार्षिक किस्तों में चुकाया जाता है। हर वर्ष की शुरुआत के शेष पर ${rate}% वार्षिक ब्याज लगता है और किस्त के साथ चुकाया जाता है। स्प्रेडशीट जो चुकौती अनुसूची बनाएगी, उसे भरिए।`,
+            parts: ['वर्ष 1: ब्याज', 'वर्ष 1: कुल भुगतान (मूलधन + ब्याज)', 'वर्ष 2: शुरुआत में शेष', 'वर्ष 2: ब्याज', 'वर्ष 3: ब्याज', 'तीन वर्षों का कुल ब्याज'],
+            hints: ['हर वर्ष का ब्याज उस वर्ष की शुरुआत के शेष पर लगता है।', 'हर वर्ष शेष मूलधन की एक किस्त से घटता है।'],
+            working: [
+              `वर्ष 1: ${R(loan)} × ${rate}% = ${R(i1)}`,
+              `वर्ष 1 भुगतान: मूलधन ${R(pr)} + ब्याज ${R(i1)} = ${R(pr + i1)}`,
+              `वर्ष 2 प्रारंभिक शेष: ${R(loan)} − ${R(pr)} = ${R(o2)}`,
+              `वर्ष 2 ब्याज: ${R(o2)} × ${rate}% = ${R(i2)}`,
+              `वर्ष 3 ब्याज: (${R(o2)} − ${R(pr)}) × ${rate}% = ${R(o3)} × ${rate}% = ${R(i3)}`,
+              `कुल: ${R(i1)} + ${R(i2)} + ${R(i3)} = ${R(i1 + i2 + i3)}`,
+            ],
+          },
           distractors: [dist(3, i1, 'You charged year 2 interest on the original loan.', 'The balance has fallen by the first instalment, so interest is on the smaller balance.')],
         };
       }),
