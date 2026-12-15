@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Gap fixes, batch 5e: Hindi (हिंदी) for 25 Class XI question types
+
+- **25 Class XI question types now have Hindi**: depreciation (WDV, straight line, sale of an asset), bank
+  reconciliation, GST invoice, suspense account, provision for doubtful debts, statement of affairs, cash book,
+  opening capital, gross and net profit, closing capital, outstanding and prepaid expenses, the missing trial balance
+  figure, net purchases, credit sales, corrected profit, and the seven step-by-step Class XI board-style problems.
+  Stem, parts, hints and working; the amounts and answers are the same as the English, and the English questions are
+  unchanged.
+- **Still English only:** 20 Class XI question types (the multiple-choice, case and assertion-reason ones).
+
 ### Gap fixes, batch 5d: Hindi (हिंदी) for the last 17 Class XII question types
 
 - **Every Class XII question type now has Hindi.** The 17 added here are the step-by-step board-style problems:
