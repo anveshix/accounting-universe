@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Gap fixes, batch 5f: Hindi (हिंदी) for the last 20 Class XI question types
+
+- **Every question type now has Hindi.** The last 20 Class XI types are done: the nine multiple-choice banks
+  (introduction, terms, concepts, basis of accounting, accounting standards, GST, vouchers, capital and revenue
+  expenditure, marshalling), the six assertion-reason banks (concepts, errors, depreciation, bank reconciliation,
+  adjustments, final accounts), the sale-of-a-machine and adjusted-profit step problems, and the accounting-equation,
+  depreciation and bank-reconciliation case studies. Hindi options line up with the English ones; amounts and answers
+  are the same; the English questions are unchanged.
+- **Hindi Class XI papers and worksheets** no longer show the "some questions are in English" notice.
+- **Still English:** the outcome texts and remedial reasons in the class report.
+
 ### Gap fixes, batch 5e: Hindi (हिंदी) for 25 Class XI question types
 
 - **25 Class XI question types now have Hindi**: depreciation (WDV, straight line, sale of an asset), bank

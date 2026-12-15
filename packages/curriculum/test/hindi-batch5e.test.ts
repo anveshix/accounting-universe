@@ -12,9 +12,8 @@ const V4 = ['step-trading-pl-full', 'step-brs-full', 'step-provision-full', 'ste
 const shown = (skill: string, answer: string) => (V1.includes(skill) ? Money.parse(answer).format() : Money.parse(answer).format().replace(/\.00$/, ''));
 
 describe('Hindi for 25 Class XI question types', () => {
-  it('leaves only the 20 types planned for the next batch without Hindi', () => {
+  it('gives all 25 of them Hindi (the last 20 Class XI types follow in batch 5f)', () => {
     const left = ALL_GENERATORS.filter(g => !makeQuestion(g.skill, 1).hi).map(g => g.skill);
-    expect(left.length).toBe(20);
     for (const s of [...V1, ...V2, ...V4]) expect(left).not.toContain(s);
     expect(ALL_GENERATORS.filter(g => !makeQuestion(g.skill, 1).hi).every(g => g.clause.startsWith('XI.'))).toBe(true);
   });
