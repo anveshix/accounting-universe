@@ -996,7 +996,7 @@ export const EN = {
   'weak.home': 'Weak-topic practice: 30 or 50 questions',
   // Home, grouped (Dec 2026): four sections, a jump bar and "continue where you left off"
   // Home hero: the cash-flow band under the accounting cycle (three activities, cash in and out, no figures)
-  'cash.aria': 'Cash flow from operating, investing and financing: operating cash pays for investing and financing, and every flow passes through one bank account',
+  'cash.aria': 'Cash flow: money in runs down into the one bank account through each activity, money out runs back up and out of it, and every activity has both a cash-in and a cash-out hose',
   'cash.op': 'Operating activities',
   'cash.op.d': 'Everyday running: cash from customers, cash paid to suppliers and staff.',
   'cash.inv': 'Investing activities',
