@@ -31,6 +31,7 @@ import { notesPage } from './pages/notes';
 import { teacherPage } from './pages/teacher';
 import { worksheetPage } from './pages/worksheet';
 import { tutorPage } from './pages/tutor';
+import { mountGuide } from './coach/widget';
 import { cardPage, cardsIndex } from './pages/cards';
 import { trainerPage } from './pages/trainer';
 import { buildPage } from './pages/build';
@@ -530,6 +531,7 @@ async function boot() {
   drawNet();
   render();
   initRewards();
+  mountGuide();
   boot_.send('BOOTED');
   if ('serviceWorker' in navigator && location.protocol !== 'file:')
     navigator.serviceWorker.register('./sw.js').catch(() => {

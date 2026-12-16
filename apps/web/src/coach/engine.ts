@@ -6,6 +6,9 @@
 import MiniSearch from 'minisearch';
 import type { TopicStat } from '@accounting-universe/curriculum';
 import { buildKb, type KbEntry } from './kb';
+import { normalise } from './sitemap';
+
+export type Lang = 'en' | 'hi';
 
 export type Level = 'starter' | 'building' | 'confident';
 export interface LevelInfo {
@@ -26,39 +29,6 @@ export function levelFrom(stats: readonly TopicStat[]): LevelInfo {
   return { level: mean >= 0.75 ? 'confident' : mean >= 0.55 ? 'building' : 'starter', tested: tested.length, total, mean };
 }
 const avg = (a: readonly TopicStat[]) => a.reduce((s, x) => s + (x.mastery ?? 0), 0) / a.length;
-
-/** Hinglish / Hindi words students type, mapped to the English terms the notes use. */
-const SYNONYMS: Readonly<Record<string, string>> = {
-  naam: 'debit',
-  jama: 'credit',
-  kharcha: 'expense',
-  kharch: 'expense',
-  aay: 'income',
-  nafa: 'profit',
-  labh: 'profit',
-  nuksan: 'loss',
-  saajhedari: 'partnership',
-  sajhedari: 'partnership',
-  hisaab: 'account',
-  khata: 'account',
-  bahi: 'journal',
-  rokad: 'cash',
-  udhaar: 'credit',
-  maal: 'goods',
-  kharid: 'purchase',
-  bikri: 'sales',
-  pooji: 'capital',
-  punji: 'capital',
-  hras: 'depreciation',
-  saakh: 'goodwill',
-};
-const normalise = (q: string) =>
-  q
-    .toLowerCase()
-    .split(/[^\p{L}\p{M}\p{N}]+/u)
-    .filter(Boolean)
-    .map(w => SYNONYMS[w] ?? w)
-    .join(' ');
 
 export interface Hit {
   readonly entry: KbEntry;
@@ -92,42 +62,56 @@ export class CoachIndex {
   }
 }
 
-export type Intent = 'level' | 'quiz' | 'plan' | 'hello' | 'ask';
+export type Intent = 'who' | 'find' | 'level' | 'quiz' | 'plan' | 'hello' | 'ask';
 export function intentOf(q: string): Intent {
-  const t = q.toLowerCase();
-  if (/\b(my level|how am i|kaisa chal|mera level|progress)\b/.test(t)) return 'level';
-  if (/\b(quiz|test me|practi[cs]e|question|check me|sawal|sawaal)\b/.test(t) && !/\bwhat is\b/.test(t)) return 'quiz';
-  if (/\b(what should i|what next|suggest|plan|study next|kya padhu|aage kya|next topic)\b/.test(t)) return 'plan';
-  if (/^\s*(hi|hello|hey|namaste|namaskar)\b/.test(t)) return 'hello';
+  const t = `${q.toLowerCase()} ${normalise(q)}`;
+  if (/\b(who are you|who is (luca|pacioli)|luca pacioli|father of accounting|aap kaun|tum kaun)\b|आप कौन|तुम कौन|लूका|पैसियोली|पचिओली/.test(t)) return 'who';
+  if (/\b(my level|how am i|kaisa chal|mera level)\b|मेरा स्तर/.test(t)) return 'level';
+  if (/\b(quiz|test me|practi[cs]e me|check me|ask me)\b/.test(t) && !/\bwhat is\b/.test(t)) return 'quiz';
+  if (/\b(what should i|what next|suggest|study next|kya padhu|aage kya|next topic)\b|क्या पढ़ूँ|क्या पढूं|आगे क्या/.test(t)) return 'plan';
+  if (/\b(where|find|locate|open|navigate|take me|show me|go to|kahan|kahaan|kidhar)\b/.test(t)) return 'find';
+  if (/^\s*(hi|hello|hey|namaste|namaskar)\b|^\s*(नमस्ते|नमस्कार)/.test(t)) return 'hello';
   return 'ask';
 }
 
-/** One answer, shaped to the level: starter gets plain words + example; building gets rules + method; confident gets pitfalls + formats. */
+/** One answer, shaped to the level and the language. Hindi is used where the app has it; otherwise English with a plain note. */
 export interface Shaped {
   readonly title: string;
   readonly lines: readonly string[];
   readonly tip: string;
   readonly href: string;
-  readonly hi?: string;
+  readonly note?: string;
 }
-export function shape(e: KbEntry, level: Level): Shaped {
-  const lines: string[] = [e.summary];
-  let tip: string;
-  if (level === 'starter') {
-    lines.push(...e.points.slice(0, 3));
-    if (e.example) lines.push(`Example: ${e.example.q} → ${e.example.a}`);
-    tip = 'Take it one rule at a time, then say “quiz me” to check it.';
-  } else if (level === 'building') {
-    lines.push(...e.points.slice(0, 5));
-    if (e.steps.length) lines.push(`Method: ${e.steps.join(' → ')}`);
-    tip = 'Try a question on it now; say “quiz me”.';
-  } else {
-    lines.push(...e.points.slice(0, 6));
-    if (e.formats.length) lines.push(`Formats: ${e.formats.slice(0, 3).join(' | ')}`);
-    if (e.mistakes.length) lines.push(`Marks are lost by: ${e.mistakes.slice(0, 3).join(' · ')}`);
-    tip = 'You are at exam level: try the weak-topic set or a board-style paper.';
+const TIPS: Record<Level, { en: string; hi: string }> = {
+  starter: { en: 'Take it one rule at a time, then say \u201cquiz me\u201d to check it.', hi: 'एक-एक नियम समझें, फिर \u201cquiz me\u201d बोलकर जाँचें।' },
+  building: { en: 'Try a question on it now; say \u201cquiz me\u201d.', hi: 'अब इस पर एक प्रश्न हल करें; \u201cquiz me\u201d बोलें।' },
+  confident: { en: 'You are at exam level: try the weak-topic set or a board-style paper.', hi: 'आप परीक्षा स्तर पर हैं: कमज़ोर टॉपिक सेट या बोर्ड-शैली पेपर आज़माएँ।' },
+};
+export function shape(e: KbEntry, level: Level, lang: Lang = 'en'): Shaped {
+  const hasHi = lang === 'hi' && !!(e.hiSummary || e.hiPoints?.length);
+  const summary = hasHi && e.hiSummary ? e.hiSummary : e.summary;
+  const points = hasHi && e.hiPoints?.length ? e.hiPoints : e.points;
+  const n = level === 'starter' ? 3 : level === 'building' ? 5 : 6;
+  const lines: string[] = [summary, ...points.slice(0, n)];
+  if (!hasHi) {
+    if (level === 'starter' && e.example) lines.push(`Example: ${e.example.q} \u2192 ${e.example.a}`);
+    if (level === 'building' && e.steps.length) lines.push(`Method: ${e.steps.join(' \u2192 ')}`);
+    if (level === 'confident') {
+      if (e.formats.length) lines.push(`Formats: ${e.formats.slice(0, 3).join(' | ')}`);
+      if (e.mistakes.length) lines.push(`Marks are lost by: ${e.mistakes.slice(0, 3).join(' \u00b7 ')}`);
+    }
   }
-  return { title: e.title, lines, tip, href: e.href, ...(e.hi ? { hi: e.hi } : {}) };
+  return {
+    title: e.title,
+    lines,
+    tip: TIPS[level][lang],
+    href: e.href,
+    ...(lang === 'hi' && !hasHi
+      ? {
+          note: '\u0907\u0938 \u091f\u0949\u092a\u093f\u0915 \u0915\u093e \u0939\u093f\u0902\u0926\u0940 \u0909\u0924\u094d\u0924\u0930 \u0905\u092d\u0940 \u0909\u092a\u0932\u092c\u094d\u0927 \u0928\u0939\u0940\u0902; \u0905\u0902\u0917\u094d\u0930\u0947\u091c\u093c\u0940 \u0926\u093f\u0916\u093e \u0930\u0939\u093e \u0939\u0942\u0901\u0964',
+        }
+      : {}),
+  };
 }
 
 export interface Step {
