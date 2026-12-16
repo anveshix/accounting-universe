@@ -131,7 +131,7 @@ export function coachPanel(): HTMLElement {
   const form = h(
     'form',
     {
-      class: 'searchrow',
+      class: 'coach-form',
       onsubmit: (e: Event) => {
         e.preventDefault();
         ask(input.value);

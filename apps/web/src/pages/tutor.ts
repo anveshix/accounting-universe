@@ -166,7 +166,7 @@ export function tutorPage(): HTMLElement {
         : h(
             'p',
             { class: 'note info' },
-            'The coach below runs on this device from your own notes: no internet, no account. It is not a language model, so it only says what the course already says. Your numbers are always worked out by the accounting engine, never guessed.',
+            'Honest note: no AI is connected. The coach below runs on this device from your own notes, with no internet, no account. It is not a language model, so it only says what the course already says. Your numbers are always worked out by the accounting engine, never guessed.',
           ),
     ),
     coachPanel(),

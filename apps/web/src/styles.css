@@ -1894,7 +1894,8 @@ table.mini {
   color: var(--good);
   border-color: color-mix(in srgb, var(--good) 18%, transparent);
 }
-.searchrow {
+.searchrow,
+.coach-form {
   display: flex;
   gap: 0.6rem;
 }
