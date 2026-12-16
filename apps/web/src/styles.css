@@ -1894,7 +1894,8 @@ table.mini {
   color: var(--good);
   border-color: color-mix(in srgb, var(--good) 18%, transparent);
 }
-.searchrow {
+.searchrow,
+.coach-form {
   display: flex;
   gap: 0.6rem;
 }
@@ -10438,9 +10439,10 @@ li[data-status='OK'] .hw-tag {
   gap: 0.6rem;
   margin: 0;
 }
-/* the accordion headings are the navigation here; the jump bar stays in the DOM */
-.home-side .home-jump {
-  display: none;
+/* quick navigation above the hero: group links that open in place, plus Coach and progress */
+.home-quicknav {
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  margin: 0 0 1rem;
 }
 @container (max-width: 640px) {
   .home-side .tile-grid,
@@ -10463,4 +10465,133 @@ li[data-status='OK'] .hw-tag {
   background: var(--surface);
   border-radius: var(--r);
   color: var(--ink);
+}
+
+/* Classroom TLM: an A4 sheet is paper in every theme. The global table colours follow the theme, which left black text on
+   dark rows in the worksheet and answer key; pin the whole sheet to ink on paper. */
+.sheet,
+.sheet table,
+.sheet th,
+.sheet td,
+.sheet caption {
+  background-color: #fff;
+  color: #000;
+}
+.sheet thead th,
+.sheet tbody th,
+.sheet tfoot td {
+  background-color: #eee;
+  color: #000;
+}
+.sheet .hint,
+.sheet small,
+.sheet figcaption {
+  color: #333;
+}
+
+/* Traditional rules (Personal / Real / Nominal) under the voucher */
+.hero-trad {
+  margin: 0.6rem 0;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 0.85rem;
+}
+.hero-trad > summary {
+  cursor: pointer;
+  min-height: 2rem;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+}
+.hero-trad-rules {
+  margin: 0.3rem 0 0.5rem;
+  padding-left: 1.1rem;
+}
+.hero-trad-table {
+  font-size: 0.82rem;
+}
+.hero-trad-table th,
+.hero-trad-table td {
+  padding: 0.3rem 0.5rem;
+}
+.hero-trad .hint {
+  margin: 0.4rem 0 0;
+}
+
+/* Accounting Coach */
+.coach-level {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.4rem 0 0.8rem;
+}
+.coach-badge {
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  background: var(--info-bg);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+}
+.coach-badge.coach-confident {
+  border-color: var(--brand);
+}
+.coach-log {
+  display: grid;
+  gap: 0.6rem;
+  max-height: 26rem;
+  overflow-y: auto;
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface-2);
+}
+.coach-msg {
+  max-width: 46rem;
+  padding: 0.55rem 0.8rem;
+  border-radius: var(--r);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.coach-msg.coach-me {
+  justify-self: end;
+  background: var(--info-bg);
+}
+.coach-msg p,
+.coach-msg h4 {
+  margin: 0.25rem 0;
+}
+.coach-steps {
+  margin: 0.3rem 0;
+  padding-left: 1.2rem;
+}
+.coach-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.7rem 0;
+}
+.chip-btn {
+  min-height: var(--tap);
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+}
+.coach-stage:not(:empty) {
+  margin: 0.8rem 0;
+}
+button.linklike {
+  all: unset;
+  cursor: pointer;
+  color: var(--brand);
+  text-decoration: underline;
+  min-height: 1.5rem;
+}
+button.linklike:focus-visible {
+  outline: 2px solid var(--brand);
 }
