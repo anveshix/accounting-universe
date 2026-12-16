@@ -328,6 +328,14 @@ Quick wins from the review: clearer practice topics, an exam clock, a way to rep
 | Teacher verification note on study pages, from `verification.ts` | `gaps-batch1.test.ts` (list empty until a signed review), `apps/web/test/gaps-batch1.test.ts` | Verified; no unit is marked checked yet |
 | Not yet: student profiles and sharing work with a teacher, worksheets, Hindi teacher pages and the 116 English-only question types, Class XII TLM kits, loading pages on demand | — | Planned in later batches |
 
+## Gap fixes, batch 5f (Dec 2026): Hindi for the last 20 Class XI question types
+Last part of batch 5 from the Dec 11 review. Draft Hindi (D10): a qualified reviewer must sign it off.
+| Feature | Test | Status |
+|---|---|---|
+| Hindi for the last 20 Class XI types: 9 multiple-choice banks (one Hindi item per English item, Hindi options shuffled with the English so the correct one sits where the English answer sits), 6 assertion-reason banks (one Hindi item per English item, answer option derived from the English truth flags), 2 step problems and 3 case studies (Devanagari, index-aligned, same amounts; worded options translated, amount options unchanged); no question type is left without Hindi; English questions unchanged (checked against the previous build for 60 seeds of every type in bank v3) | `packages/curriculum/test/hindi-batch5f.test.ts` (400 seeds per bank, 6 seeds per step and case type) | Verified (unit); wording not yet reviewed |
+| Hindi Class XI paper and worksheet show no English notice | `e2e/web-app-paper.cjs`, `apps/web/test/teacher-hindi.test.ts` (jsdom) | jsdom verified; browser check runs in CI |
+| Not yet | The outcome texts and remedial reasons in the class report are English | Later |
+
 ## Gap fixes, batch 5e (Dec 2026): Hindi for 25 Class XI question types
 Fifth part of batch 5 from the Dec 11 review. Draft Hindi (D10): a qualified reviewer must sign it off.
 | Feature | Test | Status |

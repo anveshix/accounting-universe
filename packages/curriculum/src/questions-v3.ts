@@ -41,6 +41,12 @@ const STEPWISE: Gen[] = [
         parts: [step('Step 1: depreciation for one year', annual), step(`Step 2: accumulated depreciation after ${y} years`, acc), step('Step 3: book value on the date of sale', bv), step('Step 4: profit (+) or loss (−) on sale', delta)],
         hints: HINTS_STEP, working: [`Step 1: ${R(c)} × ${rate}% = ${R(annual)}`, `Step 2: ${R(annual)} × ${y} = ${R(acc)}`, `Step 3: ${R(c)} − ${R(acc)} = ${R(bv)}`, `Step 4: sale price ${R(sp)} − book value ${R(bv)} = ${R(delta)} (${delta > 0 ? 'profit' : 'loss'})`],
         distractors: [dist(3, -delta, 'You subtracted the other way round, so profit and loss are swapped.', 'Profit or loss on sale = sale price − book value.')],
+        hi: {
+          stem: `${R(c)} में खरीदी गई मशीन पर सीधी रेखा पद्धति से लागत का ${rate}% वार्षिक ह्रास लगाया जाता है (कोई अवशिष्ट मूल्य नहीं)। वर्ष ${y} के अंत में यह ${R(sp)} में बेची जाती है। बिक्री पर लाभ या हानि चरण-दर-चरण ज्ञात कीजिए।`,
+          parts: ['चरण 1: एक वर्ष का ह्रास', `चरण 2: ${y} वर्षों के बाद संचित ह्रास`, 'चरण 3: बिक्री की तिथि पर पुस्तक मूल्य', 'चरण 4: बिक्री पर लाभ (+) या हानि (−)'],
+          hints: STEP_HINTS_HI,
+          working: [`चरण 1: ${R(c)} × ${rate}% = ${R(annual)}`, `चरण 2: ${R(annual)} × ${y} = ${R(acc)}`, `चरण 3: ${R(c)} − ${R(acc)} = ${R(bv)}`, `चरण 4: बिक्री मूल्य ${R(sp)} − पुस्तक मूल्य ${R(bv)} = ${R(delta)} (${delta > 0 ? 'लाभ' : 'हानि'})`],
+        },
       };
     },
   },
@@ -129,6 +135,12 @@ const STEPWISE: Gen[] = [
         parts: [step('Step 1: depreciation', dep), step('Step 2: total charge for doubtful debts (bad debts + provision)', ddc), step('Step 3: adjusted net profit', adj)],
         hints: HINTS_STEP, working: [`Step 1: ${R(mach)} × ${rate}% = ${R(dep)}`, `Step 2: provision = 5% × (${R(deb)} − ${R(bad)}) = ${R(prov)}; total = ${R(bad)} + ${R(prov)} = ${R(ddc)}`, `Step 3: ${R(np)} − ${R(dep)} − ${R(ddc)} − ${R(os)} + ${R(pp)} = ${R(adj)}`],
         distractors: [dist(2, np - dep - ddc - os - pp, 'You deducted the prepaid insurance.', 'Prepaid insurance relates to next year, so it is added back (it reduces the expense).')],
+        hi: {
+          stem: `समायोजनों से पहले शुद्ध लाभ ${R(np)} है। समायोजन: ${R(mach)} की मशीनरी पर ${rate}% ह्रास; ${R(bad)} के डूबत ऋण अभी अपलिखित नहीं हुए और ${R(deb)} के शेष देनदारों पर 5% प्रावधान; बकाया वेतन ${R(os)}; पूर्वदत्त बीमा ${R(pp)}। समायोजित शुद्ध लाभ चरण-दर-चरण ज्ञात कीजिए (कोई पुराना प्रावधान नहीं है)।`,
+          parts: ['चरण 1: ह्रास', 'चरण 2: संदिग्ध ऋणों के लिए कुल भार (डूबत ऋण + प्रावधान)', 'चरण 3: समायोजित शुद्ध लाभ'],
+          hints: STEP_HINTS_HI,
+          working: [`चरण 1: ${R(mach)} × ${rate}% = ${R(dep)}`, `चरण 2: प्रावधान = 5% × (${R(deb)} − ${R(bad)}) = ${R(prov)}; कुल = ${R(bad)} + ${R(prov)} = ${R(ddc)}`, `चरण 3: ${R(np)} − ${R(dep)} − ${R(ddc)} − ${R(os)} + ${R(pp)} = ${R(adj)}`],
+        },
       };
     },
   },
@@ -141,11 +153,19 @@ const CASES: Gen[] = [
     make: r => {
       const cash0 = r.multiple(200000, 500000, 50000), f = r.multiple(20000, 60000, 10000), g = r.multiple(30000, 80000, 10000), p = r.multiple(10000, 25000, 5000), e = r.multiple(2000, 6000, 1000), d = r.multiple(5000, 15000, 5000);
       const capital = cash0 + p - e - d, assets = capital + f;
+      const parts = [numChoice(r, 'Q1. Total assets at the end', assets, [assets - f, assets + d, cash0 + f]), numChoice(r, 'Q2. Total outside liabilities', f, [f + e, g, 0 + g + f]), numChoice(r, 'Q3. Closing capital', capital, [cash0 + p, cash0 + p - e, cash0 - e - d]), numChoice(r, 'Q4. Net profit of the month', p - e, [p, p - e - d, g + p - e])];
       return {
         stem: `Meena starts a business with ${R(cash0)} cash. She buys furniture on credit for ${R(f)}, buys goods for ${R(g)} cash, sells all of those goods for ${R(g + p)} cash, pays rent ${R(e)} and withdraws ${R(d)} for personal use.`,
-        parts: [numChoice(r, 'Q1. Total assets at the end', assets, [assets - f, assets + d, cash0 + f]), numChoice(r, 'Q2. Total outside liabilities', f, [f + e, g, 0 + g + f]), numChoice(r, 'Q3. Closing capital', capital, [cash0 + p, cash0 + p - e, cash0 - e - d]), numChoice(r, 'Q4. Net profit of the month', p - e, [p, p - e - d, g + p - e])],
+        parts,
         hints: HINTS_CASE, working: [`Capital = ${R(cash0)} + profit ${R(p)} − rent ${R(e)} − drawings ${R(d)} = ${R(capital)}`, `Liabilities = creditors for furniture ${R(f)}`, `Assets = ${R(capital)} + ${R(f)} = ${R(assets)}`, `Net profit = ${R(p)} − ${R(e)} = ${R(p - e)} (drawings are not an expense)`],
         distractors: [],
+        hi: {
+          stem: `मीना ${R(cash0)} नकद से व्यवसाय शुरू करती है। वह ${R(f)} का फ़र्नीचर उधार खरीदती है, ${R(g)} का माल नकद खरीदती है, वह सारा माल ${R(g + p)} नकद में बेचती है, ${R(e)} किराया चुकाती है और निजी उपयोग के लिए ${R(d)} निकालती है।`,
+          parts: ['प्र1. अंत में कुल परिसंपत्तियाँ', 'प्र2. कुल बाहरी देयताएँ', 'प्र3. अंतिम पूँजी', 'प्र4. महीने का शुद्ध लाभ'],
+          hints: CASE_HINTS_HI,
+          working: [`पूँजी = ${R(cash0)} + लाभ ${R(p)} − किराया ${R(e)} − आहरण ${R(d)} = ${R(capital)}`, `देयताएँ = फ़र्नीचर के लेनदार ${R(f)}`, `परिसंपत्तियाँ = ${R(capital)} + ${R(f)} = ${R(assets)}`, `शुद्ध लाभ = ${R(p)} − ${R(e)} = ${R(p - e)} (आहरण व्यय नहीं है)`],
+          options: hiOptions(parts, {}),
+        },
       };
     },
   },
@@ -153,11 +173,24 @@ const CASES: Gen[] = [
     skill: 'case-dep', clause: 'XI.2.depreciation', title: 'Case: a new machine and its depreciation', typology: 'AEC',
     make: r => {
       const c = r.multiple(200000, 600000, 50000), i = r.multiple(10000, 40000, 10000), rate = r.pick([10, 15, 20]), base = c + i, y1 = (base * rate) / 100, y2 = ((base - y1) * rate) / 100, bv = base - y1 - y2;
+      const parts = [numChoice(r, 'Q1. Cost on which depreciation is charged', base, [c, c - i, base + i]), numChoice(r, 'Q2. Depreciation for year 1', y1, [(c * rate) / 100, y1 * 2, base - y1]), numChoice(r, 'Q3. Book value at the end of year 2', bv, [base - 2 * y1, base - y2, base - y1]), textChoice(r, 'Q4. Treatment of the installation wages', 'Added to the cost of the machine', ['Charged to the Profit and Loss Account as wages', 'Shown as drawings', 'Added to purchases'])];
       return {
         stem: `A firm buys a machine for ${R(c)} and pays ${R(i)} as wages for installing it. It charges depreciation at ${rate}% per year on the Written Down Value method.`,
-        parts: [numChoice(r, 'Q1. Cost on which depreciation is charged', base, [c, c - i, base + i]), numChoice(r, 'Q2. Depreciation for year 1', y1, [(c * rate) / 100, y1 * 2, base - y1]), numChoice(r, 'Q3. Book value at the end of year 2', bv, [base - 2 * y1, base - y2, base - y1]), textChoice(r, 'Q4. Treatment of the installation wages', 'Added to the cost of the machine', ['Charged to the Profit and Loss Account as wages', 'Shown as drawings', 'Added to purchases'])],
+        parts,
         hints: HINTS_CASE, working: [`Cost for depreciation = ${R(c)} + ${R(i)} = ${R(base)}`, `Year 1 = ${rate}% of ${R(base)} = ${R(y1)}`, `Year 2 = ${rate}% of (${R(base)} − ${R(y1)}) = ${R(y2)}; book value = ${R(bv)}`, 'Expenditure needed to bring an asset into use is capitalised.'],
         distractors: [],
+        hi: {
+          stem: `एक फ़र्म ${R(c)} में मशीन खरीदती है और उसे लगाने की मजदूरी ${R(i)} चुकाती है। वह ह्रासमान शेष (WDV) पद्धति से ${rate}% वार्षिक ह्रास लगाती है।`,
+          parts: ['प्र1. वह लागत जिस पर ह्रास लगता है', 'प्र2. वर्ष 1 का ह्रास', 'प्र3. वर्ष 2 के अंत में पुस्तक मूल्य', 'प्र4. स्थापना मजदूरी का व्यवहार'],
+          hints: CASE_HINTS_HI,
+          working: [`ह्रास के लिए लागत = ${R(c)} + ${R(i)} = ${R(base)}`, `वर्ष 1 = ${R(base)} का ${rate}% = ${R(y1)}`, `वर्ष 2 = (${R(base)} − ${R(y1)}) का ${rate}% = ${R(y2)}; पुस्तक मूल्य = ${R(bv)}`, 'परिसंपत्ति को उपयोग में लाने के लिए आवश्यक व्यय का पूँजीकरण किया जाता है।'],
+          options: hiOptions(parts, {
+            'Added to the cost of the machine': 'मशीन की लागत में जोड़ी जाती है',
+            'Charged to the Profit and Loss Account as wages': 'मजदूरी के रूप में लाभ-हानि खाते में डेबिट की जाती है',
+            'Shown as drawings': 'आहरण के रूप में दिखाई जाती है',
+            'Added to purchases': 'क्रय में जोड़ी जाती है',
+          }),
+        },
       };
     },
   },
@@ -165,11 +198,28 @@ const CASES: Gen[] = [
     skill: 'case-brs', clause: 'XI.2.brs', title: 'Case: why the cash book and pass book differ', typology: 'AEC',
     make: r => {
       const cb = r.multiple(80000, 200000, 10000), ci = r.multiple(5000, 20000, 5000), cd = r.multiple(5000, 15000, 5000), bc = r.multiple(200, 1000, 100), ic = r.multiple(500, 2000, 500), upd = cb - bc + ic, pb = upd + ci - cd;
+      const parts = [numChoice(r, 'Q1. Cash book balance after correcting the unrecorded items', upd, [cb + bc + ic, cb - bc - ic, cb]), numChoice(r, 'Q2. Balance as per the pass book', pb, [upd - ci + cd, cb + ci - cd, upd + ci + cd]), textChoice(r, 'Q3. Items that need an entry in the cash book', 'Bank charges and interest credited by the bank', ['Cheques issued but not presented', 'Cheques deposited but not collected', 'Cheques issued and cheques deposited']), textChoice(r, 'Q4. Cheques issued but not yet presented make the pass book balance', 'higher than the cash book balance', ['lower than the cash book balance', 'equal to the cash book balance', 'negative in every case'])];
       return {
         stem: `On 31 March the bank column of the cash book shows a debit balance of ${R(cb)}. Cheques issued for ${R(ci)} have not yet been presented; cheques deposited for ${R(cd)} have not yet been collected; the bank has charged ${R(bc)} and credited interest ${R(ic)}, which the firm has not recorded.`,
-        parts: [numChoice(r, 'Q1. Cash book balance after correcting the unrecorded items', upd, [cb + bc + ic, cb - bc - ic, cb]), numChoice(r, 'Q2. Balance as per the pass book', pb, [upd - ci + cd, cb + ci - cd, upd + ci + cd]), textChoice(r, 'Q3. Items that need an entry in the cash book', 'Bank charges and interest credited by the bank', ['Cheques issued but not presented', 'Cheques deposited but not collected', 'Cheques issued and cheques deposited']), textChoice(r, 'Q4. Cheques issued but not yet presented make the pass book balance', 'higher than the cash book balance', ['lower than the cash book balance', 'equal to the cash book balance', 'negative in every case'])],
+        parts,
         hints: HINTS_CASE, working: [`Updated cash book = ${R(cb)} − ${R(bc)} + ${R(ic)} = ${R(upd)}`, `Pass book = ${R(upd)} + ${R(ci)} − ${R(cd)} = ${R(pb)}`, 'Only items the firm has not yet recorded need a cash-book entry; timing differences do not.', 'The bank has not yet deducted the cheques issued, so its balance is higher.'],
         distractors: [],
+        hi: {
+          stem: `31 मार्च को रोकड़ बही का बैंक खाना ${R(cb)} का डेबिट शेष दिखाता है। ${R(ci)} के जारी चेक अभी भुगतान के लिए प्रस्तुत नहीं हुए; ${R(cd)} के जमा चेक अभी संगृहीत नहीं हुए; बैंक ने ${R(bc)} प्रभार लगाया और ${R(ic)} ब्याज क्रेडिट किया, जिन्हें फ़र्म ने दर्ज नहीं किया है।`,
+          parts: ['प्र1. दर्ज न हुई मदों को सुधारने के बाद रोकड़ बही का शेष', 'प्र2. पासबुक के अनुसार शेष', 'प्र3. वे मदें जिनकी रोकड़ बही में प्रविष्टि चाहिए', 'प्र4. जारी पर प्रस्तुत न हुए चेक पासबुक शेष को बनाते हैं'],
+          hints: CASE_HINTS_HI,
+          working: [`सुधारी गई रोकड़ बही = ${R(cb)} − ${R(bc)} + ${R(ic)} = ${R(upd)}`, `पासबुक = ${R(upd)} + ${R(ci)} − ${R(cd)} = ${R(pb)}`, 'केवल वे मदें जिन्हें फ़र्म ने अभी दर्ज नहीं किया, रोकड़ बही में प्रविष्टि माँगती हैं; समय के अंतर नहीं।', 'बैंक ने अभी जारी चेक नहीं घटाए, इसलिए उसका शेष अधिक है।'],
+          options: hiOptions(parts, {
+            'Bank charges and interest credited by the bank': 'बैंक प्रभार और बैंक द्वारा क्रेडिट ब्याज',
+            'Cheques issued but not presented': 'जारी पर प्रस्तुत न हुए चेक',
+            'Cheques deposited but not collected': 'जमा पर संगृहीत न हुए चेक',
+            'Cheques issued and cheques deposited': 'जारी चेक और जमा चेक',
+            'higher than the cash book balance': 'रोकड़ बही शेष से अधिक',
+            'lower than the cash book balance': 'रोकड़ बही शेष से कम',
+            'equal to the cash book balance': 'रोकड़ बही शेष के बराबर',
+            'negative in every case': 'हर स्थिति में ऋणात्मक',
+          }),
+        },
       };
     },
   },

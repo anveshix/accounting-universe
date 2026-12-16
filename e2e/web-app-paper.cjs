@@ -130,9 +130,10 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     await axe('paper sheet (HI)');
     await go('#/paper/XI/5');
     ok(/आधिकारिक ब्लूप्रिंट नहीं/.test(await page.textContent('.paper-title')), 'Hindi Class XI paper: says it is not an official blueprint');
+    // every Class XI question type has Hindi too (batch 5f), so the Class XI paper has no English questions and no notice
     ok(
-      (await page.isVisible('.paper-english')) && (await page.$$eval('.pstem [lang="en"], .pstem[lang="en"]', e => e.length)) > 0,
-      'Hindi Class XI paper: a notice says some questions are English, and they are marked lang="en"',
+      !(await page.isVisible('.paper-english')) && (await page.$$eval('.pstem [lang="en"], .pstem[lang="en"]', e => e.length)) === 0,
+      'Hindi Class XI paper: every question is Hindi, so there is no English notice',
     );
     await page.click('[data-lang-toggle]');
     await page.waitForSelector('html[data-lang="en"]');

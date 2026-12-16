@@ -102,17 +102,16 @@ describe('teacher pages in Hindi', () => {
     expect(page.querySelector('.ws-key .sheet-head')!.textContent).toMatch(/उत्तर कुंजी/);
   });
 
-  it('a question type with no Hindi yet prints in English, marked lang="en", and the page says so', () => {
+  it('a Class XI worksheet is Hindi throughout, with no English notice (every question type has Hindi since batch 5f)', () => {
     state.lang = 'hi';
     const page = worksheetPage();
     document.body.replaceChildren(page);
     page.querySelector<HTMLInputElement>('[data-ws-topics] input[value="XI.2.depreciation"]')!.checked = true;
     (page.querySelector('#wsper') as HTMLInputElement).value = '10';
     page.querySelector<HTMLButtonElement>('[data-ws-make]')!.click();
-    expect(page.querySelector('[data-ws-hinote]')).not.toBeNull();
-    const english = [...page.querySelectorAll('[data-ws-q]:not([data-ws-hi]) .ws-stem')];
-    expect(english.length).toBeGreaterThan(0);
-    for (const s of english) expect(s.querySelector('[lang="en"]')).not.toBeNull();
+    expect(page.querySelector('[data-ws-hinote]')).toBeNull();
+    expect(page.querySelectorAll('[data-ws-q]').length).toBeGreaterThan(0);
+    expect(page.querySelectorAll('[data-ws-q]:not([data-ws-hi])').length).toBe(0);
   });
 
   it('a worksheet error is shown in Hindi', () => {
