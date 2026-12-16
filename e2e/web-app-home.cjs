@@ -64,10 +64,10 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
     ok((await page.$$eval('.home-acc-body[hidden]', b => b.length)) === 4, 'phone: four folded bodies stay in the page (hidden, never removed)');
     const heroTop = await page.evaluate(() => {
       const wrap = document.querySelector('main .home') || document.querySelector('main');
-      const hero = wrap && wrap.firstElementChild;
+      const hero = wrap && wrap.querySelector(':scope > .hero');
       const firstFold = document.querySelector('.home-group');
       return {
-        first: !!hero && hero.classList.contains('hero'),
+        first: !!hero && (hero.previousElementSibling === null || hero.previousElementSibling.hasAttribute('data-home-quicknav')),
         beforeFolds: !!hero && !!firstFold && (hero.compareDocumentPosition(firstFold) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
         top: Math.round(hero ? hero.getBoundingClientRect().top : -1),
         cycle: !!document.querySelector('.hero svg'),
@@ -174,7 +174,7 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
     ok(await page.isVisible('[data-hero-traditional]'), 'hero: traditional Personal / Real / Nominal rules are shown');
     ok(/Debit the receiver/.test(await page.textContent('[data-hero-traditional]')), 'hero: the personal-account rule is written out');
     const foldedH = await page.evaluate(() => document.documentElement.scrollHeight);
-    ok(foldedH < 2000, `laptop: with all four groups folded, Home is short (${foldedH} px < 2,000)`);
+    ok(foldedH < 2300, `laptop: with all four groups folded, Home is short (${foldedH} px < 2,300)`);
     const geo = await page.evaluate(() => {
       const r = q => document.querySelector(q).getBoundingClientRect();
       return { cycle: r('.hero-copy .cycle-info'), ledger: r('.hero-preview'), side: r('.home-side'), hero: r('.hero') };
@@ -191,7 +191,14 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
     ok(btnH >= 44, `laptop: every accordion header is at least 44 px tall (${btnH} px)`);
     await page.click('[data-home-acc="home-practise"]');
     ok(await page.isVisible('#home-practise .home-drill-panel'), 'laptop: opened, Practise shows the drill and the practice list');
-    ok(!(await page.isVisible('.home-jump')), 'laptop: the jump bar is hidden (the accordion headings are the navigation)');
+    ok((await page.$$eval('[data-home-quicknav] a', a => a.length)) === 6 && (await page.isVisible('[data-home-quicknav]')), 'laptop: a quick navigation bar with six links tops the first page');
+    await page.click('[data-home-quicknav] [data-home-jump="home-teach"]');
+    ok(await page.isVisible('#home-teach [data-home-tlm]'), 'quick nav: Teach opens in place');
+    await page.click('[data-home-quicknav] [data-home-coach]');
+    await page.waitForSelector('[data-coach]');
+    ok(true, 'quick nav: Ask the Coach opens the coach');
+    await page.goBack();
+    await page.waitForSelector('main[data-route="home"] .home-group');
     // heights of each part, so a change that makes Home taller shows where (web-app-design.cjs keeps the whole page under 4,000 px)
     const parts = await page.evaluate(() =>
       [

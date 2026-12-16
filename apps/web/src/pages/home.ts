@@ -885,13 +885,6 @@ export function homePage(rerender: () => void): HTMLElement {
   const side = h(
     'div',
     { class: 'home-side' },
-    // JUMP BAR: the four groups below, so nothing has to be found by scrolling (a div, not <nav>: the header nav stays the only one)
-    h(
-      'div',
-      { class: 'home-jump', role: 'navigation', 'aria-label': tr('home.jump.aria') },
-      ...groups.map(([id, ic, key]) => h('a', { class: 'home-jump-link', href: `#${id}`, 'data-home-jump': id, onclick: (e: Event) => jumpTo(e, id) }, icon(ic, 18), h('span', {}, tr(key)))),
-    ),
-
     // SIMULATE — the heart of the app: real-work simulations, then the flagship workbenches
     accordion({
       id: 'home-simulate',
@@ -1036,7 +1029,18 @@ export function homePage(rerender: () => void): HTMLElement {
     h('div', { class: 'hero-right' }, buildHeroLedgerPreview(cls, route), side),
   );
 
-  return h('div', { class: 'home' }, hero, continueSlot);
+  // QUICK NAV: the four groups (they open in place) plus the Coach and progress, one tap from the first screen on any device.
+  // A div, not <nav>: the header nav stays the only one.
+  const hi = state.lang === 'hi';
+  const quicknav = h(
+    'div',
+    { class: 'home-jump home-quicknav', role: 'navigation', 'aria-label': tr('home.jump.aria'), 'data-home-quicknav': '' },
+    ...groups.map(([id, ic, key]) => h('a', { class: 'home-jump-link', href: `#${id}`, 'data-home-jump': id, onclick: (e: Event) => jumpTo(e, id) }, icon(ic, 18), h('span', {}, tr(key)))),
+    h('a', { class: 'home-jump-link', href: '#/tutor', 'data-home-coach': '' }, icon('lightbulb', 18), h('span', {}, hi ? 'कोच से पूछें' : 'Ask the Coach')),
+    h('a', { class: 'home-jump-link', href: '#/progress', 'data-home-progress': '' }, icon('medal', 18), h('span', {}, hi ? 'मेरी प्रगति' : 'My progress')),
+  );
+
+  return h('div', { class: 'home' }, quicknav, hero, continueSlot);
 }
 
 /** Jump-bar links open their group, then scroll to it, without changing the address (the hash is the app's router). */

@@ -10438,9 +10438,10 @@ li[data-status='OK'] .hw-tag {
   gap: 0.6rem;
   margin: 0;
 }
-/* the accordion headings are the navigation here; the jump bar stays in the DOM */
-.home-side .home-jump {
-  display: none;
+/* quick navigation above the hero: group links that open in place, plus Coach and progress */
+.home-quicknav {
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  margin: 0 0 1rem;
 }
 @container (max-width: 640px) {
   .home-side .tile-grid,
@@ -10517,4 +10518,79 @@ li[data-status='OK'] .hw-tag {
 }
 .hero-trad .hint {
   margin: 0.4rem 0 0;
+}
+
+/* Accounting Coach */
+.coach-level {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.4rem 0 0.8rem;
+}
+.coach-badge {
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  background: var(--info-bg);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+}
+.coach-badge.coach-confident {
+  border-color: var(--brand);
+}
+.coach-log {
+  display: grid;
+  gap: 0.6rem;
+  max-height: 26rem;
+  overflow-y: auto;
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface-2);
+}
+.coach-msg {
+  max-width: 46rem;
+  padding: 0.55rem 0.8rem;
+  border-radius: var(--r);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.coach-msg.coach-me {
+  justify-self: end;
+  background: var(--info-bg);
+}
+.coach-msg p,
+.coach-msg h4 {
+  margin: 0.25rem 0;
+}
+.coach-steps {
+  margin: 0.3rem 0;
+  padding-left: 1.2rem;
+}
+.coach-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.7rem 0;
+}
+.chip-btn {
+  min-height: var(--tap);
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+}
+.coach-stage:not(:empty) {
+  margin: 0.8rem 0;
+}
+button.linklike {
+  all: unset;
+  cursor: pointer;
+  color: var(--brand);
+  text-decoration: underline;
+  min-height: 1.5rem;
+}
+button.linklike:focus-visible {
+  outline: 2px solid var(--brand);
 }
