@@ -170,6 +170,9 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
 
     // ── laptop
     ({ ctx, page } = await open(1280, 900));
+    // ── traditional rules sit beside the voucher
+    ok(await page.isVisible('[data-hero-traditional]'), 'hero: traditional Personal / Real / Nominal rules are shown');
+    ok(/Debit the receiver/.test(await page.textContent('[data-hero-traditional]')), 'hero: the personal-account rule is written out');
     const foldedH = await page.evaluate(() => document.documentElement.scrollHeight);
     ok(foldedH < 2000, `laptop: with all four groups folded, Home is short (${foldedH} px < 2,000)`);
     const geo = await page.evaluate(() => {

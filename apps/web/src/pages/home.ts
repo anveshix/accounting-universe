@@ -34,8 +34,46 @@ import { cashFlowBand } from '../experience/cashflow';
 interface HeroVoucherLine {
   readonly lf: string;
   readonly particulars: string;
+  /** Traditional (Personal / Real / Nominal) classification of the account. */
+  readonly kind: 'Personal' | 'Real' | 'Nominal';
   readonly side: 'Dr' | 'Cr';
   readonly baseRupees: number;
+}
+
+const TRADITIONAL: Record<HeroVoucherLine['kind'], { rule: string; dr: string; cr: string }> = {
+  Personal: { rule: 'Debit the receiver · Credit the giver', dr: 'receiver', cr: 'giver' },
+  Real: { rule: 'Debit what comes in · Credit what goes out', dr: 'comes in', cr: 'goes out' },
+  Nominal: { rule: 'Debit expenses & losses · Credit incomes & gains', dr: 'expense / loss', cr: 'income / gain' },
+};
+
+/** The traditional (golden) rules of debit and credit, applied to the lines of the voucher on show. */
+function traditionalRules(lines: readonly HeroVoucherLine[]): HTMLElement {
+  return h(
+    'details',
+    { class: 'hero-trad', 'data-hero-traditional': '', open: '' },
+    h('summary', {}, 'Traditional rules · Personal, Real, Nominal'),
+    h('ul', { class: 'hero-trad-rules' }, ...(Object.keys(TRADITIONAL) as HeroVoucherLine['kind'][]).map(k => h('li', {}, h('b', {}, `${k} A/c: `), TRADITIONAL[k].rule))),
+    h(
+      'table',
+      { class: 'hero-trad-table' },
+      h('caption', { class: 'sr-only' }, 'Traditional rule applied to each line of this voucher'),
+      h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Account'), h('th', { scope: 'col' }, 'Type'), h('th', { scope: 'col' }, 'Why this side'))),
+      h(
+        'tbody',
+        {},
+        ...lines.map(l =>
+          h(
+            'tr',
+            {},
+            h('td', {}, l.particulars.replace(/^To /, '').replace(/ \(Dr\)$/, '')),
+            h('td', {}, l.kind),
+            h('td', {}, `${l.side === 'Dr' ? 'Debit' : 'Credit'}: ${TRADITIONAL[l.kind][l.side === 'Dr' ? 'dr' : 'cr']}`),
+          ),
+        ),
+      ),
+    ),
+    h('p', { class: 'hint' }, 'Modern view: Assets = Liabilities + Capital — both views give the same Dr = Cr.'),
+  );
 }
 
 interface HeroVoucherSpec {
@@ -67,9 +105,9 @@ function getHeroVouchers(cls: ClassLevel, route: string): readonly HeroVoucherSp
         targetLab: 'computerised-accounting-lab',
         errorDeltaRupees: 6400,
         lines: [
-          { lf: '5201', particulars: 'Salaries & Wages A/c (Dr)', side: 'Dr', baseRupees: 64000 },
-          { lf: '2108', particulars: 'To TDS Payable A/c', side: 'Cr', baseRupees: 6400 },
-          { lf: '1202', particulars: 'To HDFC Bank A/c', side: 'Cr', baseRupees: 57600 },
+          { lf: '5201', particulars: 'Salaries & Wages A/c (Dr)', kind: 'Nominal', side: 'Dr', baseRupees: 64000 },
+          { lf: '2108', particulars: 'To TDS Payable A/c', kind: 'Personal', side: 'Cr', baseRupees: 6400 },
+          { lf: '1202', particulars: 'To HDFC Bank A/c', kind: 'Real', side: 'Cr', baseRupees: 57600 },
         ],
       },
       {
@@ -81,9 +119,9 @@ function getHeroVouchers(cls: ClassLevel, route: string): readonly HeroVoucherSp
         targetLab: 'computerised-accounting-lab',
         errorDeltaRupees: 18000,
         lines: [
-          { lf: '1104', particulars: 'Plant & Machinery A/c (Dr)', side: 'Dr', baseRupees: 180000 },
-          { lf: '1409', particulars: 'Input IGST A/c (Dr)', side: 'Dr', baseRupees: 32400 },
-          { lf: '1202', particulars: 'To HDFC Bank A/c', side: 'Cr', baseRupees: 212400 },
+          { lf: '1104', particulars: 'Plant & Machinery A/c (Dr)', kind: 'Real', side: 'Dr', baseRupees: 180000 },
+          { lf: '1409', particulars: 'Input IGST A/c (Dr)', kind: 'Real', side: 'Dr', baseRupees: 32400 },
+          { lf: '1202', particulars: 'To HDFC Bank A/c', kind: 'Real', side: 'Cr', baseRupees: 212400 },
         ],
       },
       {
@@ -95,8 +133,8 @@ function getHeroVouchers(cls: ClassLevel, route: string): readonly HeroVoucherSp
         targetLab: 'computerised-accounting-lab',
         errorDeltaRupees: 3000,
         lines: [
-          { lf: '5402', particulars: 'Depreciation Expense A/c (Dr)', side: 'Dr', baseRupees: 18000 },
-          { lf: '1194', particulars: 'To Accumulated Depreciation A/c', side: 'Cr', baseRupees: 18000 },
+          { lf: '5402', particulars: 'Depreciation Expense A/c (Dr)', kind: 'Nominal', side: 'Dr', baseRupees: 18000 },
+          { lf: '1194', particulars: 'To Accumulated Depreciation A/c', kind: 'Real', side: 'Cr', baseRupees: 18000 },
         ],
       },
     ];
@@ -112,9 +150,9 @@ function getHeroVouchers(cls: ClassLevel, route: string): readonly HeroVoucherSp
         targetLab: 'partnership-lab',
         errorDeltaRupees: 12000,
         lines: [
-          { lf: '3101', particulars: 'P&L Appropriation A/c (Dr)', side: 'Dr', baseRupees: 168000 },
-          { lf: '2401', particulars: 'To Aarav Capital A/c (IoC + Share)', side: 'Cr', baseRupees: 100800 },
-          { lf: '2402', particulars: 'To Meera Capital A/c (IoC + Share)', side: 'Cr', baseRupees: 67200 },
+          { lf: '3101', particulars: 'P&L Appropriation A/c (Dr)', kind: 'Nominal', side: 'Dr', baseRupees: 168000 },
+          { lf: '2401', particulars: 'To Aarav Capital A/c (IoC + Share)', kind: 'Personal', side: 'Cr', baseRupees: 100800 },
+          { lf: '2402', particulars: 'To Meera Capital A/c (IoC + Share)', kind: 'Personal', side: 'Cr', baseRupees: 67200 },
         ],
       },
       {
@@ -126,9 +164,9 @@ function getHeroVouchers(cls: ClassLevel, route: string): readonly HeroVoucherSp
         targetLab: 'partnership-lab',
         errorDeltaRupees: 15000,
         lines: [
-          { lf: '2490', particulars: 'Premium for Goodwill A/c (Dr)', side: 'Dr', baseRupees: 90000 },
-          { lf: '2401', particulars: 'To Aarav Capital A/c', side: 'Cr', baseRupees: 60000 },
-          { lf: '2402', particulars: 'To Meera Capital A/c', side: 'Cr', baseRupees: 30000 },
+          { lf: '2490', particulars: 'Premium for Goodwill A/c (Dr)', kind: 'Real', side: 'Dr', baseRupees: 90000 },
+          { lf: '2401', particulars: 'To Aarav Capital A/c', kind: 'Personal', side: 'Cr', baseRupees: 60000 },
+          { lf: '2402', particulars: 'To Meera Capital A/c', kind: 'Personal', side: 'Cr', baseRupees: 30000 },
         ],
       },
       {
@@ -140,9 +178,9 @@ function getHeroVouchers(cls: ClassLevel, route: string): readonly HeroVoucherSp
         targetLab: 'company-lab',
         errorDeltaRupees: 4000,
         lines: [
-          { lf: '2001', particulars: 'Share Capital A/c (Dr)', side: 'Dr', baseRupees: 40000 },
-          { lf: '2014', particulars: 'To Calls-in-Arrears A/c', side: 'Cr', baseRupees: 12000 },
-          { lf: '2019', particulars: 'To Share Forfeiture A/c', side: 'Cr', baseRupees: 28000 },
+          { lf: '2001', particulars: 'Share Capital A/c (Dr)', kind: 'Personal', side: 'Dr', baseRupees: 40000 },
+          { lf: '2014', particulars: 'To Calls-in-Arrears A/c', kind: 'Personal', side: 'Cr', baseRupees: 12000 },
+          { lf: '2019', particulars: 'To Share Forfeiture A/c', kind: 'Personal', side: 'Cr', baseRupees: 28000 },
         ],
       },
     ];
@@ -157,9 +195,9 @@ function getHeroVouchers(cls: ClassLevel, route: string): readonly HeroVoucherSp
       targetLab: 'equation-lab',
       errorDeltaRupees: 25000,
       lines: [
-        { lf: '1001', particulars: 'Cash-in-Hand A/c (Dr)', side: 'Dr', baseRupees: 75000 },
-        { lf: '1002', particulars: 'Cash at Bank A/c (Dr)', side: 'Dr', baseRupees: 175000 },
-        { lf: '3001', particulars: 'To Proprietor Capital A/c', side: 'Cr', baseRupees: 250000 },
+        { lf: '1001', particulars: 'Cash-in-Hand A/c (Dr)', kind: 'Real', side: 'Dr', baseRupees: 75000 },
+        { lf: '1002', particulars: 'Cash at Bank A/c (Dr)', kind: 'Real', side: 'Dr', baseRupees: 175000 },
+        { lf: '3001', particulars: 'To Proprietor Capital A/c', kind: 'Personal', side: 'Cr', baseRupees: 250000 },
       ],
     },
     {
@@ -171,9 +209,9 @@ function getHeroVouchers(cls: ClassLevel, route: string): readonly HeroVoucherSp
       targetLab: 'journal-ledger-lab',
       errorDeltaRupees: 9000,
       lines: [
-        { lf: '4101', particulars: 'Purchases A/c (Dr)', side: 'Dr', baseRupees: 50000 },
-        { lf: '1401', particulars: 'Input CGST / SGST A/c (Dr)', side: 'Dr', baseRupees: 9000 },
-        { lf: '2104', particulars: 'To Sharma Traders A/c', side: 'Cr', baseRupees: 59000 },
+        { lf: '4101', particulars: 'Purchases A/c (Dr)', kind: 'Nominal', side: 'Dr', baseRupees: 50000 },
+        { lf: '1401', particulars: 'Input CGST / SGST A/c (Dr)', kind: 'Real', side: 'Dr', baseRupees: 9000 },
+        { lf: '2104', particulars: 'To Sharma Traders A/c', kind: 'Personal', side: 'Cr', baseRupees: 59000 },
       ],
     },
     {
@@ -185,8 +223,8 @@ function getHeroVouchers(cls: ClassLevel, route: string): readonly HeroVoucherSp
       targetLab: 'depreciation-lab',
       errorDeltaRupees: 4000,
       lines: [
-        { lf: '5301', particulars: 'Depreciation A/c (Dr)', side: 'Dr', baseRupees: 24000 },
-        { lf: '1102', particulars: 'To Machinery A/c', side: 'Cr', baseRupees: 24000 },
+        { lf: '5301', particulars: 'Depreciation A/c (Dr)', kind: 'Nominal', side: 'Dr', baseRupees: 24000 },
+        { lf: '1102', particulars: 'To Machinery A/c', kind: 'Real', side: 'Cr', baseRupees: 24000 },
       ],
     },
   ];
@@ -345,6 +383,7 @@ function buildHeroLedgerPreview(cls: ClassLevel, route: string): HTMLElement {
           tallyFoot,
         ),
       ),
+      traditionalRules(cur.lines),
       h(
         'div',
         { class: 'hero-folio-foot' },
