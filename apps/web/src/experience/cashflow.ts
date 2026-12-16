@@ -112,6 +112,8 @@ export function cashFlowBand(): HTMLElement {
       h('span', { class: 'cashflow-hose-phone in' }),
       h('span', { class: 'cashflow-hose-phone out' }),
     ),
+    // the riser: the pipe carries on down from its socket to the bank, so the band fills the column under the cycle
+    h('span', { class: 'cashflow-drop', 'aria-hidden': 'true' }),
     bank,
   );
 }

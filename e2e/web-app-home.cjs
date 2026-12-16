@@ -94,6 +94,7 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
         tips: cf.querySelectorAll('.cashflow-pipes .cashflow-tip').length,
         railLanes: cf.querySelectorAll('.cashflow-pipes .cashflow-jet.rail').length,
         socket: cf.querySelectorAll('.cashflow-pipes .cashflow-socket').length,
+        riser: Math.round(cf.querySelector('.cashflow-drop')?.getBoundingClientRect().height ?? 0),
         bank: !!cf.querySelector('.cashflow-bank .cashflow-bank-art svg'),
         coins: cf.querySelectorAll('.cashflow-bank .cashflow-coin').length,
         rupees: /₹\s?[\d,]/.test(cf.textContent ?? ''),
@@ -111,6 +112,7 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
       `phone: every activity has its own cash-in hose and cash-out hose, each with one arrow (${band && band.hosesIn} in, ${band && band.hosesOut} out, ${band && band.tips} arrows)`,
     );
     ok(band !== null && band.socket === 1, 'phone: the pipe plugs into the bank through one socket');
+    ok(band !== null && band.riser === 0, 'phone: no riser — the two short hoses already reach the bank');
     ok(band !== null && band.bank && band.coins === 3, 'phone: every flow settles in one drawn bank account');
     ok((await page.$$eval('#home-practise-body [data-home-check]', e => e.length)) === 1, 'phone: folded Practise still holds its links and drill in the DOM');
     await page.click('[data-home-acc="home-practise"]');
@@ -188,6 +190,17 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
       return { bottom: Math.round(cf.bottom), heroBottom: Math.round(hero.bottom) };
     });
     ok(cfFit.bottom <= cfFit.heroBottom + 1, `laptop: the cash-flow band fits inside the hero, so Home grows no taller (${cfFit.bottom} <= ${cfFit.heroBottom})`);
+    const riserFit = await page.evaluate(() => {
+      const d = document.querySelector('.cashflow-drop').getBoundingClientRect();
+      const bank = document.querySelector('.cashflow-bank').getBoundingClientRect();
+      const pipes = document.querySelector('.cashflow-pipes').getBoundingClientRect();
+      const cycle = document.querySelector('.hero-copy .hero-cycle').getBoundingClientRect();
+      const band = document.querySelector('[data-cashflow]').getBoundingClientRect();
+      return { riserH: Math.round(d.height), gapTop: Math.round(pipes.top - d.top), gapBottom: Math.round(bank.top - d.bottom), gapAbove: Math.round(band.top - cycle.bottom) };
+    });
+    ok(riserFit.gapTop <= 0 && Math.abs(riserFit.gapBottom) <= 1, `laptop: the riser runs from the pipe's socket straight into the bank, with no break (${riserFit.gapTop}, ${riserFit.gapBottom})`);
+    ok(riserFit.riserH > 40, `laptop: the riser takes up the height under the cycle, so the band fills its column (${riserFit.riserH} px)`);
+    ok(riserFit.gapAbove >= 24, `laptop: the band is not glued to the accounting cycle — a clear gap above it (${riserFit.gapAbove} px)`);
     const btnH = await page.$$eval('.home-acc-btn', b => Math.min(...b.map(x => Math.round(x.getBoundingClientRect().height))));
     ok(btnH >= 44, `laptop: every accordion header is at least 44 px tall (${btnH} px)`);
     await page.click('[data-home-acc="home-practise"]');

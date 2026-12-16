@@ -14,6 +14,10 @@
 - **It reads with motion off.** The dashed money, the arrowheads, the hose ends plugging into the pipe and the socket
   where the pipe meets the bank are all drawn, so the whole route is legible in a still image; the animation only adds
   the sense of money moving along it. Nothing is drawn with an image, canvas or library.
+- **The band now fills its column.** It sits a clear gap below the accounting cycle instead of touching it, and the
+  pipe carries on from its socket down an amber-to-teal riser into the bank at the bottom of the hero, so the space
+  under the cycle is used by the drawing instead of being left empty. The riser stops growing when a Home accordion is
+  opened, so the drawing never stretches down the page; on phones and in projector mode it stays a short stub.
 - Phone, projector (paper and ink) and reduced-motion styles were rewritten for the new drawing, and the docs crops
   `docs/cashflow-home.png` and `docs/cashflow-home-projector.png` were re-shot.
 

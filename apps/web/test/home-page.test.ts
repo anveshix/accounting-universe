@@ -239,6 +239,12 @@ describe('Home page', () => {
     expect(pipes.querySelectorAll('.cashflow-tip').length).toBe(6);
     // the cash inside the pipe moves one way only: a single run, coins under notes
     expect(pipes.querySelectorAll('.cashflow-jet.rail').length).toBe(2);
+    // the pipe carries on down from its socket to the bank, so the band fills the column under the cycle
+    const riser = band.querySelector('.cashflow-drop')!;
+    expect(riser).not.toBeNull();
+    expect(riser.getAttribute('aria-hidden')).toBe('true');
+    expect([...band.children].indexOf(riser)).toBe([...band.children].indexOf(band.querySelector('.cashflow-bank')!) - 1);
+    expect([...band.children].indexOf(riser)).toBeGreaterThan([...band.children].indexOf(pipes));
     // …and everything settles in one bank account, with the coins that land there
     const bank = band.querySelector('.cashflow-bank')!;
     expect(bank.querySelector('.cashflow-bank-art svg')).not.toBeNull();
