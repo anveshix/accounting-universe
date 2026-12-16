@@ -108,9 +108,13 @@ const DEV = /[ऀ-ॿ]/;
     ok(/Shristi Kumari, Class XI, CM SoE Girls['’], Dumka/.test(foot), 'footer credits Shristi Kumari with class and school');
     await page.click('[data-home-acc="home-simulate"]');
     ok(await page.isVisible('[data-home-desk]'), 'home links to the desk');
+    ok(
+      ['Chahat Parween', 'Chaitanya Anand', 'Shristi Kumari', 'Sidhi Keshari', 'Suhani Kesari'].every((n, i, a) => foot.includes(n) && (!i || foot.indexOf(a[i - 1]) < foot.indexOf(n))),
+      'footer credits the five students in alphabetical order',
+    );
     await page.goto(U + '#/about');
     await page.waitForSelector('[data-credits]');
-    ok(/Shristi Kumari/.test(await page.textContent('[data-credits] [data-contributor]')), 'About credits the student reviewer');
+    ok(/Shristi Kumari/.test(await page.textContent('[data-credits] [data-contributor="Shristi Kumari"]')), 'About credits the student reviewer');
   } catch (e) {
     fails++;
     console.log('FAIL exception ' + e.message);
