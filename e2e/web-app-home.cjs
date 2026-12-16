@@ -88,13 +88,11 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
         label: cf.getAttribute('aria-label') ?? '',
         pictures: cf.querySelectorAll('img, canvas').length,
         scenes: cf.querySelectorAll('.cashflow-stop .cashflow-art svg').length,
-        tubes: cf.querySelectorAll('.cashflow-pipes .cashflow-tube').length,
-        hosesIn: cf.querySelectorAll('.cashflow-pipes .cashflow-hose.in').length,
-        hosesOut: cf.querySelectorAll('.cashflow-pipes .cashflow-hose.out').length,
-        tips: cf.querySelectorAll('.cashflow-pipes .cashflow-tip').length,
-        railLanes: cf.querySelectorAll('.cashflow-pipes .cashflow-jet.rail').length,
-        socket: cf.querySelectorAll('.cashflow-pipes .cashflow-socket').length,
-        riser: Math.round(cf.querySelector('.cashflow-drop')?.getBoundingClientRect().height ?? 0),
+        pipes: cf.querySelectorAll('.cashflow-pipes .cashflow-pipe').length,
+        pipesIn: cf.querySelectorAll('.cashflow-pipes .cashflow-pipe.in').length,
+        pipesOut: cf.querySelectorAll('.cashflow-pipes .cashflow-pipe.out').length,
+        pipesShown: [...cf.querySelectorAll('.cashflow-pipes .cashflow-pipe')].filter(p => p.getBoundingClientRect().height > 0).length,
+        phoneHoses: [...cf.querySelectorAll('.cashflow-hose-phone')].filter(p => p.getBoundingClientRect().height > 0).length,
         bank: !!cf.querySelector('.cashflow-bank .cashflow-bank-art svg'),
         coins: cf.querySelectorAll('.cashflow-bank .cashflow-coin').length,
         rupees: /₹\s?[\d,]/.test(cf.textContent ?? ''),
@@ -106,13 +104,11 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
     ok(band !== null && band.tags === 6 && band.label.length > 10, 'phone: each activity says what cash comes in and goes out, and the picture is named for screen readers');
     ok(band !== null && band.pictures === 0 && !band.rupees, 'phone: it is drawn in the page (no image) and invents no rupee figure');
     ok(band !== null && band.scenes === 3, `phone: each activity is an illustrated scene (${band && band.scenes})`);
-    ok(band !== null && band.tubes === 1 && band.railLanes === 2, `phone: one pipe, and the cash inside it runs one way only (${band && band.tubes} pipe)`);
     ok(
-      band !== null && band.hosesIn === 3 && band.hosesOut === 3 && band.tips === 6,
-      `phone: every activity has its own cash-in hose and cash-out hose, each with one arrow (${band && band.hosesIn} in, ${band && band.hosesOut} out, ${band && band.tips} arrows)`,
+      band !== null && band.pipes === 6 && band.pipesIn === 3 && band.pipesOut === 3,
+      `phone: every activity has a cash-in pipe and a cash-out pipe (${band && band.pipes} pipes: ${band && band.pipesIn} in, ${band && band.pipesOut} out)`,
     );
-    ok(band !== null && band.socket === 1, 'phone: the pipe plugs into the bank through one socket');
-    ok(band !== null && band.riser === 0, 'phone: no riser — the two short hoses already reach the bank');
+    ok(band !== null && band.pipesShown === 0 && band.phoneHoses === 2, 'phone: the six long pipes fold into two short hoses, one per direction');
     ok(band !== null && band.bank && band.coins === 3, 'phone: every flow settles in one drawn bank account');
     ok((await page.$$eval('#home-practise-body [data-home-check]', e => e.length)) === 1, 'phone: folded Practise still holds its links and drill in the DOM');
     await page.click('[data-home-acc="home-practise"]');
@@ -190,17 +186,24 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
       return { bottom: Math.round(cf.bottom), heroBottom: Math.round(hero.bottom) };
     });
     ok(cfFit.bottom <= cfFit.heroBottom + 1, `laptop: the cash-flow band fits inside the hero, so Home grows no taller (${cfFit.bottom} <= ${cfFit.heroBottom})`);
-    const riserFit = await page.evaluate(() => {
-      const d = document.querySelector('.cashflow-drop').getBoundingClientRect();
+    const pipeFit = await page.evaluate(() => {
       const bank = document.querySelector('.cashflow-bank').getBoundingClientRect();
-      const pipes = document.querySelector('.cashflow-pipes').getBoundingClientRect();
+      const stops = document.querySelector('.cashflow-stops').getBoundingClientRect();
       const cycle = document.querySelector('.hero-copy .hero-cycle').getBoundingClientRect();
       const band = document.querySelector('[data-cashflow]').getBoundingClientRect();
-      return { riserH: Math.round(d.height), gapTop: Math.round(pipes.top - d.top), gapBottom: Math.round(bank.top - d.bottom), gapAbove: Math.round(band.top - cycle.bottom) };
+      const pipes = [...document.querySelectorAll('.cashflow-pipe')].map(p => p.getBoundingClientRect());
+      return {
+        pipes: pipes.length,
+        atBank: pipes.filter(p => Math.abs(p.bottom - bank.top) <= 1).length,
+        atPanels: pipes.filter(p => Math.abs(p.top - stops.bottom) <= 1).length,
+        shortest: Math.round(Math.min(...pipes.map(p => p.height))),
+        gapAbove: Math.round(band.top - cycle.bottom),
+      };
     });
-    ok(riserFit.gapTop <= 0 && Math.abs(riserFit.gapBottom) <= 1, `laptop: the riser runs from the pipe's socket straight into the bank, with no break (${riserFit.gapTop}, ${riserFit.gapBottom})`);
-    ok(riserFit.riserH > 40, `laptop: the riser takes up the height under the cycle, so the band fills its column (${riserFit.riserH} px)`);
-    ok(riserFit.gapAbove >= 24, `laptop: the band is not glued to the accounting cycle — a clear gap above it (${riserFit.gapAbove} px)`);
+    ok(pipeFit.pipes === 6 && pipeFit.atBank === 6, `laptop: all six pipes are joined to the bank — cash in lands in it, cash out leaves it (${pipeFit.atBank}/6)`);
+    ok(pipeFit.atPanels === 6, `laptop: and all six are joined to their own activity at the other end (${pipeFit.atPanels}/6)`);
+    ok(pipeFit.shortest > 60, `laptop: the pipes run the whole height between the panels and the bank (${pipeFit.shortest} px)`);
+    ok(pipeFit.gapAbove >= 24, `laptop: the band is not glued to the accounting cycle — a clear gap above it (${pipeFit.gapAbove} px)`);
     const btnH = await page.$$eval('.home-acc-btn', b => Math.min(...b.map(x => Math.round(x.getBoundingClientRect().height))));
     ok(btnH >= 44, `laptop: every accordion header is at least 44 px tall (${btnH} px)`);
     await page.click('[data-home-acc="home-practise"]');
@@ -244,58 +247,32 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
       const sp = await still.newPage();
       await sp.goto(U + '#/');
       await sp.waitForSelector('html[data-app="ready"]');
-      const rail = '.cashflow-pipes .cashflow-jet.rail.coins';
-      const hoseIn = '.cashflow-pipes .cashflow-hose-flow.in';
-      const hoseOut = '.cashflow-pipes .cashflow-hose-flow.out';
-      const dash = (p, sel) => p.evaluate(s => parseFloat(getComputedStyle(document.querySelector(s)).strokeDashoffset), sel);
-      const track = async (p, sel) => {
-        const xs = [];
-        for (let i = 0; i < 8; i += 1) {
-          xs.push(await dash(p, sel));
-          await p.waitForTimeout(220);
-        }
-        return xs;
-      };
-      const moves = xs => Math.max(...xs) - Math.min(...xs) > 1;
-      const keys = (p, sel) =>
-        p.evaluate(s => {
-          const a = document.querySelector(s).getAnimations()[0];
-          return a ? a.effect.getKeyframes().map(k => String(k.strokeDashoffset ?? '')) : null;
-        }, sel);
-      const off = await sp.evaluate(() =>
-        [...document.querySelectorAll('.cashflow-pipes .cashflow-jet, .cashflow-pipes .cashflow-hose-flow, .cashflow-pipes .cashflow-sheen')].map(j => getComputedStyle(j).animationName),
-      );
-      ok(off.length === 9 && off.every(n => n === 'none'), `reduced motion: nothing runs through the pipes (${off.filter(n => n === 'none').length}/9 flows stopped)`);
-      const stillA = await dash(sp, rail);
+      const pipeSel = '.cashflow-pipes .cashflow-pipe';
+      const pseudo = (p, sel, prop) => p.evaluate(([s, k]) => getComputedStyle(document.querySelector(s), '::before').getPropertyValue(k), [sel, prop]);
+      const off = await sp.evaluate(() => [...document.querySelectorAll('.cashflow-pipe')].map(p => getComputedStyle(p, '::before').animationName));
+      ok(off.length === 6 && off.every(n => n === 'none'), `reduced motion: nothing runs down the pipes (${off.filter(n => n === 'none').length}/6 stopped)`);
+      const stillA = await pseudo(sp, pipeSel, 'background-position-y');
       await sp.waitForTimeout(700);
-      const stillB = await dash(sp, rail);
-      ok(stillA === stillB, `reduced motion: the cash in the pipe holds its place (${stillA} → ${stillB})`);
+      const stillB = await pseudo(sp, pipeSel, 'background-position-y');
+      ok(stillA === stillB, `reduced motion: the money in the pipes holds its place (${stillA} → ${stillB})`);
       await still.close();
 
       const live = await b.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'no-preference' });
       const lp = await live.newPage();
       await lp.goto(U + '#/');
       await lp.waitForSelector('html[data-app="ready"]');
-      const liveAnim = await lp.evaluate(sels => sels.map(s => getComputedStyle(document.querySelector(s)).animationName), [rail, hoseIn, hoseOut]);
+      const dirs = await lp.evaluate(() => [...document.querySelectorAll('.cashflow-pipe')].map(p => getComputedStyle(p, '::before').animationDirection));
+      const names = await lp.evaluate(() => [...document.querySelectorAll('.cashflow-pipe')].map(p => getComputedStyle(p, '::before').animationName));
+      ok(names.length === 6 && names.every(n => n !== 'none'), 'motion: all six pipes carry moving cash');
       ok(
-        liveAnim.every(n => n !== 'none'),
-        'motion: the pipe and both hoses carry moving cash',
+        dirs.filter(d => d === 'normal').length === 3 && dirs.filter(d => d === 'reverse').length === 3,
+        `motion: the three cash-in pipes run down into the bank and the three cash-out pipes run up out of it (${dirs.join(', ')})`,
       );
-      const railRun = await track(lp, rail);
-      const inRun = await track(lp, hoseIn);
-      const outRun = await track(lp, hoseOut);
+      const flow = await lp.evaluate(() => [...document.querySelectorAll('.cashflow-pipe')].map(p => getComputedStyle(p, '::before').backgroundImage));
       ok(
-        moves(railRun) && moves(inRun) && moves(outRun),
-        `motion: the cash is actually moving (pipe ${railRun[0]}→${railRun[railRun.length - 1]}, in ${inRun[0]}→${inRun[inRun.length - 1]}, out ${outRun[0]}→${outRun[outRun.length - 1]})`,
+        flow.every(f => /radial-gradient/.test(f)),
+        'motion: the cash is drawn as coins inside every pipe',
       );
-      const [railKeys, inKeys, outKeys] = [await keys(lp, rail), await keys(lp, hoseIn), await keys(lp, hoseOut)];
-      const ends = k => (k ? [parseFloat(k[0]), parseFloat(k[k.length - 1])] : [NaN, NaN]);
-      const [r0, r1] = ends(railKeys);
-      const [i0, i1] = ends(inKeys);
-      const [o0, o1] = ends(outKeys);
-      ok(r1 < r0, `motion: the pipe's run is one way, towards the bank (${r0} → ${r1})`);
-      ok(i1 < i0, `motion: the cash-in hose runs down into the pipe (${i0} → ${i1})`);
-      ok(o1 > o0, `motion: the cash-out hose runs up and out of the pipe (${o0} → ${o1})`);
       await live.close();
     }
 

@@ -8316,224 +8316,79 @@ a.study-link {
       inset 0 1px 0 rgba(255, 255, 255, 0.65);
   }
 }
-/* The plumbing. One pipe = the body of cash (the bank account), running one way, left → right, into the bank.
-   Every activity has a down hose (cash in: customer money running into the pipe) and an up hose (cash out:
-   money leaving the pipe to pay suppliers, buy assets, repay loans), so each direction is its own pipe. */
+/* The pipes. Every activity has two pipes of its own and both run the whole way between the activity and the bank:
+   the amber one carries cash IN down into the bank (arrowhead at the bank, pointing down), the cyan one carries cash
+   OUT up out of the bank into the activity (arrowhead at the bank, pointing up). No pipe starts or stops in mid-air,
+   so nothing has to be guessed: cash either lands in the bank or leaves it. */
 .cashflow-pipes {
   position: relative;
-  height: 5.5rem;
-  margin-top: 0.2rem;
+  flex: 1 1 auto;
+  min-height: 4.5rem;
 }
-.cashflow-plumbing {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.cashflow-tube {
-  fill: none;
-  stroke: rgba(6, 12, 30, 0.7);
-  stroke-width: 30;
-  stroke-linecap: round;
-  filter: drop-shadow(0 8px 14px rgba(2, 6, 23, 0.45));
-}
-.cashflow-liquid {
-  fill: none;
-  stroke-width: 25;
-  stroke-linecap: round;
-  opacity: 0.62;
-}
-.cashflow-inner {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.14);
-  stroke-width: 1.2;
-  stroke-linecap: round;
-}
-.cashflow-gloss {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.62);
-  stroke-width: 3.5;
-  stroke-linecap: round;
-  opacity: 0.85;
-}
-
-.cashflow-hose-phone {
-  display: none;
-}
-.cashflow-sheen {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 9;
-  stroke-linecap: round;
-  stroke-dasharray: 46 420;
-  opacity: 0.09;
-  animation: cashflow-sheen 6.2s linear infinite;
-}
-@keyframes cashflow-sheen {
-  from {
-    stroke-dashoffset: 0;
-  }
-  to {
-    stroke-dashoffset: -400;
-  }
-}
-/* cash inside the pipe: coins (round caps) and notes (long dashes), moving one way only */
-.cashflow-jet {
-  fill: none;
-  stroke-linecap: round;
-}
-.cashflow-jet.rail.coins {
-  stroke: #fbbf24;
-  stroke-width: 10;
-  stroke-dasharray: 0.1 37;
-  animation: cashflow-run-right 3.6s linear infinite;
-}
-.cashflow-jet.rail.notes {
-  stroke: #fef3c7;
-  stroke-width: 5;
-  stroke-dasharray: 21 50;
-  opacity: 0.48;
-  animation: cashflow-run-right 5.6s linear infinite;
-}
-/* the hoses: narrow pipes, cash in running down, cash out running up */
-.cashflow-hose {
-  stroke: rgba(6, 12, 30, 0.72);
-  stroke-width: 1.6;
-}
-.cashflow-hose.in {
-  fill: rgba(251, 191, 36, 0.24);
-}
-.cashflow-hose.out {
-  fill: rgba(56, 189, 248, 0.24);
-}
-.cashflow-hose-flow {
-  fill: none;
-  stroke-linecap: round;
-  stroke-width: 6;
-  stroke-dasharray: 0.1 17;
-}
-.cashflow-hose-flow.in {
-  stroke: #fbbf24;
-  animation: cashflow-run-down 1.6s linear infinite;
-}
-.cashflow-hose-flow.out {
-  stroke: #38bdf8;
-  animation: cashflow-run-up 1.8s linear infinite;
-}
-.cashflow-tip.in {
-  fill: #fbbf24;
-}
-.cashflow-tip.out {
-  fill: #38bdf8;
-}
-.cashflow-sheen {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 9;
-  stroke-linecap: round;
-  stroke-dasharray: 46 420;
-  opacity: 0.09;
-  animation: cashflow-sheen 6.2s linear infinite;
-}
-@keyframes cashflow-sheen {
-  from {
-    stroke-dashoffset: 0;
-  }
-  to {
-    stroke-dashoffset: -400;
-  }
-}
-.cashflow-socket {
-  fill: rgba(6, 12, 30, 0.95);
-  stroke: rgba(52, 211, 153, 0.75);
-  stroke-width: 1.4;
-}
-@keyframes cashflow-vflow {
-  from {
-    background-position: 0 0;
-  }
-  to {
-    background-position: 0 26px;
-  }
-}
-@keyframes cashflow-run-right {
-  from {
-    stroke-dashoffset: 0;
-  }
-  to {
-    stroke-dashoffset: -640;
-  }
-}
-@keyframes cashflow-run-down {
-  from {
-    stroke-dashoffset: 0;
-  }
-  to {
-    stroke-dashoffset: -34;
-  }
-}
-@keyframes cashflow-run-up {
-  from {
-    stroke-dashoffset: 0;
-  }
-  to {
-    stroke-dashoffset: 34;
-  }
-}
-/* the bank: the one account every flow passes through, with the coins that settle there */
-/* The riser: the pipe does not stop at its socket — it carries on down into the bank, so the drawing fills the
-   column under the accounting cycle instead of leaving a dead gap, and the bank still reads as the end of the run. */
-.cashflow-drop {
-  position: relative;
-  display: block;
-  flex: 1 1 0;
-  width: 22px;
-  min-height: 0.9rem;
-  max-height: 22rem;
-  margin-left: calc(90.645% - 11px);
-  border-radius: 0 0 11px 11px;
-  background-color: rgba(6, 12, 30, 0.94);
-  background-image:
-    repeating-linear-gradient(180deg, transparent 0 5.6rem, rgba(255, 255, 255, 0.16) 5.6rem 5.75rem, transparent 5.75rem 6rem),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.1) 0 3px, transparent 3px), linear-gradient(180deg, rgba(251, 191, 36, 0.85), rgba(45, 212, 191, 0.8));
-  box-shadow:
-    inset 0 0 0 2px rgba(255, 255, 255, 0.1),
-    0 0 16px rgba(251, 191, 36, 0.2);
-  overflow: hidden;
-}
-/* the collar where the riser plugs into the bank */
-.cashflow-drop::after {
-  content: '';
+.cashflow-pipe {
   position: absolute;
-  right: -5px;
+  top: 0;
   bottom: 0;
-  left: -5px;
-  height: 10px;
-  border-radius: 5px 5px 0 0;
-  background: rgba(6, 12, 30, 0.95);
+  left: calc(var(--x) - 7px);
+  width: 14px;
+  border-radius: 7px;
+  background-color: rgba(6, 12, 30, 0.9);
+  background-image:
+    repeating-linear-gradient(180deg, transparent 0 4.4rem, rgba(255, 255, 255, 0.16) 4.4rem 4.55rem, transparent 4.55rem 4.7rem),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.04) 45%, rgba(0, 0, 0, 0.28));
   box-shadow:
-    inset 0 0 0 1.5px rgba(52, 211, 153, 0.6),
-    0 0 10px rgba(52, 211, 153, 0.35);
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.16),
+    0 0 12px rgba(2, 6, 23, 0.45);
 }
-.cashflow-drop::before {
+/* the money inside: coin after coin, running towards the bank (in) or away from it (out) */
+.cashflow-pipe::before {
   content: '';
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background-image: radial-gradient(circle, #fff7e0 0 3.2px, transparent 3.8px);
-  background-size: 100% 17px;
+  inset: 3px;
+  border-radius: 4px;
+  background-image: radial-gradient(circle, currentcolor 3px, transparent 3.5px);
+  background-size: 100% 16px;
   background-repeat: repeat-y;
-  opacity: 0.92;
-  animation: cashflow-riser 1.6s linear infinite;
+  animation: cashflow-pipeflow 1.6s linear infinite;
 }
-@keyframes cashflow-riser {
+.cashflow-pipe.in {
+  color: #fbbf24;
+}
+.cashflow-pipe.out {
+  color: #38bdf8;
+}
+.cashflow-pipe.out::before {
+  animation-direction: reverse;
+}
+@keyframes cashflow-pipeflow {
   from {
     background-position: 0 0;
   }
   to {
-    background-position: 0 17px;
+    background-position: 0 16px;
   }
 }
+/* both arrowheads sit at the bank, where the cash lands or leaves: down = into the bank, up = out of it */
+.cashflow-pipe::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform: translateX(-50%);
+  border-right: 7px solid transparent;
+  border-left: 7px solid transparent;
+}
+.cashflow-pipe.in::after {
+  bottom: -3px;
+  border-top: 11px solid #fbbf24;
+}
+.cashflow-pipe.out::after {
+  bottom: 0;
+  border-bottom: 11px solid #38bdf8;
+}
+/* the bank: the cash and cash equivalents every flow ends in or starts from */
+
 .cashflow-bank {
   position: relative;
   display: flex;
@@ -8639,7 +8494,7 @@ a.study-link {
     height: 2.4rem;
     margin-top: 0.45rem;
   }
-  .cashflow-plumbing {
+  .cashflow-pipe {
     display: none;
   }
   .cashflow-hose-phone {
@@ -8683,9 +8538,6 @@ a.study-link {
     top: -0.42rem;
     border-bottom: 0.42rem solid #38bdf8;
   }
-  .cashflow-drop {
-    display: none;
-  }
   .cashflow-bank {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -8728,49 +8580,25 @@ a.study-link {
 .projector .cashflow-art {
   color: #fff;
 }
-.projector .cashflow-tube {
-  stroke: rgba(11, 22, 56, 0.26);
+.projector .cashflow-pipe {
+  background-color: rgba(11, 22, 56, 0.16);
+  box-shadow: inset 0 0 0 1.5px rgba(11, 22, 56, 0.16);
 }
-.projector .cashflow-jet.rail.notes {
-  stroke: #b45309;
-  opacity: 0.4;
+.projector .cashflow-pipe.in {
+  color: #b45309;
 }
-.projector .cashflow-liquid {
-  opacity: 0.45;
+.projector .cashflow-pipe.out {
+  color: #0369a1;
 }
-.projector .cashflow-gloss {
-  stroke: #fff;
-  opacity: 0.9;
+.projector .cashflow-pipe.in::after {
+  border-top-color: #b45309;
 }
-.projector .cashflow-hose {
-  stroke: rgba(11, 22, 56, 0.3);
-}
-.projector .cashflow-hose.in {
-  fill: rgba(251, 191, 36, 0.2);
-}
-.projector .cashflow-hose.out {
-  fill: rgba(56, 189, 248, 0.2);
-}
-.projector .cashflow-socket {
-  fill: rgba(16, 185, 129, 0.18);
-  stroke: rgba(16, 185, 129, 0.55);
-}
-.projector .cashflow-drop::before {
-  background-image: radial-gradient(circle, rgba(180, 83, 9, 0.85) 2.6px, transparent 3px);
-}
-.projector .cashflow-drop::after {
-  background: rgba(255, 255, 255, 0.95);
-  box-shadow: inset 0 0 0 1.5px rgba(16, 185, 129, 0.6);
+.projector .cashflow-pipe.out::after {
+  border-bottom-color: #0369a1;
 }
 .projector .hero-copy {
   display: block;
   align-self: start;
-}
-.projector .cashflow-drop {
-  background-color: rgba(11, 22, 56, 0.18);
-  background-image:
-    repeating-linear-gradient(180deg, transparent 0 5.6rem, rgba(11, 22, 56, 0.16) 5.6rem 5.8rem, transparent 5.8rem 6rem), linear-gradient(180deg, rgba(217, 119, 6, 0.35), rgba(13, 148, 136, 0.35));
-  box-shadow: inset 0 0 0 2px rgba(11, 22, 56, 0.12);
 }
 .projector .cashflow-bank {
   background: linear-gradient(160deg, color-mix(in srgb, #10b981 10%, #fff), #fff);
@@ -8791,13 +8619,8 @@ a.study-link {
 @media (prefers-reduced-motion: reduce) {
   .cashflow-art,
   .cashflow-coin,
-  .cashflow-plumbing .cashflow-jet.rail.coins,
-  .cashflow-plumbing .cashflow-jet.rail.notes,
-  .cashflow-plumbing .cashflow-hose-flow.in,
-  .cashflow-plumbing .cashflow-hose-flow.out,
-  .cashflow-plumbing .cashflow-sheen,
-  .cashflow-pipes .cashflow-hose-phone::before,
-  .cashflow-drop::before {
+  .cashflow-pipe::before,
+  .cashflow-pipes .cashflow-hose-phone::before {
     animation: none;
   }
 }
