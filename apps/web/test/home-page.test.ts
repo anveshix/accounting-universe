@@ -223,26 +223,33 @@ describe('Home page', () => {
     // each activity is illustrated: one drawn scene per stop, no bitmap, no canvas
     expect(band.querySelectorAll('.cashflow-stop .cashflow-art svg').length).toBe(3);
     expect(band.querySelectorAll('img, canvas')).toHaveLength(0);
-    // the three activities are plumbed together: one pipe, run out along the top and back along the bottom
+    // one pipe only — the business's cash — and it runs one way, into the bank
     const pipes = band.querySelector('.cashflow-pipes')!;
     expect(pipes.getAttribute('aria-hidden')).toBe('true');
     expect(pipes.querySelector('svg.cashflow-plumbing')).not.toBeNull();
     expect(pipes.querySelectorAll('.cashflow-tube').length).toBe(1);
     expect(pipes.querySelectorAll('.cashflow-liquid').length).toBe(1);
-    // rupees run both ways inside it: two lanes in, two lanes out, and one down into the bank
-    expect(pipes.querySelectorAll('.cashflow-jet').length).toBe(5);
-    expect(pipes.querySelectorAll('.cashflow-jet.in').length).toBe(2);
-    expect(pipes.querySelectorAll('.cashflow-jet.out').length).toBe(2);
-    // a coupler and a junction at each activity, so the pipework really joins all three
-    expect(pipes.querySelectorAll('.cashflow-coupler').length).toBe(3);
-    expect(pipes.querySelectorAll('.cashflow-junction').length).toBe(3);
-    expect(pipes.querySelectorAll('.cashflow-outlet').length).toBe(1);
+    // cash in runs down into the pipe, cash out runs up out of it: two hoses per activity, never crossed
+    expect(pipes.querySelectorAll('.cashflow-hose').length).toBe(6);
+    expect(pipes.querySelectorAll('.cashflow-hose.in').length).toBe(3);
+    expect(pipes.querySelectorAll('.cashflow-hose.out').length).toBe(3);
+    expect(pipes.querySelectorAll('.cashflow-hose-flow.in').length).toBe(3);
+    expect(pipes.querySelectorAll('.cashflow-hose-flow.out').length).toBe(3);
+    // one arrow per hose, pointing the way that hose carries the money
+    expect(pipes.querySelectorAll('.cashflow-tip').length).toBe(6);
+    // the cash inside the pipe moves one way only: a single run, coins under notes
+    expect(pipes.querySelectorAll('.cashflow-jet.rail').length).toBe(2);
     // …and everything settles in one bank account, with the coins that land there
     const bank = band.querySelector('.cashflow-bank')!;
     expect(bank.querySelector('.cashflow-bank-art svg')).not.toBeNull();
     expect(bank.querySelector('.cashflow-bank-name')!.textContent).toBeTruthy();
     expect(bank.querySelector('.cashflow-bank-what')!.textContent).toBeTruthy();
     expect(bank.querySelectorAll('.cashflow-coin').length).toBe(3);
+    // the two directions are told apart by colour, not by guesswork
+    const tags = [...band.querySelectorAll('.cashflow-tag')];
+    expect(tags.length).toBe(6);
+    expect(band.querySelectorAll('.cashflow-tag.in').length).toBe(3);
+    expect(band.querySelectorAll('.cashflow-tag.out').length).toBe(3);
     // the group is named for assistive tech
     expect(band.getAttribute('role')).toBe('group');
     expect(band.getAttribute('aria-label')).toBeTruthy();

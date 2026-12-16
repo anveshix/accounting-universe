@@ -1,16 +1,20 @@
 /**
- * The cash-flow picture under the accounting cycle on Home: the three activities of the cash-flow statement
- * (CBSE 055, Class XII — Operating, Investing, Financing) drawn as three illustrated panels plumbed into one bank.
+ * The cash-flow picture under the accounting cycle on Home (CBSE 055, Class XII).
  *
- * The plumbing is the point. Two pipes run the full width under the panels, joined to all three of them:
- *   the upper pipe carries cash IN,  moving left → right (operating earns, investing sells, financing raises)
- *   the lower pipe carries cash OUT, moving right → left (paid to suppliers, assets bought, loans repaid)
- * so the same pipe work serves every activity and the direction of every rupee is visible at a glance.
- * Both pipes end in one outlet that drops into a drawn bank account: whatever the net of the three activities is,
- * it is a bank balance, and that is the balance the statement explains.
+ * The logic the drawing has to carry, and that the earlier versions got wrong:
  *
- * Everything is inline SVG + CSS animation: no image, no canvas, no library, no listener, so it mounts in one node,
- * never catches a tap, and still reads as a picture when motion is off (the coins rest inside the pipes).
+ *   • There is ONE body of cash — the bank account. It is the pipe.
+ *   • Cash IN comes from outside THROUGH an activity and runs down into that pipe
+ *     (customer pays → operating → bank).  Amber hoses, arrows pointing down.
+ *   • Cash OUT leaves that pipe, runs up THROUGH an activity and out of the business
+ *     (bank → pays supplier / buys a machine / repays a loan).  Cyan hoses, arrows up.
+ *   • Every activity has both a down hose and an up hose, side by side under its own
+ *     "cash in" / "cash out" pills, so the two directions are aligned, never crossed.
+ *   • The pipe itself runs one way only — left to right, ending at the bank — so there
+ *     is never a current going two ways inside one tube.
+ *
+ * Everything is inline SVG + CSS animation: no image, no canvas, no library, no listener,
+ * so it mounts in one node, never catches a tap, and still reads as a picture with motion off.
  */
 import { h, svg } from '../dom';
 import { icon, type IconName } from '../icons';
@@ -24,23 +28,25 @@ const STOPS: readonly { key: string; icon: IconName; color: string; delay: strin
   { key: 'fin', icon: 'vault', color: '#fbbf24', delay: '3.8s' },
 ];
 
-/** Where the panels meet the pipes, in the 620-unit drawing: the centres of the three columns. */
-const JUNCTIONS = [99, 310, 520];
-/** The two pipes. The same wave in both keeps the junction bars honest as the width stretches. */
-/** One piece of plumbing: out along the top run, round the return bend, back along the bottom run. */
-const PIPE = 'M 32 30 C 140 24, 200 38, 310 30 C 420 22, 500 36, 572 30 A 18 18 0 0 1 572 66 C 500 72, 420 58, 310 66 C 200 74, 140 60, 32 66';
-/** The rupees ride inside the runs (a little short of the bend); the liquid follows the whole pipe. */
-const LANE_IN = 'M 32 30 C 140 24, 200 38, 310 30 C 420 22, 500 36, 566 30';
-const LANE_OUT = 'M 566 66 C 500 72, 420 58, 310 66 C 200 74, 140 60, 32 66';
+/** Panel centres in the 620-unit drawing. */
+const CENTRES = [99, 310, 520];
+/** The one direction the pipe runs: left → right, then down into the bank. */
+const RAIL = 'M 24 46 C 140 40, 220 52, 320 46 C 420 40, 488 50, 532 46 C 554 45, 562 58, 562 88';
 
 let seq = 0;
 
-/** One pipe: a dark casing, the coloured liquid inside it, the rupees running through it, and its gloss. */
-/** One run of rupees inside the pipe, at the given colour and direction. */
-function lane(d: string, ink: string, dir: 'in' | 'out'): SVGElement[] {
+/** A hose from a panel down into the pipe, with the cash running inside it and its arrowhead. */
+function hose(x: number, dir: 'in' | 'out', tipY: number): SVGElement[] {
+  const left = dir === 'in' ? x - 17 : x + 7;
+  const cx = left + 5;
+  const tip =
+    dir === 'in'
+      ? `M ${cx} ${tipY} l -6.5 -10 h 13 z` // points down, into the pipe
+      : `M ${cx} ${tipY} l -6.5 10 h 13 z`; // points up, out through the activity
   return [
-    svg('path', { d, class: `cashflow-jet ${dir} coins`, stroke: ink, 'vector-effect': 'non-scaling-stroke' }),
-    svg('path', { d, class: `cashflow-jet ${dir} notes`, stroke: ink, 'vector-effect': 'non-scaling-stroke' }),
+    svg('rect', { x: left, y: 0, width: 10, height: 52, rx: 5, class: `cashflow-hose ${dir}` }),
+    svg('path', { d: `M ${cx} 6 L ${cx} 46`, class: `cashflow-hose-flow ${dir}`, 'vector-effect': 'non-scaling-stroke' }),
+    svg('path', { d: tip, class: `cashflow-tip ${dir}` }),
   ];
 }
 
@@ -60,37 +66,30 @@ export function cashFlowBand(): HTMLElement {
 
   const pipes = svg(
     'svg',
-    { class: 'cashflow-plumbing', viewBox: '0 0 620 110', preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false' },
+    { class: 'cashflow-plumbing', viewBox: '0 0 620 88', preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false' },
     svg(
       'defs',
       {},
       svg(
         'linearGradient',
         { id: `${uid}-tube`, x1: '0', y1: '0', x2: '1', y2: '0' },
-        ...STOPS.map((s, i) => svg('stop', { offset: String(i / (STOPS.length - 1)), 'stop-color': s.color, 'stop-opacity': '0.55' })),
+        ...STOPS.map((s, i) => svg('stop', { offset: String(i / (STOPS.length - 1)), 'stop-color': s.color, 'stop-opacity': '0.62' })),
       ),
     ),
-    // the pipe itself: casing, the coloured cash inside it, the rupees running both ways, and its gloss
-    svg('path', { d: PIPE, class: 'cashflow-tube', 'vector-effect': 'non-scaling-stroke' }),
-    svg('path', { d: PIPE, class: 'cashflow-liquid', stroke: `url(#${uid}-tube)`, 'vector-effect': 'non-scaling-stroke' }),
-    ...lane(LANE_IN, '#fbbf24', 'in'),
-    ...lane(LANE_OUT, '#38bdf8', 'out'),
-    svg('path', { d: PIPE, class: 'cashflow-inner', 'vector-effect': 'non-scaling-stroke' }),
-    svg('path', { d: PIPE, class: 'cashflow-gloss', 'vector-effect': 'non-scaling-stroke', transform: 'translate(0 -8)' }),
-    // a coupler from each panel into the pipework, and a junction that ties both pipes together
-    ...JUNCTIONS.flatMap(x => [
-      svg('rect', { x: x - 5, y: 20, width: 10, height: 52, rx: 5, class: 'cashflow-junction' }),
-      svg('rect', { x: x - 3, y: 1, width: 6, height: 25, rx: 3, class: 'cashflow-coupler' }),
-      svg('rect', { x: x - 1.2, y: 3, width: 2.4, height: 20, rx: 1.2, class: 'cashflow-coupler-shine' }),
-    ]),
-    // the outlet: both pipes end here, and the net drops into the bank
-    svg('rect', { x: 301, y: 60, width: 18, height: 50, rx: 9, class: 'cashflow-outlet' }),
-    svg('path', { d: 'M 310 64 L 310 108', class: 'cashflow-jet down coins', stroke: '#34d399', 'vector-effect': 'non-scaling-stroke' }),
-    // the two mouths on the left flange into the pipe, and say which way each run carries the cash
-    svg('rect', { x: 26, y: 17, width: 7, height: 26, rx: 3.5, class: 'cashflow-flange' }),
-    svg('rect', { x: 26, y: 53, width: 7, height: 26, rx: 3.5, class: 'cashflow-flange' }),
-    svg('path', { d: 'M 40 30 l 9 -6 v 12 z', class: 'cashflow-tip in' }),
-    svg('path', { d: 'M 41 66 l -9 -6 v 12 z', class: 'cashflow-tip out' }),
+    // the two hoses of every activity first, so their ends disappear into the pipe:
+    // left-hand hose carries cash IN, down into the pipe; right-hand hose carries cash OUT, up and out
+    ...CENTRES.flatMap(x => [...hose(x, 'in', 29), ...hose(x, 'out', 9)]),
+    // the pipe: one body of cash, one direction, ending in the bank
+    svg('path', { d: RAIL, class: 'cashflow-tube', 'vector-effect': 'non-scaling-stroke' }),
+    svg('path', { d: RAIL, class: 'cashflow-liquid', stroke: `url(#${uid}-tube)`, 'vector-effect': 'non-scaling-stroke' }),
+    svg('path', { d: RAIL, class: 'cashflow-jet rail notes', 'vector-effect': 'non-scaling-stroke' }),
+    svg('path', { d: RAIL, class: 'cashflow-jet rail coins', 'vector-effect': 'non-scaling-stroke' }),
+    svg('path', { d: RAIL, class: 'cashflow-inner', 'vector-effect': 'non-scaling-stroke' }),
+    svg('path', { d: RAIL, class: 'cashflow-gloss', 'vector-effect': 'non-scaling-stroke', transform: 'translate(0 -9)' }),
+    // a band of light travelling down the glass, so the tube reads as tube and not as a line
+    svg('path', { d: RAIL, class: 'cashflow-sheen', 'vector-effect': 'non-scaling-stroke', transform: 'translate(0 -5)' }),
+    // the socket where the pipe plugs into the bank
+    svg('rect', { x: 549, y: 76, width: 26, height: 12, rx: 4, class: 'cashflow-socket' }),
   );
 
   const bank = h(
@@ -105,7 +104,14 @@ export function cashFlowBand(): HTMLElement {
     'div',
     { class: 'cashflow', role: 'group', 'aria-label': tr('cash.aria'), 'data-cashflow': '' },
     h('ol', { class: 'cashflow-stops' }, ...stops),
-    h('div', { class: 'cashflow-pipes', 'aria-hidden': 'true' }, pipes),
+    h(
+      'div',
+      { class: 'cashflow-pipes', 'aria-hidden': 'true' },
+      pipes,
+      // narrow screens: the same two directions, drawn as two short hoses with an arrow at the end
+      h('span', { class: 'cashflow-hose-phone in' }),
+      h('span', { class: 'cashflow-hose-phone out' }),
+    ),
     bank,
   );
 }

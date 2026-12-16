@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Home: the cash-flow band now shows cash moving one direction at a time
+
+- **One pipe, one direction.** The band under the accounting cycle is a single pipe that runs left to right and ends
+  in the bank account, so cash never appears to flow two ways inside one tube. Money moves inside it towards the bank;
+  nothing runs back along it.
+- **Every activity has both a cash-in hose and a cash-out hose**, side by side under its own *cash in* / *cash out*
+  pills. The cash-in hose carries money down through the activity into the pipe (amber, arrow pointing down); the
+  cash-out hose carries money up out of the pipe through the activity and out of the business (cyan, arrow pointing up).
+  The two runs are aligned with each other and with their labels, and never cross.
+- **It reads with motion off.** The dashed money, the arrowheads, the hose ends plugging into the pipe and the socket
+  where the pipe meets the bank are all drawn, so the whole route is legible in a still image; the animation only adds
+  the sense of money moving along it. Nothing is drawn with an image, canvas or library.
+- Phone, projector (paper and ink) and reduced-motion styles were rewritten for the new drawing, and the docs crops
+  `docs/cashflow-home.png` and `docs/cashflow-home-projector.png` were re-shot.
+
 ### Gap fixes, batch 5f: Hindi (हिंदी) for the last 20 Class XI question types
 
 - **Every question type now has Hindi.** The last 20 Class XI types are done: the nine multiple-choice banks
