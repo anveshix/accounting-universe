@@ -155,7 +155,7 @@ export function tutorPage(): HTMLElement {
     h(
       'header',
       { class: 'labhead' },
-      h('p', { class: 'eyebrow' }, 'Coach'),
+      h('p', { class: 'eyebrow' }, 'Coach & help'),
       h('h2', {}, 'Coach & help'),
       TUTOR_URL
         ? h(
@@ -166,7 +166,7 @@ export function tutorPage(): HTMLElement {
         : h(
             'p',
             { class: 'note info' },
-            'Honest note: no AI is connected. The coach below runs on this device from your own notes, with no internet, no account. It is not a language model, so it only says what the course already says. Your numbers are always worked out by the accounting engine, never guessed.',
+            'Honest note: no AI is connected. The coach below runs on this device from your own notes, with no internet, no account. It is not a chatbot that makes things up, so it only says what the course already says. Your numbers are always worked out by the accounting engine, never guessed.',
           ),
     ),
     coachPanel(),
