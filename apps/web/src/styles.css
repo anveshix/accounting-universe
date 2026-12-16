@@ -10464,3 +10464,57 @@ li[data-status='OK'] .hw-tag {
   border-radius: var(--r);
   color: var(--ink);
 }
+
+/* Classroom TLM: an A4 sheet is paper in every theme. The global table colours follow the theme, which left black text on
+   dark rows in the worksheet and answer key; pin the whole sheet to ink on paper. */
+.sheet,
+.sheet table,
+.sheet th,
+.sheet td,
+.sheet caption {
+  background-color: #fff;
+  color: #000;
+}
+.sheet thead th,
+.sheet tbody th,
+.sheet tfoot td {
+  background-color: #eee;
+  color: #000;
+}
+.sheet .hint,
+.sheet small,
+.sheet figcaption {
+  color: #333;
+}
+
+/* Traditional rules (Personal / Real / Nominal) under the voucher */
+.hero-trad {
+  margin: 0.6rem 0;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 0.85rem;
+}
+.hero-trad > summary {
+  cursor: pointer;
+  min-height: 2rem;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+}
+.hero-trad-rules {
+  margin: 0.3rem 0 0.5rem;
+  padding-left: 1.1rem;
+}
+.hero-trad-table {
+  font-size: 0.82rem;
+}
+.hero-trad-table th,
+.hero-trad-table td {
+  padding: 0.3rem 0.5rem;
+}
+.hero-trad .hint {
+  margin: 0.4rem 0 0;
+}

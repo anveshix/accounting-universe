@@ -89,6 +89,15 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     await axe('tlm hub');
 
     // ── TLM kit page: hand-worked numbers for set 7 (see packages/curriculum/test/tlm.test.ts)
+    // ── dark theme: the printable A4 sheets stay ink on paper (they once showed black text on dark rows)
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await go('#/tlm/XI.2.rules-s7');
+    await page.evaluate(AXE);
+    const dark = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['color-contrast'] })).violations.length);
+    ok(dark === 0, `dark theme: no colour-contrast violations on a TLM kit (${dark})`);
+    const paper = await page.$eval('[data-sheet="worksheet"] tbody td:nth-child(2)', e => getComputedStyle(e).backgroundColor);
+    ok(paper === 'rgb(255, 255, 255)', `dark theme: worksheet rows are white paper (${paper})`);
+    await page.emulateMedia({ colorScheme: 'light' });
     await go('#/tlm/XI.2.tb-s7');
     ok((await page.$$eval('.sheet', s => s.length)) === 4, 'kit: worksheet, key, transaction cards, account cards');
     const key = await page.$eval('[data-sheet="key"]', e => e.innerText);
