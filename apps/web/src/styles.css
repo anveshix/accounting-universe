@@ -660,20 +660,16 @@ textarea[aria-invalid='true'] {
   padding-bottom: 0.9rem;
   border-bottom: 3px double var(--line-strong);
 }
+/* One eyebrow style, sentence case (UX audit 2026-11, §4.3): the mono + uppercase + 0.07em tracking treatment was
+   the loudest generated-page tell on the site and it flattened the hierarchy under the serif. The folio artefact keeps
+   its own monospaced kicker — that is the one place where the type is the concept. */
 .eyebrow {
-  font-family: var(--mono);
-  font-size: 0.75rem;
+  font-family: var(--font);
+  font-size: 0.8125rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.01em;
   color: var(--eyebrow, var(--accent));
   margin: 0 0 0.35rem;
-}
-html[data-lang='hi'] .eyebrow {
-  font-family: var(--font);
-  text-transform: none;
-  letter-spacing: 0.01em;
-  font-size: 0.8125rem;
 }
 .lead {
   font-size: 1rem;
@@ -709,8 +705,19 @@ html[data-lang='hi'] .eyebrow {
   }
 }
 
+.hero-folio-kicker,
+.hero .eyebrow {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
 .hero .eyebrow {
   color: #f6d592;
+}
+html[data-lang='hi'] .hero-folio-kicker,
+html[data-lang='hi'] .hero .eyebrow {
+  font-family: var(--font);
 }
 .hero h2 {
   font-size: clamp(2.15rem, 4.8vw, 3.25rem);
@@ -1061,7 +1068,6 @@ html[data-lang='hi'] .hero h2 .hero-accent {
   border-top: 0;
 }
 .cid {
-  font-family: var(--mono);
   font-size: 0.75rem;
   color: var(--muted);
   background: var(--info-bg);
@@ -4874,6 +4880,17 @@ a.btn {
 a.btn:hover {
   border-color: var(--line-strong);
   background: var(--surface-2);
+}
+/* `a.btn.primary` is a link styled as the primary action ("Make a worksheet"). `a.btn` above resets the background to
+   the surface, which left the primary ink white on white — an invisible button on the teacher page. */
+a.btn.primary {
+  background: var(--brand);
+  color: var(--brand-ink);
+  border-color: var(--brand);
+}
+a.btn.primary:hover {
+  background: var(--brand-2, var(--brand));
+  border-color: var(--brand-2, var(--brand));
 }
 
 .simlab-journal-lines {
@@ -10676,11 +10693,12 @@ header.top .menu,
 .theme-seg-btn {
   min-height: 44px;
 }
+/* `.menu` is deliberately not in this list: it is hidden above 900 px, and forcing a display here would put an
+   empty menu button in the desktop header. Its min-height above is enough. */
 header.top .brand,
 header.top .hud,
 header.top .display-btn,
-header.top .lang,
-header.top .menu {
+header.top .lang {
   display: inline-flex;
   align-items: center;
 }
@@ -10967,4 +10985,11 @@ body[data-print] .luca {
   .luca {
     display: none;
   }
+}
+
+/* The Bloom band on a teacher's topic row: a quiet label after the topic, not a middle-dot tail (§4.3). */
+.bloom-tag {
+  color: var(--muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
 }

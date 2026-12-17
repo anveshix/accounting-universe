@@ -100,7 +100,7 @@ export function classPage(cls: ClassLevel): HTMLElement {
             h('h4', {}, state.lang === 'hi' ? cs.titleHi : cs.title),
             h('p', { class: 'simlab-card-sub' }, en(cs.subtitle)),
             h('div', { class: 'simlab-tier-dots', 'aria-hidden': 'true' }, ...cs.missions.map(m => h('i', { class: completedMissions.has(`${cs.id}:${m.tier}`) ? 'done' : '' }))),
-            h('div', { class: 'home-workbench-foot' }, h('small', { class: 'hint' }, en(unitTitle)), h('span', { class: 'home-workbench-cta' }, tr('home.workbenches.open'), ' →')),
+            h('div', { class: 'home-workbench-foot' }, h('small', { class: 'hint' }, en(unitTitle)), h('span', { class: 'home-workbench-cta' }, tr('home.workbenches.open'))),
           );
         }),
       ),
@@ -372,7 +372,7 @@ export function labsIndex(): HTMLElement {
               'div',
               { class: 'folio-card-head' },
               h('div', { class: 'card-icon' }, icon(iconForLab(cs.id, cs.title), 18)),
-              h('span', { class: 'simlab-code-pill' }, en(`Lab ${cs.code} · ${cs.cls}`)),
+              h('span', { class: 'simlab-code-pill' }, en(`Lab ${cs.code}`)),
               h('span', { class: 'simlab-meta-count' }, tr('home.workbenches.missions', { done: cleared })),
             ),
             h('h4', {}, state.lang === 'hi' ? cs.titleHi : cs.title),

@@ -45,7 +45,7 @@ function builder(): HTMLElement {
       'fieldset',
       { class: 'topicpick' },
       h('legend', {}, tr('tch.bTopics')),
-      ...boxes.map(b => h('label', { class: 'radio' }, b.el, ' ', en(b.s.title), ' ', h('span', { class: 'cid', lang: 'en' }, b.s.clause))),
+      ...boxes.map(b => h('label', { class: 'radio' }, b.el, ' ', skillParts(b.s.title), ' ', h('span', { class: 'cid', lang: 'en' }, b.s.clause))),
     ),
     h(
       'div',
@@ -224,6 +224,14 @@ function report(merged: Parameters<typeof outcomeReport>[0], r: ClassReport): (H
     ? h('section', { class: 'panel' }, h('h3', {}, tr('tch.mistakes')), h('ol', {}, ...r.mistakes.slice(0, 8).map(m => h('li', {}, en(m.mistake), ` (×${m.count})`))))
     : null;
   return [students, topics, outcomes, heat, remedy, mistakes];
+}
+
+/** "Depreciation: SLM and WDV · Bloom: Apply" reads as two things, so it is drawn as two: the topic, then a quiet
+ *  band label. One middle dot per row across 160 rows was the chrome the audit counted (§4.3). */
+function skillParts(title: string): (HTMLElement | string)[] {
+  const i = title.lastIndexOf(' · Bloom: ');
+  if (i < 0) return [en(title)];
+  return [en(title.slice(0, i)), h('span', { class: 'bloom-tag' }, en(title.slice(i + 3)))];
 }
 
 export function teacherPage(): HTMLElement {

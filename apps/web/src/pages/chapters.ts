@@ -89,7 +89,7 @@ const sgn = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 
 /** Where a Western idea comes from, shown on the page so teachers know it is an innovation, not the board pattern. */
 function ideaNote(en: string, hi: string): HTMLElement {
-  return h('p', { class: 'chapter-idea', 'data-idea': '' }, h('b', {}, ...bi('New idea', 'नवाचार')), ' ', pick(en, hi));
+  return h('p', { class: 'chapter-idea', 'data-idea': '' }, h('b', {}, pick('New idea', 'नवाचार')), ' ', pick(en, hi));
 }
 
 // ───────────────────────── page entry ─────────────────────────
@@ -113,7 +113,9 @@ export function chaptersPage(rest: readonly string[] = []): HTMLElement {
           location.hash = t === 'map' ? `#/chapter/${c.id}` : `#/chapter/${c.id}/${t}`;
         },
       },
-      ...bi(en, hi),
+      // Tabs, eyebrows and section labels speak the page's language (UX audit 2026-11, P2). The Hindi-in-brackets
+      // pairs stay where a *term* is being taught — the chapter title, the idea line, the mind-map words.
+      pick(en, hi),
     );
   const body = h('div', {});
   mount(
@@ -121,7 +123,7 @@ export function chaptersPage(rest: readonly string[] = []): HTMLElement {
     h(
       'header',
       { class: 'labhead chapter-head', 'data-cls': c.cls },
-      h('p', { class: 'eyebrow' }, h('a', { href: '#/chapter' }, ...bi('Chapter studio', 'अध्याय स्टूडियो')), ' · ', roman(c)),
+      h('p', { class: 'eyebrow' }, h('a', { href: '#/chapter' }, pick('Chapter studio', 'अध्याय स्टूडियो')), ' · ', roman(c)),
       h('h2', {}, ...bi(c.en, c.hi)),
     ),
     h(
