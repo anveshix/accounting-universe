@@ -3,7 +3,7 @@ import { clear, h, mount } from './dom';
 import { reportPanel } from './report-ui';
 import { applyTheme, storedTheme, THEME_MODES, type ThemeMode } from './theme';
 import { parseHash } from './router';
-import { NAV, resolve } from './routes';
+import { NAV, resolve, type RouteId } from './routes';
 import { Machine } from '@accounting-universe/engine';
 import { APP_BOOT, NETWORK } from '@accounting-universe/curriculum';
 import { icon } from './icons';
@@ -61,6 +61,7 @@ import { leaguePage } from './pages/league';
 import { erpPage } from './pages/erp';
 import { animatePageEntrance, syncNavIndicator } from './motion';
 import { CARDS } from '@accounting-universe/curriculum';
+import { hiddenHeading, normaliseHeadings, promotePageHeading } from './headings';
 
 const main = h('main', { id: 'main', tabindex: -1 });
 const navPill = h('span', { class: 'nav-glide', 'aria-hidden': 'true' });
@@ -221,6 +222,31 @@ function drawNetText() {
 function drawNet() {
   network.send(navigator.onLine ? 'WENT_ONLINE' : 'WENT_OFFLINE');
   drawNetText();
+}
+
+let headingWatch: MutationObserver | null = null;
+
+/** Keep one `h1` and a contiguous outline on a page that may still be drawing; also keeps the document title true. */
+function watchHeadings(page: HTMLElement, id: RouteId, nested: boolean): void {
+  headingWatch?.disconnect();
+  let queued = false;
+  const apply = () => {
+    queued = false;
+    if (!page.isConnected) return;
+    if (!page.querySelector('h1')) {
+      // routes whose first heading is a filter ("Class XI") get their page name as the heading instead
+      if (FORCED_TITLES.has(id) || !promotePageHeading(page)) page.prepend(hiddenHeading(routeName(id)));
+    }
+    normaliseHeadings(page);
+    document.title = pageTitle(page.querySelector('h1')?.textContent, id, nested);
+  };
+  apply();
+  headingWatch = new MutationObserver(() => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(apply);
+  });
+  headingWatch.observe(page, { childList: true, subtree: true });
 }
 
 function render() {
@@ -385,10 +411,41 @@ function render() {
   else main.removeAttribute('lang');
   if (englishOnly) main.appendChild(h('p', { class: 'note warn english-only-note', lang: 'hi', 'data-english-only': '' }, tr('ui.englishOnly')));
   main.appendChild(page);
+  // One page heading, and no skipped levels (UX audit 2026-11, F4): the first h2 becomes the h1 (identical type
+  // treatment), and any jump of more than one level is closed up. Pages draw asynchronously, so keep watching the
+  // mounted page instead of fixing the first frame and hoping.
+  watchHeadings(page, r.id, path.length > 0);
   animatePageEntrance(page);
-  document.title = (path.length ? (document.querySelector('main h2')?.textContent ?? 'Accounting Universe') + ' · ' : '') + 'Accounting Universe';
   window.scrollTo(0, 0);
 }
+/** Human name for a route that renders no heading of its own. */
+const ROUTE_NAMES: Partial<Record<RouteId, string>> = {
+  home: 'Home',
+  progress: 'My progress',
+  teacher: 'Teacher dashboard',
+  tlm: 'Classroom TLM',
+  notes: 'Notes',
+  materials: 'Chapter materials',
+  about: 'About',
+  tutor: 'Ask the Coach',
+};
+
+/** Routes whose first heading is a control label rather than the page's name. */
+const FORCED_TITLES = new Set<RouteId>(['progress']);
+
+function routeName(id: RouteId): string {
+  return ROUTE_NAMES[id] ?? id.charAt(0).toUpperCase() + id.slice(1);
+}
+
+/** `Page name · Accounting Universe`, never doubling the brand and never leaving the home page undescribed. */
+function pageTitle(raw: string | null | undefined, id: RouteId, nested: boolean): string {
+  const brand = 'Accounting Universe';
+  const text = (raw ?? '').replace(/\s+/g, ' ').trim();
+  const name = text && text !== brand ? text : routeName(id);
+  if (!nested && id === 'home') return `${brand} — learn CBSE Accountancy by doing it`;
+  return name === brand ? brand : `${name} · ${brand}`;
+}
+
 const notFound = () => h('div', { class: 'panel' }, h('h2', {}, 'Page not found'), h('p', {}, 'That address does not exist. '), h('a', { href: '#/' }, 'Go home'));
 
 function siteFooter(): HTMLElement {
