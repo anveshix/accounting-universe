@@ -5,7 +5,8 @@
  * same sheet can be printed again next year or by a colleague.
  */
 import { Money } from '../../engine/src';
-import { makeQuestion, SKILLS, type PartKind, type Question } from './questions';
+import { SKILLS } from './skills';
+import { makeQuestion, type PartKind, type Question } from './questions';
 import { ownAnswerText, type OwnQuestion } from './own-questions';
 import { Rng } from './rng';
 import { CLAUSES, clauseById } from './syllabus';

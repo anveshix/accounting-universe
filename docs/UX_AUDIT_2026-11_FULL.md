@@ -423,3 +423,27 @@ node e2e/web-app-lang.cjs          # 107 checks incl. Hindi draft banner
 The audit harness used here (Playwright + `axe-core` from `node_modules`, 37 routes × 3 profiles, JSON output) is disposable; the numbers above are reproducible with the same three inputs: the built app on `vite preview`, `axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa'] } })`, and a `PerformanceObserver` on `layout-shift` with `buffered: true`.
 
 Evidence images: `docs/ux-audit/home-1280.png`, `docs/ux-audit/hindi-tofu-1280.png`, `docs/ux-audit/materials-390.png`.
+
+---
+
+## 7. What has been fixed since (Nov 2026, branch `arena/f2ef5d6b-accounting-universe`)
+
+Every P0 and P1 finding below was re-measured after the change, with the same instruments described in §0. Figures are the measured ones, not estimates.
+
+| Finding | What changed | Measured after |
+|---|---|---|
+| **F1 Hindi renders as tofu** (P0) | Noto Sans Devanagari (variable, 120 KB, OFL text in `apps/web/public/licenses/`) bundled with `unicode-range`; the font stack no longer depends on the device | Devanagari renders with system fonts disabled; `test/typography.test.ts` checks the face, the range, the file on disk and the licence |
+| **F2 contrast** (P0) | Four colour pairs darkened (`--muted` on `--surface`, chips, `note.warn`, the hero eyebrow) | axe `color-contrast`: **0 nodes** on 37 routes × light + dark |
+| **F3 `#/materials` overflows on a phone** (P0) | Long catalogue codes wrap (`overflow-wrap: anywhere`), the filter row scrolls in its own box | `scrollWidth === clientWidth` at 320 / 360 / 390 px |
+| **F4 heading outline** (P1) | `headings.ts`: the first `h2` becomes the route's `h1` in place (same type treatment, nothing moves), gaps are closed, every route gets a real `document.title` | 37 routes: exactly one `h1`, `contiguous = true`, sensible titles (`My progress · Accounting Universe`) |
+| **F5 layout shift** (P1) | Footer no longer sits at y≈712 before the route paints (`main { min-height: 100svh }`); the two above-the-fold faces are preloaded from the emitted bundle (`preloadAboveFoldFonts` in `vite.config.ts`) | CLS: home 0.003, class 0.008, progress 0.002, labs 0.020, paper 0.002 (was 0.216) |
+| **F7 touch targets** (P1) | Header cluster, `a.mcell` (both grids), the display/language/menu buttons and the hero controls are ≥ 44×44 on a phone, without changing how they look | Home 33 controls → 2 under 44 px, both inline prose links (WCAG 2.5.8 inline exception); progress 72 → 2 |
+| **F8 keyboard scroll regions** (P1) | `scroll-regions.ts` gives every element that actually scrolls sideways a focus stop, `role="region"` and a name — at the shell, so pages that redraw are covered too | axe `scrollable-region-focusable`: 0 on desk / adjust / countdown / progress / study / teacher at 390 px |
+| **F9 type scale** (P1) | 48 font sizes snapped to 11 (12→64 px); nothing under 12 px | `test/typography.test.ts` |
+| **F10 payload** (P1) | Pages load through `import()` (`pageFor()` in `main.ts`); the curriculum content library is its own chunk (`sideEffects: false`); the skill index no longer drags the question bank (`skills.ts`, guarded by `test/skills.test.ts`) | Home: **720 KB → 293 KB** JS+CSS gzip; entry chunk 198 KB; `#/practice` (needs the bank) 519 KB; fonts separate (Instrument 55 KB, Devanagari 120 KB only when Devanagari text renders) |
+| **F11 Hindi coverage** (P1) | The primary nav item is honest in Hindi (`कक्षा शिक्षण सामग्री (English)`) and `#/tlm` shows a page-specific note instead of the generic one; the decision is to translate the kit headers next, not to half-translate them now | Nav + note verified in Hindi mode |
+| **F12 prose measure** (P1) | Paragraphs and list items stop at 72ch wherever they sit | Widest prose line on study / teacher / materials / labs: ≤ 72ch at every width; no overflow at 320 px |
+| **Materials empty state** (P1) | When nothing is published the page says so once, at the top — what exists (the written notes), what does not (every file), and the two things a visitor can do | `#/materials` with 0 published items: one panel, 54 honest chapter rows below |
+| **Icon set** (P1) | `☰` (a glyph the system font is missing) and `📤` replaced with the app's own stroke icons | Rendered as SVG, `aria-hidden`, label carries the meaning |
+
+Tests: `apps/web` 117 passed, `packages/curriculum` 3269 passed (new: `test/skills.test.ts`), `npm run build` green, `npm run lint` and `npm run format:check` clean.

@@ -3493,7 +3493,7 @@ td.moved,
 }
 .mmap {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(2.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
   gap: 4px;
   max-width: 42rem;
 }
@@ -6986,8 +6986,8 @@ a.boss-chip {
   justify-self: start;
 }
 .island-tiles .mcell {
-  min-width: 2.25rem;
-  min-height: 2.25rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
   display: inline-grid;
   place-items: center;
 }
@@ -10659,4 +10659,48 @@ button.linklike {
 }
 button.linklike:focus-visible {
   outline: 2px solid var(--brand);
+}
+
+/* ── Touch targets (UX audit 2026-11, F7) ──────────────────────────────────────────────────────────────────────
+   The global controls and the small chips measured 26–41 px on a phone, under the 44 px minimum. These rules sit at
+   the end of the sheet on purpose: `.small`, `.lang` and the header buttons each set their own height earlier, and the
+   hit area has to win without changing how anything looks. */
+header.top .brand,
+header.top .hud,
+header.top .display-btn,
+header.top .lang,
+header.top .menu,
+.hero .hero-folio-tab,
+.mmap .mcell,
+.modes button,
+.theme-seg-btn {
+  min-height: 44px;
+}
+header.top .brand,
+header.top .hud,
+header.top .display-btn,
+header.top .lang,
+header.top .menu {
+  display: inline-flex;
+  align-items: center;
+}
+.mcell {
+  min-width: 44px;
+  min-height: 44px;
+}
+header.top .display-btn {
+  min-width: 44px;
+  justify-content: center;
+}
+.hero .hero-error-toggle,
+.hero .hero-workbench-link {
+  min-height: 44px;
+}
+
+/* ── Reading measure (UX audit 2026-11, F12) ────────────────────────────────────────────────────────────────────
+   Body copy ran 160–183 characters per line on a wide screen, more than twice the comfortable range. Paragraphs stop
+   at 72ch wherever they sit; tables, cards and grids keep their own widths. */
+main p,
+main li {
+  max-width: 72ch;
 }

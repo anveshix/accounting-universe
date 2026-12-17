@@ -11,7 +11,8 @@
  *   70 % of the marks in one try stamps the unit (pays BOSS_XP once per unit). Every retry is a fresh set of questions.
  */
 import { UNITS, type ClassLevel, type Unit } from './syllabus';
-import { SKILLS, type Typology } from './questions';
+import { SKILLS } from './skills';
+import type { Typology } from './questions';
 import { Rng } from './rng';
 import type { Attempt, Profile } from './progress';
 

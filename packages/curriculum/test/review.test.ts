@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DAY_MS, dueReviews, fsrsGrade, gradeOf, relativeDay, reviewCards, reviewSummary, skillTitle, sm2Cards, upcomingReviews } from '../src/review';
 import type { Attempt } from '../src/progress';
-import { SKILLS } from '../src/questions';
+import { SKILLS } from '../src/skills';
 
 /**
  * Independent oracle: the interval sequence below is worked out by hand from SuperMemo-2, NOT read back from the
