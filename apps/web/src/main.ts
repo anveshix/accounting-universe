@@ -447,7 +447,12 @@ function siteFooter(): HTMLElement {
         'Acknowledgement ',
         h('span', { lang: 'hi' }, '(आभार)'),
         ': ',
-        ...CONTRIBUTORS.flatMap((c, i) => [i ? '; ' : '', h('b', {}, c.name), `, ${c.detail} `, h('span', { class: 'foot-role' }, `(${c.role}, `, h('span', { lang: 'hi' }, c.roleHi), ')')]),
+        ...CONTRIBUTORS.flatMap((c, i) => [
+          i ? '; ' : '',
+          h('b', {}, c.name),
+          c.detail ? `, ${c.detail} ` : ' ',
+          h('span', { class: 'foot-role' }, `(${c.role}, `, h('span', { lang: 'hi' }, c.roleHi), ')'),
+        ]),
         ' · ',
         h('a', { href: '#/about' }, 'Credits'),
       ),
