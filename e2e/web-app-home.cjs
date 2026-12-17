@@ -197,12 +197,14 @@ const GROUPS = ['home-simulate', 'home-practise', 'home-learn', 'home-teach'];
         atBank: pipes.filter(p => Math.abs(p.bottom - bank.top) <= 1).length,
         atPanels: pipes.filter(p => Math.abs(p.top - stops.bottom) <= 1).length,
         shortest: Math.round(Math.min(...pipes.map(p => p.height))),
+        tallest: Math.round(Math.max(...pipes.map(p => p.height))),
         gapAbove: Math.round(band.top - cycle.bottom),
       };
     });
     ok(pipeFit.pipes === 6 && pipeFit.atBank === 6, `laptop: all six pipes are joined to the bank — cash in lands in it, cash out leaves it (${pipeFit.atBank}/6)`);
     ok(pipeFit.atPanels === 6, `laptop: and all six are joined to their own activity at the other end (${pipeFit.atPanels}/6)`);
-    ok(pipeFit.shortest > 60, `laptop: the pipes run the whole height between the panels and the bank (${pipeFit.shortest} px)`);
+    ok(pipeFit.shortest >= 24, `laptop: every pipe is a real connector between its panel and the bank (${pipeFit.shortest} px)`);
+    ok(pipeFit.tallest <= 80, `laptop: the runs stay short, so the band reads as one strip under the cycle (${pipeFit.tallest} px)`);
     ok(pipeFit.gapAbove >= 24, `laptop: the band is not glued to the accounting cycle — a clear gap above it (${pipeFit.gapAbove} px)`);
     const btnH = await page.$$eval('.home-acc-btn', b => Math.min(...b.map(x => Math.round(x.getBoundingClientRect().height))));
     ok(btnH >= 44, `laptop: every accordion header is at least 44 px tall (${btnH} px)`);

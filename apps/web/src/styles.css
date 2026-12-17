@@ -5367,12 +5367,11 @@ nav#nav a[aria-current='page'] {
     flex-direction: column;
     align-self: stretch;
   }
-  /* the band takes the space under the cycle, but stops growing: opening an accordion on the right must not stretch the
-     drawing down the page */
+  /* the band sits just under the cycle at its own height: the pipe runs are short connectors, not long shafts down an
+     empty column, so the drawing never stretches to follow an accordion on the right */
   .cashflow {
-    flex: 1 1 auto;
+    flex: 0 0 auto;
     min-height: 0;
-    max-height: 40rem;
   }
 }
 .hero-preview {
@@ -8204,7 +8203,7 @@ a.study-link {
   position: relative;
   display: flex;
   flex-direction: column;
-  margin-top: clamp(3.5rem, 7.5vw, 7.5rem);
+  margin-top: clamp(3.5rem, 7vw, 6rem);
   padding: 0.8rem 0.8rem 0.7rem;
   border-radius: 18px;
   border: 1px solid rgba(255, 255, 255, 0.09);
@@ -8327,8 +8326,8 @@ a.study-link {
    so nothing has to be guessed: cash either lands in the bank or leaves it. */
 .cashflow-pipes {
   position: relative;
-  flex: 1 1 auto;
-  min-height: 4.5rem;
+  flex: 0 0 auto;
+  height: clamp(3rem, 4vw, 4rem);
 }
 .cashflow-pipe {
   position: absolute;
