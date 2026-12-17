@@ -2,20 +2,23 @@
 
 ## Unreleased
 
-### Home: the cash-flow band now shows cash moving one direction at a time
+### Home: the cash-flow band now ends in the bank at both ends
 
-- **One pipe, one direction.** The band under the accounting cycle is a single pipe that runs left to right and ends
-  in the bank account, so cash never appears to flow two ways inside one tube. Money moves inside it towards the bank;
-  nothing runs back along it.
-- **Every activity has both a cash-in hose and a cash-out hose**, side by side under its own *cash in* / *cash out*
-  pills. The cash-in hose carries money down through the activity into the pipe (amber, arrow pointing down); the
-  cash-out hose carries money up out of the pipe through the activity and out of the business (cyan, arrow pointing up).
-  The two runs are aligned with each other and with their labels, and never cross.
-- **It reads with motion off.** The dashed money, the arrowheads, the hose ends plugging into the pipe and the socket
-  where the pipe meets the bank are all drawn, so the whole route is legible in a still image; the animation only adds
-  the sense of money moving along it. Nothing is drawn with an image, canvas or library.
-- Phone, projector (paper and ink) and reduced-motion styles were rewritten for the new drawing, and the docs crops
-  `docs/cashflow-home.png` and `docs/cashflow-home-projector.png` were re-shot.
+- **The bank account is the only endpoint.** Each activity has two pipes of its own, and every pipe runs the whole way
+  between that activity and the bank — nothing starts or stops in mid-air, and the drawing no longer needs a rail of
+  its own. Cash either lands in the bank or leaves it.
+- **Cash in runs down into the bank** (amber pipe, arrowhead at the bank pointing down); **cash out runs up out of the
+  bank into the activity** (cyan pipe, arrowhead at the bank pointing up). Both arrowheads sit where the cash actually
+  moves to or from, so the two directions can be read off the picture without animation.
+- **Aligned with the labels.** Each pair of pipes hangs under its own activity's *cash in* / *cash out* pills, cash in
+  on the left, cash out on the right, so the labels, the colours and the pipes say the same thing.
+- **It reads with motion off.** The coins inside the pipes, the arrowheads, the couplings and the bank with its coin
+  stack are all drawn; the animation only sets the coins moving. Everything is CSS and inline SVG icons — one
+  `aria-hidden` motion node, no image, canvas or library, no rupee figures.
+- **Space and layout.** The pipes are the flexible part, so the band fills the column under the accounting cycle
+  instead of leaving a dead gap, and it sits a clear gap below the cycle rather than touching it. The band is capped,
+  so opening a Home accordion never stretches it down the page. Phones fold the six pipes into two short hoses with
+  the same two arrows; projector keeps paper panels and ink pipes; reduced motion stops all six flows.
 
 ### Gap fixes, batch 5f: Hindi (हिंदी) for the last 20 Class XI question types
 
