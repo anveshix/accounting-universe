@@ -191,23 +191,32 @@ let headingWatch: MutationObserver | null = null;
 /** Keep one `h1` and a contiguous outline on a page that may still be drawing; also keeps the document title true. */
 function watchHeadings(page: HTMLElement, id: RouteId, nested: boolean): void {
   headingWatch?.disconnect();
-  let queued = false;
-  const apply = () => {
-    queued = false;
+  // Headings are fixed in the same microtask as the mutation that broke them, so a page that redraws itself (data
+  // arriving, a choice re-rendering a panel) never shows a frame, or a screen reader a moment, without its h1. The
+  // fixes are idempotent, so the mutations they cause settle on the next pass.
+  const fixHeadings = () => {
     if (!page.isConnected) return;
     if (!page.querySelector('h1')) {
       // routes whose first heading is a filter ("Class XI") get their page name as the heading instead
       if (FORCED_TITLES.has(id) || !promotePageHeading(page)) page.prepend(hiddenHeading(routeName(id)));
     }
     normaliseHeadings(page);
+  };
+  // Scroll regions need layout (scrollWidth), so they wait for the next frame and are batched.
+  let queued = false;
+  const settle = () => {
+    queued = false;
+    if (!page.isConnected) return;
     ensureScrollRegions(page);
     document.title = pageTitle(page.querySelector('h1')?.textContent, id, nested);
   };
-  apply();
+  fixHeadings();
+  settle();
   headingWatch = new MutationObserver(() => {
+    fixHeadings();
     if (queued) return;
     queued = true;
-    requestAnimationFrame(apply);
+    requestAnimationFrame(settle);
   });
   headingWatch.observe(page, { childList: true, subtree: true });
 }
