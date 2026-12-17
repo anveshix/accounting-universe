@@ -51,7 +51,7 @@ export function aboutPage(): HTMLElement {
         h('dd', {}, h('b', {}, DEVELOPER.name), ` · © ${new Date().getFullYear()} ${DEVELOPER.brand}`),
         ...CONTRIBUTORS.flatMap(c => [
           h('dt', {}, c.role + ' ', h('span', { class: 'bi-alt', lang: 'hi' }, `(${c.roleHi})`)),
-          h('dd', { 'data-contributor': c.name }, h('b', {}, c.name), `, ${c.detail}. `, c.thanks, ' ', h('span', { class: 'bi-alt', lang: 'hi' }, `(${c.thanksHi})`)),
+          h('dd', { 'data-contributor': c.name }, h('b', {}, c.name), c.detail ? `, ${c.detail}. ` : '. ', c.thanks, ' ', h('span', { class: 'bi-alt', lang: 'hi' }, `(${c.thanksHi})`)),
         ]),
       ),
       h('p', { class: 'muted' }, 'With thanks to the students who reviewed this app and helped make it better for every learner.'),

@@ -3,7 +3,7 @@
  * the bilingual glossary) plus the traditional rules of debit and credit, so the coach never invents accounting: it
  * finds and re-shapes what is here, and links back to the lab or note it came from. No network, no model.
  */
-import { CARDS, CLAUSES, STUDY, titleHiOf } from '@accounting-universe/curriculum';
+import { CARDS, CLAUSES, STUDY, studyHiOf, titleHiOf } from '@accounting-universe/curriculum';
 import { GLOSSARY } from './glossary';
 
 export interface KbEntry {
@@ -18,6 +18,9 @@ export interface KbEntry {
   readonly mistakes: readonly string[];
   readonly example?: { readonly q: string; readonly a: string };
   readonly hi?: string;
+  /** Hindi of the summary and of the points, when the app has them */
+  readonly hiSummary?: string;
+  readonly hiPoints?: readonly string[];
   /** extra words that should find this entry (Hinglish, synonyms) */
   readonly keywords: string;
   readonly href: string;
@@ -47,6 +50,12 @@ const RULES: KbEntry[] = [
     ],
     example: { q: 'Bought furniture for ₹25,000 and paid by cheque.', a: 'Furniture A/c (Real, comes in) Dr ₹25,000; To Bank A/c (Real, goes out) ₹25,000.' },
     hi: 'Personal: Receiver ko Debit, Giver ko Credit. Real: Jo aaye use Debit, jo jaye use Credit. Nominal: Kharcha aur nuksan Debit, aay aur labh Credit.',
+    hiSummary: 'हर खाता व्यक्तिगत (Personal), वास्तविक (Real) या नाममात्र (Nominal) होता है, और हर प्रकार का एक सुनहरा नियम है।',
+    hiPoints: [
+      'व्यक्तिगत खाता (व्यक्ति या फ़र्म: देनदार, लेनदार, पूँजी): पाने वाले को नाम (Debit), देने वाले को जमा (Credit)।',
+      'वास्तविक खाता (संपत्ति या वस्तु: रोकड़, माल, फ़र्नीचर, मशीन, बैंक): जो आए उसे नाम, जो जाए उसे जमा।',
+      'नाममात्र खाता (खर्च, हानि, आय, लाभ: किराया, वेतन, कमीशन): सभी खर्च और हानियाँ नाम, सभी आय और लाभ जमा।',
+    ],
     keywords: 'golden rules personal real nominal debit credit traditional old approach receiver giver comes in goes out naam jama',
     href: '#/ledger',
   },
@@ -62,6 +71,8 @@ const RULES: KbEntry[] = [
     ...empty,
     mistakes: ['Thinking Debit always means “increase”: it depends on the type of account.'],
     hi: 'Asset aur expense badhe to Debit; liability, capital aur income badhe to Credit.',
+    hiSummary: 'संपत्ति = दायित्व + पूँजी। संपत्ति और खर्च बढ़ें तो नाम (Debit); दायित्व, पूँजी और आय बढ़ें तो जमा (Credit)।',
+    hiPoints: ['संपत्ति और खर्च: नाम पक्ष में बढ़ते हैं, जमा पक्ष में घटते हैं।', 'दायित्व, पूँजी और आय: जमा पक्ष में बढ़ते हैं, नाम पक्ष में घटते हैं।', 'पारंपरिक और आधुनिक दोनों तरीके हमेशा एक ही नाम = जमा प्रविष्टि देते हैं।'],
     keywords: 'accounting equation modern approach assets liabilities capital debit credit increase decrease',
     href: '#/lab/equation-lab',
   },
@@ -73,7 +84,7 @@ const FIRST = (t: string) => t.split(/(?<=[.!?])\s/)[0] ?? t;
 export function buildKb(): KbEntry[] {
   const out: KbEntry[] = [...RULES];
   for (const g of GLOSSARY) {
-    out.push({ id: `gloss.${g.term}`, title: g.term, summary: g.en, points: [], ...empty, hi: g.hi, keywords: g.term, href: '#/tutor' });
+    out.push({ id: `gloss.${g.term}`, title: g.term, summary: g.en, points: [], ...empty, hi: g.hi, hiSummary: g.hi, keywords: g.term, href: '#/tutor' });
   }
   for (const c of CARDS) {
     out.push({
@@ -82,7 +93,7 @@ export function buildKb(): KbEntry[] {
       summary: FIRST(c.en[0] ?? c.title),
       points: c.en.slice(1),
       ...empty,
-      ...(c.hi[0] ? { hi: c.hi[0] } : {}),
+      ...(c.hi[0] ? { hi: c.hi[0], hiSummary: c.hi[0], hiPoints: c.hi.slice(1) } : {}),
       keywords: c.title,
       href: '#/cards',
       clause: c.clause,
@@ -90,6 +101,7 @@ export function buildKb(): KbEntry[] {
   }
   const title = (id: string) => CLAUSES.find(c => c.id === id)?.title ?? id;
   for (const [clause, g] of Object.entries(STUDY)) {
+    const hi = studyHiOf(clause);
     out.push({
       id: `study.${clause}`,
       title: title(clause),
@@ -99,6 +111,7 @@ export function buildKb(): KbEntry[] {
       steps: g.steps ?? [],
       mistakes: g.mistakes,
       ...(g.example ? { example: g.example } : {}),
+      ...(hi ? { hiSummary: hi.summary, hiPoints: [...hi.mustKnow, ...(hi.extra ?? [])] } : {}),
       keywords: `${titleHiOf(clause) ?? ''} ${g.asked}`,
       href: `#/study/${clause}`,
       clause,

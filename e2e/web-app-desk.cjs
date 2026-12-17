@@ -105,12 +105,16 @@ const DEV = /[ऀ-ॿ]/;
     const foot = await page.textContent('footer');
     ok(/Paras Pranav/.test(foot), 'footer names the developer');
     ok(foot.indexOf('Paras Pranav') < foot.indexOf('Shristi Kumari'), 'student reviewer is credited after the developer');
-    ok(/Shristi Kumari, Class XI, CM SoE Girls['’], Dumka/.test(foot), 'footer credits Shristi Kumari with class and school');
+    ok(/Shristi Kumari, Class XI/.test(foot) && !/Dumka|SoE/.test(foot), 'footer credits Shristi Kumari with class and no school name');
     await page.click('[data-home-acc="home-simulate"]');
     ok(await page.isVisible('[data-home-desk]'), 'home links to the desk');
+    ok(
+      ['Siddhi Keshri', 'Shristi Kumari', 'Chaitanya Anand'].every((n, i, a) => foot.includes(n) && (!i || foot.indexOf(a[i - 1]) < foot.indexOf(n))),
+      'footer credits the three students in the agreed order',
+    );
     await page.goto(U + '#/about');
     await page.waitForSelector('[data-credits]');
-    ok(/Shristi Kumari/.test(await page.textContent('[data-credits] [data-contributor]')), 'About credits the student reviewer');
+    ok(/Shristi Kumari/.test(await page.textContent('[data-credits] [data-contributor="Shristi Kumari"]')), 'About credits the student reviewer');
   } catch (e) {
     fails++;
     console.log('FAIL exception ' + e.message);

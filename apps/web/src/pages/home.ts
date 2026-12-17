@@ -1036,7 +1036,7 @@ export function homePage(rerender: () => void): HTMLElement {
     'div',
     { class: 'home-jump home-quicknav', role: 'navigation', 'aria-label': tr('home.jump.aria'), 'data-home-quicknav': '' },
     ...groups.map(([id, ic, key]) => h('a', { class: 'home-jump-link', href: `#${id}`, 'data-home-jump': id, onclick: (e: Event) => jumpTo(e, id) }, icon(ic, 18), h('span', {}, tr(key)))),
-    h('a', { class: 'home-jump-link', href: '#/tutor', 'data-home-coach': '' }, icon('lightbulb', 18), h('span', {}, hi ? 'कोच से पूछें' : 'Ask the Coach')),
+    h('a', { class: 'home-jump-link', href: '#/tutor', 'data-home-coach': '' }, icon('lightbulb', 18), h('span', {}, hi ? 'लूका पैसियोली से पूछें' : 'Ask Luca Pacioli')),
     h('a', { class: 'home-jump-link', href: '#/progress', 'data-home-progress': '' }, icon('medal', 18), h('span', {}, hi ? 'मेरी प्रगति' : 'My progress')),
   );
 

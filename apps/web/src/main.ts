@@ -17,6 +17,7 @@ import { activeProfile, MAIN, profiles } from './profiles';
 import { displayName } from './who-ui';
 import { SOURCE, UNITS, CLAUSES } from '@accounting-universe/curriculum';
 import { labById } from './labs';
+import { mountGuide } from './coach/widget';
 import { CONTRIBUTORS, DEVELOPER } from './credits';
 import { hudElement, initRewards } from './rewards-ui';
 import { animatePageEntrance, syncNavIndicator } from './motion';
@@ -444,7 +445,12 @@ function siteFooter(): HTMLElement {
         'Acknowledgement ',
         h('span', { lang: 'hi' }, '(आभार)'),
         ': ',
-        ...CONTRIBUTORS.flatMap((c, i) => [i ? '; ' : '', h('b', {}, c.name), `, ${c.detail} `, h('span', { class: 'foot-role' }, `(${c.role}, `, h('span', { lang: 'hi' }, c.roleHi), ')')]),
+        ...CONTRIBUTORS.flatMap((c, i) => [
+          i ? '; ' : '',
+          h('b', {}, c.name),
+          c.detail ? `, ${c.detail} ` : ' ',
+          h('span', { class: 'foot-role' }, `(${c.role}, `, h('span', { lang: 'hi' }, c.roleHi), ')'),
+        ]),
         ' · ',
         h('a', { href: '#/about' }, 'Credits'),
       ),
@@ -528,6 +534,7 @@ async function boot() {
   drawNet();
   render();
   initRewards();
+  mountGuide();
   boot_.send('BOOTED');
   if ('serviceWorker' in navigator && location.protocol !== 'file:')
     navigator.serviceWorker.register('./sw.js').catch(() => {
