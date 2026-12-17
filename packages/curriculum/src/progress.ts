@@ -3,24 +3,52 @@
  * teacher sees (levels, weak areas, common mistakes, class heat-map) is DERIVED from them here, so it can be tested.
  */
 import { CLAUSES, UNITS, type ClassLevel } from './syllabus';
-import { SKILLS } from './questions';
+import { SKILLS } from './skills';
 
 export interface Attempt {
-  readonly t: number; readonly skill: string; readonly clause: string; readonly seed: number;
+  readonly t: number;
+  readonly skill: string;
+  readonly clause: string;
+  readonly seed: number;
   readonly mode: 'BEGINNER' | 'PRACTICE' | 'BOARD';
-  readonly marks: number; readonly outOf: number; readonly hintsUsed: number;
-  readonly mistakes: readonly string[]; readonly correctParts: number; readonly parts: number;
+  readonly marks: number;
+  readonly outOf: number;
+  readonly hintsUsed: number;
+  readonly mistakes: readonly string[];
+  readonly correctParts: number;
+  readonly parts: number;
 }
-export interface Seen { readonly lab: string; readonly tab: 'learn' | 'example' | 'try'; readonly t: number; }
-export interface Profile { readonly cls: ClassLevel; readonly route: 'OPTION_I_ANALYSIS' | 'OPTION_II_COMPUTERISED'; readonly name: string; /** UI language; Hindi is a DRAFT until reviewed (D10). Optional so older saved profiles still load. */ readonly lang?: 'en' | 'hi'; }
-export interface Export { readonly app: 'accounting-universe'; readonly version: 1; readonly exportedAt: number; readonly profile: Profile | null; readonly attempts: Attempt[]; readonly seen: Seen[]; }
+export interface Seen {
+  readonly lab: string;
+  readonly tab: 'learn' | 'example' | 'try';
+  readonly t: number;
+}
+export interface Profile {
+  readonly cls: ClassLevel;
+  readonly route: 'OPTION_I_ANALYSIS' | 'OPTION_II_COMPUTERISED';
+  readonly name: string;
+  /** UI language; Hindi is a DRAFT until reviewed (D10). Optional so older saved profiles still load. */ readonly lang?: 'en' | 'hi';
+}
+export interface Export {
+  readonly app: 'accounting-universe';
+  readonly version: 1;
+  readonly exportedAt: number;
+  readonly profile: Profile | null;
+  readonly attempts: Attempt[];
+  readonly seen: Seen[];
+}
 
 export const LEVELS = ['Not started', 'Understand', 'Observe', 'Guided practice', 'Error correction', 'Independent mastery'] as const;
 export type Level = 0 | 1 | 2 | 3 | 4 | 5;
 
 const pct = (a: readonly Attempt[]) => (a.reduce((s, x) => s + x.outOf, 0) === 0 ? 0 : a.reduce((s, x) => s + x.marks, 0) / a.reduce((s, x) => s + x.outOf, 0));
 
-export interface ClauseInput { readonly clause: string; readonly labs: readonly string[]; readonly attempts: readonly Attempt[]; readonly seen: readonly Seen[]; }
+export interface ClauseInput {
+  readonly clause: string;
+  readonly labs: readonly string[];
+  readonly attempts: readonly Attempt[];
+  readonly seen: readonly Seen[];
+}
 
 /**
  * Five levels, each requiring the one before:
@@ -43,19 +71,39 @@ export function levelFor(i: ClauseInput): Level {
   return 5;
 }
 
-export interface ClauseSummary { readonly clause: string; readonly level: Level; readonly attempts: number; readonly accuracy: number | null; readonly weak: boolean; }
+export interface ClauseSummary {
+  readonly clause: string;
+  readonly level: Level;
+  readonly attempts: number;
+  readonly accuracy: number | null;
+  readonly weak: boolean;
+}
 export function summariseClauses(labsOfClause: (c: string) => readonly string[], attempts: readonly Attempt[], seen: readonly Seen[], cls?: ClassLevel): ClauseSummary[] {
   return CLAUSES.filter(c => !cls || c.id.startsWith(cls + '.')).map(c => {
     const a = attempts.filter(x => x.clause === c.id);
     const recent = a.slice(-10);
-    return { clause: c.id, level: levelFor({ clause: c.id, labs: labsOfClause(c.id), attempts: a, seen }), attempts: a.length, accuracy: a.length ? pct(recent) : null, weak: a.length >= 2 && pct(recent) < 0.6 };
+    return {
+      clause: c.id,
+      level: levelFor({ clause: c.id, labs: labsOfClause(c.id), attempts: a, seen }),
+      attempts: a.length,
+      accuracy: a.length ? pct(recent) : null,
+      weak: a.length >= 2 && pct(recent) < 0.6,
+    };
   });
 }
 
-export interface MistakeTally { readonly mistake: string; readonly count: number; readonly skill: string; }
+export interface MistakeTally {
+  readonly mistake: string;
+  readonly count: number;
+  readonly skill: string;
+}
 export function mistakeTally(attempts: readonly Attempt[]): MistakeTally[] {
   const m = new Map<string, MistakeTally>();
-  for (const a of attempts) for (const x of a.mistakes) { const k = `${a.skill}|${x}`; m.set(k, { mistake: x, skill: a.skill, count: (m.get(k)?.count ?? 0) + 1 }); }
+  for (const a of attempts)
+    for (const x of a.mistakes) {
+      const k = `${a.skill}|${x}`;
+      m.set(k, { mistake: x, skill: a.skill, count: (m.get(k)?.count ?? 0) + 1 });
+    }
   return [...m.values()].sort((a, b) => b.count - a.count);
 }
 
@@ -66,15 +114,34 @@ export function nextSkill(attempts: readonly Attempt[], cls: ClassLevel, route: 
     return !unit || unit.cls !== cls || unit.route === 'COMMON' || unit.route === route;
   };
   const pool = SKILLS.filter(s => s.clause.startsWith(cls + '.') && inRoute(s.clause));
-  const score = (skill: string) => { const a = attempts.filter(x => x.skill === skill); return a.length === 0 ? -1 : pct(a.slice(-5)); };
+  const score = (skill: string) => {
+    const a = attempts.filter(x => x.skill === skill);
+    return a.length === 0 ? -1 : pct(a.slice(-5));
+  };
   return [...pool].sort((x, y) => score(x.skill) - score(y.skill) || x.skill.localeCompare(y.skill))[0]!.skill;
 }
 
 // ───────────── teacher view: aggregate exports handed over by students (no server, no accounts) ─────────────
 
-export interface StudentRow { readonly name: string; readonly attempts: number; readonly accuracy: number | null; readonly weakClauses: string[]; }
-export interface ClassClause { readonly clause: string; readonly students: number; readonly accuracy: number | null; readonly strugglingStudents: number; readonly topMistake: string | null; }
-export interface ClassReport { readonly students: StudentRow[]; readonly clauses: ClassClause[]; readonly mistakes: MistakeTally[]; readonly skipped: string[]; }
+export interface StudentRow {
+  readonly name: string;
+  readonly attempts: number;
+  readonly accuracy: number | null;
+  readonly weakClauses: string[];
+}
+export interface ClassClause {
+  readonly clause: string;
+  readonly students: number;
+  readonly accuracy: number | null;
+  readonly strugglingStudents: number;
+  readonly topMistake: string | null;
+}
+export interface ClassReport {
+  readonly students: StudentRow[];
+  readonly clauses: ClassClause[];
+  readonly mistakes: MistakeTally[];
+  readonly skipped: string[];
+}
 
 /** Validate an imported file. Returns the export or a reason it was rejected. */
 export function parseExport(raw: unknown): { ok: true; value: Export } | { ok: false; reason: string } {
@@ -82,7 +149,10 @@ export function parseExport(raw: unknown): { ok: true; value: Export } | { ok: f
   const o = raw as Record<string, unknown>;
   if (o.app !== 'accounting-universe' || o.version !== 1) return { ok: false, reason: 'not an Accounting Universe progress file (version 1)' };
   if (!Array.isArray(o.attempts) || !Array.isArray(o.seen)) return { ok: false, reason: 'missing attempts/seen lists' };
-  const okAttempt = (a: unknown) => { const x = a as Record<string, unknown>; return !!x && typeof x.skill === 'string' && typeof x.clause === 'string' && typeof x.marks === 'number' && typeof x.outOf === 'number' && Array.isArray(x.mistakes) && typeof x.t === 'number'; };
+  const okAttempt = (a: unknown) => {
+    const x = a as Record<string, unknown>;
+    return !!x && typeof x.skill === 'string' && typeof x.clause === 'string' && typeof x.marks === 'number' && typeof x.outOf === 'number' && Array.isArray(x.mistakes) && typeof x.t === 'number';
+  };
   if (!o.attempts.every(okAttempt)) return { ok: false, reason: 'an attempt record is malformed' };
   return { ok: true, value: raw as Export };
 }
@@ -157,10 +227,14 @@ export function restoreSummary(cur: { attempts: readonly Attempt[]; seen: readon
 }
 
 export function classReport(files: readonly { file: string; data: unknown }[], labsOfClause: (c: string) => readonly string[] = () => []): ClassReport {
-  const good: { name: string; e: Export }[] = [], skipped: string[] = [];
+  const good: { name: string; e: Export }[] = [],
+    skipped: string[] = [];
   for (const f of files) {
     const p = parseExport(f.data);
-    if (!p.ok) { skipped.push(`${f.file}: ${p.reason}`); continue; }
+    if (!p.ok) {
+      skipped.push(`${f.file}: ${p.reason}`);
+      continue;
+    }
     good.push({ name: p.value.profile?.name?.trim() || f.file.replace(/\.json$/i, ''), e: p.value });
   }
   const students: StudentRow[] = good.map(({ name, e }) => {
@@ -179,27 +253,56 @@ export function classReport(files: readonly { file: string; data: unknown }[], l
 }
 
 export function reportToCsv(r: ClassReport): string {
-  const esc = (s: string | number | null) => { const t = s === null ? '' : String(s); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
-  const rows = [['clause', 'students_attempted', 'accuracy_percent', 'students_struggling', 'most_common_mistake'], ...r.clauses.map(c => [c.clause, c.students, c.accuracy === null ? null : Math.round(c.accuracy * 100), c.strugglingStudents, c.topMistake])];
+  const esc = (s: string | number | null) => {
+    const t = s === null ? '' : String(s);
+    return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+  };
+  const rows = [
+    ['clause', 'students_attempted', 'accuracy_percent', 'students_struggling', 'most_common_mistake'],
+    ...r.clauses.map(c => [c.clause, c.students, c.accuracy === null ? null : Math.round(c.accuracy * 100), c.strugglingStudents, c.topMistake]),
+  ];
   return rows.map(row => row.map(esc).join(',')).join('\n');
 }
 
 // ───────────── teacher: error heat-map and remedial suggestions ─────────────
 
-export interface Heatmap { readonly students: string[]; readonly clauses: string[]; readonly cells: (number | null)[][]; }
+export interface Heatmap {
+  readonly students: string[];
+  readonly clauses: string[];
+  readonly cells: (number | null)[][];
+}
 /** accuracy 0..1 per student × topic (null = not attempted). Only topics someone attempted are listed. */
 export function heatmap(files: readonly { file: string; data: unknown }[]): Heatmap {
   const good: { name: string; e: Export }[] = [];
-  for (const f of files) { const p = parseExport(f.data); if (p.ok) good.push({ name: p.value.profile?.name?.trim() || f.file.replace(/\.json$/i, ''), e: p.value }); }
+  for (const f of files) {
+    const p = parseExport(f.data);
+    if (p.ok) good.push({ name: p.value.profile?.name?.trim() || f.file.replace(/\.json$/i, ''), e: p.value });
+  }
   const clauses = CLAUSES.map(c => c.id).filter(id => good.some(g => g.e.attempts.some(a => a.clause === id)));
-  const cells = good.map(g => clauses.map(id => { const a = g.e.attempts.filter(x => x.clause === id); return a.length ? pct(a) : null; }));
+  const cells = good.map(g =>
+    clauses.map(id => {
+      const a = g.e.attempts.filter(x => x.clause === id);
+      return a.length ? pct(a) : null;
+    }),
+  );
   return { students: good.map(g => g.name), clauses, cells };
 }
 
-export interface Remedial { readonly clause: string; readonly reason: string; readonly labs: readonly string[]; readonly skill: string | null; }
+export interface Remedial {
+  readonly clause: string;
+  readonly reason: string;
+  readonly labs: readonly string[];
+  readonly skill: string | null;
+}
 /** Topics where students are stuck, with where to send them. Strugglers first, then lowest class accuracy. */
 export function remedial(r: ClassReport, labsOfClause: (c: string) => readonly string[]): Remedial[] {
-  return r.clauses.filter(c => c.strugglingStudents > 0 || (c.accuracy !== null && c.accuracy < 0.6))
+  return r.clauses
+    .filter(c => c.strugglingStudents > 0 || (c.accuracy !== null && c.accuracy < 0.6))
     .sort((a, b) => b.strugglingStudents - a.strugglingStudents || (a.accuracy ?? 1) - (b.accuracy ?? 1) || a.clause.localeCompare(b.clause))
-    .map(c => ({ clause: c.clause, reason: `${c.strugglingStudents} of ${c.students} student${c.students === 1 ? '' : 's'} struggling${c.accuracy !== null ? `, class accuracy ${Math.round(c.accuracy * 100)}%` : ''}${c.topMistake ? `; most common mistake: ${c.topMistake}` : ''}`, labs: labsOfClause(c.clause), skill: SKILLS.find(s => s.clause === c.clause)?.skill ?? null }));
+    .map(c => ({
+      clause: c.clause,
+      reason: `${c.strugglingStudents} of ${c.students} student${c.students === 1 ? '' : 's'} struggling${c.accuracy !== null ? `, class accuracy ${Math.round(c.accuracy * 100)}%` : ''}${c.topMistake ? `; most common mistake: ${c.topMistake}` : ''}`,
+      labs: labsOfClause(c.clause),
+      skill: SKILLS.find(s => s.clause === c.clause)?.skill ?? null,
+    }));
 }

@@ -1,10 +1,22 @@
 /** Teacher assignments and chapter tests, shared as plain files (no server). The same question seeds give every student the same paper. */
 import type { Attempt } from './progress';
-import { SKILLS } from './questions';
+import { SKILLS } from './skills';
 import { Rng } from './rng';
 
-export interface AssignmentItem { readonly skill: string; readonly seed: number; }
-export interface Assignment { readonly app: 'accounting-universe'; readonly kind: 'assignment'; readonly version: 1; readonly id: string; readonly title: string; readonly mode: 'BEGINNER' | 'PRACTICE' | 'BOARD'; readonly createdAt: number; readonly items: readonly AssignmentItem[]; }
+export interface AssignmentItem {
+  readonly skill: string;
+  readonly seed: number;
+}
+export interface Assignment {
+  readonly app: 'accounting-universe';
+  readonly kind: 'assignment';
+  readonly version: 1;
+  readonly id: string;
+  readonly title: string;
+  readonly mode: 'BEGINNER' | 'PRACTICE' | 'BOARD';
+  readonly createdAt: number;
+  readonly items: readonly AssignmentItem[];
+}
 
 export function makeAssignment(o: { title: string; mode: Assignment['mode']; skills: readonly string[]; perSkill: number; seed: number; createdAt?: number }): Assignment {
   if (!o.title.trim()) throw new RangeError('An assignment needs a title');
@@ -21,14 +33,23 @@ export function parseAssignment(raw: unknown): { ok: true; value: Assignment } |
   if (typeof raw !== 'object' || raw === null) return { ok: false, reason: 'not a JSON object' };
   const o = raw as Record<string, unknown>;
   if (o.app !== 'accounting-universe' || o.kind !== 'assignment' || o.version !== 1) return { ok: false, reason: 'not an Accounting Universe assignment file' };
-  if (typeof o.id !== 'string' || typeof o.title !== 'string' || !Array.isArray(o.items) || o.items.length === 0 || o.items.length > 200) return { ok: false, reason: 'missing id, title or questions' };
+  if (typeof o.id !== 'string' || typeof o.title !== 'string' || !Array.isArray(o.items) || o.items.length === 0 || o.items.length > 200)
+    return { ok: false, reason: 'missing id, title or questions' };
   if (o.mode !== 'BEGINNER' && o.mode !== 'PRACTICE' && o.mode !== 'BOARD') return { ok: false, reason: 'unknown mode' };
-  const good = o.items.every(i => { const x = i as Record<string, unknown>; return typeof x.skill === 'string' && SKILLS.some(s => s.skill === x.skill) && Number.isInteger(x.seed) && (x.seed as number) > 0; });
+  const good = o.items.every(i => {
+    const x = i as Record<string, unknown>;
+    return typeof x.skill === 'string' && SKILLS.some(s => s.skill === x.skill) && Number.isInteger(x.seed) && (x.seed as number) > 0;
+  });
   if (!good) return { ok: false, reason: 'a question refers to an unknown topic or has a bad seed' };
   return { ok: true, value: raw as Assignment };
 }
 
-export interface ItemProgress { readonly item: AssignmentItem; readonly attempted: boolean; readonly marks: number; readonly outOf: number; }
+export interface ItemProgress {
+  readonly item: AssignmentItem;
+  readonly attempted: boolean;
+  readonly marks: number;
+  readonly outOf: number;
+}
 export function assignmentProgress(a: Assignment, attempts: readonly Attempt[]): { items: ItemProgress[]; done: number; marks: number; outOf: number } {
   const items = a.items.map(item => {
     const tries = attempts.filter(x => x.skill === item.skill && x.seed === item.seed);

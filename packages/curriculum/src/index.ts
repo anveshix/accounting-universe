@@ -1,5 +1,6 @@
 export * from './syllabus';
 export * from './questions';
+export * from './skills';
 export * from './rng';
 export * from './progress';
 export * from './cards';

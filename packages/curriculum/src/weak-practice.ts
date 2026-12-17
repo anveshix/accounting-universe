@@ -19,7 +19,8 @@
  * because every question comes from the existing syllabus-tagged generators and the Bloom bank.
  */
 import { CLAUSES, UNITS, type ClassLevel } from './syllabus';
-import { SKILLS, makeQuestion, type Question, type Typology } from './questions';
+import { SKILLS } from './skills';
+import { makeQuestion, type Question, type Typology } from './questions';
 import { Rng } from './rng';
 import type { Attempt, Profile } from './progress';
 

@@ -10,7 +10,7 @@
 import { clauseById, type ClassLevel } from './syllabus';
 import { dueReviews } from './review';
 import { nextSkill, type Attempt, type Profile } from './progress';
-import { SKILLS } from './questions';
+import { SKILLS } from './skills';
 import { generateTrainerItems, type TrainerItem } from './trainer';
 import { questClause } from './quests';
 
