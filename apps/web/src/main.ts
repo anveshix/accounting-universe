@@ -17,6 +17,36 @@ import { activeProfile, MAIN, profiles } from './profiles';
 import { displayName } from './who-ui';
 import { SOURCE, UNITS, CLAUSES } from '@accounting-universe/curriculum';
 import { labById } from './labs';
+import { homePage } from './pages/home';
+import { classPage, labsIndex } from './pages/classpage';
+import { labPage } from './pages/lab';
+import { simPage, simsIndex } from './pages/simulators';
+import { disposeActiveSimLab, simLabPage } from './sim-labs';
+import { ledgerPage } from './pages/ledger';
+import { practicePage } from './pages/practice';
+import { progressPage } from './pages/progress';
+import { hudElement, initRewards } from './rewards-ui';
+import { materialsPage } from './pages/materials';
+import { notesPage } from './pages/notes';
+import { teacherPage } from './pages/teacher';
+import { worksheetPage } from './pages/worksheet';
+import { tutorPage } from './pages/tutor';
+import { mountGuide } from './coach/widget';
+import { cardPage, cardsIndex } from './pages/cards';
+import { trainerPage } from './pages/trainer';
+import { buildPage } from './pages/build';
+import { crisisPage } from './pages/crisis';
+import { studyPage } from './pages/study';
+import { paperPage } from './pages/paper';
+import { aboutPage } from './pages/about';
+import { casPage } from './pages/cas';
+import { projectPage } from './pages/project';
+import { rescuePage } from './pages/rescue';
+import { weakPage } from './pages/weak';
+import { deskPage } from './pages/desk';
+import { adjustPage } from './pages/adjust';
+import { chaptersPage } from './pages/chapters';
+import { checkPage } from './pages/check';
 import { CONTRIBUTORS, DEVELOPER } from './credits';
 import { hudElement, initRewards } from './rewards-ui';
 import { animatePageEntrance, syncNavIndicator } from './motion';
@@ -444,7 +474,12 @@ function siteFooter(): HTMLElement {
         'Acknowledgement ',
         h('span', { lang: 'hi' }, '(आभार)'),
         ': ',
-        ...CONTRIBUTORS.flatMap((c, i) => [i ? '; ' : '', h('b', {}, c.name), `, ${c.detail} `, h('span', { class: 'foot-role' }, `(${c.role}, `, h('span', { lang: 'hi' }, c.roleHi), ')')]),
+        ...CONTRIBUTORS.flatMap((c, i) => [
+          i ? '; ' : '',
+          h('b', {}, c.name),
+          c.detail ? `, ${c.detail} ` : ' ',
+          h('span', { class: 'foot-role' }, `(${c.role}, `, h('span', { lang: 'hi' }, c.roleHi), ')'),
+        ]),
         ' · ',
         h('a', { href: '#/about' }, 'Credits'),
       ),
@@ -528,6 +563,7 @@ async function boot() {
   drawNet();
   render();
   initRewards();
+  mountGuide();
   boot_.send('BOOTED');
   if ('serviceWorker' in navigator && location.protocol !== 'file:')
     navigator.serviceWorker.register('./sw.js').catch(() => {

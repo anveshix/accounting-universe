@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { CoachIndex, intentOf, levelFrom, nextSteps, shape } from '../src/coach/engine';
 import { buildKb } from '../src/coach/kb';
+import { findPlaces, PLACES } from '../src/coach/sitemap';
+import { WHO } from '../src/coach/persona';
+import { resolve } from '../src/routes';
 import type { TopicStat } from '@accounting-universe/curriculum';
 
 const stat = (clause: string, mastery: number | null, status: TopicStat['status'], weakness = 0): TopicStat => ({
@@ -62,5 +65,38 @@ describe('Coach', () => {
     expect(s.map(x => x.label)).toEqual(['x', 'y', 'z']);
     expect(s[0]!.href).toBe('#/weak/x');
     expect(nextSteps([stat('x', 0.9, 'strong')], c => c)[0]!.href).toBe('#/paper');
+  });
+
+  it('every place the guide can send a student to is a real route', () => {
+    for (const p of PLACES) {
+      const path = p.href.replace(/^#\/?/, '').split('/').filter(Boolean);
+      expect(resolve(path).id, `${p.title} -> ${p.href}`).not.toBe('notfound');
+    }
+  });
+  it('finds pages in English, Hinglish and Hindi', () => {
+    expect(findPlaces('where is the trial balance')[0]!.href).toBe('#/ledger');
+    expect(findPlaces('तलपट कहाँ है')[0]!.href).toBe('#/ledger');
+    expect(findPlaces('abhyas kahan hai')[0]!.href).toBe('#/practice');
+    expect(findPlaces('shikshak dashboard').some(p => p.href === '#/teacher')).toBe(true);
+    expect(findPlaces('xyzzy')).toEqual([]);
+  });
+  it('reads Hindi and find/who intents', () => {
+    expect(intentOf('तलपट कहाँ है')).toBe('find');
+    expect(intentOf('where is practice')).toBe('find');
+    expect(intentOf('who is Luca Pacioli?')).toBe('who');
+    expect(intentOf('आप कौन हैं')).toBe('who');
+    expect(intentOf('what is goodwill')).toBe('ask');
+  });
+  it('answers in Hindi where the app has Hindi, and says so where it does not', () => {
+    const rules = idx.search('traditional rules personal real nominal')[0]!.entry;
+    expect(shape(rules, 'starter', 'hi').lines.join(' ')).toMatch(/पाने वाले को नाम/);
+    expect(shape(rules, 'starter', 'hi').note).toBeUndefined();
+    const noHi = { id: 'x', title: 'T', summary: 'S', points: [], formats: [], steps: [], mistakes: [], keywords: '', href: '#/' };
+    expect(shape(noHi, 'starter', 'hi').note).toMatch(/हिंदी/);
+  });
+  it('Pacioli facts are stated carefully (1494 Summa, not the historical person, not a language model)', () => {
+    expect(WHO.en.join(' ')).toMatch(/1494/);
+    expect(WHO.en.join(' ')).toMatch(/not the historical person/);
+    expect(WHO.hi.join(' ')).toMatch(/1494/);
   });
 });
