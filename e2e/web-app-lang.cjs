@@ -149,7 +149,7 @@ const ALLOWED = new Set(['CBSE', 'depreciation', 'goodwill', 'ratio', 'XI', 'XII
     ok(DEV.test(await page.textContent('[data-arc-refused]')), 'Hindi XII story: a wrong answer is refused in Hindi');
     await axe('XII story (HI)');
     await checkPage('#/business', 'business');
-    ok(DEV.test(await page.textContent('.biz-stage h3')) && DEV.test(await page.textContent('[data-biz-choice="0"]')), 'Hindi business: month and choices are Hindi');
+    ok(DEV.test(await page.textContent('.biz-stage #biz-h')) && DEV.test(await page.textContent('[data-biz-choice="0"]')), 'Hindi business: month and choices are Hindi');
     await page.click('[data-biz-choice="0"]');
     await page.waitForSelector('#biz-dr');
     ok(

@@ -98,7 +98,7 @@ export const HI: Record<Key, string> = {
   'nav.Learn': 'सीखें',
   'nav.Explore': 'खोजें',
   'nav.Challenge': 'चुनौती',
-  'nav.Classroom TLM': 'कक्षा शिक्षण सामग्री (English)',
+  'nav.Classroom TLM': 'कक्षा शिक्षण सामग्री (अंग्रेज़ी में)',
   'foot.more': 'और',
   'foot.notes': 'नोट्स',
   'foot.materials': 'अध्याय सामग्री',
