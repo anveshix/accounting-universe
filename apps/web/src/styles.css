@@ -8204,7 +8204,12 @@ a.study-link {
   position: relative;
   display: flex;
   flex-direction: column;
-  margin-top: clamp(3rem, 6vw, 6rem);
+  margin-top: clamp(3.5rem, 7.5vw, 7.5rem);
+  padding: 0.8rem 0.8rem 0.7rem;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(6, 12, 30, 0.3));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 .cashflow-stops {
   display: grid;
@@ -8329,9 +8334,9 @@ a.study-link {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: calc(var(--x) - 7px);
-  width: 14px;
-  border-radius: 7px;
+  left: calc(var(--x) - 10px);
+  width: 20px;
+  border-radius: 10px;
   background-color: rgba(6, 12, 30, 0.9);
   background-image:
     repeating-linear-gradient(180deg, transparent 0 4.4rem, rgba(255, 255, 255, 0.16) 4.4rem 4.55rem, transparent 4.55rem 4.7rem),
@@ -8346,8 +8351,8 @@ a.study-link {
   position: absolute;
   inset: 3px;
   border-radius: 4px;
-  background-image: radial-gradient(circle, currentcolor 3px, transparent 3.5px);
-  background-size: 100% 16px;
+  background-image: radial-gradient(circle, currentcolor 3.8px, transparent 4.3px);
+  background-size: 100% 18px;
   background-repeat: repeat-y;
   animation: cashflow-pipeflow 1.6s linear infinite;
 }
@@ -8365,7 +8370,7 @@ a.study-link {
     background-position: 0 0;
   }
   to {
-    background-position: 0 16px;
+    background-position: 0 18px;
   }
 }
 /* both arrowheads sit at the bank, where the cash lands or leaves: down = into the bank, up = out of it */
@@ -8376,16 +8381,16 @@ a.study-link {
   width: 0;
   height: 0;
   transform: translateX(-50%);
-  border-right: 7px solid transparent;
-  border-left: 7px solid transparent;
+  border-right: 9px solid transparent;
+  border-left: 9px solid transparent;
 }
 .cashflow-pipe.in::after {
   bottom: -3px;
-  border-top: 11px solid #fbbf24;
+  border-top: 13px solid #fbbf24;
 }
 .cashflow-pipe.out::after {
   bottom: 0;
-  border-bottom: 11px solid #38bdf8;
+  border-bottom: 13px solid #38bdf8;
 }
 /* the bank: the cash and cash equivalents every flow ends in or starts from */
 
@@ -8576,6 +8581,11 @@ a.study-link {
   background: rgba(56, 189, 248, 0.16);
   color: #075985;
   border-color: rgba(2, 132, 199, 0.5);
+}
+.projector .cashflow {
+  background: rgba(255, 255, 255, 0.55);
+  border-color: rgba(11, 22, 56, 0.12);
+  box-shadow: none;
 }
 .projector .cashflow-art {
   color: #fff;
