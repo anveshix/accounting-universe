@@ -134,7 +134,7 @@ const val = t => {
         await page.click('[data-lang-toggle]');
         await page.waitForSelector('html[data-lang="hi"]');
         await page.waitForSelector('.adjust-out[data-state="READY"]');
-        const h2 = await page.textContent('.labhead h2');
+        const h2 = await page.textContent('.labhead h1');
         ok(DEV.test(h2) && /Past Adjustments/.test(h2), 'Hindi mode: heading in Hindi with the English term beside it');
         ok(
           (await page.$$eval('[data-adjust-table] tr[data-row="NET"] td', t => t.map(x => x.textContent))).every(c => /^(नाम|जमा) ₹/.test(c)),

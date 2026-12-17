@@ -123,7 +123,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     await page.waitForSelector('html[lang="hi"]');
     await page.waitForSelector('[data-cd-ready]');
     await page.waitForSelector('[data-machine="exam-countdown"][data-state="COUNTING"]');
-    ok(/उलटी गिनती/.test(await page.textContent('main h2')) && /दिन बाकी/.test(await page.textContent('.cd-days')), 'Hindi: the countdown switches language and keeps its date');
+    ok(/उलटी गिनती/.test(await page.textContent('main h1')) && /दिन बाकी/.test(await page.textContent('.cd-days')), 'Hindi: the countdown switches language and keeps its date');
     await page.fill('#cd-score', '999');
     await page.click('[data-cd-log]');
     ok(/80 अंकों/.test(await page.textContent('[data-cd-refused]')), 'Hindi: the refusal is in Hindi');

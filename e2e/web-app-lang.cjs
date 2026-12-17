@@ -73,7 +73,7 @@ const ALLOWED = new Set(['CBSE', 'depreciation', 'goodwill', 'ratio', 'XI', 'XII
     ok((await page.$eval('html', e => e.getAttribute('lang'))) === 'en', 'English: html lang is en');
     const navEn = await page.$$eval('nav a', as => as.map(a => a.textContent));
     ok(JSON.stringify(navEn) === JSON.stringify(['Home', 'Learn', 'Explore', 'Challenge', 'My progress', 'Classroom TLM']), 'English: navigation wording unchanged: ' + navEn.join(','));
-    const h2En = await page.$eval('main h2', e => e.textContent);
+    const h2En = await page.$eval('main h1', e => e.textContent);
     ok(h2En === 'Learn Accounting by Doing Accounting.', 'English: home heading unchanged: ' + h2En);
     ok(await page.isHidden('[data-hindi-draft]'), 'English: the draft notice is hidden');
 
@@ -101,7 +101,7 @@ const ALLOWED = new Set(['CBSE', 'depreciation', 'goodwill', 'ratio', 'XI', 'XII
       ok(left.length === 0, `${label}: no English left in the page chrome — ${left.slice(0, 6).join('; ')}`);
     };
     await checkPage('#/', 'home');
-    ok(DEV.test(await page.textContent('main h2')), 'Hindi home: heading in Devanagari: ' + (await page.textContent('main h2')));
+    ok(DEV.test(await page.textContent('main h1')), 'Hindi home: heading in Devanagari: ' + (await page.textContent('main h1')));
     ok(DEV.test(await page.textContent('[data-start]')) && DEV.test(await page.textContent('.teacher-band')), 'Hindi home: start button and teacher band are Hindi');
     ok((await page.$$eval('.home-workbench-card [lang="en"]', e => e.length)) >= 3, 'Hindi home: untranslated lab lines stay English and are marked lang="en"');
     ok(DEV.test(await page.textContent('.home-explore')), 'Hindi home: the play-and-practise tiles are Hindi');
@@ -118,7 +118,7 @@ const ALLOWED = new Set(['CBSE', 'depreciation', 'goodwill', 'ratio', 'XI', 'XII
     await axe('labs (HI)');
     await checkPage('#/class/XI', 'class map');
     ok(
-      DEV.test(await page.textContent('main h2')) && (await page.$$eval('.clauselist b a.study-link', e => e.length >= 10 && e.every(a => /[\u0900-\u097F]/.test(a.textContent)))),
+      DEV.test(await page.textContent('main h1')) && (await page.$$eval('.clauselist b a.study-link', e => e.length >= 10 && e.every(a => /[\u0900-\u097F]/.test(a.textContent)))),
       'Hindi class map: heading and all topic titles are Hindi',
     );
     await axe('class map (HI)');
@@ -170,7 +170,7 @@ const ALLOWED = new Set(['CBSE', 'depreciation', 'goodwill', 'ratio', 'XI', 'XII
     );
     await axe('business (HI)');
     await checkPage('#/teacher', 'teacher dashboard');
-    ok(DEV.test(await page.textContent('main h2')) && DEV.test(await page.textContent('[data-bulk]')), 'Hindi teacher: heading and the load-the-class panel are Hindi');
+    ok(DEV.test(await page.textContent('main h1')) && DEV.test(await page.textContent('[data-bulk]')), 'Hindi teacher: heading and the load-the-class panel are Hindi');
     await axe('teacher (HI)');
     await checkPage('#/teacher/worksheet', 'worksheets');
     await page.check('[data-ws-topics] input[value="XI.2.journal"]');
@@ -226,7 +226,7 @@ const ALLOWED = new Set(['CBSE', 'depreciation', 'goodwill', 'ratio', 'XI', 'XII
     await page.click('[data-lang-toggle]');
     await page.waitForSelector('html[data-lang="en"]');
     ok(
-      (await page.$eval('html', e => e.getAttribute('lang'))) === 'en' && (await page.$eval('main h2', e => e.textContent)) === 'Learn Accounting by Doing Accounting.',
+      (await page.$eval('html', e => e.getAttribute('lang'))) === 'en' && (await page.$eval('main h1', e => e.textContent)) === 'Learn Accounting by Doing Accounting.',
       'English again: html lang and heading restored',
     );
     ok(JSON.stringify(await page.$$eval('nav a', as => as.map(a => a.textContent))) === JSON.stringify(navEn), 'English again: navigation wording restored');

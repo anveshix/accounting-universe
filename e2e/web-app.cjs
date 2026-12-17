@@ -25,7 +25,7 @@ const ok = (c, m) => { if (c) pass++; else { fails.push(m); console.log('  ✗',
     await page.goto(BASE); await page.waitForSelector('.hero');
     const navLabels = await page.$$eval('nav a', as => as.map(a => a.textContent));
     ok(JSON.stringify(navLabels) === JSON.stringify(['Home', 'Learn', 'Explore', 'Challenge', 'My progress', 'Classroom TLM']), 'nav labels: ' + navLabels);
-    ok(await page.$eval('h2', e => e.textContent).then(t => t.includes('Learn Accounting by Doing Accounting')), 'tagline');
+    ok(await page.$eval('main h1', e => e.textContent).then(t => t.includes('Learn Accounting by Doing Accounting')), 'tagline');
     await shot('home-desktop');
 
     // ── every lab: example renders, "Try it" with the example renders, no engine error shown
@@ -33,7 +33,7 @@ const ok = (c, m) => { if (c) pass++; else { fails.push(m); console.log('  ✗',
     ok(new Set(labIds).size >= 30, 'lab count ' + new Set(labIds).size);
     for (const id of new Set(labIds)) {
       await go('lab/' + id);
-      ok(await page.$('h2') !== null, id + ': title');
+      ok(await page.$('main h1') !== null, id + ': title');
       await page.click('#tab-example');
       await page.waitForSelector('.blocks');
       const bad = await page.$$('.tabpanel .note.bad');
@@ -180,7 +180,7 @@ const ok = (c, m) => { if (c) pass++; else { fails.push(m); console.log('  ✗',
     // ── accessibility basics on every page
     for (const h of ['', 'class/XI', 'labs', 'lab/xi-depreciation', 'ledger', 'practice', 'tutor', 'progress', 'teacher']) {
       await page.goto(BASE + '#/' + h); await page.waitForSelector('main > *');
-      await page.waitForSelector('main h2', { timeout: 5000 }).catch(() => {});   // pages that load saved data show a loading line first; the heading is still asserted below
+      await page.waitForSelector('main h1', { timeout: 5000 }).catch(() => {});   // pages that load saved data show a loading line first; the heading is still asserted below
       if (h.startsWith('lab/')) { await page.click('#tab-try'); await page.waitForSelector('.labform'); }
       const probs = await page.evaluate(() => {
         const p = [];
@@ -191,7 +191,7 @@ const ok = (c, m) => { if (c) pass++; else { fails.push(m); console.log('  ✗',
         for (const b of document.querySelectorAll('button,a')) if (!(b.textContent || '').trim() && !b.getAttribute('aria-label')) p.push('unnamed ' + b.tagName);
         for (const i of document.querySelectorAll('svg[role=img]')) if (!i.getAttribute('aria-label')) p.push('svg without label');
         if (document.querySelectorAll('h1').length > 1) p.push('multiple h1');
-        if (!document.querySelector('main h2')) p.push('no page heading');
+        if (!document.querySelector('main h1')) p.push('no page heading');
         if (document.documentElement.lang !== 'en') p.push('lang');
         const ids = [...document.querySelectorAll('[id]')].map(e => e.id); if (new Set(ids).size !== ids.length) p.push('duplicate ids');
         return p;

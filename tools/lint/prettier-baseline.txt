@@ -25,7 +25,6 @@ apps/web/src/pages/lab.ts
 apps/web/src/pages/ledger.ts
 apps/web/src/pages/notes.ts
 apps/web/src/pages/practice.ts
-apps/web/src/pages/progress.ts
 apps/web/src/pages/project.ts
 apps/web/src/pages/rescue.ts
 apps/web/src/pages/trainer.ts
@@ -49,7 +48,6 @@ e2e/web-app-states.cjs
 e2e/web-app-tutor.cjs
 e2e/web-app-v1.cjs
 e2e/web-app.cjs
-packages/curriculum/src/assignments.ts
 packages/curriculum/src/banks/accounts-xi.ts
 packages/curriculum/src/banks/verify.ts
 packages/curriculum/src/cards.ts
@@ -58,20 +56,15 @@ packages/curriculum/src/machines.ts
 packages/curriculum/src/notes.ts
 packages/curriculum/src/outcome-report.ts
 packages/curriculum/src/outcomes.ts
-packages/curriculum/src/progress.ts
 packages/curriculum/src/questions-v1.ts
 packages/curriculum/src/questions-v2.ts
 packages/curriculum/src/questions-v3.ts
-packages/curriculum/src/questions.ts
-packages/curriculum/src/rescue.ts
 packages/curriculum/src/rewards.ts
 packages/curriculum/src/rng.ts
 packages/curriculum/src/syllabus.ts
 packages/curriculum/src/trainer.ts
 packages/curriculum/test/academic-review.test.ts
 packages/curriculum/test/extras.test.ts
-packages/curriculum/test/i18n.test.ts
-packages/curriculum/test/labs-registry.test.ts
 packages/curriculum/test/legacy-banks.test.ts
 packages/curriculum/test/machines.test.ts
 packages/curriculum/test/notes.test.ts

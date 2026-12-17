@@ -127,7 +127,7 @@ async function answerAndGo(page) {
     await page.waitForSelector('html[data-lang="hi"]');
     await page.goto(U + '#/weak');
     await page.waitForSelector('[data-machine="weak-practice"]');
-    ok(DEV.test(await page.textContent('main h2')) && DEV.test(await page.textContent('[data-weak-start="30"]')), 'Hindi: heading and buttons are Devanagari');
+    ok(DEV.test(await page.textContent('main h1')) && DEV.test(await page.textContent('[data-weak-start="30"]')), 'Hindi: heading and buttons are Devanagari');
     ok((await page.$('[data-english-only]')) === null, 'Hindi: the page is translated (no English-only notice)');
     await page.click('[data-lang-toggle]');
 
