@@ -133,6 +133,7 @@ async function answerAndGo(page) {
 
     // Links in.
     await page.goto(U + '#/practice');
+    await page.waitForSelector('main[data-route="practice"] > *'); // pages load on first visit since the lazy-page split
     ok((await page.locator('[data-prac-weak]').count()) === 1, 'practice page links to weak-topic practice');
     await page.goto(U + '#/rescue');
     await page.waitForSelector('.rescue a[href="#/weak"]');

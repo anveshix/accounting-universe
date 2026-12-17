@@ -23,7 +23,6 @@ apps/web/src/pages/cards.ts
 apps/web/src/pages/cas.ts
 apps/web/src/pages/lab.ts
 apps/web/src/pages/ledger.ts
-apps/web/src/pages/notes.ts
 apps/web/src/pages/practice.ts
 apps/web/src/pages/project.ts
 apps/web/src/pages/rescue.ts

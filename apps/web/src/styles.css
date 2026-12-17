@@ -10806,16 +10806,21 @@ main li {
   font-weight: 600;
   font-size: 0.9rem;
   box-shadow: 0 6px 18px rgb(0 0 0 / 0.25);
-  opacity: 0;
+  /* Hidden with visibility, not opacity: a faded-out tip stayed in the accessibility tree (a status that was never
+     on screen), and a half-faded one fails contrast. It slides in at full strength instead of fading. */
+  visibility: hidden;
   transform: translateY(6px);
   pointer-events: none;
   transition:
-    opacity 0.3s,
-    transform 0.3s;
+    transform 0.3s,
+    visibility 0s linear 0.3s;
 }
 .luca-tip.show {
-  opacity: 1;
+  visibility: visible;
   transform: none;
+  transition:
+    transform 0.3s,
+    visibility 0s;
 }
 .luca-window {
   position: fixed;
@@ -10960,7 +10965,8 @@ main li {
   .luca-spark {
     animation: none;
   }
-  .luca-tip {
+  .luca-tip,
+  .luca-tip.show {
     transition: none;
   }
 }
