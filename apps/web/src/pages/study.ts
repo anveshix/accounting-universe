@@ -159,7 +159,7 @@ function topicPage(id: string): HTMLElement {
     { class: 'panel study-sec materials-sec no-print', 'data-study-materials': '', lang: 'en', hidden: true },
     h('h3', {}, 'Notes and slides for this chapter'),
     materialsList,
-    h('p', {}, h('a', { href: `#/materials/${clause.id}` }, 'All materials for this chapter, and add your own →')),
+    h('p', {}, h('a', { href: `#/materials/${clause.id}` }, 'All materials for this chapter, and add your own')),
   );
   void itemsForTopic(clause.id).then(items => {
     if (!items.length) return;

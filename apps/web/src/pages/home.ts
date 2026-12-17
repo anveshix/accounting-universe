@@ -388,7 +388,7 @@ function buildHeroLedgerPreview(cls: ClassLevel, route: string): HTMLElement {
         'div',
         { class: 'hero-folio-foot' },
         h('p', { class: 'hero-folio-narration' }, cur.narration),
-        h('a', { class: 'hero-workbench-link', href: `#/sim-lab/${cur.targetLab}` }, 'Open Full Workbench →'),
+        h('a', { class: 'hero-workbench-link', href: `#/sim-lab/${cur.targetLab}` }, 'Open Full Workbench'),
       ),
     );
     if (animateTally) pulseLedgerConfirmation(tallyFoot);

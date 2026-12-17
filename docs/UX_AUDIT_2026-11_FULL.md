@@ -447,3 +447,41 @@ Every P0 and P1 finding below was re-measured after the change, with the same in
 | **Icon set** (P1) | `☰` (a glyph the system font is missing) and `📤` replaced with the app's own stroke icons | Rendered as SVG, `aria-hidden`, label carries the meaning |
 
 Tests: `apps/web` 117 passed, `packages/curriculum` 3269 passed (new: `test/skills.test.ts`), `npm run build` green, `npm run lint` and `npm run format:check` clean.
+
+## 8. P2 — the chrome pass (Nov 2026)
+
+§4.3 named four tells of a generated page. Every one was counted again on the same build, before and after the change, with the same instrument (`getComputedStyle` + `getBoundingClientRect` over the visible nodes of `main`, desktop 1280 light).
+
+| Tell | Route | Before | After |
+|---|---|---|---|
+| Middle dots | `#/teacher` | 162 | **0** — the Bloom band is its own muted label instead of `… · Bloom: Apply` |
+| | `#/notes` | 39 | 20 — the card meta said "Notes · 4 pages" on a page called Notes; it says "4 pages" |
+| | `#/progress` | 35 | 33 (the remaining ones separate two facts: "0 day streak · best 0") |
+| | `#/labs` | 12 | 6 (the lab pill no longer repeats the class the page is filtered to) |
+| `→` on a link | `#/materials` | 24 | **0** |
+| | `#/class/XI` | 15 | 5 — all five are the lab title "Journal → Ledger → Trial Balance", a flow, not a button |
+| | `#/` | 2 | 1 — the hero's "Start here: Journal → Ledger → Trial Balance" |
+| Mono | `#/teacher` | 296 | **0** |
+| | `#/class/XI` | 43 | 18 (figures: "0 / 4 missions") |
+| | `#/` | 34 | 34 — the folio artefact and the ledger figure columns, which is the one place mono means something |
+| ALL-CAPS | `#/notes` | 20 | 1 — subject codes now read "Accountancy · XI" instead of "ACT · XI" |
+
+What changed, in the order §4.3 recommends:
+
+1. **Mono means a figure, an amount or a number.** `.cid` (a clause id, said aloud as words) and `.eyebrow` are no longer monospaced. The folio artefact keeps its monospaced kicker — explicitly, in CSS, and now asserted by a test.
+2. **One eyebrow style, sentence case.** `.eyebrow` is the text face at 13 px with no uppercase and no 0.07em tracking, in both languages (Hindi mode used to have a second treatment; there is now one).
+3. **`→` means "continue", not "this is a link".** Dropped from `materials`, `class`, `labs`, the note and study cross-links, `notes`, and the hero workbench link. Kept inside practice, the daily run, boss, rescue, the TLM stage, and the two level ladders ("Understand → Observe → …"), where it describes a sequence.
+4. **Middle dots where two facts meet.** Section headings lost theirs (`Mastery map, Class XI`), per-row tails lost theirs (teacher), and a meta line that repeated its own page name lost one.
+
+### `#/chapter` bilingual eyebrows — the decision
+
+The open question in the roadmap was whether Hindi-in-parentheses belongs in English mode at all. **It does, but only where a term is being taught.** The chapter studio keeps its pairs on the chapter title, the "new idea" line and the mind-map words, because that page exists to move a Hindi-medium student between the two vocabularies. It no longer pairs on navigation chrome — the tab labels and the page eyebrow now speak one language. A tab is a place to go, not a word to learn.
+
+### Two defects found while measuring
+
+- `a.btn.primary` ("Make a worksheet", teacher page) rendered white ink on the white surface: `a.btn` reset the background after `.primary` had set the colour. It is now the brand fill again, in both themes, and axe passes.
+- The desktop header showed an empty menu button: the 44 px rule forced `display: inline-flex` on `.menu`, which is meant to be hidden above 900 px.
+
+New guard: `apps/web/test/chrome.test.ts` (5 tests) holds the eyebrow treatment, the mono rule, the folio exception and the arrow allowlist, so the next pass cannot quietly reintroduce them.
+
+Tests after this pass: `apps/web` **127 passed** (19 files), `packages/curriculum` **3269 passed**, `npm run build` green, axe + phone overflow clean on 37 routes.

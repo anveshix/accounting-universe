@@ -182,7 +182,7 @@ export function materialsPage(arg?: string): HTMLElement {
                     { class: 'note' },
                     total ? 'Nothing here matches the filters.' : 'No material for this chapter yet. Add one below, or publish it for everyone (see “How to publish for everyone”).',
                   ),
-              h('p', { class: 'no-print' }, h('a', { href: `#/study/${c.id}` }, 'Open the study notes for this chapter →')),
+              h('p', { class: 'no-print' }, h('a', { href: `#/study/${c.id}` }, 'Open the study notes for this chapter')),
             );
           }),
         );
