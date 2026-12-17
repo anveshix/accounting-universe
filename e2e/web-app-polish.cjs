@@ -100,7 +100,7 @@ const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}]/u;
       'header: Escape closes the panel and returns focus to the Display button',
     );
     await page.click('.display-btn');
-    await page.click('h2');
+    await page.click('main h1');
     ok(await page.isHidden('#display-panel'), 'header: clicking elsewhere closes the panel');
     ok(!(await page.$eval('html', e => e.classList.contains('projector'))), 'header: projector mode is off again');
 

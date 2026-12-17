@@ -282,14 +282,14 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     await go('#/boss');
     await page.waitForSelector('[data-boss-unit="XI.2"]');
     ok(
-      /अध्याय बॉस/.test(await page.textContent('main h2')) &&
+      /अध्याय बॉस/.test(await page.textContent('main h1')) &&
         /लेखांकन प्रक्रिया/.test(await page.textContent('[data-boss-unit="XI.2"]')) &&
         /मुहर लगी/.test(await page.textContent('[data-boss-unit="XI.2"]')),
       'Hindi: boss list, unit title and stamp in Hindi',
     );
     await go('#/boss/XI.1');
     await page.waitForSelector('[data-boss-start]');
-    ok(/बॉस: सैद्धांतिक ढाँचा/.test(await page.textContent('main h2')) && /लड़ाई/.test(await page.textContent('[data-boss-start]')), 'Hindi: boss fight title and start button');
+    ok(/बॉस: सैद्धांतिक ढाँचा/.test(await page.textContent('main h1')) && /लड़ाई/.test(await page.textContent('[data-boss-start]')), 'Hindi: boss fight title and start button');
     await page.click('[data-boss-start]');
     await page.waitForSelector('[data-boss-q]');
     ok(/प्रश्न 1 \/ 3 · /.test(await page.textContent('[data-boss-q]')), 'Hindi: question counter and CBSE type in Hindi');
@@ -298,7 +298,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     await axe('boss fight (Hindi)');
     await go('#/voucher');
     await page.waitForSelector('[data-machine="mystery-voucher"]');
-    ok(/रहस्य वाउचर/.test(await page.textContent('main h2')) && /जीते|इस बार नहीं/.test(await page.textContent('.voucher-stage')), 'Hindi: voucher title and result in Hindi');
+    ok(/रहस्य वाउचर/.test(await page.textContent('main h1')) && /जीते|इस बार नहीं/.test(await page.textContent('.voucher-stage')), 'Hindi: voucher title and result in Hindi');
     await shot('voucher-hi');
     await page.click('[data-lang-toggle]');
     await page.waitForSelector('html[lang="en"]');

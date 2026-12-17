@@ -133,7 +133,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     await page.click('[data-lang-toggle]');
     await page.waitForSelector('html[lang="hi"]');
     await ready();
-    ok(/पिछले हफ़्ते को हराइए/.test(await page.textContent('main h2')), 'Hindi: the league page is in Hindi');
+    ok(/पिछले हफ़्ते को हराइए/.test(await page.textContent('main h1')), 'Hindi: the league page is in Hindi');
     await page.click('[data-lg-teacher] summary');
     await paste('x');
     ok(/लीग कार्ड नहीं/.test(await page.textContent('[data-lg-refused]')), 'Hindi: the refusal is in Hindi');

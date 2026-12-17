@@ -47,7 +47,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
   try {
     // ── set-up page
     await go('#/paper');
-    ok(/board pattern/i.test(await page.textContent('h2')) && (await page.$$('input[name="paper-cls"]')).length === 2, 'set-up: heading and class choice');
+    ok(/board pattern/i.test(await page.textContent('main h1')) && (await page.$$('input[name="paper-cls"]')).length === 2, 'set-up: heading and class choice');
     ok(
       /not reviewed|No subject teacher has reviewed/i.test(await page.textContent('main')) && /not an official blueprint/i.test(await page.textContent('main')),
       'set-up: says honestly what is and is not official',
@@ -107,7 +107,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     await page.click('[data-lang-toggle]');
     await page.waitForSelector('html[data-lang="hi"]');
     ok((await page.$('[data-english-only]')) === null, 'Hindi paper set-up: not English-only any more');
-    ok(/बोर्ड के प्रारूप/.test(await page.textContent('h2')) && /प्रामाणिक/.test(await page.textContent('main')), 'Hindi paper set-up: heading and honesty section are Hindi');
+    ok(/बोर्ड के प्रारूप/.test(await page.textContent('main h1')) && /प्रामाणिक/.test(await page.textContent('main')), 'Hindi paper set-up: heading and honesty section are Hindi');
     await axe('paper set-up (HI)');
     await go('#/paper/XII/I/77');
     ok((await page.$$('.pq')).length === 34, 'Hindi paper: still 34 questions');

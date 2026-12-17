@@ -99,7 +99,7 @@ const ok = (c, m) => {
       () => ok(true, ''),
       () => ok(false, 'labs: Hindi lab shows the draft banner'),
     );
-    ok(/बैंक समाधान/.test(await p3.textContent('.labhead h2')), 'labs: Hindi title shown');
+    ok(/बैंक समाधान/.test(await p3.textContent('.labhead h1')), 'labs: Hindi title shown');
     await p3.click('#tab-example');
     ok(/56,500/.test(await p3.textContent('.walk')) && /₹56,500\.00/.test(await p3.textContent('#labpanel')), 'labs: Hindi walkthrough keeps the engine figures');
     await p3.goto(BASE + '#/lab/xi-gst');

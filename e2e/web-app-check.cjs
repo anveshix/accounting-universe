@@ -91,7 +91,7 @@ const DEV = /[ऀ-ॿ]/;
     await page.waitForSelector('html[data-lang="hi"]');
     await page.goto(U + '#/check');
     await page.waitForSelector('[data-check="txns"] .hw-txn');
-    const h2 = await page.textContent('.labhead h2');
+    const h2 = await page.textContent('.labhead h1');
     ok(/अपना सवाल/.test(h2) && /Bring your own question/.test(h2), 'Hindi mode: heading in Hindi with the English beside it');
     await page.click('[data-lang-toggle]');
     await page.waitForSelector('html[data-lang="en"]');

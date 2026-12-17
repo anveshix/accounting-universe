@@ -215,107 +215,165 @@ function watchHeadings(page: HTMLElement, id: RouteId, nested: boolean): void {
 /**
  * Pages are pulled in when they are opened (UX audit 2026-11, F10). The old build shipped every page — all 40 of them,
  * with the whole question bank — in one 840 KB (gzip) file before the first screen could paint; `#/` needs none of it
- * beyond the home page itself. Home stays eager because it is the entry route.
+ * beyond the home page itself. Each page module is fetched on its first visit and reused after that (see `use` below).
  */
 let simLabs: typeof import('./sim-labs') | undefined;
 
-async function pageFor(r: Resolved): Promise<HTMLElement> {
+/**
+ * A page module is fetched the first time its page opens and kept after that. Re-renders inside a page (a class
+ * choice, a route switch, the language toggle) then mount in the same tick, as they did before pages were split: no
+ * blank frame, and focus and scroll stay where the reader left them. Only a first visit to a page waits for the network.
+ */
+const PAGE_MODULES = {
+  about: () => import('./pages/about'),
+  adjust: () => import('./pages/adjust'),
+  arcs: () => import('./pages/arcs'),
+  assignment: () => import('./pages/assignment'),
+  boss: () => import('./pages/boss'),
+  build: () => import('./pages/build'),
+  business: () => import('./pages/business'),
+  cards: () => import('./pages/cards'),
+  cas: () => import('./pages/cas'),
+  chapters: () => import('./pages/chapters'),
+  check: () => import('./pages/check'),
+  classpage: () => import('./pages/classpage'),
+  countdown: () => import('./pages/countdown'),
+  crisis: () => import('./pages/crisis'),
+  desk: () => import('./pages/desk'),
+  detective: () => import('./pages/detective'),
+  erp: () => import('./pages/erp'),
+  escape: () => import('./pages/escape'),
+  home: () => import('./pages/home'),
+  lab: () => import('./pages/lab'),
+  league: () => import('./pages/league'),
+  ledger: () => import('./pages/ledger'),
+  materials: () => import('./pages/materials'),
+  notes: () => import('./pages/notes'),
+  paper: () => import('./pages/paper'),
+  practice: () => import('./pages/practice'),
+  progress: () => import('./pages/progress'),
+  project: () => import('./pages/project'),
+  rescue: () => import('./pages/rescue'),
+  run: () => import('./pages/run'),
+  simLabs: () => import('./sim-labs'),
+  simulators: () => import('./pages/simulators'),
+  study: () => import('./pages/study'),
+  teacher: () => import('./pages/teacher'),
+  tlm: () => import('./pages/tlm'),
+  trainer: () => import('./pages/trainer'),
+  tutor: () => import('./pages/tutor'),
+  voucher: () => import('./pages/voucher'),
+  weak: () => import('./pages/weak'),
+  worksheet: () => import('./pages/worksheet'),
+};
+type PageModules = typeof PAGE_MODULES;
+type Sync<T> = T | Promise<T>;
+const loaded = new Map<keyof PageModules, unknown>();
+function use<K extends keyof PageModules, U>(key: K, draw: (m: Awaited<ReturnType<PageModules[K]>>) => U): Sync<U> {
+  type M = Awaited<ReturnType<PageModules[K]>>;
+  if (loaded.has(key)) return draw(loaded.get(key) as M);
+  return (PAGE_MODULES[key]() as Promise<M>).then(m => {
+    loaded.set(key, m);
+    return draw(m);
+  });
+}
+
+function pageFor(r: Resolved): Sync<HTMLElement> {
   const [a, b, c] = r.rest;
   switch (r.id) {
     case 'home':
-      return (await import('./pages/home')).homePage(render);
+      return use('home', m => m.homePage(render));
     case 'class':
-      return (await import('./pages/classpage')).classPage(a === 'XII' ? 'XII' : 'XI');
+      return use('classpage', m => m.classPage(a === 'XII' ? 'XII' : 'XI'));
     case 'labs':
-      return (await import('./pages/classpage')).labsIndex();
+      return use('classpage', m => m.labsIndex());
     case 'sims':
-      return (await import('./pages/simulators')).simsIndex();
+      return use('simulators', m => m.simsIndex());
     case 'sim':
-      return a ? (await import('./pages/simulators')).simPage(a) : notFound();
-    case 'sim-lab': {
-      const box = h('div');
-      simLabs ??= await import('./sim-labs');
-      if (a) simLabs.simLabPage(box, a);
-      else box.appendChild(notFound());
-      return box;
-    }
+      return a ? use('simulators', m => m.simPage(a)) : notFound();
+    case 'sim-lab':
+      return use('simLabs', m => {
+        simLabs = m;
+        const box = h('div');
+        if (a) m.simLabPage(box, a);
+        else box.appendChild(notFound());
+        return box;
+      });
     case 'lab': {
       const lab = a ? labById(a) : undefined;
-      return lab ? (await import('./pages/lab')).labPage(lab, 'learn', b) : notFound();
+      return lab ? use('lab', m => m.labPage(lab, 'learn', b)) : notFound();
     }
     case 'ledger':
-      return (await import('./pages/ledger')).ledgerPage();
+      return use('ledger', m => m.ledgerPage());
     case 'practice':
-      return (await import('./pages/practice')).practicePage(a, b, c);
-    case 'cards': {
-      const m = await import('./pages/cards');
-      const card = a ? CARDS.find(x => x.id === a) : undefined;
-      return card ? m.cardPage(card) : m.cardsIndex();
-    }
+      return use('practice', m => m.practicePage(a, b, c));
+    case 'cards':
+      return use('cards', m => {
+        const card = a ? CARDS.find(x => x.id === a) : undefined;
+        return card ? m.cardPage(card) : m.cardsIndex();
+      });
     case 'trainer':
-      return (await import('./pages/trainer')).trainerPage();
+      return use('trainer', m => m.trainerPage());
     case 'build':
-      return (await import('./pages/build')).buildPage();
+      return use('build', m => m.buildPage());
     case 'crisis':
-      return (await import('./pages/crisis')).crisisPage(a);
+      return use('crisis', m => m.crisisPage(a));
     case 'study':
-      return (await import('./pages/study')).studyPage(a);
+      return use('study', m => m.studyPage(a));
     case 'about':
-      return (await import('./pages/about')).aboutPage();
+      return use('about', m => m.aboutPage());
     case 'paper':
-      return (await import('./pages/paper')).paperPage(r.rest);
+      return use('paper', m => m.paperPage(r.rest));
     case 'cas':
-      return (await import('./pages/cas')).casPage();
+      return use('cas', m => m.casPage());
     case 'project':
-      return (await import('./pages/project')).projectPage(a === 'XII' ? 'XII' : 'XI', state.profile.route);
+      return use('project', m => m.projectPage(a === 'XII' ? 'XII' : 'XI', state.profile.route));
     case 'rescue':
-      return (await import('./pages/rescue')).rescuePage(a);
+      return use('rescue', m => m.rescuePage(a));
     case 'weak':
-      return (await import('./pages/weak')).weakPage(a);
+      return use('weak', m => m.weakPage(a));
     case 'desk':
-      return (await import('./pages/desk')).deskPage(a);
+      return use('desk', m => m.deskPage(a));
     case 'adjust':
-      return (await import('./pages/adjust')).adjustPage(a);
+      return use('adjust', m => m.adjustPage(a));
     case 'chapter':
-      return (await import('./pages/chapters')).chaptersPage(r.rest);
+      return use('chapters', m => m.chaptersPage(r.rest));
     case 'check':
-      return (await import('./pages/check')).checkPage(a);
+      return use('check', m => m.checkPage(a));
     case 'assignment':
-      return (await import('./pages/assignment')).assignmentPage(a!);
+      return use('assignment', m => m.assignmentPage(a!));
     case 'tlm':
-      return (await import('./pages/tlm')).tlmPage(a);
+      return use('tlm', m => m.tlmPage(a));
     case 'detective':
-      return (await import('./pages/detective')).detectivePage(a);
+      return use('detective', m => m.detectivePage(a));
     case 'run':
-      return (await import('./pages/run')).runPage();
+      return use('run', m => m.runPage());
     case 'voucher':
-      return (await import('./pages/voucher')).voucherPage();
+      return use('voucher', m => m.voucherPage());
     case 'boss':
-      return (await import('./pages/boss')).bossPage(a);
+      return use('boss', m => m.bossPage(a));
     case 'escape':
-      return (await import('./pages/escape')).escapePage(a);
+      return use('escape', m => m.escapePage(a));
     case 'business':
-      return (await import('./pages/business')).businessPage();
+      return use('business', m => m.businessPage());
     case 'arc':
-      return (await import('./pages/arcs')).arcsPage(r.rest);
+      return use('arcs', m => m.arcsPage(r.rest));
     case 'countdown':
-      return (await import('./pages/countdown')).countdownPage();
+      return use('countdown', m => m.countdownPage());
     case 'league':
-      return (await import('./pages/league')).leaguePage();
+      return use('league', m => m.leaguePage());
     case 'erp':
-      return (await import('./pages/erp')).erpPage();
+      return use('erp', m => m.erpPage());
     case 'tutor':
-      return (await import('./pages/tutor')).tutorPage();
+      return use('tutor', m => m.tutorPage());
     case 'progress':
-      return (await import('./pages/progress')).progressPage();
-    case 'teacher': {
-      const m = await import('./pages/teacher');
-      return r.rest[0] === 'worksheet' ? (await import('./pages/worksheet')).worksheetPage(r.rest.slice(1)) : m.teacherPage();
-    }
+      return use('progress', m => m.progressPage());
+    case 'teacher':
+      return r.rest[0] === 'worksheet' ? use('worksheet', m => m.worksheetPage(r.rest.slice(1))) : use('teacher', m => m.teacherPage());
     case 'notes':
-      return (await import('./pages/notes')).notesPage(a);
+      return use('notes', m => m.notesPage(a));
     case 'materials':
-      return (await import('./pages/materials')).materialsPage(a);
+      return use('materials', m => m.materialsPage(a));
     default:
       return notFound();
   }
@@ -323,7 +381,7 @@ async function pageFor(r: Resolved): Promise<HTMLElement> {
 
 let renderToken = 0;
 
-async function render() {
+function render(): void | Promise<void> {
   const token = ++renderToken;
   runDisposers(); // stop timers / ignore late results of the page we are leaving
   simLabs?.disposeActiveSimLab();
@@ -332,31 +390,43 @@ async function render() {
   drawNav(r.nav);
   clear(main);
   main.setAttribute('data-route', r.id);
-  let page: HTMLElement;
-  try {
-    page = await pageFor(r);
-    if (token !== renderToken) return; // a newer navigation won; drop this page
-  } catch (e) {
-    page = h(
+  const failed = (e: unknown): HTMLElement => {
+    console.error(e);
+    return h(
       'div',
       { class: 'panel' },
       h('h2', {}, 'Something went wrong'),
       h('p', { class: 'note bad', role: 'alert' }, e instanceof Error ? e.message : String(e)),
       h('a', { href: '#/' }, 'Go home'),
     );
-    console.error(e);
+  };
+  let next: Sync<HTMLElement>;
+  try {
+    next = pageFor(r);
+  } catch (e) {
+    next = failed(e);
   }
+  // A page whose module is already loaded mounts now; a first visit mounts when its module arrives, unless a newer
+  // navigation has started meanwhile.
+  if (next instanceof Promise)
+    return next.catch(failed).then(page => {
+      if (token === renderToken) mountPage(page, r.id, path.length > 0);
+    });
+  mountPage(next, r.id, path.length > 0);
+}
+
+function mountPage(page: HTMLElement, id: RouteId, nested: boolean): void {
   // In Hindi mode, pages whose text is not translated yet stay English: say so, and mark the language so screen readers read them correctly.
-  const englishOnly = state.lang === 'hi' && !HINDI_PAGES.has(r.id);
+  const englishOnly = state.lang === 'hi' && !HINDI_PAGES.has(id);
   if (englishOnly) main.setAttribute('lang', 'en');
   else main.removeAttribute('lang');
   // #/tlm is a primary nav item, so it gets a specific note instead of the generic one (UX audit 2026-11, F11).
-  if (englishOnly) main.appendChild(h('p', { class: 'note warn english-only-note', lang: 'hi', 'data-english-only': '' }, tr(r.id === 'tlm' ? 'ui.tlmEnglish' : 'ui.englishOnly')));
+  if (englishOnly) main.appendChild(h('p', { class: 'note warn english-only-note', lang: 'hi', 'data-english-only': '' }, tr(id === 'tlm' ? 'ui.tlmEnglish' : 'ui.englishOnly')));
   main.appendChild(page);
   // One page heading, and no skipped levels (UX audit 2026-11, F4): the first h2 becomes the h1 (identical type
   // treatment), and any jump of more than one level is closed up. Pages draw asynchronously, so keep watching the
   // mounted page instead of fixing the first frame and hoping.
-  watchHeadings(page, r.id, path.length > 0);
+  watchHeadings(page, id, nested);
   animatePageEntrance(page);
   window.scrollTo(0, 0);
 }

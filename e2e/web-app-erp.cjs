@@ -257,7 +257,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     await blur();
     await page.keyboard.press('f');
     await screen('final');
-    ok(/लेखा कार्यालय/.test(await page.textContent('main h2')) && /तुलन पत्र/.test(await page.textContent('[data-erp-final]')), 'Hindi: the software and its reports are in Hindi');
+    ok(/लेखा कार्यालय/.test(await page.textContent('main h1')) && /तुलन पत्र/.test(await page.textContent('[data-erp-final]')), 'Hindi: the software and its reports are in Hindi');
     await shot('erp-final-hi');
     await page.click('[data-lang-toggle]');
     await page.waitForSelector('html[lang="en"]');

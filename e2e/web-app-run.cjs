@@ -130,7 +130,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     await page.click('[data-lang-toggle]');
     await page.waitForSelector('html[lang="hi"]');
     await page.waitForSelector('[data-machine="daily-run"][data-state="WARMUP"]');
-    ok(/दैनिक खाता रन/.test(await page.textContent('main h2')) && /वार्म-अप/.test(await page.textContent('.run-steps')), 'Hindi: title and steps in Hindi');
+    ok(/दैनिक खाता रन/.test(await page.textContent('main h1')) && /वार्म-अप/.test(await page.textContent('.run-steps')), 'Hindi: title and steps in Hindi');
     await page.click('[data-run-next]');
     ok(/पहले इस चरण का उत्तर दीजिए/.test(await page.textContent('.run-stage')), 'Hindi: skipping is refused in Hindi');
     const stemHi = await page.$eval('.run-q .stem', el => ({ t: el.textContent, en: !!el.querySelector('[lang="en"]') }));
@@ -176,7 +176,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     ok(!/[A-Za-z]{4,}/.test(chrome.replace(/\bXP\b|\bLv\b|\bXII?\b/g, '')), 'Hindi: no English left in the panel chrome');
     await go('#/rescue');
     await page.waitForSelector('.rescue .labhead');
-    ok(/कहाँ से शुरू करें/.test(await page.textContent('main h2')), 'Hindi: rescue index');
+    ok(/कहाँ से शुरू करें/.test(await page.textContent('main h1')), 'Hindi: rescue index');
     await go('#/rescue/XI.2.journal');
     await page.waitForSelector('.rescue-steps');
     const steps = await page.textContent('.rescue-steps');
