@@ -164,9 +164,9 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     await page.waitForFunction(() => document.getAnimations().every(a => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity), null, { timeout: 3000 }).catch(() => {});
     await axe('progress (Hindi)');
     const qb = await page.textContent('[data-quest]');
-    ok(/क्वेस्ट बोर्ड/.test(qb) && /आज का लक्ष्य/.test(qb) && /दक्षता मानचित्र · कक्षा XI/.test(qb) && /बैज · /.test(qb), 'Hindi: quest board headings and stats in Hindi');
+    ok(/क्वेस्ट बोर्ड/.test(qb) && /आज का लक्ष्य/.test(qb) && /दक्षता मानचित्र, कक्षा XI/.test(qb) && /बैज · /.test(qb), 'Hindi: quest board headings and stats in Hindi');
     const kg = await page.textContent('[data-kingdom]');
-    ok(/खाता साम्राज्य · कक्षा XI/.test(kg) && /लेखांकन प्रक्रिया/.test(kg) && /अध्याय बॉस|बॉस से फिर लड़ें/.test(kg), 'Hindi: kingdom panel, unit titles and boss links in Hindi');
+    ok(/खाता साम्राज्य, कक्षा XI/.test(kg) && /लेखांकन प्रक्रिया/.test(kg) && /अध्याय बॉस|बॉस से फिर लड़ें/.test(kg), 'Hindi: kingdom panel, unit titles and boss links in Hindi');
     const fog = await page.$$eval('.island-fog', e => e.map(x => x.textContent));
     ok(
       fog.every(f => /इसे रोशन कीजिए/.test(f) && !/[A-Za-z]{3,}/.test(f)),
