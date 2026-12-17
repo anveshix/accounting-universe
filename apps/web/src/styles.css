@@ -51,6 +51,16 @@
   font-style: normal;
   font-display: swap;
 }
+/* Devanagari: Hindi is a first-class language here, so the face ships with the app instead of depending on the
+   device having one. unicode-range keeps it off the wire for English-only visitors. */
+@font-face {
+  font-family: 'Noto Sans Devanagari';
+  src: url('./fonts/NotoSansDevanagari-Variable.woff2') format('woff2-variations');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0900-097F, U+1CD0-1CFF, U+A830-A839, U+A8E0-A8FF, U+200C-200D, U+25CC;
+}
 @font-face {
   font-family: 'JetBrains Mono';
   src: url('./fonts/JetBrainsMono-Regular.woff2') format('woff2');
@@ -142,8 +152,8 @@
   --t-fast: 0.15s;
   --t-med: 0.22s;
   /* Editorial + Interface + Tabular Tri-Stack */
-  --font: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', 'Noto Sans Devanagari', sans-serif;
-  --font-display: 'Instrument Serif', Georgia, 'Times New Roman', 'Noto Sans Devanagari', serif;
+  --font: 'Instrument Sans', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Instrument Serif', 'Noto Sans Devanagari', Georgia, 'Times New Roman', serif;
   --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   /* Touch target: finger and smart-board friendly */
   --tap: 44px;
@@ -1823,12 +1833,20 @@ table.mini {
 }
 .modes {
   display: inline-flex;
+  max-width: 100%;
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
-  overflow: hidden;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
   background: var(--surface);
 }
+.modes::-webkit-scrollbar {
+  display: none;
+}
 .modes button {
+  flex: 0 0 auto;
+  white-space: nowrap;
   border: 0;
   border-radius: 0;
   background: var(--surface);
@@ -2128,6 +2146,17 @@ table.inputs td {
 .unavailable {
   opacity: 0.58;
   cursor: help;
+}
+/* a dimmed action still has to be readable: keep the surface solid, drop the emphasis instead of the contrast */
+.primary.unavailable,
+.button.unavailable {
+  opacity: 1;
+  cursor: help;
+}
+.primary.unavailable {
+  background: #33427a;
+  border-color: #33427a;
+  color: #f8fafc !important;
 }
 .unavailable:hover {
   border-color: var(--muted) !important;
@@ -3680,6 +3709,15 @@ header.top .menu:focus-visible {
   place-items: center;
   font-size: 0.8rem;
   flex: none;
+}
+/* same chip, dark theme: the teal fill is far too dark to read as ink on a near-black chip (3.08:1) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .topic-no {
+    color: color-mix(in srgb, var(--brand) 45%, #fff);
+  }
+}
+:root[data-theme='dark'] .topic-no {
+  color: color-mix(in srgb, var(--brand) 45%, #fff);
 }
 .topic-meta {
   display: flex;
@@ -5695,6 +5733,21 @@ table.data tfoot td {
   }
 }
 
+/* long drop-paths and file names inside the materials list: break the word instead of pushing the page sideways
+   on a phone (the 390 px audit measured 411 px of content in a 390 px viewport) */
+.materials code,
+.materials .materials-path,
+.materials li code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.materials li {
+  min-width: 0;
+}
+/* an inline file path has no natural break point; without this it sets the width of the whole page on a phone */
+code:not(pre code) {
+  overflow-wrap: anywhere;
+}
 /* ── chapter materials (#/materials and the study page) ── */
 .materials {
   list-style: none;
@@ -6695,7 +6748,7 @@ table.data tfoot td {
   padding: clamp(1rem, 3vw, 1.5rem);
 }
 .run-next:not(.ready) {
-  opacity: 0.75;
+  opacity: 0.9;
 }
 .speed-meter {
   display: flex;
@@ -8718,6 +8771,13 @@ dl.credits dd {
 .bi-alt {
   color: var(--muted);
   font-size: 0.92em;
+}
+/* the second-language label inside a filled button: inherit the button's ink, dimmed — muted-on-brand measured 1.36:1 */
+.button .bi-alt,
+.primary .bi-alt,
+button .bi-alt,
+a.button .bi-alt {
+  color: inherit;
 }
 .desk-paper {
   background: var(--surface);
