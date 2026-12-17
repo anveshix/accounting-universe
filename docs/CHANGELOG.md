@@ -173,7 +173,8 @@
   (Indian system). GST is CGST + SGST or IGST from the GSTIN state codes; every figure comes from the engine.
 - **New `#/desk/bank`:** match a bank statement with the cash book row by row, give the add and less totals, then see
   the bank reconciliation statement.
-- **Credits:** the footer now acknowledges student reviewer Shristi Kumari (Class XI, CM SoE Girls', Dumka) after the
+- **Credits (Dec 2026):** the footer and About now credit three students in this order: Siddhi Keshri, Shristi Kumari, Chaitanya Anand. No school name is shown anywhere.
+- **Credits:** the footer now acknowledges student reviewer Shristi Kumari (Class XI) after the
   developer line, and the About page has a Credits and acknowledgements section.
 - **Tests:** 18 unit tests in `packages/curriculum/test/desk.test.ts` with hand-worked oracles; browser suite
   `e2e/web-app-desk.cjs` added to CI and `tools/check-all.sh`.
