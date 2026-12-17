@@ -1,5 +1,7 @@
 # Accounting Universe
 
+[![Open the web app](https://img.shields.io/badge/%E2%96%B6%20Open%20the%20web%20app-anveshix.github.io%2Faccounting--universe-4f46e5?style=for-the-badge)](https://anveshix.github.io/accounting-universe/)
+
 > Learn CBSE Class XI–XII Accountancy (2026–27) by doing: real journal entries, real calculators, real practice — checked by an exact money engine.
 
 **[▶ Open the live app](https://anveshix.github.io/accounting-universe/)** · [Legacy single-file app](https://anveshix.github.io/accounting-universe/legacy/) · [Docs](docs/)
