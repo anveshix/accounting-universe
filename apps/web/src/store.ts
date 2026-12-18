@@ -106,7 +106,8 @@ export const setProfile = (p: Profile) => replaceAll<Profile>('profile', () => [
 export async function resetAll() { for (const s of STORES) await clearStore(s); }
 
 // Assignments handed over by a teacher (files), and the student's own project notes. Both stay on this device.
-export const saveAssignment = async (a: unknown & { id: string }) => { const cur = await assignmentsAll(); if (cur.some(x => x.id === a.id)) return false; await add('assignments', a); return true; };
+// Check-then-add runs inside the store's write queue, so two imports of the same file can never both pass the check (idempotent by id).
+export const saveAssignment = (a: unknown & { id: string }) => serial('assignments', async () => { const cur = await assignmentsAll(); if (cur.some(x => x.id === a.id)) return false; await add('assignments', a); return true; });
 export const assignmentsAll = () => all<{ id: string }>('assignments');
 export async function getProject(key: string): Promise<Record<string, unknown> | null> { const p = await all<{ key: string; data: Record<string, unknown> }>('projects'); const hit = [...p].reverse().find(x => x.key === key); return hit ? hit.data : null; }
 export const setProject = (key: string, data: Record<string, unknown>) => replaceAll<{ key: string; data: Record<string, unknown> }>('projects', cur => [...cur.filter(x => x.key !== key), { key, data }]);
