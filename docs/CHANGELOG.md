@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Fix: main checks and site build pass again after the anti-clone shield
+
+- **Cause.** The anti-clone shield added 11 lines to the legacy `index.html`, so the saved fingerprint (हैश) in the
+  generated `packages/curriculum/src/banks/legacy-v1.ts` no longer matched and one test failed `ci` and the Pages build.
+- **Fix.** Re-ran `tools/extract-legacy-banks.mjs`: only the fingerprint and seven line numbers change; every question
+  and the shield are unchanged. After any edit to the root `index.html`, re-run the generator in the same commit.
+  Spec: `docs/specs/legacy-bank-hash.md`.
+
 ### Home: the cash-flow band now ends in the bank at both ends
 
 - **The bank account is the only endpoint.** Each activity has two pipes of its own, and every pipe runs the whole way
