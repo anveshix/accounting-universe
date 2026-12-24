@@ -40,6 +40,7 @@ import { rescuePage } from './pages/rescue';
 import { assignmentPage } from './pages/assignment';
 import { tlmPage } from './pages/tlm';
 import { detectivePage } from './pages/detective';
+import { explainPage } from './pages/peer';
 import { runPage } from './pages/run';
 import { voucherPage } from './pages/voucher';
 import { bossPage } from './pages/boss';
@@ -325,6 +326,9 @@ function render() {
         break;
       case 'erp':
         page = erpPage();
+        break;
+      case 'explain':
+        page = explainPage();
         break;
       case 'tutor':
         page = tutorPage();

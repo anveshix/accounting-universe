@@ -8176,3 +8176,68 @@ a.study-link {
     transition: none;
   }
 }
+
+/* ── Peer study: explain in 60 seconds ── */
+.peer-band {
+  display: flex;
+  gap: 0.85rem;
+  align-items: center;
+  margin-bottom: 0.85rem;
+  padding: 1rem;
+  border: 2px solid var(--accent);
+  border-radius: 14px;
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+}
+.peer-band b,
+.peer-band .tile-sub {
+  display: block;
+}
+.peer textarea {
+  width: 100%;
+  min-height: 7rem;
+}
+.peer video,
+.peer audio {
+  width: 100%;
+  max-width: 26rem;
+  max-height: 20rem;
+  border-radius: 10px;
+}
+.peer-list {
+  display: grid;
+  gap: 0.85rem;
+  padding: 0;
+  list-style: none;
+}
+.peer-list > li {
+  padding: 1rem;
+  border: 1px solid var(--surface-2);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.peer-rubric fieldset {
+  margin-bottom: 0.6rem;
+}
+.peer-rubric label,
+.peer label.peer-check {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 2.75rem;
+}
+.peer [hidden] {
+  display: none !important;
+}
+.peer input:not([type]) {
+  width: 100%;
+  max-width: 26rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--muted);
+  border-radius: 10px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}

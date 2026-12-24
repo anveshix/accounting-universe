@@ -688,6 +688,12 @@ export function homePage(rerender: () => void): HTMLElement {
       { class: 'home-explore', 'aria-labelledby': 'home-explore-title' },
       h('div', { class: 'section-head' }, h('div', {}, h('h3', { id: 'home-explore-title' }, tr('home.explore.t')), h('p', { class: 'muted-line flush-bottom' }, tr('home.explore.sub')))),
       h(
+        'a',
+        { class: 'peer-band', href: '#/explain', 'data-home-explain': '' },
+        h('span', { class: 'tile-icon' }, icon('chalkboard', 26)),
+        h('span', {}, h('b', { class: 'tile-title' }, tr('home.peer.t')), h('span', { class: 'tile-sub' }, tr('home.peer.d'))),
+      ),
+      h(
         'div',
         { class: 'tile-grid' },
         ...(

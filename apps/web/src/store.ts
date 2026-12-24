@@ -4,7 +4,7 @@
  * Nothing here ever leaves the device.
  */
 import { Machine } from '@accounting-universe/engine';
-import { STORAGE, mergeAttempts, mergeProfile, mergeSeen, restoreSummary, type Attempt, type Export, type Profile, type RestoreSummary, type Seen } from '@accounting-universe/curriculum';
+import { STORAGE, mergeAttempts, mergeProfile, mergeSeen, restoreSummary, type AiVerdict, type Attempt, type ClipMeta, type Review, type Export, type Profile, type RestoreSummary, type Seen } from '@accounting-universe/curriculum';
 import { register } from './machine-dom';
 export type { Attempt, Export, Profile, Seen };
 
@@ -15,10 +15,10 @@ export const storage = new Machine(STORAGE);
 register(storage);
 storage.subscribe(m => { storageMode = m.is('INDEXEDDB') ? 'indexeddb' : 'memory'; });
 
-const DB = 'accounting-universe', VER = 2;
-const STORES = ['attempts', 'seen', 'profile', 'assignments', 'projects'];
+const DB = 'accounting-universe', VER = 3;
+const STORES = ['attempts', 'seen', 'profile', 'assignments', 'projects', 'clips'];
 let dbp: Promise<IDBDatabase | null> | null = null;
-const mem: Record<string, unknown[]> = { attempts: [], seen: [], profile: [], assignments: [], projects: [] };
+const mem: Record<string, unknown[]> = { attempts: [], seen: [], profile: [], assignments: [], projects: [], clips: [] };
 
 function open(): Promise<IDBDatabase | null> {
   if (dbp) return dbp;
@@ -102,6 +102,11 @@ export const attempts = () => all<Attempt>('attempts');
 export const seen = () => all<Seen>('seen');
 export async function getProfile(): Promise<Profile | null> { const p = await all<Profile>('profile'); return p.length ? p[p.length - 1]! : null; }
 export const setProfile = (p: Profile) => replaceAll<Profile>('profile', () => [p]);
+/** Peer-study clips (with their recordings). Not part of the progress backup; removed by "delete my data" with everything else. */
+export interface StoredClip extends ClipMeta { readonly mine: boolean; readonly media: Blob; readonly ai: AiVerdict; readonly review?: Review }
+export const clips = () => all<StoredClip>('clips');
+export const saveClip = (c: StoredClip) => replaceAll<StoredClip>('clips', cur => [...cur.filter(x => x.id !== c.id), c]);
+export const removeClip = (id: string) => replaceAll<StoredClip>('clips', cur => cur.filter(x => x.id !== id));
 export async function resetAll() { for (const s of STORES) await clearStore(s); }
 
 // Assignments handed over by a teacher (files), and the student's own project notes. Both stay on this device.
