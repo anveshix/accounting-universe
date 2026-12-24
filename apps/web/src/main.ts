@@ -505,7 +505,7 @@ function siteFooter(): HTMLElement {
       { class: 'foot-inner' },
       moreNav,
       report,
-      h('p', { class: 'foot-note' }, syl, link, counts, ' ', saved),
+      h('p', { class: 'foot-note' }, syl, link, counts, ' ', saved, ' ', h('a', { href: 'learn/' }, 'All chapters (सभी अध्याय)')),
       h(
         'p',
         { class: 'foot-credit', lang: 'en' },

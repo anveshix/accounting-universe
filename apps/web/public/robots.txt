@@ -70,3 +70,5 @@ Disallow: /
 
 User-agent: *
 Allow: /
+
+Sitemap: https://anveshix.github.io/accounting-universe/sitemap.xml
