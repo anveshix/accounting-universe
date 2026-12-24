@@ -4,15 +4,21 @@
  * checks the level with real marked questions; suggests what to do next. Works offline. Figures in questions are always
  * worked out by the accounting engine, never by the guide.
  */
-import { makeQuestion, quickCheckSet, topicStats, type PracticeItem } from '@accounting-universe/curriculum';
+import { Machine } from '@accounting-universe/engine';
+import { TUTOR_MIC, UNSURE_MESSAGE, askTutor, makeQuestion, quickCheckSet, reportLink, topicStats, type BotReply, type PracticeItem } from '@accounting-universe/curriculum';
 import { h, mount } from '../dom';
 import { topicTitle } from '../i18n';
+import { onDispose, track, unregister } from '../machine-dom';
 import { questionCard } from '../pages/run';
 import { state } from '../state';
 import { attempts } from '../store';
 import { CoachIndex, intentOf, levelFrom, nextSteps, shape, type Lang, type Level, type LevelInfo } from './engine';
 import { GUIDE_NAME, WHO } from './persona';
 import { findPlaces, PLACES, type Place } from './sitemap';
+import { speechApi, type Recognition } from './speech';
+
+/** Where "report this to the developer" mail goes; set at build time (repository variable DEVELOPER_EMAIL). */
+const DEVELOPER_EMAIL: string = (import.meta.env.VITE_DEVELOPER_EMAIL as string | undefined) ?? '';
 
 export const LANG_KEY = 'au-guide-lang';
 export const storedGuideLang = (): Lang => {
@@ -70,6 +76,29 @@ export function createGuide(opts: GuideOptions = {}): Guide {
   const input = h('input', { type: 'text', id: `${idp}q`, maxlength: 200, autocomplete: 'off', enterkeyhint: 'send' });
   const sendBtn = h('button', { type: 'submit', class: 'primary', 'data-coach-send': '' });
   const inputLabel = h('label', { for: `${idp}q`, class: 'sr-only' });
+  const mic = new Machine(TUTOR_MIC);
+  let rec: Recognition | null = null;
+  const micNote = h('p', { class: 'hint', 'aria-live': 'polite', 'data-mic-note': '' });
+  const speak = h('button', { type: 'button', 'data-coach-speak': '', onclick: () => listen() });
+  const listen = () => {
+    const Api = speechApi();
+    if (!Api) {
+      micNote.textContent = t('This browser cannot turn speech into text. Please type your question.', 'यह browser बोली को text में नहीं बदल सकता। कृपया प्रश्न लिखें।');
+      return;
+    }
+    if (!mic.send('SPEAK').ok) return;
+    micNote.textContent = t('Your browser may send the audio to its maker (Google or Apple) to turn it into text.', 'आपका browser आवाज़ को text बनाने के लिए अपनी कंपनी (Google/Apple) को भेज सकता है।');
+    rec = new Api();
+    rec.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
+    rec.interimResults = false;
+    rec.onresult = e => {
+      input.value = e.results[0]![0]!.transcript.slice(0, input.maxLength);
+      micNote.textContent = t('Check the words, then press Ask.', 'शब्द जाँचें, फिर पूछें दबाएँ।');
+    };
+    rec.onerror = () => (micNote.textContent = t('Could not hear you. Check the microphone permission, or type your question.', 'सुनाई नहीं दिया। microphone की अनुमति जाँचें या प्रश्न लिखें।'));
+    rec.onend = () => mic.send('END');
+    rec.start();
+  };
 
   const bubble = (who: 'me' | 'coach', ...kids: (Node | string | null)[]) => {
     const b = h('div', { class: `coach-msg coach-${who}` }, ...kids.filter((k): k is Node | string => k !== null));
@@ -102,6 +131,7 @@ export function createGuide(opts: GuideOptions = {}): Guide {
   };
   const drawChrome = () => {
     sendBtn.textContent = t('Ask', 'पूछें');
+    speak.textContent = mic.is('LISTENING') ? t('Listening…', 'सुन रहा हूँ…') : t('🎤 Speak', '🎤 बोलें');
     inputLabel.textContent = t('Ask Luca Pacioli', 'लूका पैसियोली से पूछें');
     input.placeholder = t('Ask a rule or “where is…” e.g. debit credit, goodwill, तलपट कहाँ है', 'नियम पूछें या “कहाँ है…” जैसे: नाम जमा, साख, तलपट कहाँ है');
     mount(chipsBox, ...CHIPS.map(c => h('button', { type: 'button', class: 'chip-btn', onclick: () => ask(c.en === 'Quiz me' || lang === 'en' ? c.en : c.hi) }, c[lang])));
@@ -153,6 +183,53 @@ export function createGuide(opts: GuideOptions = {}): Guide {
     next();
   };
 
+  // Bloom order: definition, then a practical example, then one question that checks understanding.
+  const bloom = (r: Extract<BotReply, { kind: 'ANSWER' }>) => {
+    const feedback = h('p', { 'aria-live': 'polite', 'data-bot-feedback': '' });
+    const options = r.check.options.map(o =>
+      h(
+        'button',
+        {
+          type: 'button',
+          onclick: () => {
+            const right = o === r.check.answer;
+            options.forEach(b => (b.disabled = true));
+            feedback.className = 'note ' + (right ? 'ok' : 'warn');
+            feedback.textContent = `${right ? t('Right.', 'सही।') : `${t('Not quite. The answer is:', 'अभी नहीं। सही उत्तर है:')} ${r.check.answer}.`} ${r.check.why}`;
+          },
+        },
+        o,
+      ),
+    );
+    bubble(
+      'coach',
+      h('h4', {}, r.title),
+      h('h5', {}, t('Definition', 'परिभाषा')),
+      ...r.definition.map(d => h('p', {}, d)),
+      r.example ? h('div', {}, h('h5', {}, t('Example', 'उदाहरण')), h('p', {}, r.example.q), h('p', {}, r.example.a)) : null,
+      h('div', { 'data-bot-check': '' }, h('h5', {}, t('Check yourself', 'अपनी समझ जाँचें')), h('p', {}, r.check.question), h('div', { class: 'bot-options' }, ...options), feedback),
+      h('p', { class: 'hint' }, h('a', { href: `#/study/${r.clause}` }, t('Open the note', 'नोट खोलें'))),
+    );
+  };
+  const unsure = (question: string, r: Extract<BotReply, { kind: 'UNSURE' }>) => {
+    const own = r.reason === 'OWN_FIGURES';
+    return bubble(
+      'coach',
+      h('p', { 'data-bot-unsure': r.reason }, UNSURE_MESSAGE[lang]),
+      own ? h('p', { class: 'hint' }, t('Own figures are worked out in the labs, step by step: ', 'अपने आँकड़ों का हल labs में चरण-दर-चरण देखें: '), h('a', { href: '#/labs' }, 'Labs')) : null,
+      h(
+        'p',
+        {},
+        h(
+          'a',
+          { 'data-bot-report': '', href: reportLink(DEVELOPER_EMAIL, { question, reason: r.reason, confidence: r.confidence, clause: r.clause, lang, at: new Date(), page: location.hash }) },
+          t('Email the developer about this', 'Developer को email करें'),
+        ),
+      ),
+      h('p', { class: 'hint' }, t('This opens your email app with the details filled in. Nothing is sent until you press send.', 'इससे आपका email app खुलता है; send दबाने तक कुछ नहीं भेजा जाता।')),
+    );
+  };
+
   const reply = (q: string) => {
     const intent = intentOf(q);
     if (intent === 'who') return bubble('coach', ...WHO[lang].map(p => h('p', {}, p)));
@@ -186,6 +263,20 @@ export function createGuide(opts: GuideOptions = {}): Guide {
     }
     const hits = index.search(q, 3);
     const places = intent === 'ask' ? [] : findPlaces(q, 3);
+    // The golden rules keep their own answer; other questions go to the syllabus tutor, which refuses rather than guesses.
+    if (intent === 'ask' && !hits[0]?.entry.id.startsWith('rules.') && !/golden rules?|rules? of (debit|credit)|नियम/i.test(q)) {
+      const r = askTutor(q, lang, quizSeed++);
+      if (r.kind === 'ANSWER') {
+        lastClause = r.clause;
+        return bloom(r);
+      }
+      if (r.reason !== 'EMPTY') {
+        const near = findPlaces(q, 3);
+        if (near.length) bubble('coach', placeLinks(near));
+        else say(t('I could not find that in the course.', 'यह कोर्स में नहीं मिला।'));
+        return unsure(q, r);
+      }
+    }
     if (!hits.length) {
       const fallback = findPlaces(q, 3);
       if (fallback.length) {
@@ -239,6 +330,7 @@ export function createGuide(opts: GuideOptions = {}): Guide {
     },
     inputLabel,
     input,
+    speak,
     sendBtn,
   );
   const intro = opts.compact
@@ -253,7 +345,16 @@ export function createGuide(opts: GuideOptions = {}): Guide {
           t('Answers come from this app’s own notes, shaped to your level, in English or Hindi. Works offline.', 'उत्तर इस ऐप के अपने नोट्स से, आपके स्तर के अनुसार, हिंदी या अंग्रेज़ी में। ऑफ़लाइन भी चलता है।'),
         ),
       );
-  const el = h('section', { class: 'panel coach' + (opts.compact ? ' coach-compact' : ''), 'data-coach': '' }, intro, levelBox, log, stage, chipsBox, form);
+  const el = h('section', { class: 'panel coach' + (opts.compact ? ' coach-compact' : ''), 'data-coach': '' }, intro, levelBox, log, stage, chipsBox, form, micNote);
+  mic.subscribe(() => drawChrome());
+  // The floating guide outlives pages; only the inline one is torn down (and reported) with its page.
+  if (!opts.compact) {
+    track(el, mic);
+    onDispose(() => {
+      rec?.abort();
+      unregister(mic);
+    });
+  }
   drawChrome();
   void refresh().then(() => {
     say(

@@ -744,4 +744,22 @@ stateDiagram-v2
 | `PAUSED` | Stopped for a break; paused time is not counted. | `RESUME`→`RUNNING`, `RESET`→`READY` |
 | `TIME_UP` | Three hours are over: put the pen down and mark the paper with the marking scheme. | `RESET`→`READY` |
 
+### `tutor-mic` — UI
+
+Voice input for the guide. The words go into the question box; nothing is asked until the learner presses Ask.
+
+Implemented in: `apps/web/src/coach/ui.ts`
+
+```mermaid
+stateDiagram-v2
+  [*] --> IDLE
+  IDLE --> LISTENING: SPEAK
+  LISTENING --> IDLE: END
+```
+
+| State | Meaning | Events |
+|---|---|---|
+| `IDLE` | Microphone off. | `SPEAK`→`LISTENING` |
+| `LISTENING` | The browser is turning speech into text. | `END`→`IDLE` |
+
 <!-- END GENERATED -->

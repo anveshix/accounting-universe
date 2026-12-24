@@ -360,6 +360,15 @@ export const TLM_STAGE: MachineSpec<TlmStageState, TlmStageEvent> = {
 };
 
 /** Registry used by tests and by the generated documentation. */
+// ───────────────────────── Tutor: the microphone ─────────────────────────
+export const TUTOR_MIC: MachineSpec<'IDLE' | 'LISTENING', 'SPEAK' | 'END'> = {
+  id: 'tutor-mic', doc: 'Voice input for the guide. The words go into the question box; nothing is asked until the learner presses Ask.', initial: 'IDLE',
+  states: {
+    IDLE: { doc: 'Microphone off.', on: { SPEAK: 'LISTENING' } },
+    LISTENING: { doc: 'The browser is turning speech into text.', on: { END: 'IDLE' }, blocked: { SPEAK: 'Already listening.' } },
+  },
+};
+
 // ───────────────────────── Peer study: record a 60-second explanation, and review a classmate's ─────────────────────────
 export type RecorderState = 'EMPTY' | 'RECORDING' | 'READY' | 'SAVED';
 export type RecorderEvent = 'START' | 'STOP' | 'CHOOSE' | 'DISCARD' | 'SAVE' | 'AGAIN';
@@ -457,4 +466,5 @@ export const MACHINES = [
   { spec: WEAK_PRACTICE, where: 'apps/web/src/pages/weak.ts', kind: 'UI' },
   { spec: CHAPTER_QUIZ, where: 'apps/web/src/pages/chapters.ts', kind: 'UI' },
   { spec: PAPER_TIMER, where: 'apps/web/src/pages/paper.ts', kind: 'UI' },
+  { spec: TUTOR_MIC, where: 'apps/web/src/coach/ui.ts', kind: 'UI' },
 ] as const;

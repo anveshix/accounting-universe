@@ -28,6 +28,9 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run build
+        env:
+          # where the tutor's "report to developer" email is addressed; set it in Settings → Secrets and variables → Actions → Variables
+          VITE_DEVELOPER_EMAIL: ${{ vars.DEVELOPER_EMAIL }}
       - name: Add the legacy app under /legacy/
         run: node tools/assemble-site.mjs
       - uses: actions/configure-pages@v5
