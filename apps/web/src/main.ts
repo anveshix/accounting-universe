@@ -259,6 +259,7 @@ const PAGE_MODULES = {
   materials: () => import('./pages/materials'),
   notes: () => import('./pages/notes'),
   paper: () => import('./pages/paper'),
+  peer: () => import('./pages/peer'),
   practice: () => import('./pages/practice'),
   progress: () => import('./pages/progress'),
   project: () => import('./pages/project'),
@@ -373,6 +374,8 @@ function pageFor(r: Resolved): Sync<HTMLElement> {
       return use('league', m => m.leaguePage());
     case 'erp':
       return use('erp', m => m.erpPage());
+    case 'explain':
+      return use('peer', m => m.explainPage());
     case 'tutor':
       return use('tutor', m => m.tutorPage());
     case 'progress':

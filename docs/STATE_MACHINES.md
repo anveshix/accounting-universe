@@ -630,6 +630,50 @@ stateDiagram-v2
 | `NO_COMPANY` | No company yet: the create-company form, or a guided practice company. | `CREATE`→`OPEN` ⚑ |
 | `OPEN` | The company is open: create ledgers, enter vouchers, read the reports. | `ADD_LEDGER`→`OPEN` ⚑, `ACCEPT`→`OPEN` ⚑, `SET_STOCK`→`OPEN` ⚑, `CLOSE_COMPANY`→`NO_COMPANY` |
 
+### `peer-recorder` — UI
+
+One explanation. SAVE is refused while the automatic filter has any reason to block it.
+
+Implemented in: `apps/web/src/pages/peer.ts`
+
+```mermaid
+stateDiagram-v2
+  [*] --> EMPTY
+  EMPTY --> RECORDING: START
+  EMPTY --> READY: CHOOSE
+  RECORDING --> READY: STOP
+  RECORDING --> EMPTY: DISCARD
+  READY --> SAVED: SAVE ⚑
+  READY --> EMPTY: DISCARD
+  READY --> READY: CHOOSE
+  SAVED --> EMPTY: AGAIN
+```
+
+| State | Meaning | Events |
+|---|---|---|
+| `EMPTY` | Nothing recorded yet. | `START`→`RECORDING`, `CHOOSE`→`READY` |
+| `RECORDING` | Camera or microphone is on; it stops by itself at 60 seconds. | `STOP`→`READY`, `DISCARD`→`EMPTY` |
+| `READY` | A clip is waiting with its script. | `SAVE`→`SAVED` ⚑, `DISCARD`→`EMPTY`, `CHOOSE`→`READY` |
+| `SAVED` | Kept on this device, waiting for a classmate to review it. | `AGAIN`→`EMPTY` |
+
+### `peer-review` — UI
+
+A classmate scores one clip on the fixed rubric. There is no comment box.
+
+Implemented in: `apps/web/src/pages/peer.ts`
+
+```mermaid
+stateDiagram-v2
+  [*] --> OPEN
+  OPEN --> DONE: SUBMIT ⚑
+  DONE --> [*]
+```
+
+| State | Meaning | Events |
+|---|---|---|
+| `OPEN` | Watching and scoring. | `SUBMIT`→`DONE` ⚑ |
+| `DONE` (final) | The review is recorded and cannot be changed. | — |
+
 ### `weak-practice` — UI
 
 Weak-topic practice: the weak topics found from the student’s answers, then a 30- or 50-question set (or the quick check) answered one question at a time, then the results by topic and band.

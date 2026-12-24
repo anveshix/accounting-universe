@@ -600,6 +600,7 @@ const PRACTISE_LINKS: readonly HomeLink[] = [
   { href: '#/check', hook: 'data-home-check', icon: 'check-circle', title: () => tr('home.check.t'), sub: () => tr('home.check.d') },
   { href: '#/weak', hook: 'data-home-weak', icon: 'target', title: () => tr('home.weak.t'), sub: () => tr('home.weak.d') },
   { href: '#/rescue', hook: 'data-home-rescue', icon: 'heart', title: () => tr('home.rescue.t'), sub: () => tr('home.rescue.d') },
+  { href: '#/explain', hook: 'data-home-explain', icon: 'chalkboard', title: () => tr('home.peer.t'), sub: () => tr('home.peer.d') },
   { href: '#/detective', hook: 'data-home-detective', icon: 'search', title: () => tr('home.detective.t'), sub: () => tr('home.detective.d') },
   { href: '#/escape', hook: 'data-home-escape', icon: 'lock', title: () => tr('home.escape.btn'), sub: () => tr('home.escape.d') },
   { href: '#/arc', hook: 'data-home-arcs', icon: 'book', title: () => tr('home.arcs.btn'), sub: () => tr('home.arcs.d') },

@@ -360,6 +360,31 @@ export const TLM_STAGE: MachineSpec<TlmStageState, TlmStageEvent> = {
 };
 
 /** Registry used by tests and by the generated documentation. */
+// ───────────────────────── Peer study: record a 60-second explanation, and review a classmate's ─────────────────────────
+export type RecorderState = 'EMPTY' | 'RECORDING' | 'READY' | 'SAVED';
+export type RecorderEvent = 'START' | 'STOP' | 'CHOOSE' | 'DISCARD' | 'SAVE' | 'AGAIN';
+export const PEER_RECORDER: MachineSpec<RecorderState, RecorderEvent, { blocks: number }> = {
+  id: 'peer-recorder', doc: 'One explanation. SAVE is refused while the automatic filter has any reason to block it.', initial: 'EMPTY',
+  states: {
+    EMPTY: { doc: 'Nothing recorded yet.', on: { START: 'RECORDING', CHOOSE: 'READY' }, blocked: { SAVE: 'Record or choose a clip first.', STOP: 'Nothing is being recorded.' } },
+    RECORDING: { doc: 'Camera or microphone is on; it stops by itself at 60 seconds.', on: { STOP: 'READY', DISCARD: 'EMPTY' }, blocked: { SAVE: 'Stop the recording first.' } },
+    READY: { doc: 'A clip is waiting with its script.', on: { SAVE: { to: 'SAVED', guard: c => c.blocks === 0, reason: 'The filter has blocked this clip. Fix the reasons listed and try again.' }, DISCARD: 'EMPTY', CHOOSE: 'READY' } },
+    SAVED: { doc: 'Kept on this device, waiting for a classmate to review it.', on: { AGAIN: 'EMPTY' }, blocked: { SAVE: 'Already saved.' } },
+  },
+};
+export type PeerReviewState = 'OPEN' | 'DONE';
+export interface PeerReviewCtx { watched: boolean; complete: boolean; own: boolean; named: boolean }
+const reviewReady = (c: PeerReviewCtx) => c.watched && c.complete && c.named && !c.own;
+const reviewWhy = (c: PeerReviewCtx) =>
+  !c.named ? 'Type your name first.' : c.own ? 'You cannot review your own explanation. Ask a classmate.' : !c.watched ? 'Watch or listen to the whole clip first.' : 'Give a score on every line of the rubric.';
+export const PEER_REVIEW: MachineSpec<PeerReviewState, 'SUBMIT', PeerReviewCtx> = {
+  id: 'peer-review', doc: 'A classmate scores one clip on the fixed rubric. There is no comment box.', initial: 'OPEN',
+  states: {
+    OPEN: { doc: 'Watching and scoring.', on: { SUBMIT: { to: 'DONE', guard: reviewReady, reason: reviewWhy } } },
+    DONE: { doc: 'The review is recorded and cannot be changed.', final: true, blocked: { SUBMIT: 'This clip is already reviewed.' } },
+  },
+};
+
 // ───────────────────────── Weak-topic practice (find weak topics → 30 / 50 question set → results) ─────────────────────────
 export type WeakPracticeState = 'CHOOSE' | 'PRACTISE' | 'RESULTS';
 export type WeakPracticeEvent = 'START' | 'NEXT' | 'FINISH' | 'STOP' | 'AGAIN';
@@ -427,6 +452,8 @@ export const MACHINES = [
   { spec: EXAM_COUNTDOWN, where: 'apps/web/src/pages/countdown.ts', kind: 'UI' },
   { spec: LEAGUE_BOARD, where: 'apps/web/src/pages/league.ts', kind: 'UI' },
   { spec: ERP_BOOKS, where: 'apps/web/src/pages/erp.ts', kind: 'UI' },
+  { spec: PEER_RECORDER, where: 'apps/web/src/pages/peer.ts', kind: 'UI' },
+  { spec: PEER_REVIEW, where: 'apps/web/src/pages/peer.ts', kind: 'UI' },
   { spec: WEAK_PRACTICE, where: 'apps/web/src/pages/weak.ts', kind: 'UI' },
   { spec: CHAPTER_QUIZ, where: 'apps/web/src/pages/chapters.ts', kind: 'UI' },
   { spec: PAPER_TIMER, where: 'apps/web/src/pages/paper.ts', kind: 'UI' },

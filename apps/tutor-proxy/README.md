@@ -14,3 +14,6 @@ What it enforces (all covered by `npm test`, run against a mock upstream — **i
 * hint mode forbids giving the answer; the current chapter and prescribed-vs-supplementary rule are in the system prompt;
 * cost: small output cap (400 tokens), per-IP hourly limit, global daily ceiling;
 * no student names or progress are sent — only the question, the chapter name and the engine facts.
+
+## Peer-study check (`POST /api/moderate`)
+Body `{ "script": "…", "topic": "…" }` → `{ "verdict": "OK" | "OFF_TOPIC" | "WRONG" | "UNSAFE" | "UNSURE" }`. Only the written script is sent, never audio or video, and no model text is passed back. Same key, rate limits and daily cap as the tutor. A verdict can only block a clip.
