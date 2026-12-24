@@ -11065,3 +11065,18 @@ body[data-print] .luca {
   font-size: 0.75rem;
   white-space: nowrap;
 }
+
+/* ── Coach: check-yourself options ── */
+.coach-msg :is(h4, h5) {
+  margin: 0.7rem 0 0.2rem;
+  font-size: 1rem;
+}
+.bot-options {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.bot-options button {
+  text-align: left;
+  min-height: 2.75rem;
+}

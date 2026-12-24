@@ -31,7 +31,7 @@ const srv = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPo
       await page.click('[data-coach-send]');
     };
     await ask('personal real nominal golden rules');
-    await page.waitForSelector('.coach-coach h4');
+    await page.waitForSelector('.coach-coach :is(h3, h4)');
     const txt = await page.textContent('.coach-log');
     ok(/Debit the receiver, Credit the giver/.test(txt) && /Debit what comes in, Credit what goes out/.test(txt), 'coach states the traditional rules');
     await ask('what should I study next?');
@@ -46,7 +46,7 @@ const srv = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPo
     ok((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 1, 'phone: no sideways scroll');
     await ctx.setOffline(true);
     await ask('goodwill');
-    await page.waitForFunction(() => document.querySelectorAll('.coach-coach h4').length >= 2);
+    await page.waitForFunction(() => document.querySelectorAll('.coach-coach :is(h3, h4)').length >= 2);
     ok(true, 'coach answers while offline');
     await ctx.close();
 
