@@ -34,3 +34,32 @@ const A: Record<string, string> = {
 /** Hindi name of an account, falling back to the English name (never invents a translation). */
 export const accountHi = (name: string): string => A[name.replace(/\s+A\/c$/i, '').trim()] ?? name;
 export const hasAccountHi = (name: string): boolean => name.replace(/\s+A\/c$/i, '').trim() in A;
+
+/** Concept words that appear in question stems (not account names). Same DRAFT status as the rest of this file. */
+const CONCEPT_HI: Record<string, string> = {
+  'Written Down Value': 'अपलिखित मूल्य', 'Straight Line': 'सीधी रेखा पद्धति', 'book value': 'पुस्तक मूल्य', 'scrap value': 'अवशिष्ट मूल्य',
+  'trade discount': 'व्यापारिक बट्टा', 'cash discount': 'नकद बट्टा', 'taxable value': 'कर-योग्य मूल्य', invoice: 'बीजक', freight: 'भाड़ा', GST: 'वस्तु एवं सेवा कर',
+  'pass book': 'पास बुक', 'cash book': 'रोकड़ बही', cheque: 'चेक', 'trial balance': 'तलपट', 'suspense account': 'उचंत खाता', 'bank reconciliation': 'बैंक समाधान',
+  provision: 'प्रावधान', 'doubtful debts': 'संदिग्ध ऋण', 'Statement of Affairs': 'स्थिति विवरण', 'opening entry': 'प्रारंभिक प्रविष्टि', 'contra entry': 'विपरीत प्रविष्टि',
+  'gross profit': 'सकल लाभ', 'net profit': 'शुद्ध लाभ', 'closing stock': 'अंतिम स्टॉक', 'outstanding expenses': 'अदत्त व्यय', profit: 'लाभ', loss: 'हानि',
+  assets: 'परिसंपत्तियाँ', liabilities: 'देयताएँ', 'accounting equation': 'लेखांकन समीकरण', journal: 'रोज़नामचा', ledger: 'खाता बही', debit: 'नाम', credit: 'जमा',
+};
+const TERMS: readonly (readonly [string, string])[] = [...Object.entries(A), ...Object.entries(CONCEPT_HI)]
+  .filter(([en]) => /^[A-Za-z][A-Za-z .]*[A-Za-z]$/.test(en))
+  .sort((x, y) => y[0].length - x[0].length);
+/**
+ * Accounting terms found in an English text, each with its Hindi word, in order of first appearance — for showing
+ * "Depreciation (मूल्यह्रास)" beside a question that has no full Hindi version yet. Longest match wins; no overlaps.
+ */
+export function hindiTermsIn(text: string, max = 6): [en: string, hi: string][] {
+  const taken: [number, number][] = [];
+  const found: { at: number; en: string; hi: string }[] = [];
+  for (const [en, hi] of TERMS) {
+    const m = new RegExp(`\\b${en.replace(/[.]/g, '\\.')}\\b`, 'i').exec(text);
+    if (!m || taken.some(([a, b]) => m.index < b && m.index + m[0].length > a)) continue;
+    if (found.some(f => f.hi === hi)) continue;
+    taken.push([m.index, m.index + m[0].length]);
+    found.push({ at: m.index, en: m[0], hi });
+  }
+  return found.sort((a, b) => a.at - b.at).slice(0, max).map(f => [f.en, f.hi]);
+}

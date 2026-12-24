@@ -674,4 +674,74 @@ stateDiagram-v2
 | `OPEN` | Watching and scoring. | `SUBMIT`→`DONE` ⚑ |
 | `DONE` (final) | The review is recorded and cannot be changed. | — |
 
+### `weak-practice` — UI
+
+Weak-topic practice: the weak topics found from the student’s answers, then a 30- or 50-question set (or the quick check) answered one question at a time, then the results by topic and band.
+
+Implemented in: `apps/web/src/pages/weak.ts`
+
+```mermaid
+stateDiagram-v2
+  [*] --> CHOOSE
+  CHOOSE --> PRACTISE: START ⚑
+  PRACTISE --> PRACTISE: NEXT ⚑
+  PRACTISE --> RESULTS: FINISH ⚑
+  PRACTISE --> RESULTS: STOP
+  RESULTS --> CHOOSE: AGAIN
+```
+
+| State | Meaning | Events |
+|---|---|---|
+| `CHOOSE` | Weak topics are shown; the student picks a 30- or 50-question set, one topic, or the quick check. | `START`→`PRACTISE` ⚑ |
+| `PRACTISE` | One question at a time; each answer is recorded at once, so the weak-topic picture updates as the student works. | `NEXT`→`PRACTISE` ⚑, `FINISH`→`RESULTS` ⚑, `STOP`→`RESULTS` |
+| `RESULTS` | Score by topic and by band, mastery before and after, and the topics to practise again. | `AGAIN`→`CHOOSE` |
+
+### `chapter-quiz` — UI
+
+Chapter studio quiz: 25 questions, each answered with a confidence level (confidence-based marking), then the score, the calibration chart and the confident mistakes.
+
+Implemented in: `apps/web/src/pages/chapters.ts`
+
+```mermaid
+stateDiagram-v2
+  [*] --> ANSWERING
+  ANSWERING --> CHECKED: CHECK ⚑
+  CHECKED --> ANSWERING: NEXT ⚑
+  CHECKED --> RESULTS: FINISH ⚑
+  RESULTS --> ANSWERING: AGAIN
+```
+
+| State | Meaning | Events |
+|---|---|---|
+| `ANSWERING` | The student picks an option, then checks it by choosing how sure they are (sure, think so, guessing). | `CHECK`→`CHECKED` ⚑ |
+| `CHECKED` | Right or wrong is shown with the marks for that confidence level and the reason. | `NEXT`→`ANSWERING` ⚑, `FINISH`→`RESULTS` ⚑ |
+| `RESULTS` | Score, confidence-based marks, calibration by confidence level and the questions answered "sure" but wrong. | `AGAIN`→`ANSWERING` |
+
+### `paper-timer` — UI
+
+The exam clock on a practice paper: start, pause, resume, time up. The start time is kept on this device, so a reload does not reset the clock.
+
+Implemented in: `apps/web/src/pages/paper.ts`
+
+```mermaid
+stateDiagram-v2
+  [*] --> READY
+  READY --> RUNNING: START
+  READY --> READY: RESET
+  RUNNING --> PAUSED: PAUSE
+  RUNNING --> RUNNING: TICK
+  RUNNING --> TIME_UP: EXPIRE
+  RUNNING --> READY: RESET
+  PAUSED --> RUNNING: RESUME
+  PAUSED --> READY: RESET
+  TIME_UP --> READY: RESET
+```
+
+| State | Meaning | Events |
+|---|---|---|
+| `READY` | The clock has not started; the time plan per part is shown. | `START`→`RUNNING`, `RESET`→`READY` |
+| `RUNNING` | Counting down; the line under the clock says which part you should be on now. | `PAUSE`→`PAUSED`, `TICK`→`RUNNING`, `EXPIRE`→`TIME_UP`, `RESET`→`READY` |
+| `PAUSED` | Stopped for a break; paused time is not counted. | `RESUME`→`RUNNING`, `RESET`→`READY` |
+| `TIME_UP` | Three hours are over: put the pen down and mark the paper with the marking scheme. | `RESET`→`READY` |
+
 <!-- END GENERATED -->

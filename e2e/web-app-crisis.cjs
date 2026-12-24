@@ -87,7 +87,7 @@ const num = s => Number(String(s).replace(/[₹,\s]/g, ''));
   try {
     // ── a perfect run, played from what is on screen
     await open(7);
-    ok(await page.isVisible('h2:has-text("Trial Balance Crisis")'), 'page opens with its title');
+    ok(await page.isVisible('main h1:has-text("Trial Balance Crisis")'), 'page opens with its title');
     ok((await hud('lives')) === '3' && (await hud('xp')) === '0', 'starts with 3 lives and 0 XP');
     ok((await page.$eval('.crisis-scale-text', e => e.getAttribute('data-balanced'))) === 'false', 'scale text says the totals differ');
     const d = await diagnose();
@@ -213,7 +213,7 @@ const num = s => Number(String(s).replace(/[₹,\s]/g, ''));
     await page.click('[data-lang-toggle]');
     await page.waitForSelector('html[data-lang="hi"]');
     await open(7);
-    ok(/तलपट संकट/.test(await page.textContent('h2')) && (await page.$('[data-hindi-draft="draft"]')) !== null, 'Hindi: title in Devanagari with the draft badge');
+    ok(/तलपट संकट/.test(await page.textContent('main h1')) && (await page.$('[data-hindi-draft="draft"]')) !== null, 'Hindi: title in Devanagari with the draft badge');
     ok(/[ऀ-ॿ]/.test(await page.textContent('.crisis-journal')) && /[ऀ-ॿ]/.test(await page.textContent('.crisis-tb tbody')), 'Hindi: journal and account names in Devanagari');
     const dh = await diagnose();
     await page.fill('#c-diff', String(dh.diff));

@@ -1,5 +1,7 @@
 # Accounting Universe
 
+[![Open the web app](https://img.shields.io/badge/%E2%96%B6%20Open%20the%20web%20app-anveshix.github.io%2Faccounting--universe-4f46e5?style=for-the-badge)](https://anveshix.github.io/accounting-universe/)
+
 > Learn CBSE Class XI–XII Accountancy (2026–27) by doing: real journal entries, real calculators, real practice — checked by an exact money engine.
 
 **[▶ Open the live app](https://anveshix.github.io/accounting-universe/)** · [Legacy single-file app](https://anveshix.github.io/accounting-universe/legacy/) · [Docs](docs/)
@@ -60,9 +62,14 @@ To enable the optional AI tutor, run `apps/tutor-proxy` with `ANTHROPIC_API_KEY`
 │   └── curriculum/       # Syllabus data, question generators, mastery
 ├── e2e/                  # Playwright end-to-end tests
 ├── docs/                 # Design, audit, testing and release notes
-├── tools/                # Lint, format and check scripts
+├── exercises/            # Worked accounting exercises with solutions
+├── design-system/        # Shared visual tokens and guidelines
+├── incoming/             # Drop folder for new chapter materials (see its README)
+├── tools/                # Lint, format, materials pipeline and check scripts
 ├── archive/              # Old snapshots and broken scripts (not built)
 ├── index.html            # Legacy single-file app (served at /legacy/)
+├── AGENTS.md             # Guide for AI agents and new contributors
+├── GLOSSARY.md           # Accounting and product terms
 └── .github/              # Workflows, issue and PR templates
 ```
 

@@ -122,6 +122,8 @@ const GOOD =
   await page.setViewportSize({ width: 320, height: 700 });
   ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'no sideways scroll at 320 px');
   await page.goto('http://localhost:4194/#/');
+  await page.waitForSelector('main[data-route="home"] .home-acc-btn');
+  await page.evaluate(() => [...document.querySelectorAll('.home-acc-btn[aria-expanded="false"]')].forEach(b => b.click()));
   await page.click('[data-home-explain]');
   ok(!!(await page.waitForSelector('#peer-topic')), 'reachable from Home');
 

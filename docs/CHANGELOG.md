@@ -2,6 +2,194 @@
 
 ## Unreleased
 
+### Fix: main checks and site build pass again after the anti-clone shield
+
+- **Cause.** The anti-clone shield added 11 lines to the legacy `index.html`, so the saved fingerprint (हैश) in the
+  generated `packages/curriculum/src/banks/legacy-v1.ts` no longer matched and one test failed `ci` and the Pages build.
+- **Fix.** Re-ran `tools/extract-legacy-banks.mjs`: only the fingerprint and seven line numbers change; every question
+  and the shield are unchanged. After any edit to the root `index.html`, re-run the generator in the same commit.
+  Spec: `docs/specs/legacy-bank-hash.md`.
+
+### Home: the cash-flow band now ends in the bank at both ends
+
+- **The bank account is the only endpoint.** Each activity has two pipes of its own, and every pipe runs the whole way
+  between that activity and the bank — nothing starts or stops in mid-air, and the drawing no longer needs a rail of
+  its own. Cash either lands in the bank or leaves it.
+- **Cash in runs down into the bank** (amber pipe, arrowhead at the bank pointing down); **cash out runs up out of the
+  bank into the activity** (cyan pipe, arrowhead at the bank pointing up). Both arrowheads sit where the cash actually
+  moves to or from, so the two directions can be read off the picture without animation.
+- **Aligned with the labels.** Each pair of pipes hangs under its own activity's *cash in* / *cash out* pills, cash in
+  on the left, cash out on the right, so the labels, the colours and the pipes say the same thing.
+- **It reads with motion off.** The coins inside the pipes, the arrowheads, the couplings and the bank with its coin
+  stack are all drawn; the animation only sets the coins moving. Everything is CSS and inline SVG icons — one
+  `aria-hidden` motion node, no image, canvas or library, no rupee figures.
+- **Space and layout.** The pipes are the flexible part, so the band fills the column under the accounting cycle
+  instead of leaving a dead gap, and it sits a clear gap below the cycle rather than touching it. The band is capped,
+  so opening a Home accordion never stretches it down the page. Phones fold the six pipes into two short hoses with
+  the same two arrows; projector keeps paper panels and ink pipes; reduced motion stops all six flows.
+
+### Gap fixes, batch 5f: Hindi (हिंदी) for the last 20 Class XI question types
+
+- **Every question type now has Hindi.** The last 20 Class XI types are done: the nine multiple-choice banks
+  (introduction, terms, concepts, basis of accounting, accounting standards, GST, vouchers, capital and revenue
+  expenditure, marshalling), the six assertion-reason banks (concepts, errors, depreciation, bank reconciliation,
+  adjustments, final accounts), the sale-of-a-machine and adjusted-profit step problems, and the accounting-equation,
+  depreciation and bank-reconciliation case studies. Hindi options line up with the English ones; amounts and answers
+  are the same; the English questions are unchanged.
+- **Hindi Class XI papers and worksheets** no longer show the "some questions are in English" notice.
+- **Still English:** the outcome texts and remedial reasons in the class report.
+
+### Gap fixes, batch 5e: Hindi (हिंदी) for 25 Class XI question types
+
+- **25 Class XI question types now have Hindi**: depreciation (WDV, straight line, sale of an asset), bank
+  reconciliation, GST invoice, suspense account, provision for doubtful debts, statement of affairs, cash book,
+  opening capital, gross and net profit, closing capital, outstanding and prepaid expenses, the missing trial balance
+  figure, net purchases, credit sales, corrected profit, and the seven step-by-step Class XI board-style problems.
+  Stem, parts, hints and working; the amounts and answers are the same as the English, and the English questions are
+  unchanged.
+- **Still English only:** 20 Class XI question types (the multiple-choice, case and assertion-reason ones).
+
+### Gap fixes, batch 5d: Hindi (हिंदी) for the last 17 Class XII question types
+
+- **Every Class XII question type now has Hindi.** The 17 added here are the step-by-step board-style problems:
+  appropriation account, guarantee of profit, dissolution, admission with goodwill, retirement, death of a partner,
+  past adjustments, fixed and fluctuating capitals, issue of shares with over-subscription, forfeiture and re-issue,
+  debentures at a discount or premium, profitability and solvency ratios, the cash flow statement (two kinds) and the
+  two spreadsheet schedules. Stem, step names, hints and working; the amounts and answers are the same as the English,
+  and the English questions are unchanged.
+- **Still English only:** 45 question types, all in Class XI.
+
+### Gap fixes, batch 5c: Hindi (हिंदी) for 13 more Class XII question types
+
+- **Hindi for the 4 step-wise questions:** goodwill on admission, amount due to a retiring partner, cash from
+  operating activities and forfeiture with re-issue. Stem, step names, hints and working; the amounts and answers are
+  the same as the English.
+- **Hindi for the 3 case-based questions:** admission of a partner, forfeiture and re-issue, and classifying cash
+  flows. The Hindi options are the English options at the same places, so the Hindi answer sits where the English
+  answer sits.
+- **Hindi for the 6 assertion-reason banks (38 items):** admission, retirement, forfeiture, debentures, ratios and cash
+  flows, with the four standard options in Hindi in the same order. The English questions are unchanged.
+- **Still English only:** 62 question types (Class XII in banks v4 and v5, then Class XI).
+
+### Gap fixes, batch 5b: Hindi (हिंदी) for 22 more Class XII question types
+
+- **Hindi for the 11 Class XII number questions of the second bank:** fixed and fluctuating capital, omitted partner's
+  salary, profit up to death, goodwill from the new partner's capital, shares at a premium, paid-up capital, comparative
+  and common-size statements, profitability ratios, receivables turnover, investing and financing cash flows. Stem,
+  part names, hints and working; the amounts and answers are the same as the English.
+- **Hindi for the 11 Class XII concept banks (77 multiple-choice questions):** partnership, companies and share
+  capital, private placement and ESOP, disclosure of share capital, Schedule III heads, comparative and common-size
+  statements, classifying cash flows, computerised accounting and spreadsheets. The Hindi options are shuffled with
+  the English ones, so the Hindi answer sits where the English answer sits; the English questions are unchanged.
+- **Still English only:** 75 question types (Class XII in banks v3 to v5, then Class XI).
+
+### Gap fixes, batch 5a: teacher pages in Hindi (हिंदी में शिक्षक पृष्ठ), Hindi worksheets, Hindi for 19 Class XII question types
+
+- **Teacher dashboard in Hindi:** with Hindi chosen in the header, the Teacher page (`#/teacher`) is fully Hindi: the
+  assignment builder, loading the class, the student, topic, outcome, heat-map, remedial and mistake panels. What comes
+  from the students' files (names, file names, mistakes, lab names) and topics without a Hindi title stay in English,
+  marked as English for screen readers. The English page reads as before.
+- **Worksheet page in Hindi:** the form, topic picker (Hindi topic and unit names), own-questions panel, messages and
+  errors, and the printed sheet and key (name line, instructions, journal columns, headings) are Hindi.
+- **Hindi questions on worksheets:** a question type that has a Hindi version prints in Hindi on the Hindi page, with
+  the Hindi option as the answer to a choice question. A type with no Hindi yet prints in English, and the page says so.
+  The teacher's own questions print as written.
+- **Hindi for 19 Class XII question types** in the first question bank: guarantee of profit, interest on drawings,
+  goodwill (average and super profit), sacrificing ratio, revaluation, admission premium, retirement goodwill,
+  dissolution, pro-rata allotment, calls in advance, forfeiture, re-issue, debentures, liquidity, activity and solvency
+  ratios, cash from operations, loan instalment. Stem, part names, hints and working; amounts are the same as the
+  English. Draft Hindi until reviewed (D10).
+
+### Gap fixes, batch 4: worksheets with answer keys (उत्तर कुंजी सहित वर्कशीट), the teacher's own questions
+
+- **Worksheets for any topic:** a new page at Teacher → Worksheets (`#/teacher/worksheet`). Pick topics (Class XII
+  first, grouped by unit), how many questions each (1 to 10) and a title. The sheet has a name line, instructions,
+  questions grouped by topic with marks, answer lines, ruled journal tables and working space; the answer key lists
+  every part's answer (money in Indian format) with the engine's working. Print the worksheet, the key or both on A4,
+  or save as PDF from the print window. Different question types in a topic are used before any repeats.
+- **Set code:** each sheet gets a code such as `W-4242-2-1f.20` (set number, count per topic, topics). Opening
+  `#/teacher/worksheet/<code>` brings back the same questions, so a colleague or next year's class gets the same sheet.
+- **The teacher's own questions (अपने प्रश्न):** download a CSV template (columns topic, question, answer, marks,
+  type, options, explanation, author, with every topic code listed), fill it in a spreadsheet and import it. Each row
+  is checked as it comes in (known topic, whole marks 1 to 8, an answer, a money answer that is an amount, a choice
+  answer that is one of its options, no repeated question) and every bad row is reported by its line number. Good rows
+  arrive as **drafts**: the teacher reads each one and marks it checked, and only checked questions go on a worksheet.
+  Importing the same file twice adds nothing. The list stays on this device and can be saved back to CSV; the author
+  is never printed on a student's sheet.
+
+### Gap fixes, batch 3: students on one device (एक डिवाइस पर कई विद्यार्थी), send to teacher, bulk import
+
+- **Who is learning? (कौन सीख रहा है?):** My Progress lists the students on this device. Add a student, switch with
+  one tap (the page reloads into that student's data), or remove one with a confirm. Each student has their own
+  IndexedDB database and their own copy of every saved-work key (crisis, homework checker, weak-topic set, paper clock,
+  custom ledger accounts, lab inputs), so two students on a shared school computer never mix. The first student keeps
+  the original database, so progress saved before this release stays where it was. With two or more students the
+  header shows who is learning.
+- **Send to my teacher (शिक्षक को भेजें):** one button on My Progress. On a phone the share sheet opens with the
+  progress file attached (WhatsApp, email, Bluetooth); where the browser cannot share files it downloads the file and
+  says to send it. The file is named after the student, class and date. The app still uploads nothing: the student
+  chooses where the file goes.
+- **Teacher bulk import:** the Teacher page takes every file at once, a whole folder, or files dropped on it. Several
+  files from the same student (by saved name) become one row with each attempt counted once; a file loaded twice is
+  not added again; the page says how many files and students are loaded.
+- **Tests:** `packages/curriculum/test/class-files.test.ts` (6, hand-worked), `apps/web/test/profiles-share.test.ts`
+  (jsdom, 10), browser suite `e2e/web-app-profiles.cjs` at phone and laptop sizes with axe, added to CI and
+  `tools/check-all.sh`.
+
+### Gap fixes, batch 2: journal and ledger answers with step marks (चरण अंक)
+
+- **Answer the way the board asks:** a question part can now be a journal entry or a ledger account. The student fills
+  rows (Dr/Cr, account, amount), adds or removes lines, and gets step marks: one point for the right side and one for
+  the right amount on each line, one point off for an extra account, rounded down to the half mark. Narration is not
+  marked, lines can come in any order, and "Ram's Capital A/c", "Capital A/c - Ram" or the Hindi name all count.
+- **Seven Class XII question types:** premium for goodwill, share application and allotment at a premium, forfeiture,
+  debentures at a discount redeemable at a premium, retiring partner's goodwill, interest on capital (fixed or
+  fluctuating) and the Revaluation account. Every amount comes from the engine. Feedback names each wrong line
+  (English or Hindi) and shows the model entry as a table.
+- **Where:** the practice page, daily run, boss and weak-topic cards, and the sample paper.
+- **Tests:** `packages/curriculum/test/journal-answer.test.ts` (20, hand-worked marking oracles and 40 seeds per type),
+  `apps/web/test/journal-entry.test.ts` (jsdom, 4), browser suite `e2e/web-app-journal-answers.cjs` at phone and
+  laptop sizes with axe, added to CI and `tools/check-all.sh`.
+
+### Gap fixes, batch 1: quick wins from the December review
+
+- **Practice topic list:** grouped by chapter, and the 162 thinking-skill questions now carry their topic name
+  ("Issue of shares · Bloom: Apply") instead of a bare "Bloom · Apply". The question header shows the topic name, not
+  its code, and "1 mark" instead of "1 marks".
+- **Exam clock on the sample paper (प्रश्नपत्र घड़ी):** start, pause, resume and reset a 3-hour countdown with a
+  suggested split by marks (Class XII: Part A 127 min, Part B 43 min, 10 min to check). It is kept on the device, so a
+  reload carries on, and says when time is up.
+- **Report an error (त्रुटि बताएँ):** on practice questions, the sample paper, study pages and the footer. It builds a
+  short report with the page and the exact question (code and seed) that the student shares or copies to their teacher.
+  The app sends nothing.
+- **Teacher verification:** study pages show "Checked by … on …" once a unit is signed off
+  (`packages/curriculum/src/verification.ts`, empty for now).
+- **Tests:** `packages/curriculum/test/gaps-batch1.test.ts` (13), `apps/web/test/gaps-batch1.test.ts` (jsdom, 6),
+  browser suite `e2e/web-app-gaps-batch1.cjs` at phone and laptop sizes, added to CI and `tools/check-all.sh`.
+
+### Past Adjustments simulator (पिछली अवधि के समायोजन), Class XII
+
+- **New `#/adjust`:** change what was done and what should have been done (ratio, interest on capital and drawings,
+  salary, commission) and watch the adjustment table, each partner's net effect and the single adjusting entry update.
+  Five presets load the board patterns, including a firm with no partnership deed.
+- **New `#/adjust/practice`:** generated board questions marked step by step like the marking scheme, with the reason
+  for every lost mark and a hint ladder. Attempts feed weak-topic practice.
+- **Tests:** `packages/curriculum/test/past-adjust.test.ts` (hand-worked oracles), `apps/web/test/adjust-page.test.ts`
+  (jsdom), browser suite `e2e/web-app-adjust.cjs` at phone and laptop sizes, added to CI and `tools/check-all.sh`.
+
+### Accountant's Desk: source documents, vouchers and the bank statement
+
+- **New `#/desk`:** a seed-varied tax invoice, cash memo, debit or credit note, receipt or cheque for a Ranchi
+  stationery firm. The student names the document, picks the voucher, writes the Dr/Cr lines and the amount in words
+  (Indian system). GST is CGST + SGST or IGST from the GSTIN state codes; every figure comes from the engine.
+- **New `#/desk/bank`:** match a bank statement with the cash book row by row, give the add and less totals, then see
+  the bank reconciliation statement.
+- **Credits (Dec 2026):** the footer and About now credit three students in this order: Siddhi Keshri, Shristi Kumari, Chaitanya Anand. No school name is shown anywhere.
+- **Credits:** the footer now acknowledges student reviewer Shristi Kumari (Class XI) after the
+  developer line, and the About page has a Credits and acknowledgements section.
+- **Tests:** 18 unit tests in `packages/curriculum/test/desk.test.ts` with hand-worked oracles; browser suite
+  `e2e/web-app-desk.cjs` added to CI and `tools/check-all.sh`.
+
 ### Simulator & Visualiser: charts that explain, a theme you can force, and honest XP
 
 - **A chart layer for the ten flagship labs** (`apps/web/src/sim-labs/viz.ts`): donut, waterfall, paired bars and

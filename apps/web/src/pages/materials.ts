@@ -114,8 +114,41 @@ export function materialsPage(arg?: string): HTMLElement {
     const shown = all.filter(m => (!kindFilter || m.kind === kindFilter) && (!q || (m.title + ' ' + m.summary).toLowerCase().includes(q)));
     const counts = countsByTopic(all);
     const units = UNITS.filter(u => u.cls === cls);
+    // An empty shelf is stated once, plainly, at the top — instead of 54 rows each repeating “no material yet”.
+    const shelf = all.length
+      ? null
+      : h(
+          'section',
+          { class: 'panel empty-shelf', 'data-empty-shelf': '', role: 'status' },
+          h('h3', {}, 'Nothing has been published yet'),
+          h(
+            'p',
+            { class: 'lead' },
+            `All ${CLAUSES.length} chapters are listed below, and every one of them is empty: no PDF, worksheet or paper has been uploaded. What exists today is the written study notes for each chapter — those are complete and open from any row below.`,
+          ),
+          h(
+            'p',
+            { class: 'actions' },
+            h('a', { class: 'button primary', href: '#/notes' }, 'Read the study notes'),
+            h(
+              'a',
+              {
+                class: 'button',
+                href: '#/materials',
+                onclick: (e: Event) => {
+                  e.preventDefault();
+                  document.getElementById('add')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+                  document.getElementById('mat-file')?.focus();
+                },
+              },
+              'Add a file of my own',
+            ),
+          ),
+          h('p', { class: 'hint' }, 'Files you add stay on this device until a teacher publishes them for the class.'),
+        );
     mount(
       list,
+      shelf,
       ...units.map(u => {
         const clauses = CLAUSES.filter(c => c.unit === u.id);
         return h(
@@ -149,7 +182,7 @@ export function materialsPage(arg?: string): HTMLElement {
                     { class: 'note' },
                     total ? 'Nothing here matches the filters.' : 'No material for this chapter yet. Add one below, or publish it for everyone (see “How to publish for everyone”).',
                   ),
-              h('p', { class: 'no-print' }, h('a', { href: `#/study/${c.id}` }, 'Open the study notes for this chapter →')),
+              h('p', { class: 'no-print' }, h('a', { href: `#/study/${c.id}` }, 'Open the study notes for this chapter')),
             );
           }),
         );

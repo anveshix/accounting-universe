@@ -385,6 +385,57 @@ export const PEER_REVIEW: MachineSpec<PeerReviewState, 'SUBMIT', PeerReviewCtx> 
   },
 };
 
+// ───────────────────────── Weak-topic practice (find weak topics → 30 / 50 question set → results) ─────────────────────────
+export type WeakPracticeState = 'CHOOSE' | 'PRACTISE' | 'RESULTS';
+export type WeakPracticeEvent = 'START' | 'NEXT' | 'FINISH' | 'STOP' | 'AGAIN';
+export interface WeakPracticeCtx { ready: boolean; answered: boolean; last: boolean }
+const ANSWER_THIS = 'Answer this question first. A wrong answer still counts, and you will see the working.';
+export const WEAK_PRACTICE: MachineSpec<WeakPracticeState, WeakPracticeEvent, WeakPracticeCtx> = {
+  id: 'weak-practice', doc: 'Weak-topic practice: the weak topics found from the student’s answers, then a 30- or 50-question set (or the quick check) answered one question at a time, then the results by topic and band.', initial: 'CHOOSE',
+  states: {
+    CHOOSE: { doc: 'Weak topics are shown; the student picks a 30- or 50-question set, one topic, or the quick check.', on: { START: { to: 'PRACTISE', guard: c => c.ready, reason: 'There are no answers to work from yet — take the quick check first.' } }, blocked: { NEXT: 'Choose a set first.', FINISH: 'Choose a set first.', STOP: 'No set is running.' } },
+    PRACTISE: {
+      doc: 'One question at a time; each answer is recorded at once, so the weak-topic picture updates as the student works.',
+      on: {
+        NEXT: { to: 'PRACTISE', guard: c => c.answered && !c.last, reason: c => (c.answered ? 'That was the last question — see your results.' : ANSWER_THIS) },
+        FINISH: { to: 'RESULTS', guard: c => c.answered && c.last, reason: c => (c.answered ? 'There are more questions in this set.' : ANSWER_THIS) },
+        STOP: 'RESULTS',
+      },
+      blocked: { START: 'A set is already running — finish it or end it first.' },
+    },
+    RESULTS: { doc: 'Score by topic and by band, mastery before and after, and the topics to practise again.', on: { AGAIN: 'CHOOSE' }, blocked: { NEXT: 'This set is finished — start a new one.', FINISH: 'This set is finished — start a new one.' } },
+  },
+};
+
+export type ChapterQuizState = 'ANSWERING' | 'CHECKED' | 'RESULTS';
+export type ChapterQuizEvent = 'CHECK' | 'NEXT' | 'FINISH' | 'AGAIN';
+export interface ChapterQuizCtx { chosen: boolean; last: boolean }
+export const CHAPTER_QUIZ: MachineSpec<ChapterQuizState, ChapterQuizEvent, ChapterQuizCtx> = {
+  id: 'chapter-quiz', doc: 'Chapter studio quiz: 25 questions, each answered with a confidence level (confidence-based marking), then the score, the calibration chart and the confident mistakes.', initial: 'ANSWERING',
+  states: {
+    ANSWERING: { doc: 'The student picks an option, then checks it by choosing how sure they are (sure, think so, guessing).', on: { CHECK: { to: 'CHECKED', guard: c => c.chosen, reason: 'Pick an option first, then say how sure you are.' } }, blocked: { NEXT: 'Check this answer first.', FINISH: 'Check this answer first.', AGAIN: 'The quiz is still running.' } },
+    CHECKED: {
+      doc: 'Right or wrong is shown with the marks for that confidence level and the reason.',
+      on: { NEXT: { to: 'ANSWERING', guard: c => !c.last, reason: 'That was the last question — see your results.' }, FINISH: { to: 'RESULTS', guard: c => c.last, reason: 'There are more questions in this chapter.' } },
+      blocked: { CHECK: 'Already checked — go to the next question.' },
+    },
+    RESULTS: { doc: 'Score, confidence-based marks, calibration by confidence level and the questions answered "sure" but wrong.', on: { AGAIN: 'ANSWERING' }, blocked: { CHECK: 'The quiz is finished — start again.', NEXT: 'The quiz is finished — start again.', FINISH: 'The quiz is finished — start again.' } },
+  },
+};
+
+// ───────────────────────── Practice paper: the 3-hour clock ─────────────────────────
+export type PaperTimerState = 'READY' | 'RUNNING' | 'PAUSED' | 'TIME_UP';
+export type PaperTimerEvent = 'START' | 'PAUSE' | 'RESUME' | 'TICK' | 'EXPIRE' | 'RESET';
+export const PAPER_TIMER: MachineSpec<PaperTimerState, PaperTimerEvent> = {
+  id: 'paper-timer', doc: 'The exam clock on a practice paper: start, pause, resume, time up. The start time is kept on this device, so a reload does not reset the clock.', initial: 'READY',
+  states: {
+    READY: { doc: 'The clock has not started; the time plan per part is shown.', on: { START: 'RUNNING', RESET: 'READY' }, blocked: { PAUSE: 'The clock has not started yet.', RESUME: 'The clock has not started yet — press Start.' } },
+    RUNNING: { doc: 'Counting down; the line under the clock says which part you should be on now.', on: { PAUSE: 'PAUSED', TICK: 'RUNNING', EXPIRE: 'TIME_UP', RESET: 'READY' }, blocked: { START: 'The clock is already running.', RESUME: 'The clock is already running.' } },
+    PAUSED: { doc: 'Stopped for a break; paused time is not counted.', on: { RESUME: 'RUNNING', RESET: 'READY' }, blocked: { START: 'The clock is paused — press Resume.', PAUSE: 'Already paused.' } },
+    TIME_UP: { doc: 'Three hours are over: put the pen down and mark the paper with the marking scheme.', on: { RESET: 'READY' }, blocked: { START: 'Time is up — press Reset to start again.', PAUSE: 'Time is up.', RESUME: 'Time is up — press Reset to start again.' } },
+  },
+};
+
 export const MACHINES = [
   { spec: LEDGER_PLAYER, where: 'apps/web/src/pages/ledger.ts', kind: 'UI' }, { spec: PRACTICE_QUESTION, where: 'apps/web/src/pages/practice.ts', kind: 'UI' }, { spec: TRAINER_ROUND, where: 'apps/web/src/pages/trainer.ts', kind: 'UI' },
   { spec: TB_CRISIS, where: 'apps/web/src/pages/crisis.ts', kind: 'UI' },
@@ -403,4 +454,7 @@ export const MACHINES = [
   { spec: ERP_BOOKS, where: 'apps/web/src/pages/erp.ts', kind: 'UI' },
   { spec: PEER_RECORDER, where: 'apps/web/src/pages/peer.ts', kind: 'UI' },
   { spec: PEER_REVIEW, where: 'apps/web/src/pages/peer.ts', kind: 'UI' },
+  { spec: WEAK_PRACTICE, where: 'apps/web/src/pages/weak.ts', kind: 'UI' },
+  { spec: CHAPTER_QUIZ, where: 'apps/web/src/pages/chapters.ts', kind: 'UI' },
+  { spec: PAPER_TIMER, where: 'apps/web/src/pages/paper.ts', kind: 'UI' },
 ] as const;

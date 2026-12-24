@@ -47,7 +47,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
   try {
     // ── set-up page
     await go('#/paper');
-    ok(/board pattern/i.test(await page.textContent('h2')) && (await page.$$('input[name="paper-cls"]')).length === 2, 'set-up: heading and class choice');
+    ok(/board pattern/i.test(await page.textContent('main h1')) && (await page.$$('input[name="paper-cls"]')).length === 2, 'set-up: heading and class choice');
     ok(
       /not reviewed|No subject teacher has reviewed/i.test(await page.textContent('main')) && /not an official blueprint/i.test(await page.textContent('main')),
       'set-up: says honestly what is and is not official',
@@ -107,15 +107,16 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     await page.click('[data-lang-toggle]');
     await page.waitForSelector('html[data-lang="hi"]');
     ok((await page.$('[data-english-only]')) === null, 'Hindi paper set-up: not English-only any more');
-    ok(/बोर्ड के प्रारूप/.test(await page.textContent('h2')) && /प्रामाणिक/.test(await page.textContent('main')), 'Hindi paper set-up: heading and honesty section are Hindi');
+    ok(/बोर्ड के प्रारूप/.test(await page.textContent('main h1')) && /प्रामाणिक/.test(await page.textContent('main')), 'Hindi paper set-up: heading and honesty section are Hindi');
     await axe('paper set-up (HI)');
     await go('#/paper/XII/I/77');
     ok((await page.$$('.pq')).length === 34, 'Hindi paper: still 34 questions');
     const hiSheet = await page.textContent('.paper-sheet');
     ok(/भाग अ/.test(hiSheet) && /भाग ब/.test(hiSheet) && /\[6 अंक\]/.test(hiSheet) && /अथवा/.test(hiSheet) && /पूर्णांक: 80/.test(hiSheet), 'Hindi paper: parts, marks, OR and maximum marks are Hindi');
+    // every Class XII question type has Hindi (batch 5d), so the Class XII paper has no English questions and no notice
     ok(
-      (await page.isVisible('.paper-english')) && (await page.$$eval('.pstem [lang="en"], .pstem[lang="en"]', e => e.length)) > 0,
-      'Hindi paper: a notice says some questions are English, and they are marked lang="en"',
+      !(await page.isVisible('.paper-english')) && (await page.$$eval('.pstem [lang="en"], .pstem[lang="en"]', e => e.length)) === 0,
+      'Hindi Class XII paper: every question is Hindi, so there is no English notice',
     );
     await page.click('[data-scheme-toggle] > summary');
     await page.waitForSelector('[data-scheme]', { state: 'visible' });
@@ -129,6 +130,11 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     await axe('paper sheet (HI)');
     await go('#/paper/XI/5');
     ok(/आधिकारिक ब्लूप्रिंट नहीं/.test(await page.textContent('.paper-title')), 'Hindi Class XI paper: says it is not an official blueprint');
+    // every Class XI question type has Hindi too (batch 5f), so the Class XI paper has no English questions and no notice
+    ok(
+      !(await page.isVisible('.paper-english')) && (await page.$$eval('.pstem [lang="en"], .pstem[lang="en"]', e => e.length)) === 0,
+      'Hindi Class XI paper: every question is Hindi, so there is no English notice',
+    );
     await page.click('[data-lang-toggle]');
     await page.waitForSelector('html[data-lang="en"]');
     await go('#/paper/XII/I/77');

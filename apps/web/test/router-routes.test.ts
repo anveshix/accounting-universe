@@ -37,6 +37,39 @@ describe('routes.resolve', () => {
     expect(resolve(['unknown']).nav).toBeNull();
   });
 
+  it('weak-topic practice resolves under Challenge, alone or focused on one topic', () => {
+    expect(resolve(['weak'])).toEqual({ id: 'weak', nav: 'Challenge', rest: [] });
+    expect(resolve(['weak', 'XI.2.depreciation']).rest).toEqual(['XI.2.depreciation']);
+    expect(resolve(['weak', 'not a topic']).id).toBe('notfound');
+    expect(resolve(['weak', 'XI.2.depreciation', 'extra']).id).toBe('notfound');
+  });
+
+  it('the homework checker resolves under Challenge, with its trial-balance tab', () => {
+    expect(resolve(['check'])).toEqual({ id: 'check', nav: 'Challenge', rest: [] });
+    expect(resolve(['check', 'tb']).rest).toEqual(['tb']);
+    expect(resolve(['check', 'other']).id).toBe('notfound');
+    expect(resolve(['check', 'tb', 'extra']).id).toBe('notfound');
+  });
+
+  it('the chapter studio resolves under Learn: list, class switch, map, quiz and exit ticket', () => {
+    expect(resolve(['chapter'])).toEqual({ id: 'chapter', nav: 'Learn', rest: [] });
+    expect(resolve(['chapter', 'XII']).rest).toEqual(['XII']);
+    expect(resolve(['chapter', 'xii04']).rest).toEqual(['xii04']);
+    expect(resolve(['chapter', 'xi01', 'quiz']).rest).toEqual(['xi01', 'quiz']);
+    expect(resolve(['chapter', 'xi01', 'ticket']).id).toBe('chapter');
+    expect(resolve(['chapter', 'xi01', 'other']).id).toBe('notfound');
+    expect(resolve(['chapter', 'XII', 'quiz']).id).toBe('notfound');
+    expect(resolve(['chapter', 'bad']).id).toBe('notfound');
+    expect(resolve(['chapter', 'xi01', 'quiz', 'x']).id).toBe('notfound');
+  });
+
+  it('the past adjustments simulator resolves under Explore, with its board-practice tab', () => {
+    expect(resolve(['adjust'])).toEqual({ id: 'adjust', nav: 'Explore', rest: [] });
+    expect(resolve(['adjust', 'practice']).rest).toEqual(['practice']);
+    expect(resolve(['adjust', 'other']).id).toBe('notfound');
+    expect(resolve(['adjust', 'practice', 'extra']).id).toBe('notfound');
+  });
+
   it('NAV is non-empty and every entry has a hash', () => {
     expect(NAV.length).toBeGreaterThan(0);
     for (const n of NAV) expect(n.hash.startsWith('#/')).toBe(true);

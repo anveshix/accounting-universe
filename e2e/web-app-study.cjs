@@ -59,14 +59,14 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
       ok((await page.$eval('nav a[aria-current="page"]', a => a.textContent)) === 'Learn', `Class ${cls} index highlights Learn`);
     }
     await go('#/study');
-    ok(/Class XI/.test(await page.textContent('main h2')), '#/study opens the learner’s own class');
+    ok(/Class XI/.test(await page.textContent('main h1')), '#/study opens the learner’s own class');
     await axe('study index');
 
     // ── every topic page opens with real content
     for (const id of [...ids.XI, ...ids.XII]) {
       await go(`#/study/${id}`);
       const info = await page.evaluate(() => ({
-        h2: document.querySelector('main h2')?.textContent ?? '',
+        h2: document.querySelector('main h1')?.textContent ?? '',
         must: document.querySelectorAll('.study-list li').length,
         mis: document.querySelectorAll('.study-mistakes li').length,
         status: !!document.querySelector('.study-status'),
@@ -142,7 +142,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
       !(await page.isVisible('header.top')) &&
         !(await page.isVisible('nav#nav')) &&
         !(await page.isVisible('[data-print]')) &&
-        (await page.isVisible('main h2')) &&
+        (await page.isVisible('main h1')) &&
         (await page.isVisible('.study-list')),
       'print: app chrome and buttons are hidden, the notes stay',
     );
@@ -172,7 +172,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     await go('#/study/XI');
     const hiTitles = await page.$$eval('.topic-title', e => e.map(x => x.textContent));
     ok(hiTitles.length === 24 && hiTitles.every(t => /[\u0900-\u097F]/.test(t)), 'Hindi index: all 24 Class XI topic titles are in Hindi');
-    ok(/अध्यायवार/.test(await page.textContent('.eyebrow')) && /कक्षा XI/.test(await page.textContent('h2')), 'Hindi index: heading is Hindi');
+    ok(/अध्यायवार/.test(await page.textContent('.eyebrow')) && /कक्षा XI/.test(await page.textContent('main h1')), 'Hindi index: heading is Hindi');
     await go('#/study/XII.1.admission');
     const adm = await page.textContent('article.study');
     ok(/त्याग अनुपात/.test(adm) && /12 : 8 : 5/.test(adm) && /3 : 2/.test(adm), 'Hindi topic with notes: Hindi text and the same figures (12 : 8 : 5)');

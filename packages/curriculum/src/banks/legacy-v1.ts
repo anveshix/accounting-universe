@@ -3,16 +3,16 @@ import type { LegacyV1 } from './legacy-types';
 export const LEGACY_V1: LegacyV1 = {
  "source": {
   "file": "index.html",
-  "sha256": "4b2e2e0460c1040f4cec700e1b9202ea78b28e519435ddf43a4c0b3f5ccef33d",
+  "sha256": "aa098e2169f2c150d8e2447581737456cab3da196729c94987163cd87e24e4ce",
   "extractedBy": "tools/extract-legacy-banks.mjs",
   "arrays": {
-   "TPL": 2279,
-   "M2_SCENES": 2494,
-   "JB": 3130,
-   "GAME": 3420,
-   "TB_POOL": 5690,
-   "TB_ITEMS": 4393,
-   "BAL": 4511
+   "TPL": 2290,
+   "M2_SCENES": 2505,
+   "JB": 3141,
+   "GAME": 3431,
+   "TB_POOL": 5701,
+   "TB_ITEMS": 4404,
+   "BAL": 4522
   }
  },
  "m1": [

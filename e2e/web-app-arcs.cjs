@@ -111,7 +111,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     await page.click('[data-lang-toggle]');
     await page.waitForSelector('html[lang="hi"]');
     await page.waitForSelector('[data-machine="story-arc"][data-state="SOLVED"]');
-    ok(/हल हो गई/.test(await page.textContent('[data-arc-done]')) && /रोकड़ कहाँ गई/.test(await page.textContent('main h2')), 'Hindi: the solved story switches to Hindi without losing its place');
+    ok(/हल हो गई/.test(await page.textContent('[data-arc-done]')) && /रोकड़ कहाँ गई/.test(await page.textContent('main h1')), 'Hindi: the solved story switches to Hindi without losing its place');
     await shot('arc-solved-hi');
     await go('#/arc/debentures/2');
     await page.waitForSelector('[data-machine="story-arc"][data-state="STEP"]');

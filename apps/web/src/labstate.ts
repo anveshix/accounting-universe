@@ -1,4 +1,5 @@
 import type { Lab } from './spec';
+import { scoped } from './profiles';
 
 /** Share-link and session persistence for lab inputs. Pure except for the two storage helpers, which never throw. */
 const MAX_LEN = 2000;
@@ -34,7 +35,7 @@ export function decodeValues(lab: Lab, payload: string | undefined): Record<stri
   }
 }
 
-const key = (lab: Lab) => `au.lab.${lab.id}`;
+const key = (lab: Lab) => scoped(`au.lab.${lab.id}`);
 export function loadSaved(lab: Lab): Record<string, string> | undefined {
   try {
     const raw = sessionStorage.getItem(key(lab));

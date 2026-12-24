@@ -1,8 +1,9 @@
 import './styles.css';
 import { clear, h, mount } from './dom';
+import { reportPanel } from './report-ui';
 import { applyTheme, storedTheme, THEME_MODES, type ThemeMode } from './theme';
 import { parseHash } from './router';
-import { NAV, resolve } from './routes';
+import { NAV, resolve, type Resolved, type RouteId } from './routes';
 import { Machine } from '@accounting-universe/engine';
 import { APP_BOOT, NETWORK } from '@accounting-universe/curriculum';
 import { icon } from './icons';
@@ -12,46 +13,17 @@ import { register, runDisposers } from './machine-dom';
 import { state } from './state';
 import { t } from '@accounting-universe/curriculum/i18n';
 import { getProfile, ready, setProfile, storage, storageMode } from './store';
+import { activeProfile, MAIN, profiles } from './profiles';
+import { displayName } from './who-ui';
 import { SOURCE, UNITS, CLAUSES } from '@accounting-universe/curriculum';
 import { labById } from './labs';
-import { homePage } from './pages/home';
-import { classPage, labsIndex } from './pages/classpage';
-import { labPage } from './pages/lab';
-import { simPage, simsIndex } from './pages/simulators';
-import { disposeActiveSimLab, simLabPage } from './sim-labs';
-import { ledgerPage } from './pages/ledger';
-import { practicePage } from './pages/practice';
-import { progressPage } from './pages/progress';
+import { mountGuide } from './coach/widget';
+import { CONTRIBUTORS, DEVELOPER } from './credits';
 import { hudElement, initRewards } from './rewards-ui';
-import { materialsPage } from './pages/materials';
-import { notesPage } from './pages/notes';
-import { teacherPage } from './pages/teacher';
-import { tutorPage } from './pages/tutor';
-import { cardPage, cardsIndex } from './pages/cards';
-import { trainerPage } from './pages/trainer';
-import { buildPage } from './pages/build';
-import { crisisPage } from './pages/crisis';
-import { studyPage } from './pages/study';
-import { paperPage } from './pages/paper';
-import { aboutPage } from './pages/about';
-import { casPage } from './pages/cas';
-import { projectPage } from './pages/project';
-import { rescuePage } from './pages/rescue';
-import { assignmentPage } from './pages/assignment';
-import { tlmPage } from './pages/tlm';
-import { detectivePage } from './pages/detective';
-import { explainPage } from './pages/peer';
-import { runPage } from './pages/run';
-import { voucherPage } from './pages/voucher';
-import { bossPage } from './pages/boss';
-import { escapePage } from './pages/escape';
-import { businessPage } from './pages/business';
-import { arcsPage } from './pages/arcs';
-import { countdownPage } from './pages/countdown';
-import { leaguePage } from './pages/league';
-import { erpPage } from './pages/erp';
 import { animatePageEntrance, syncNavIndicator } from './motion';
 import { CARDS } from '@accounting-universe/curriculum';
+import { hiddenHeading, normaliseHeadings, promotePageHeading } from './headings';
+import { ensureScrollRegions } from './scroll-regions';
 
 const main = h('main', { id: 'main', tabindex: -1 });
 const navPill = h('span', { class: 'nav-glide', 'aria-hidden': 'true' });
@@ -214,160 +186,290 @@ function drawNet() {
   drawNetText();
 }
 
-function render() {
+let headingWatch: MutationObserver | null = null;
+
+/** Keep one `h1` and a contiguous outline on a page that may still be drawing; also keeps the document title true. */
+function watchHeadings(page: HTMLElement, id: RouteId, nested: boolean): void {
+  headingWatch?.disconnect();
+  // Headings are fixed in the same microtask as the mutation that broke them, so a page that redraws itself (data
+  // arriving, a choice re-rendering a panel) never shows a frame, or a screen reader a moment, without its h1. The
+  // fixes are idempotent, so the mutations they cause settle on the next pass.
+  const fixHeadings = () => {
+    if (!page.isConnected) return;
+    if (!page.querySelector('h1')) {
+      // routes whose first heading is a filter ("Class XI") get their page name as the heading instead
+      if (FORCED_TITLES.has(id) || !promotePageHeading(page)) page.prepend(hiddenHeading(routeName(id)));
+    }
+    normaliseHeadings(page);
+  };
+  // Scroll regions need layout (scrollWidth), so they wait for the next frame and are batched.
+  let queued = false;
+  const settle = () => {
+    queued = false;
+    if (!page.isConnected) return;
+    ensureScrollRegions(page);
+    document.title = pageTitle(page.querySelector('h1')?.textContent, id, nested);
+  };
+  fixHeadings();
+  settle();
+  headingWatch = new MutationObserver(() => {
+    fixHeadings();
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(settle);
+  });
+  headingWatch.observe(page, { childList: true, subtree: true });
+}
+
+/**
+ * Pages are pulled in when they are opened (UX audit 2026-11, F10). The old build shipped every page — all 40 of them,
+ * with the whole question bank — in one 840 KB (gzip) file before the first screen could paint; `#/` needs none of it
+ * beyond the home page itself. Each page module is fetched on its first visit and reused after that (see `use` below).
+ */
+let simLabs: typeof import('./sim-labs') | undefined;
+
+/**
+ * A page module is fetched the first time its page opens and kept after that. Re-renders inside a page (a class
+ * choice, a route switch, the language toggle) then mount in the same tick, as they did before pages were split: no
+ * blank frame, and focus and scroll stay where the reader left them. Only a first visit to a page waits for the network.
+ */
+const PAGE_MODULES = {
+  about: () => import('./pages/about'),
+  adjust: () => import('./pages/adjust'),
+  arcs: () => import('./pages/arcs'),
+  assignment: () => import('./pages/assignment'),
+  boss: () => import('./pages/boss'),
+  build: () => import('./pages/build'),
+  business: () => import('./pages/business'),
+  cards: () => import('./pages/cards'),
+  cas: () => import('./pages/cas'),
+  chapters: () => import('./pages/chapters'),
+  check: () => import('./pages/check'),
+  classpage: () => import('./pages/classpage'),
+  countdown: () => import('./pages/countdown'),
+  crisis: () => import('./pages/crisis'),
+  desk: () => import('./pages/desk'),
+  detective: () => import('./pages/detective'),
+  erp: () => import('./pages/erp'),
+  escape: () => import('./pages/escape'),
+  home: () => import('./pages/home'),
+  lab: () => import('./pages/lab'),
+  league: () => import('./pages/league'),
+  ledger: () => import('./pages/ledger'),
+  materials: () => import('./pages/materials'),
+  notes: () => import('./pages/notes'),
+  paper: () => import('./pages/paper'),
+  peer: () => import('./pages/peer'),
+  practice: () => import('./pages/practice'),
+  progress: () => import('./pages/progress'),
+  project: () => import('./pages/project'),
+  rescue: () => import('./pages/rescue'),
+  run: () => import('./pages/run'),
+  simLabs: () => import('./sim-labs'),
+  simulators: () => import('./pages/simulators'),
+  study: () => import('./pages/study'),
+  teacher: () => import('./pages/teacher'),
+  tlm: () => import('./pages/tlm'),
+  trainer: () => import('./pages/trainer'),
+  tutor: () => import('./pages/tutor'),
+  voucher: () => import('./pages/voucher'),
+  weak: () => import('./pages/weak'),
+  worksheet: () => import('./pages/worksheet'),
+};
+type PageModules = typeof PAGE_MODULES;
+type Sync<T> = T | Promise<T>;
+const loaded = new Map<keyof PageModules, unknown>();
+function use<K extends keyof PageModules, U>(key: K, draw: (m: Awaited<ReturnType<PageModules[K]>>) => U): Sync<U> {
+  type M = Awaited<ReturnType<PageModules[K]>>;
+  if (loaded.has(key)) return draw(loaded.get(key) as M);
+  return (PAGE_MODULES[key]() as Promise<M>).then(m => {
+    loaded.set(key, m);
+    return draw(m);
+  });
+}
+
+function pageFor(r: Resolved): Sync<HTMLElement> {
+  const [a, b, c] = r.rest;
+  switch (r.id) {
+    case 'home':
+      return use('home', m => m.homePage(render));
+    case 'class':
+      return use('classpage', m => m.classPage(a === 'XII' ? 'XII' : 'XI'));
+    case 'labs':
+      return use('classpage', m => m.labsIndex());
+    case 'sims':
+      return use('simulators', m => m.simsIndex());
+    case 'sim':
+      return a ? use('simulators', m => m.simPage(a)) : notFound();
+    case 'sim-lab':
+      return use('simLabs', m => {
+        simLabs = m;
+        const box = h('div');
+        if (a) m.simLabPage(box, a);
+        else box.appendChild(notFound());
+        return box;
+      });
+    case 'lab': {
+      const lab = a ? labById(a) : undefined;
+      return lab ? use('lab', m => m.labPage(lab, 'learn', b)) : notFound();
+    }
+    case 'ledger':
+      return use('ledger', m => m.ledgerPage());
+    case 'practice':
+      return use('practice', m => m.practicePage(a, b, c));
+    case 'cards':
+      return use('cards', m => {
+        const card = a ? CARDS.find(x => x.id === a) : undefined;
+        return card ? m.cardPage(card) : m.cardsIndex();
+      });
+    case 'trainer':
+      return use('trainer', m => m.trainerPage());
+    case 'build':
+      return use('build', m => m.buildPage());
+    case 'crisis':
+      return use('crisis', m => m.crisisPage(a));
+    case 'study':
+      return use('study', m => m.studyPage(a));
+    case 'about':
+      return use('about', m => m.aboutPage());
+    case 'paper':
+      return use('paper', m => m.paperPage(r.rest));
+    case 'cas':
+      return use('cas', m => m.casPage());
+    case 'project':
+      return use('project', m => m.projectPage(a === 'XII' ? 'XII' : 'XI', state.profile.route));
+    case 'rescue':
+      return use('rescue', m => m.rescuePage(a));
+    case 'weak':
+      return use('weak', m => m.weakPage(a));
+    case 'desk':
+      return use('desk', m => m.deskPage(a));
+    case 'adjust':
+      return use('adjust', m => m.adjustPage(a));
+    case 'chapter':
+      return use('chapters', m => m.chaptersPage(r.rest));
+    case 'check':
+      return use('check', m => m.checkPage(a));
+    case 'assignment':
+      return use('assignment', m => m.assignmentPage(a!));
+    case 'tlm':
+      return use('tlm', m => m.tlmPage(a));
+    case 'detective':
+      return use('detective', m => m.detectivePage(a));
+    case 'run':
+      return use('run', m => m.runPage());
+    case 'voucher':
+      return use('voucher', m => m.voucherPage());
+    case 'boss':
+      return use('boss', m => m.bossPage(a));
+    case 'escape':
+      return use('escape', m => m.escapePage(a));
+    case 'business':
+      return use('business', m => m.businessPage());
+    case 'arc':
+      return use('arcs', m => m.arcsPage(r.rest));
+    case 'countdown':
+      return use('countdown', m => m.countdownPage());
+    case 'league':
+      return use('league', m => m.leaguePage());
+    case 'erp':
+      return use('erp', m => m.erpPage());
+    case 'explain':
+      return use('peer', m => m.explainPage());
+    case 'tutor':
+      return use('tutor', m => m.tutorPage());
+    case 'progress':
+      return use('progress', m => m.progressPage());
+    case 'teacher':
+      return r.rest[0] === 'worksheet' ? use('worksheet', m => m.worksheetPage(r.rest.slice(1))) : use('teacher', m => m.teacherPage());
+    case 'notes':
+      return use('notes', m => m.notesPage(a));
+    case 'materials':
+      return use('materials', m => m.materialsPage(a));
+    default:
+      return notFound();
+  }
+}
+
+let renderToken = 0;
+
+function render(): void | Promise<void> {
+  const token = ++renderToken;
   runDisposers(); // stop timers / ignore late results of the page we are leaving
-  disposeActiveSimLab();
+  simLabs?.disposeActiveSimLab();
   const { path } = parseHash(),
     r = resolve(path);
   drawNav(r.nav);
   clear(main);
   main.setAttribute('data-route', r.id);
-  let page: HTMLElement;
-  try {
-    const [a, b, c] = r.rest;
-    switch (r.id) {
-      case 'home':
-        page = homePage(render);
-        break;
-      case 'class':
-        page = classPage(a === 'XII' ? 'XII' : 'XI');
-        break;
-      case 'labs':
-        page = labsIndex();
-        break;
-      case 'sims':
-        page = simsIndex();
-        break;
-      case 'sim':
-        page = a ? simPage(a) : notFound();
-        break;
-      case 'sim-lab': {
-        const box = h('div');
-        if (a) simLabPage(box, a);
-        else box.appendChild(notFound());
-        page = box;
-        break;
-      }
-      case 'lab': {
-        const lab = a ? labById(a) : undefined;
-        page = lab ? labPage(lab, 'learn', b) : notFound();
-        break;
-      }
-      case 'ledger':
-        page = ledgerPage();
-        break;
-      case 'practice':
-        page = practicePage(a, b, c);
-        break;
-      case 'cards': {
-        const card = a ? CARDS.find(x => x.id === a) : undefined;
-        page = card ? cardPage(card) : cardsIndex();
-        break;
-      }
-      case 'trainer':
-        page = trainerPage();
-        break;
-      case 'build':
-        page = buildPage();
-        break;
-      case 'crisis':
-        page = crisisPage(a);
-        break;
-      case 'study':
-        page = studyPage(a);
-        break;
-      case 'about':
-        page = aboutPage();
-        break;
-      case 'paper':
-        page = paperPage(r.rest);
-        break;
-      case 'cas':
-        page = casPage();
-        break;
-      case 'project':
-        page = projectPage(a === 'XII' ? 'XII' : 'XI', state.profile.route);
-        break;
-      case 'rescue':
-        page = rescuePage(a);
-        break;
-      case 'assignment':
-        page = assignmentPage(a!);
-        break;
-      case 'tlm':
-        page = tlmPage(a);
-        break;
-      case 'detective':
-        page = detectivePage(a);
-        break;
-      case 'run':
-        page = runPage();
-        break;
-      case 'voucher':
-        page = voucherPage();
-        break;
-      case 'boss':
-        page = bossPage(a);
-        break;
-      case 'escape':
-        page = escapePage(a);
-        break;
-      case 'business':
-        page = businessPage();
-        break;
-      case 'arc':
-        page = arcsPage(r.rest);
-        break;
-      case 'countdown':
-        page = countdownPage();
-        break;
-      case 'league':
-        page = leaguePage();
-        break;
-      case 'erp':
-        page = erpPage();
-        break;
-      case 'explain':
-        page = explainPage();
-        break;
-      case 'tutor':
-        page = tutorPage();
-        break;
-      case 'progress':
-        page = progressPage();
-        break;
-      case 'teacher':
-        page = teacherPage();
-        break;
-      case 'notes':
-        page = notesPage(a);
-        break;
-      case 'materials':
-        page = materialsPage(a);
-        break;
-      default:
-        page = notFound();
-    }
-  } catch (e) {
-    page = h(
+  const failed = (e: unknown): HTMLElement => {
+    console.error(e);
+    return h(
       'div',
       { class: 'panel' },
       h('h2', {}, 'Something went wrong'),
       h('p', { class: 'note bad', role: 'alert' }, e instanceof Error ? e.message : String(e)),
       h('a', { href: '#/' }, 'Go home'),
     );
-    console.error(e);
+  };
+  let next: Sync<HTMLElement>;
+  try {
+    next = pageFor(r);
+  } catch (e) {
+    next = failed(e);
   }
+  // A page whose module is already loaded mounts now; a first visit mounts when its module arrives, unless a newer
+  // navigation has started meanwhile.
+  if (next instanceof Promise)
+    return next.catch(failed).then(page => {
+      if (token === renderToken) mountPage(page, r.id, path.length > 0);
+    });
+  mountPage(next, r.id, path.length > 0);
+}
+
+function mountPage(page: HTMLElement, id: RouteId, nested: boolean): void {
   // In Hindi mode, pages whose text is not translated yet stay English: say so, and mark the language so screen readers read them correctly.
-  const englishOnly = state.lang === 'hi' && !HINDI_PAGES.has(r.id);
+  const englishOnly = state.lang === 'hi' && !HINDI_PAGES.has(id);
   if (englishOnly) main.setAttribute('lang', 'en');
   else main.removeAttribute('lang');
-  if (englishOnly) main.appendChild(h('p', { class: 'note warn english-only-note', lang: 'hi', 'data-english-only': '' }, tr('ui.englishOnly')));
+  // #/tlm is a primary nav item, so it gets a specific note instead of the generic one (UX audit 2026-11, F11).
+  if (englishOnly) main.appendChild(h('p', { class: 'note warn english-only-note', lang: 'hi', 'data-english-only': '' }, tr(id === 'tlm' ? 'ui.tlmEnglish' : 'ui.englishOnly')));
   main.appendChild(page);
+  // One page heading, and no skipped levels (UX audit 2026-11, F4): the first h2 becomes the h1 (identical type
+  // treatment), and any jump of more than one level is closed up. Pages draw asynchronously, so keep watching the
+  // mounted page instead of fixing the first frame and hoping.
+  watchHeadings(page, id, nested);
   animatePageEntrance(page);
-  document.title = (path.length ? (document.querySelector('main h2')?.textContent ?? 'Accounting Universe') + ' · ' : '') + 'Accounting Universe';
   window.scrollTo(0, 0);
 }
+/** Human name for a route that renders no heading of its own. */
+const ROUTE_NAMES: Partial<Record<RouteId, string>> = {
+  home: 'Home',
+  progress: 'My progress',
+  teacher: 'Teacher dashboard',
+  tlm: 'Classroom TLM',
+  notes: 'Notes',
+  materials: 'Chapter materials',
+  about: 'About',
+  tutor: 'Ask the Coach',
+};
+
+/** Routes whose first heading is a control label rather than the page's name. */
+const FORCED_TITLES = new Set<RouteId>(['progress']);
+
+function routeName(id: RouteId): string {
+  return ROUTE_NAMES[id] ?? id.charAt(0).toUpperCase() + id.slice(1);
+}
+
+/** `Page name · Accounting Universe`, never doubling the brand and never leaving the home page undescribed. */
+function pageTitle(raw: string | null | undefined, id: RouteId, nested: boolean): string {
+  const brand = 'Accounting Universe';
+  const text = (raw ?? '').replace(/\s+/g, ' ').trim();
+  const name = text && text !== brand ? text : routeName(id);
+  if (!nested && id === 'home') return `${brand} — learn CBSE Accountancy by doing it`;
+  return name === brand ? brand : `${name} · ${brand}`;
+}
+
 const notFound = () => h('div', { class: 'panel' }, h('h2', {}, 'Page not found'), h('p', {}, 'That address does not exist. '), h('a', { href: '#/' }, 'Go home'));
 
 function siteFooter(): HTMLElement {
@@ -392,6 +494,12 @@ function siteFooter(): HTMLElement {
     counts.textContent = tr('home.foot.counts', { units: UNITS.length, topics: CLAUSES.length });
     saved.textContent = tr(storageMode === 'indexeddb' ? 'home.foot.saved' : 'home.foot.limited');
   });
+  // "Report an error" on every page (the practice, paper and study pages also have their own, with more detail)
+  const report = reportPanel(() => ({ page: location.hash.slice(1) || '/' }), { compact: true });
+  relabel.push(() => {
+    const s = report.querySelector('summary');
+    if (s) s.textContent = tr('err.btn');
+  });
   return h(
     'footer',
     { class: 'app-footer' },
@@ -399,8 +507,35 @@ function siteFooter(): HTMLElement {
       'div',
       { class: 'foot-inner' },
       moreNav,
-      h('p', { class: 'foot-note' }, syl, link, counts, ' ', saved),
-      h('p', { class: 'foot-credit', lang: 'en' }, '© ', String(new Date().getFullYear()), ' ', h('b', {}, 'PP creations'), ' - Paras Pranav'),
+      report,
+      h('p', { class: 'foot-note' }, syl, link, counts, ' ', saved, ' ', h('a', { href: 'learn/' }, 'All chapters (सभी अध्याय)')),
+      h(
+        'p',
+        { class: 'foot-credit', lang: 'en' },
+        '© ',
+        String(new Date().getFullYear()),
+        ' ',
+        h('b', {}, DEVELOPER.brand),
+        ' - ',
+        DEVELOPER.name,
+        ' ',
+        h('span', { class: 'foot-role' }, '(Developer ', h('span', { lang: 'hi' }, 'विकासकर्ता'), ')'),
+      ),
+      h(
+        'p',
+        { class: 'foot-thanks', lang: 'en', 'data-foot-contributors': '' },
+        'Acknowledgement ',
+        h('span', { lang: 'hi' }, '(आभार)'),
+        ': ',
+        ...CONTRIBUTORS.flatMap((c, i) => [
+          i ? '; ' : '',
+          h('b', {}, c.name),
+          c.detail ? `, ${c.detail} ` : ' ',
+          h('span', { class: 'foot-role' }, `(${c.role}, `, h('span', { lang: 'hi' }, c.roleHi), ')'),
+        ]),
+        ' · ',
+        h('a', { href: '#/about' }, 'Credits'),
+      ),
     ),
   );
 }
@@ -428,7 +563,7 @@ async function boot() {
   });
   const tagline = h('span', {});
   relabel.push(() => {
-    menu.textContent = tr('ui.menu');
+    menu.replaceChildren(icon('menu', 16), document.createTextNode(' ' + tr('ui.menu')));
     skip.textContent = tr('ui.skip');
     tagline.textContent = tr('ui.tagline');
   });
@@ -455,10 +590,20 @@ async function boot() {
   drawBanner();
   storage.subscribe(drawBanner);
   const p = await getProfile();
+  const who = activeProfile();
   if (p) {
     state.profile = p;
     state.lang = p.lang ?? 'en';
-  } else await setProfile(state.profile);
+  } else {
+    // a student just added on this device starts with the name they were added under, and the device's language
+    if (who.id !== MAIN) state.profile = { ...state.profile, name: who.name, lang: state.lang };
+    await setProfile(state.profile);
+  }
+  if (profiles().length > 1) {
+    const chip = h('a', { class: 'who-chip', href: '#/progress', 'data-who-chip': '' }, '👤 ', h('span', {}, displayName({ ...who, name: state.profile.name || who.name })));
+    relabel.push(() => chip.setAttribute('aria-label', tr('who.chip', { n: state.profile.name || displayName(who) })));
+    app.querySelector('header.top .brand')?.after(chip);
+  }
   drawLang();
   window.addEventListener('hashchange', () => {
     nav.classList.remove('open');
@@ -471,6 +616,7 @@ async function boot() {
   drawNet();
   render();
   initRewards();
+  mountGuide();
   boot_.send('BOOTED');
   if ('serviceWorker' in navigator && location.protocol !== 'file:')
     navigator.serviceWorker.register('./sw.js').catch(() => {

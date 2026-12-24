@@ -4,10 +4,44 @@
  * paper is verified separately in packages/engine/test.
  */
 import {
-  Fraction, Money, admission, appropriate, averageProfit, currentRatio, debtEquityRatio, depreciationSchedule, disposeAsset, dissolve, forfeit, goodwillAverageProfit,
-  goodwillSuperProfit, interestPA, invoice, issueDebentures, inventoryTurnoverRatio, pct, profitByStatementOfAffairs, quickRatio, ratioChange, reconcile,
-  reissue, suspenseFromTrialBalance, allotmentPayable, allotmentPlan, exitSettlement, newSharesAfterExit, cashFlowStatement, interestCoverageRatio,
-  costOfRevenueFromOperations, cashBook, provisionDoubtful, openingEntry, revaluation, loanSchedule, callsInAdvance, type BrsKind,
+  Fraction,
+  Money,
+  admission,
+  appropriate,
+  averageProfit,
+  currentRatio,
+  debtEquityRatio,
+  depreciationSchedule,
+  disposeAsset,
+  dissolve,
+  forfeit,
+  goodwillAverageProfit,
+  goodwillSuperProfit,
+  interestPA,
+  invoice,
+  issueDebentures,
+  inventoryTurnoverRatio,
+  pct,
+  profitByStatementOfAffairs,
+  quickRatio,
+  ratioChange,
+  reconcile,
+  reissue,
+  suspenseFromTrialBalance,
+  allotmentPayable,
+  allotmentPlan,
+  exitSettlement,
+  newSharesAfterExit,
+  cashFlowStatement,
+  interestCoverageRatio,
+  costOfRevenueFromOperations,
+  cashBook,
+  provisionDoubtful,
+  openingEntry,
+  revaluation,
+  loanSchedule,
+  callsInAdvance,
+  type BrsKind,
 } from '../../engine/src';
 import { Rng } from './rng';
 import { V1_GENERATORS } from './questions-v1';
@@ -16,17 +50,45 @@ import { V3_GENERATORS } from './questions-v3';
 import { V4_GENERATORS } from './questions-v4';
 import { V5_GENERATORS } from './questions-v5';
 import { BLOOM_GENERATORS } from './bloom';
+import { isEntryPart, markJournal, parseEntryText, type JLine } from './journal-answer';
+import { JOURNAL_GENERATORS } from './questions-journal';
 
-export type PartKind = 'MONEY' | 'FRACTION' | 'TEXT' | 'CHOICE';
-export interface Part { readonly label: string; readonly kind: PartKind; readonly answer: string; readonly marks: number; readonly unit?: string; /** CHOICE only: the options shown (the answer is one of them). */ readonly options?: readonly string[]; }
+export type PartKind = 'MONEY' | 'FRACTION' | 'TEXT' | 'CHOICE' | 'JOURNAL' | 'LEDGER';
+export interface Part {
+  readonly label: string;
+  readonly kind: PartKind;
+  readonly answer: string;
+  readonly marks: number;
+  readonly unit?: string;
+  /** CHOICE only: the options shown (the answer is one of them). */ readonly options?: readonly string[];
+  /** JOURNAL / LEDGER only: the expected entry, other entries the board also accepts, and account names to suggest (see journal-answer.ts). */
+  readonly entry?: readonly JLine[];
+  readonly alts?: readonly (readonly JLine[])[];
+  readonly accounts?: readonly string[];
+}
 /** CBSE 2026-27 question typology (paper design): Remembering & Understanding 40 %, Applying 30 %, Analysing / Evaluating / Creating 30 %. */
 export type Typology = 'RU' | 'AP' | 'AEC';
 /** Hindi (Devanagari) text for a question. DRAFT until reviewed (handoff D10). Arrays are index-aligned with the English ones. */
-export interface HindiText { readonly stem: string; readonly parts: readonly string[]; readonly hints: readonly string[]; readonly working: readonly string[]; readonly options?: readonly (readonly string[] | undefined)[] }
-export interface Distractor { readonly part: number; readonly value: string; readonly mistake: string; readonly fix: string; }
+export interface HindiText {
+  readonly stem: string;
+  readonly parts: readonly string[];
+  readonly hints: readonly string[];
+  readonly working: readonly string[];
+  readonly options?: readonly (readonly string[] | undefined)[];
+}
+export interface Distractor {
+  readonly part: number;
+  readonly value: string;
+  readonly mistake: string;
+  readonly fix: string;
+}
 export interface Question {
-  readonly id: string; readonly skill: string; readonly clause: string; readonly seed: number;
-  readonly stem: string; readonly parts: readonly Part[];
+  readonly id: string;
+  readonly skill: string;
+  readonly clause: string;
+  readonly seed: number;
+  readonly stem: string;
+  readonly parts: readonly Part[];
   /** Hint ladder, gentlest first. Never contains the final answer. */
   readonly hints: readonly string[];
   /** Full worked solution, shown after answering (or in Observe mode). */
@@ -46,42 +108,94 @@ const R = (m: Money) => m.format();
 const part = (label: string, answer: string, marks = 1, kind: PartKind = 'MONEY', unit?: string): Part => (unit ? { label, kind, answer, marks, unit } : { label, kind, answer, marks });
 const ans = (m: Money) => m.toString();
 const names = ['A', 'B', 'C'];
+const CASHBOOK_HI: Readonly<Record<string, string>> = {
+  'Cash sales': 'नकद विक्रय',
+  'Deposited into bank': 'बैंक में जमा',
+  'Supplier paid by cheque': 'आपूर्तिकर्ता को चेक से भुगतान',
+  'Cash withdrawn from bank': 'बैंक से नकद निकाला',
+};
 
 export const GENERATORS: readonly Gen[] = [
   // ───────────────────────────── Class XI ─────────────────────────────
   {
-    skill: 'dep-wdv', clause: 'XI.2.depreciation', title: 'Written Down Value method', typology: 'AP',
+    skill: 'dep-wdv',
+    clause: 'XI.2.depreciation',
+    title: 'Written Down Value method',
+    typology: 'AP',
     make: r => {
-      const years = r.int(2, 3), rate = r.pick([10, 15, 20]), cost = r.multiple(20000, 200000, 10 ** (2 * years - 2));
+      const years = r.int(2, 3),
+        rate = r.pick([10, 15, 20]),
+        cost = r.multiple(20000, 200000, 10 ** (2 * years - 2));
       const rows = depreciationSchedule({ cost: M(cost), method: 'WDV', rate: pct(rate), years });
       const slm = M(cost).sub(pct(rate).of_(M(cost), 'HALF_UP').mulRatio(BigInt(years), 1n, 'HALF_UP'));
       return {
         stem: `A machine costing ${R(M(cost))} is depreciated at ${rate}% per annum on the Written Down Value method. What is its book value at the end of year ${years}?`,
         parts: [part(`Book value at end of year ${years}`, ans(rows[years - 1]!.closing))],
-        hints: ['WDV means each year\'s depreciation is charged on the balance left AFTER the previous years\' depreciation — not on the original cost.', `Year 1: ${rate}% of ${R(M(cost))}. Year 2 starts from the closing value of year 1.`],
+        hints: [
+          "WDV means each year's depreciation is charged on the balance left AFTER the previous years' depreciation — not on the original cost.",
+          `Year 1: ${rate}% of ${R(M(cost))}. Year 2 starts from the closing value of year 1.`,
+        ],
         working: rows.map(x => `Year ${x.year}: opening ${R(x.opening)}, depreciation ${rate}% = ${R(x.depreciation)}, closing ${R(x.closing)}`),
-        distractors: [{ part: 0, value: ans(slm), mistake: 'You charged depreciation on the original cost every year (that is the Straight Line method).', fix: 'Under WDV the base shrinks each year: use the opening book value of that year.' }],
+        distractors: [
+          {
+            part: 0,
+            value: ans(slm),
+            mistake: 'You charged depreciation on the original cost every year (that is the Straight Line method).',
+            fix: 'Under WDV the base shrinks each year: use the opening book value of that year.',
+          },
+        ],
+        hi: {
+          stem: `${R(M(cost))} लागत की एक मशीन पर ह्रासमान शेष (WDV) पद्धति से ${rate}% वार्षिक ह्रास लगाया जाता है। वर्ष ${years} के अंत में इसका पुस्तक मूल्य क्या है?`,
+          parts: [`वर्ष ${years} के अंत में पुस्तक मूल्य`],
+          hints: ['WDV में हर वर्ष का ह्रास पिछले वर्षों के ह्रास के बाद बचे शेष पर लगता है, मूल लागत पर नहीं।', `वर्ष 1: ${R(M(cost))} का ${rate}%। वर्ष 2 वर्ष 1 के अंतिम मूल्य से शुरू होता है।`],
+          working: rows.map(x => `वर्ष ${x.year}: प्रारंभिक ${R(x.opening)}, ह्रास ${rate}% = ${R(x.depreciation)}, अंतिम ${R(x.closing)}`),
+        },
       };
     },
   },
   {
-    skill: 'dep-slm', clause: 'XI.2.depreciation', title: 'Straight Line method', typology: 'AP',
+    skill: 'dep-slm',
+    clause: 'XI.2.depreciation',
+    title: 'Straight Line method',
+    typology: 'AP',
     make: r => {
-      const life = r.pick([4, 5, 8, 10]), cost = r.multiple(50000, 400000, 10000), scrap = r.multiple(0, 20000, 5000);
+      const life = r.pick([4, 5, 8, 10]),
+        cost = r.multiple(50000, 400000, 10000),
+        scrap = r.multiple(0, 20000, 5000);
       const annual = M(cost).sub(M(scrap)).mulRatio(1n, BigInt(life), 'HALF_UP');
       return {
         stem: `An asset costs ${R(M(cost))}, has an estimated life of ${life} years and a scrap value of ${R(M(scrap))}. Find the annual depreciation by the Straight Line method.`,
         parts: [part('Annual depreciation', ans(annual))],
         hints: ['Depreciable amount = cost − scrap value. The scrap value is what you expect to recover, so it is never depreciated.', `Divide the depreciable amount by ${life} years.`],
         working: [`Depreciable amount = ${R(M(cost))} − ${R(M(scrap))} = ${R(M(cost).sub(M(scrap)))}`, `Annual depreciation = ${R(M(cost).sub(M(scrap)))} ÷ ${life} = ${R(annual)}`],
-        distractors: scrap ? [{ part: 0, value: ans(M(cost).mulRatio(1n, BigInt(life), 'HALF_UP')), mistake: 'You divided the full cost by the life and forgot to deduct the scrap value first.', fix: 'Subtract the scrap value, then divide.' }] : [],
+        distractors: scrap
+          ? [
+              {
+                part: 0,
+                value: ans(M(cost).mulRatio(1n, BigInt(life), 'HALF_UP')),
+                mistake: 'You divided the full cost by the life and forgot to deduct the scrap value first.',
+                fix: 'Subtract the scrap value, then divide.',
+              },
+            ]
+          : [],
+        hi: {
+          stem: `एक परिसंपत्ति की लागत ${R(M(cost))} है, अनुमानित जीवन ${life} वर्ष और अवशिष्ट मूल्य ${R(M(scrap))} है। सीधी रेखा पद्धति से वार्षिक ह्रास ज्ञात कीजिए।`,
+          parts: ['वार्षिक ह्रास'],
+          hints: ['ह्रास योग्य राशि = लागत − अवशिष्ट मूल्य। अवशिष्ट मूल्य वापस मिलने की आशा होती है, इसलिए उस पर कभी ह्रास नहीं लगता।', `ह्रास योग्य राशि को ${life} वर्षों से भाग दीजिए।`],
+          working: [`ह्रास योग्य राशि = ${R(M(cost))} − ${R(M(scrap))} = ${R(M(cost).sub(M(scrap)))}`, `वार्षिक ह्रास = ${R(M(cost).sub(M(scrap)))} ÷ ${life} = ${R(annual)}`],
+        },
       };
     },
   },
   {
-    skill: 'disposal', clause: 'XI.2.depreciation', title: 'Sale of an asset', typology: 'AP',
+    skill: 'disposal',
+    clause: 'XI.2.depreciation',
+    title: 'Sale of an asset',
+    typology: 'AP',
     make: r => {
-      const cost = r.multiple(60000, 300000, 10000), rate = r.pick([10, 20]), years = 2;
+      const cost = r.multiple(60000, 300000, 10000),
+        rate = r.pick([10, 20]),
+        years = 2;
       const rows = depreciationSchedule({ cost: M(cost), method: 'WDV', rate: pct(rate), years });
       const bv = rows[1]!.closing;
       const sale = bv.add(M(r.pick([-4000, -2500, 3000, 5000])));
@@ -93,60 +207,134 @@ export const GENERATORS: readonly Gen[] = [
         hints: ['Book value = cost − depreciation charged so far.', 'Profit or loss = sale price − book value. Negative means a loss.'],
         working: [...rows.map(x => `Year ${x.year}: depreciation ${R(x.depreciation)}, closing ${R(x.closing)}`), `Profit/(loss) = ${R(sale)} − ${R(d.bookValue)} = ${R(d.profitOrLoss)}`],
         distractors: [{ part: 1, value: ans(M(cost).sub(sale)), mistake: 'You compared the sale price with the ORIGINAL cost.', fix: 'Compare it with the book value — the cost after depreciation.' }],
+        hi: {
+          stem: `${R(M(cost))} में खरीदी गई मशीनरी पर 2 वर्ष तक ${rate}% WDV ह्रास लगाया गया और फिर वह ${R(sale)} में बेची गई। बिक्री की तिथि पर पुस्तक मूल्य और बिक्री पर लाभ (+) या हानि (−) ज्ञात कीजिए।`,
+          parts: ['बिक्री की तिथि पर पुस्तक मूल्य', 'बिक्री पर लाभ (+) / हानि (−)'],
+          hints: ['पुस्तक मूल्य = लागत − अब तक लगाया गया ह्रास।', 'लाभ या हानि = बिक्री मूल्य − पुस्तक मूल्य। ऋणात्मक का अर्थ हानि है।'],
+          working: [...rows.map(x => `वर्ष ${x.year}: ह्रास ${R(x.depreciation)}, अंतिम ${R(x.closing)}`), `लाभ/(हानि) = ${R(sale)} − ${R(d.bookValue)} = ${R(d.profitOrLoss)}`],
+        },
       };
     },
   },
   {
-    skill: 'brs', clause: 'XI.2.brs', title: 'Bank reconciliation', typology: 'AP',
+    skill: 'brs',
+    clause: 'XI.2.brs',
+    title: 'Bank reconciliation',
+    typology: 'AP',
     make: r => {
-      const cb = r.multiple(40000, 120000, 1000), unpres = r.multiple(2000, 12000, 500), charges = r.multiple(100, 900, 50);
-      const items = [{ kind: 'CHEQUE_ISSUED_NOT_PRESENTED' as BrsKind, amount: M(unpres) }, { kind: 'BANK_CHARGES_NOT_IN_CASH_BOOK' as BrsKind, amount: M(charges) }];
+      const cb = r.multiple(40000, 120000, 1000),
+        unpres = r.multiple(2000, 12000, 500),
+        charges = r.multiple(100, 900, 50);
+      const items = [
+        { kind: 'CHEQUE_ISSUED_NOT_PRESENTED' as BrsKind, amount: M(unpres) },
+        { kind: 'BANK_CHARGES_NOT_IN_CASH_BOOK' as BrsKind, amount: M(charges) },
+      ];
       const res = reconcile(M(cb), 'CASH_BOOK', items);
       return {
         stem: `Bank balance as per the cash book is ${R(M(cb))}. Cheques issued for ${R(M(unpres))} have not yet been presented, and the bank has charged ${R(M(charges))} which is not yet entered in the cash book. Find the balance as per the pass book.`,
         parts: [part('Balance as per pass book', ans(res.end))],
-        hints: ['A cheque you issued has reduced YOUR cash book but the bank has not paid it yet — so the bank still shows the higher balance.', 'Bank charges have already reduced the bank\'s balance but not yet yours.'],
+        hints: [
+          'A cheque you issued has reduced YOUR cash book but the bank has not paid it yet — so the bank still shows the higher balance.',
+          "Bank charges have already reduced the bank's balance but not yet yours.",
+        ],
         working: [`Cash book balance ${R(M(cb))}`, `Add: cheques issued but not presented ${R(M(unpres))}`, `Less: bank charges ${R(M(charges))}`, `Pass book balance = ${R(res.end)}`],
-        distractors: [{ part: 0, value: ans(M(cb).sub(M(unpres)).sub(M(charges))), mistake: 'You deducted the unpresented cheques again.', fix: 'The cash book already deducted them; the bank has not, so ADD them back.' }],
+        distractors: [
+          {
+            part: 0,
+            value: ans(M(cb).sub(M(unpres)).sub(M(charges))),
+            mistake: 'You deducted the unpresented cheques again.',
+            fix: 'The cash book already deducted them; the bank has not, so ADD them back.',
+          },
+        ],
+        hi: {
+          stem: `रोकड़ बही के अनुसार बैंक शेष ${R(M(cb))} है। ${R(M(unpres))} के जारी चेक अभी भुगतान के लिए प्रस्तुत नहीं हुए, और बैंक ने ${R(M(charges))} प्रभार लगाया है जो अभी रोकड़ बही में दर्ज नहीं है। पासबुक के अनुसार शेष ज्ञात कीजिए।`,
+          parts: ['पासबुक के अनुसार शेष'],
+          hints: ['आपके जारी किए चेक ने आपकी रोकड़ बही घटा दी है पर बैंक ने अभी भुगतान नहीं किया, इसलिए बैंक में शेष अधिक है।', 'बैंक प्रभार ने बैंक का शेष पहले ही घटा दिया है, पर आपका नहीं।'],
+          working: [`रोकड़ बही शेष ${R(M(cb))}`, `जोड़ें: जारी पर प्रस्तुत न हुए चेक ${R(M(unpres))}`, `घटाएँ: बैंक प्रभार ${R(M(charges))}`, `पासबुक शेष = ${R(res.end)}`],
+        },
       };
     },
   },
   {
-    skill: 'gst', clause: 'XI.2.subsidiary', title: 'Invoice with trade discount, freight and GST', typology: 'AP',
+    skill: 'gst',
+    clause: 'XI.2.subsidiary',
+    title: 'Invoice with trade discount, freight and GST',
+    typology: 'AP',
     make: r => {
-      const list = r.multiple(10000, 80000, 1000), td = r.pick([5, 10, 20]), g = r.pick([5, 12, 18]);
+      const list = r.multiple(10000, 80000, 1000),
+        td = r.pick([5, 10, 20]),
+        g = r.pick([5, 12, 18]);
       let fr = r.multiple(200, 1500, 100);
-      if (fr === list * td / 100) fr += 100;                  // else taxable == list price and 'GST on list price' would be CORRECT
+      if (fr === (list * td) / 100) fr += 100; // else taxable == list price and 'GST on list price' would be CORRECT
       const inv = invoice({ listPrice: M(list), tradeDiscountPercent: BigInt(td), freight: M(fr), gstPercent: BigInt(g) });
-      const wrong = M(list).sub(inv.tradeDiscount).add(M(fr)).add(M(list).mulRatio(BigInt(g), 100n, 'HALF_UP'));
+      const wrong = M(list)
+        .sub(inv.tradeDiscount)
+        .add(M(fr))
+        .add(M(list).mulRatio(BigInt(g), 100n, 'HALF_UP'));
       return {
         stem: `Goods are listed at ${R(M(list))} less ${td}% trade discount. Freight of ${R(M(fr))} is billed to the buyer. GST is charged at ${g}% (intra-state). What is the total invoice value?`,
         parts: [part('Taxable value', ans(inv.taxable)), part('Total invoice value', ans(inv.total))],
         hints: ['Trade discount comes off the list price first; freight billed is added. That is the taxable value.', `GST (${g}%) is charged on the taxable value, not on the list price.`],
-        working: [`Trade discount = ${R(inv.tradeDiscount)}`, `Taxable value = ${R(M(list))} − ${R(inv.tradeDiscount)} + ${R(M(fr))} = ${R(inv.taxable)}`, `GST ${g}% = ${R(inv.totalTax)} (CGST ${R(inv.cgst)} + SGST ${R(inv.sgst)})`, `Invoice total = ${R(inv.total)}`],
+        working: [
+          `Trade discount = ${R(inv.tradeDiscount)}`,
+          `Taxable value = ${R(M(list))} − ${R(inv.tradeDiscount)} + ${R(M(fr))} = ${R(inv.taxable)}`,
+          `GST ${g}% = ${R(inv.totalTax)} (CGST ${R(inv.cgst)} + SGST ${R(inv.sgst)})`,
+          `Invoice total = ${R(inv.total)}`,
+        ],
         distractors: [{ part: 1, value: ans(wrong), mistake: 'You calculated GST on the list price instead of the taxable value.', fix: 'Deduct trade discount and add freight BEFORE applying GST.' }],
+        hi: {
+          stem: `माल का सूची मूल्य ${R(M(list))} है, उस पर ${td}% व्यापारिक बट्टा है। ${R(M(fr))} का भाड़ा क्रेता से लिया जाता है। GST ${g}% (राज्य के भीतर) लगता है। बीजक का कुल मूल्य क्या है?`,
+          parts: ['कर योग्य मूल्य', 'बीजक का कुल मूल्य'],
+          hints: ['पहले सूची मूल्य से व्यापारिक बट्टा घटता है; बिल में लिया गया भाड़ा जुड़ता है। यही कर योग्य मूल्य है।', `GST (${g}%) कर योग्य मूल्य पर लगता है, सूची मूल्य पर नहीं।`],
+          working: [
+            `व्यापारिक बट्टा = ${R(inv.tradeDiscount)}`,
+            `कर योग्य मूल्य = ${R(M(list))} − ${R(inv.tradeDiscount)} + ${R(M(fr))} = ${R(inv.taxable)}`,
+            `GST ${g}% = ${R(inv.totalTax)} (केंद्रीय CGST ${R(inv.cgst)} + राज्य SGST ${R(inv.sgst)})`,
+            `बीजक का योग = ${R(inv.total)}`,
+          ],
+        },
       };
     },
   },
   {
-    skill: 'suspense', clause: 'XI.2.errors', title: 'Suspense account', typology: 'AP',
+    skill: 'suspense',
+    clause: 'XI.2.errors',
+    title: 'Suspense account',
+    typology: 'AP',
     make: r => {
-      const dr = r.multiple(300000, 900000, 1000), diff = r.multiple(500, 9000, 500), debitShort = r.next() < 0.5;
-      const d = debitShort ? dr - diff : dr, c = debitShort ? dr : dr - diff;
+      const dr = r.multiple(300000, 900000, 1000),
+        diff = r.multiple(500, 9000, 500),
+        debitShort = r.next() < 0.5;
+      const d = debitShort ? dr - diff : dr,
+        c = debitShort ? dr : dr - diff;
       const s = suspenseFromTrialBalance(M(d), M(c))!;
       return {
         stem: `A trial balance shows debit total ${R(M(d))} and credit total ${R(M(c))}. A suspense account is opened to make it agree. What is the amount of the suspense account and on which side does it appear?`,
         parts: [part('Suspense account amount', ans(s.amount)), part('Side (Debit/Credit)', s.side === 'DR' ? 'Debit' : 'Credit', 1, 'TEXT')],
         hints: ['Find which side of the trial balance is SHORT.', 'The suspense account is placed on the short side so that both totals become equal.'],
         working: [`Difference = ${R(s.amount)}`, `${debitShort ? 'Debit' : 'Credit'} side is short, so the suspense account is shown on the ${s.side === 'DR' ? 'debit' : 'credit'} side.`],
-        distractors: [{ part: 1, value: s.side === 'DR' ? 'Credit' : 'Debit', mistake: 'You put the suspense account on the larger side.', fix: 'It goes on the SHORT side, which makes the totals equal.' }],
+        distractors: [
+          { part: 1, value: s.side === 'DR' ? 'Credit' : 'Debit', mistake: 'You put the suspense account on the larger side.', fix: 'It goes on the SHORT side, which makes the totals equal.' },
+        ],
+        hi: {
+          stem: `एक तलपट में डेबिट योग ${R(M(d))} और क्रेडिट योग ${R(M(c))} है। इसे मिलाने के लिए उचंत खाता खोला जाता है। उचंत खाते की राशि क्या है और यह किस पक्ष में आएगा?`,
+          parts: ['उचंत खाते की राशि', 'पक्ष (Debit/Credit)'],
+          hints: ['पता कीजिए कि तलपट का कौन-सा पक्ष कम है।', 'उचंत खाता कम वाले पक्ष में रखा जाता है ताकि दोनों योग बराबर हो जाएँ।'],
+          working: [`अंतर = ${R(s.amount)}`, `${debitShort ? 'डेबिट' : 'क्रेडिट'} पक्ष कम है, इसलिए उचंत खाता ${s.side === 'DR' ? 'डेबिट' : 'क्रेडिट'} पक्ष में दिखाया जाता है।`],
+        },
       };
     },
   },
   {
-    skill: 'pdd', clause: 'XI.3.adjustments', title: 'Provision for doubtful debts', typology: 'AP',
+    skill: 'pdd',
+    clause: 'XI.3.adjustments',
+    title: 'Provision for doubtful debts',
+    typology: 'AP',
     make: r => {
-      const debtors = r.multiple(80000, 300000, 10000), bad = r.multiple(2000, 10000, 1000), rate = r.pick([2, 5, 10]), old = r.multiple(1000, 5000, 500);
+      const debtors = r.multiple(80000, 300000, 10000),
+        bad = r.multiple(2000, 10000, 1000),
+        rate = r.pick([2, 5, 10]),
+        old = r.multiple(1000, 5000, 500);
       const base = M(debtors).sub(M(bad));
       const newP = base.mulRatio(BigInt(rate), 100n, 'HALF_UP');
       const charge = newP.sub(M(old));
@@ -154,184 +342,452 @@ export const GENERATORS: readonly Gen[] = [
         stem: `Debtors are ${R(M(debtors))}. Further bad debts of ${R(M(bad))} are to be written off, and a provision for doubtful debts of ${rate}% is to be kept on the remaining debtors. The existing provision is ${R(M(old))}. Find the new provision and the amount to be debited (+) or credited (−) to the Profit & Loss account for the provision.`,
         parts: [part('New provision', ans(newP)), part('Charge (+) / credit (−) to P&L for the provision', ans(charge))],
         hints: ['The provision is calculated on debtors AFTER deducting the further bad debts.', 'The P&L bears only the CHANGE: new provision − old provision.'],
-        working: [`Debtors after bad debts = ${R(M(debtors))} − ${R(M(bad))} = ${R(base)}`, `New provision = ${rate}% × ${R(base)} = ${R(newP)}`, `P&L effect = ${R(newP)} − ${R(M(old))} = ${R(charge)}`],
+        working: [
+          `Debtors after bad debts = ${R(M(debtors))} − ${R(M(bad))} = ${R(base)}`,
+          `New provision = ${rate}% × ${R(base)} = ${R(newP)}`,
+          `P&L effect = ${R(newP)} − ${R(M(old))} = ${R(charge)}`,
+        ],
         distractors: [
           { part: 0, value: ans(M(debtors).mulRatio(BigInt(rate), 100n, 'HALF_UP')), mistake: 'You applied the rate to the gross debtors.', fix: 'Deduct the further bad debts first.' },
-          { part: 1, value: ans(newP), mistake: 'You charged the whole new provision to P&L and ignored the old one.', fix: 'Subtract the existing provision — only the increase (or decrease) is an expense.' },
+          {
+            part: 1,
+            value: ans(newP),
+            mistake: 'You charged the whole new provision to P&L and ignored the old one.',
+            fix: 'Subtract the existing provision — only the increase (or decrease) is an expense.',
+          },
         ],
+        hi: {
+          stem: `देनदार ${R(M(debtors))} हैं। ${R(M(bad))} के अतिरिक्त डूबत ऋण अपलिखित करने हैं, और शेष देनदारों पर ${rate}% संदिग्ध ऋण प्रावधान रखना है। मौजूदा प्रावधान ${R(M(old))} है। नया प्रावधान और प्रावधान के लिए लाभ-हानि खाते में डेबिट (+) या क्रेडिट (−) होने वाली राशि ज्ञात कीजिए।`,
+          parts: ['नया प्रावधान', 'प्रावधान के लिए लाभ-हानि खाते में भार (+) / क्रेडिट (−)'],
+          hints: ['प्रावधान अतिरिक्त डूबत ऋण घटाने के बाद के देनदारों पर निकाला जाता है।', 'लाभ-हानि खाता केवल परिवर्तन वहन करता है: नया प्रावधान − पुराना प्रावधान।'],
+          working: [
+            `डूबत ऋण के बाद देनदार = ${R(M(debtors))} − ${R(M(bad))} = ${R(base)}`,
+            `नया प्रावधान = ${rate}% × ${R(base)} = ${R(newP)}`,
+            `लाभ-हानि प्रभाव = ${R(newP)} − ${R(M(old))} = ${R(charge)}`,
+          ],
+        },
       };
     },
   },
   {
-    skill: 'soa', clause: 'XI.3.incomplete', title: 'Profit by Statement of Affairs', typology: 'AP',
+    skill: 'soa',
+    clause: 'XI.3.incomplete',
+    title: 'Profit by Statement of Affairs',
+    typology: 'AP',
     make: r => {
-      const open = r.multiple(100000, 300000, 10000), close = open + r.multiple(20000, 90000, 5000), drawings = r.multiple(10000, 40000, 5000);
+      const open = r.multiple(100000, 300000, 10000),
+        close = open + r.multiple(20000, 90000, 5000),
+        drawings = r.multiple(10000, 40000, 5000);
       let fresh = r.multiple(0, 30000, 10000);
-      if (fresh === drawings) fresh += 5000;                    // otherwise 'profit = increase in capital' would be CORRECT, not a mistake
+      if (fresh === drawings) fresh += 5000; // otherwise 'profit = increase in capital' would be CORRECT, not a mistake
       const p = profitByStatementOfAffairs({ openingCapital: M(open), closingCapital: M(close), drawings: M(drawings), additionalCapital: M(fresh) });
       return {
         stem: `A trader keeps incomplete records. Capital at the start was ${R(M(open))} and at the end ${R(M(close))}. During the year he withdrew ${R(M(drawings))} and brought in ${R(M(fresh))} of fresh capital. Find the profit for the year.`,
         parts: [part('Profit for the year', ans(p))],
         hints: ['Closing capital = opening capital + profit − drawings + fresh capital.', 'Rearrange to find profit.'],
         working: [`Increase in capital = ${R(M(close))} − ${R(M(open))} = ${R(M(close).sub(M(open)))}`, `Add back drawings ${R(M(drawings))}; deduct fresh capital ${R(M(fresh))}`, `Profit = ${R(p)}`],
-        distractors: [{ part: 0, value: ans(M(close).sub(M(open))), mistake: 'You took the increase in capital as the profit.', fix: 'Drawings reduced capital and fresh capital increased it — adjust for both.' }],
+        distractors: [
+          { part: 0, value: ans(M(close).sub(M(open))), mistake: 'You took the increase in capital as the profit.', fix: 'Drawings reduced capital and fresh capital increased it — adjust for both.' },
+        ],
+        hi: {
+          stem: `एक व्यापारी अपूर्ण अभिलेख रखता है। आरंभ में पूँजी ${R(M(open))} और अंत में ${R(M(close))} थी। वर्ष में उसने ${R(M(drawings))} निकाले और ${R(M(fresh))} की अतिरिक्त पूँजी लगाई। वर्ष का लाभ ज्ञात कीजिए।`,
+          parts: ['वर्ष का लाभ'],
+          hints: ['अंतिम पूँजी = प्रारंभिक पूँजी + लाभ − आहरण + अतिरिक्त पूँजी।', 'लाभ निकालने के लिए इसे पुनर्व्यवस्थित कीजिए।'],
+          working: [`पूँजी में वृद्धि = ${R(M(close))} − ${R(M(open))} = ${R(M(close).sub(M(open)))}`, `आहरण ${R(M(drawings))} वापस जोड़ें; अतिरिक्त पूँजी ${R(M(fresh))} घटाएँ`, `लाभ = ${R(p)}`],
+        },
       };
     },
   },
   // ───────────────────────────── Class XII · Partnership ─────────────────────────────
   {
-    skill: 'guarantee', clause: 'XII.1.guarantee', title: 'Guarantee of profit', typology: 'AP',
+    skill: 'guarantee',
+    clause: 'XII.1.guarantee',
+    title: 'Guarantee of profit',
+    typology: 'AP',
     make: r => {
-      const w = r.pick([[4, 3, 3], [5, 3, 2], [2, 2, 1]]), profit = r.multiple(30000, 60000, 5000), min = profit + r.multiple(10000, 30000, 5000);
+      const w = r.pick([
+          [4, 3, 3],
+          [5, 3, 2],
+          [2, 2, 1],
+        ]),
+        profit = r.multiple(30000, 60000, 5000),
+        min = profit + r.multiple(10000, 30000, 5000);
       const sh = Object.fromEntries(names.map((n, i) => [n, Fraction.fromRatio(w)[i]!]));
-      const a = appropriate({ partners: names.map(n => ({ id: n, name: n })), netProfit: M(profit), shares: sh, guarantee: { partner: 'C', minimum: M(min), bornBy: ['A', 'B'], borneRatio: { A: Fraction.of(1, 2), B: Fraction.of(1, 2) } } });
+      const a = appropriate({
+        partners: names.map(n => ({ id: n, name: n })),
+        netProfit: M(profit),
+        shares: sh,
+        guarantee: { partner: 'C', minimum: M(min), bornBy: ['A', 'B'], borneRatio: { A: Fraction.of(1, 2), B: Fraction.of(1, 2) } },
+      });
       const cShare = a.shareOfResidual.C!;
       return {
         stem: `A, B and C share profits ${w.join(':')}. C is guaranteed a minimum profit of ${R(M(min))} a year; any deficiency is borne by A and B equally. The profit for the year is ${R(M(profit))}. How much deficiency does each of A and B bear?`,
         parts: [part('Deficiency borne by A', ans(a.guaranteeBorne.A!)), part('Deficiency borne by B', ans(a.guaranteeBorne.B!))],
-        hints: ['First find C\'s ordinary share of the profit.', 'Deficiency = guaranteed amount − C\'s ordinary share. Then split it as the deed says (equally here).'],
+        hints: ["First find C's ordinary share of the profit.", "Deficiency = guaranteed amount − C's ordinary share. Then split it as the deed says (equally here)."],
         working: [`C's share = ${R(cShare)}`, `Deficiency = ${R(M(min))} − ${R(cShare)} = ${R(M(min).sub(cShare))}`, `A bears ${R(a.guaranteeBorne.A!)} and B bears ${R(a.guaranteeBorne.B!)}`],
         distractors: [{ part: 0, value: ans(M(min).sub(cShare)), mistake: 'You made A bear the whole deficiency.', fix: 'Split the deficiency between A and B in the ratio the question gives.' }],
+        hi: {
+          stem: `A, B और C लाभ ${w.join(':')} के अनुपात में बाँटते हैं। C को प्रति वर्ष ${R(M(min))} के न्यूनतम लाभ की गारंटी दी गई है; कोई भी कमी A और B बराबर वहन करेंगे। वर्ष का लाभ ${R(M(profit))} है। A और B प्रत्येक कितनी कमी वहन करेंगे?`,
+          parts: ['A द्वारा वहन की गई कमी', 'B द्वारा वहन की गई कमी'],
+          hints: ['पहले लाभ में C का सामान्य हिस्सा ज्ञात कीजिए।', 'कमी = गारंटी राशि − C का सामान्य हिस्सा। फिर इसे साझेदारी संलेख के अनुसार (यहाँ बराबर) बाँटिए।'],
+          working: [`C का हिस्सा = ${R(cShare)}`, `कमी = ${R(M(min))} − ${R(cShare)} = ${R(M(min).sub(cShare))}`, `A वहन करेगा ${R(a.guaranteeBorne.A!)} और B वहन करेगा ${R(a.guaranteeBorne.B!)}`],
+        },
       };
     },
   },
   {
-    skill: 'int-drawings', clause: 'XII.1.appropriation', title: 'Interest on drawings', typology: 'AP',
+    skill: 'int-drawings',
+    clause: 'XII.1.appropriation',
+    title: 'Interest on drawings',
+    typology: 'AP',
     make: r => {
-      const dr = r.multiple(20000, 120000, 10000), rate = r.pick([6, 8, 10, 12]);
+      const dr = r.multiple(20000, 120000, 10000),
+        rate = r.pick([6, 8, 10, 12]);
       const i = interestPA(M(dr), BigInt(rate), 6n);
       return {
         stem: `A partner withdrew ${R(M(dr))} during the year at different dates (no dates are given). Interest on drawings is charged at ${rate}% per annum. Calculate the interest.`,
         parts: [part('Interest on drawings', ans(i))],
         hints: ['When dates are not given, the average period is taken as 6 months.', 'Interest = drawings × rate × 6/12.'],
         working: [`Interest = ${R(M(dr))} × ${rate}% × 6/12 = ${R(i)}`],
-        distractors: [{ part: 0, value: ans(interestPA(M(dr), BigInt(rate), 12n)), mistake: 'You charged a full year\'s interest.', fix: 'Without dates, assume the money was drawn on average for 6 months.' }],
+        distractors: [
+          { part: 0, value: ans(interestPA(M(dr), BigInt(rate), 12n)), mistake: "You charged a full year's interest.", fix: 'Without dates, assume the money was drawn on average for 6 months.' },
+        ],
+        hi: {
+          stem: `एक साझेदार ने वर्ष में अलग-अलग तिथियों पर ${R(M(dr))} निकाले (तिथियाँ नहीं दी गई हैं)। आहरण पर ब्याज ${rate}% प्रति वर्ष की दर से लगाया जाता है। ब्याज की गणना कीजिए।`,
+          parts: ['आहरण पर ब्याज'],
+          hints: ['तिथियाँ न दी हों तो औसत अवधि 6 माह मानी जाती है।', 'ब्याज = आहरण × दर × 6/12।'],
+          working: [`ब्याज = ${R(M(dr))} × ${rate}% × 6/12 = ${R(i)}`],
+        },
       };
     },
   },
   {
-    skill: 'goodwill-avg', clause: 'XII.1.goodwill', title: 'Goodwill — average profit', typology: 'AP',
+    skill: 'goodwill-avg',
+    clause: 'XII.1.goodwill',
+    title: 'Goodwill — average profit',
+    typology: 'AP',
     make: r => {
       // exam-style numbers: the three profits add up to a multiple of 3, so the average is exact (no paise ambiguity)
-      const p1 = r.multiple(80000, 200000, 10000), p2 = r.multiple(80000, 200000, 10000);
+      const p1 = r.multiple(80000, 200000, 10000),
+        p2 = r.multiple(80000, 200000, 10000);
       let p3 = r.multiple(80000, 200000, 10000);
       while ((p1 + p2 + p3) % 30000 !== 0) p3 += 10000;
       const ps = [p1, p2, p3];
       const yrs = r.pick([2, 3]);
-      const avg = averageProfit(ps.map(M)), gw = goodwillAverageProfit(avg, BigInt(yrs));
+      const avg = averageProfit(ps.map(M)),
+        gw = goodwillAverageProfit(avg, BigInt(yrs));
       return {
         stem: `The profits of the last three years were ${ps.map(p => R(M(p))).join(', ')}. Goodwill is valued at ${yrs} years' purchase of the average profit. Find the goodwill.`,
         parts: [part('Average profit', ans(avg)), part('Goodwill', ans(gw))],
-        hints: ['Average profit = total profit ÷ number of years.', 'Goodwill = average profit × number of years\' purchase.'],
+        hints: ['Average profit = total profit ÷ number of years.', "Goodwill = average profit × number of years' purchase."],
         working: [`Average profit = ${R(M(ps[0]! + ps[1]! + ps[2]!))} ÷ 3 = ${R(avg)}`, `Goodwill = ${R(avg)} × ${yrs} = ${R(gw)}`],
-        distractors: [{ part: 1, value: ans(M(ps[0]! + ps[1]! + ps[2]!).mulRatio(BigInt(yrs), 1n, 'HALF_UP')), mistake: 'You multiplied the TOTAL profit instead of the average.', fix: 'Divide by the number of years first.' }],
+        distractors: [
+          {
+            part: 1,
+            value: ans(M(ps[0]! + ps[1]! + ps[2]!).mulRatio(BigInt(yrs), 1n, 'HALF_UP')),
+            mistake: 'You multiplied the TOTAL profit instead of the average.',
+            fix: 'Divide by the number of years first.',
+          },
+        ],
+        hi: {
+          stem: `पिछले तीन वर्षों के लाभ ${ps.map(p => R(M(p))).join(', ')} थे। ख्याति का मूल्यांकन औसत लाभ के ${yrs} वर्षों के क्रय पर किया जाता है। ख्याति ज्ञात कीजिए।`,
+          parts: ['औसत लाभ', 'ख्याति'],
+          hints: ['औसत लाभ = कुल लाभ ÷ वर्षों की संख्या।', 'ख्याति = औसत लाभ × क्रय के वर्षों की संख्या।'],
+          working: [`औसत लाभ = ${R(M(ps[0]! + ps[1]! + ps[2]!))} ÷ 3 = ${R(avg)}`, `ख्याति = ${R(avg)} × ${yrs} = ${R(gw)}`],
+        },
       };
     },
   },
   {
-    skill: 'goodwill-super', clause: 'XII.1.goodwill', title: 'Goodwill — super profit', typology: 'AP',
+    skill: 'goodwill-super',
+    clause: 'XII.1.goodwill',
+    title: 'Goodwill — super profit',
+    typology: 'AP',
     make: r => {
-      const ce = r.multiple(500000, 1500000, 100000), nr = r.pick([8, 10, 12]), avg = Math.round(ce * nr / 100) + r.multiple(20000, 80000, 10000), yrs = r.pick([2, 3, 4]);
+      const ce = r.multiple(500000, 1500000, 100000),
+        nr = r.pick([8, 10, 12]),
+        avg = Math.round((ce * nr) / 100) + r.multiple(20000, 80000, 10000),
+        yrs = r.pick([2, 3, 4]);
       const g = goodwillSuperProfit(M(avg), M(ce), BigInt(nr), BigInt(yrs));
       return {
         stem: `A firm's average profit is ${R(M(avg))}. Capital employed is ${R(M(ce))} and the normal rate of return is ${nr}%. Goodwill is valued at ${yrs} years' purchase of super profit. Find the goodwill.`,
         parts: [part('Normal profit', ans(g.normalProfit)), part('Super profit', ans(g.superProfit)), part('Goodwill', ans(g.goodwill))],
-        hints: ['Normal profit = capital employed × normal rate of return.', 'Super profit = average profit − normal profit. Goodwill = super profit × years\' purchase.'],
-        working: [`Normal profit = ${nr}% × ${R(M(ce))} = ${R(g.normalProfit)}`, `Super profit = ${R(M(avg))} − ${R(g.normalProfit)} = ${R(g.superProfit)}`, `Goodwill = ${R(g.superProfit)} × ${yrs} = ${R(g.goodwill)}`],
-        distractors: [{ part: 2, value: ans(M(avg).mulRatio(BigInt(yrs), 1n, 'HALF_UP')), mistake: 'You used the whole average profit instead of the super profit.', fix: 'Only the profit ABOVE the normal return counts as super profit.' }],
+        hints: ['Normal profit = capital employed × normal rate of return.', "Super profit = average profit − normal profit. Goodwill = super profit × years' purchase."],
+        working: [
+          `Normal profit = ${nr}% × ${R(M(ce))} = ${R(g.normalProfit)}`,
+          `Super profit = ${R(M(avg))} − ${R(g.normalProfit)} = ${R(g.superProfit)}`,
+          `Goodwill = ${R(g.superProfit)} × ${yrs} = ${R(g.goodwill)}`,
+        ],
+        distractors: [
+          {
+            part: 2,
+            value: ans(M(avg).mulRatio(BigInt(yrs), 1n, 'HALF_UP')),
+            mistake: 'You used the whole average profit instead of the super profit.',
+            fix: 'Only the profit ABOVE the normal return counts as super profit.',
+          },
+        ],
+        hi: {
+          stem: `एक फर्म का औसत लाभ ${R(M(avg))} है। विनियोजित पूँजी ${R(M(ce))} है और प्रत्याय की सामान्य दर ${nr}% है। ख्याति का मूल्यांकन अधिलाभ के ${yrs} वर्षों के क्रय पर किया जाता है। ख्याति ज्ञात कीजिए।`,
+          parts: ['सामान्य लाभ', 'अधिलाभ', 'ख्याति'],
+          hints: ['सामान्य लाभ = विनियोजित पूँजी × प्रत्याय की सामान्य दर।', 'अधिलाभ = औसत लाभ − सामान्य लाभ। ख्याति = अधिलाभ × क्रय के वर्ष।'],
+          working: [
+            `सामान्य लाभ = ${nr}% × ${R(M(ce))} = ${R(g.normalProfit)}`,
+            `अधिलाभ = ${R(M(avg))} − ${R(g.normalProfit)} = ${R(g.superProfit)}`,
+            `ख्याति = ${R(g.superProfit)} × ${yrs} = ${R(g.goodwill)}`,
+          ],
+        },
       };
     },
   },
   {
-    skill: 'sacrifice', clause: 'XII.1.ratio-change', title: 'Sacrificing and gaining ratio', typology: 'AP',
+    skill: 'sacrifice',
+    clause: 'XII.1.ratio-change',
+    title: 'Sacrificing and gaining ratio',
+    typology: 'AP',
     make: r => {
-      const oldW = r.pick([[4, 3, 3], [5, 3, 2], [3, 2, 1]]); let newW = r.pick([[3, 2, 5], [1, 1, 1], [2, 3, 5]]);
+      const oldW = r.pick([
+        [4, 3, 3],
+        [5, 3, 2],
+        [3, 2, 1],
+      ]);
+      let newW = r.pick([
+        [3, 2, 5],
+        [1, 1, 1],
+        [2, 3, 5],
+      ]);
       if (oldW.join() === newW.join()) newW = [1, 1, 1];
-      const os = Object.fromEntries(names.map((n, i) => [n, Fraction.fromRatio(oldW)[i]!])), ns = Object.fromEntries(names.map((n, i) => [n, Fraction.fromRatio(newW)[i]!]));
+      const os = Object.fromEntries(names.map((n, i) => [n, Fraction.fromRatio(oldW)[i]!])),
+        ns = Object.fromEntries(names.map((n, i) => [n, Fraction.fromRatio(newW)[i]!]));
       const ch = ratioChange(os, ns);
       const gainer = names.find(n => ch.gain[n]) ?? 'A';
       return {
         stem: `A, B and C share profits ${oldW.join(':')}. They decide to share future profits ${newW.join(':')}. Find the sacrifice (or gain) of ${gainer} as a fraction. (Give a gain as a positive fraction.)`,
         parts: [part(`${gainer}'s gain`, (ch.gain[gainer] ?? Fraction.ZERO).toString(), 1, 'FRACTION')],
-        hints: ['Write each partner\'s old and new share as a fraction.', 'New share − old share: negative = sacrifice, positive = gain.'],
-        working: names.map(n => `${n}: ${os[n]!.toString()} → ${ns[n]!.toString()} = ${ch.delta[n]!.isNegative() ? 'sacrifices ' + ch.delta[n]!.neg().toString() : 'gains ' + ch.delta[n]!.toString()}`),
+        hints: ["Write each partner's old and new share as a fraction.", 'New share − old share: negative = sacrifice, positive = gain.'],
+        working: names.map(
+          n => `${n}: ${os[n]!.toString()} → ${ns[n]!.toString()} = ${ch.delta[n]!.isNegative() ? 'sacrifices ' + ch.delta[n]!.neg().toString() : 'gains ' + ch.delta[n]!.toString()}`,
+        ),
         distractors: [],
+        hi: {
+          stem: `A, B और C लाभ ${oldW.join(':')} के अनुपात में बाँटते हैं। वे भविष्य के लाभ ${newW.join(':')} के अनुपात में बाँटने का निर्णय लेते हैं। ${gainer} का त्याग (या लाभ) भिन्न के रूप में ज्ञात कीजिए। (लाभ को धनात्मक भिन्न के रूप में लिखिए।)`,
+          parts: [`${gainer} का लाभ`],
+          hints: ['हर साझेदार का पुराना और नया हिस्सा भिन्न के रूप में लिखिए।', 'नया हिस्सा − पुराना हिस्सा: ऋणात्मक = त्याग, धनात्मक = लाभ।'],
+          working: names.map(n => `${n}: ${os[n]!.toString()} → ${ns[n]!.toString()} = ${ch.delta[n]!.isNegative() ? 'त्याग ' + ch.delta[n]!.neg().toString() : 'लाभ ' + ch.delta[n]!.toString()}`),
+        },
       };
     },
   },
   {
-    skill: 'admission-premium', clause: 'XII.1.admission', title: 'Admission — premium for goodwill', typology: 'AP',
+    skill: 'admission-premium',
+    clause: 'XII.1.admission',
+    title: 'Admission — premium for goodwill',
+    typology: 'AP',
     make: r => {
-      const gw = r.multiple(60000, 240000, 20000), sh = r.pick([[1, 4], [1, 5], [1, 6]]), w = r.pick([[3, 2], [2, 1], [3, 1]]);
+      const gw = r.multiple(60000, 240000, 20000),
+        sh = r.pick([
+          [1, 4],
+          [1, 5],
+          [1, 6],
+        ]),
+        w = r.pick([
+          [3, 2],
+          [2, 1],
+          [3, 1],
+        ]);
       const a = admission({
-        partners: [{ id: 'X', name: 'X' }, { id: 'Y', name: 'Y' }], oldShares: { X: Fraction.fromRatio(w)[0]!, Y: Fraction.fromRatio(w)[1]! },
-        capitals: { X: M(0), Y: M(0) }, newPartner: { id: 'Z', name: 'Z', share: Fraction.of(sh[0]!, sh[1]!) }, goodwillOfFirm: M(gw),
+        partners: [
+          { id: 'X', name: 'X' },
+          { id: 'Y', name: 'Y' },
+        ],
+        oldShares: { X: Fraction.fromRatio(w)[0]!, Y: Fraction.fromRatio(w)[1]! },
+        capitals: { X: M(0), Y: M(0) },
+        newPartner: { id: 'Z', name: 'Z', share: Fraction.of(sh[0]!, sh[1]!) },
+        goodwillOfFirm: M(gw),
       });
       return {
         stem: `X and Y share profits ${w.join(':')}. Z is admitted for ${sh[0]}/${sh[1]} share. The goodwill of the firm is valued at ${R(M(gw))}. Z brings his share of goodwill in cash. How much goodwill premium does Z bring, and how much of it is credited to X?`,
-        parts: [part('Z\'s premium', ans(a.premium)), part('Credited to X', ans(a.premiumShare.X!))],
-        hints: ['Z brings his SHARE of the firm\'s goodwill: his fraction × total goodwill.', 'The premium is shared by the old partners in their SACRIFICING ratio. Z takes from X and Y in their old ratio, so the sacrificing ratio equals the old ratio.'],
-        working: [`Premium = ${sh[0]}/${sh[1]} × ${R(M(gw))} = ${R(a.premium)}`, `Sacrificing ratio = old ratio ${w.join(':')}`, `X receives ${R(a.premiumShare.X!)}, Y receives ${R(a.premiumShare.Y!)}`],
-        distractors: [{ part: 0, value: ans(M(gw)), mistake: 'You took the whole goodwill as Z\'s premium.', fix: 'Z pays only for the share he is getting.' }],
+        parts: [part("Z's premium", ans(a.premium)), part('Credited to X', ans(a.premiumShare.X!))],
+        hints: [
+          "Z brings his SHARE of the firm's goodwill: his fraction × total goodwill.",
+          'The premium is shared by the old partners in their SACRIFICING ratio. Z takes from X and Y in their old ratio, so the sacrificing ratio equals the old ratio.',
+        ],
+        working: [
+          `Premium = ${sh[0]}/${sh[1]} × ${R(M(gw))} = ${R(a.premium)}`,
+          `Sacrificing ratio = old ratio ${w.join(':')}`,
+          `X receives ${R(a.premiumShare.X!)}, Y receives ${R(a.premiumShare.Y!)}`,
+        ],
+        distractors: [{ part: 0, value: ans(M(gw)), mistake: "You took the whole goodwill as Z's premium.", fix: 'Z pays only for the share he is getting.' }],
+        hi: {
+          stem: `X और Y लाभ ${w.join(':')} के अनुपात में बाँटते हैं। Z को ${sh[0]}/${sh[1]} हिस्से के लिए प्रवेश दिया जाता है। फर्म की ख्याति का मूल्य ${R(M(gw))} आँका गया है। Z ख्याति का अपना हिस्सा नकद लाता है। Z ख्याति का कितना प्रीमियम लाता है, और उसमें से कितना X के खाते में जमा होता है?`,
+          parts: ['Z का प्रीमियम', 'X के खाते में जमा'],
+          hints: [
+            'Z फर्म की ख्याति का अपना हिस्सा लाता है: उसका भिन्न × कुल ख्याति।',
+            'प्रीमियम पुराने साझेदारों में उनके त्याग अनुपात में बँटता है। Z, X और Y से उनके पुराने अनुपात में हिस्सा लेता है, इसलिए त्याग अनुपात पुराने अनुपात के बराबर है।',
+          ],
+          working: [`प्रीमियम = ${sh[0]}/${sh[1]} × ${R(M(gw))} = ${R(a.premium)}`, `त्याग अनुपात = पुराना अनुपात ${w.join(':')}`, `X को ${R(a.premiumShare.X!)}, Y को ${R(a.premiumShare.Y!)} मिलते हैं`],
+        },
       };
     },
   },
   {
-    skill: 'exit-goodwill', clause: 'XII.1.retirement', title: 'Retirement — goodwill paid by gaining partners', typology: 'AP',
+    skill: 'exit-goodwill',
+    clause: 'XII.1.retirement',
+    title: 'Retirement — goodwill paid by gaining partners',
+    typology: 'AP',
     make: r => {
-      const w = r.pick([[5, 3, 2], [3, 2, 1], [5, 4, 1]]), gw = r.multiple(60000, 300000, 30000);   // B ≠ C, so 'split equally' is genuinely wrong
+      const w = r.pick([
+          [5, 3, 2],
+          [3, 2, 1],
+          [5, 4, 1],
+        ]),
+        gw = r.multiple(60000, 300000, 30000); // B ≠ C, so 'split equally' is genuinely wrong
       const os = Object.fromEntries(names.map((n, i) => [n, Fraction.fromRatio(w)[i]!]));
       const ns = { ...newSharesAfterExit(os, 'A'), A: Fraction.ZERO } as Record<string, Fraction>;
       const e = exitSettlement({ oldShares: os, newShares: ns, exiting: 'A', capitals: { A: M(0), B: M(0), C: M(0) }, goodwillOfFirm: M(gw) });
       return {
         stem: `A, B and C share profits ${w.join(':')}. A retires and B and C continue in their old ratio. Goodwill of the firm is ${R(M(gw))}. How much goodwill is due to A, and how much does B pay?`,
         parts: [part('Goodwill due to A', ans(e.goodwillCompensation.A!)), part('Paid by B', ans(e.goodwillCompensation.B!.neg()))],
-        hints: ['A is compensated for his share of goodwill: his old fraction × total goodwill.', 'B and C pay it in their GAINING ratio. Because they continue in the old ratio, the gaining ratio = their old ratio.'],
+        hints: [
+          'A is compensated for his share of goodwill: his old fraction × total goodwill.',
+          'B and C pay it in their GAINING ratio. Because they continue in the old ratio, the gaining ratio = their old ratio.',
+        ],
         working: [`A's share = ${os.A!.toString()} × ${R(M(gw))} = ${R(e.goodwillCompensation.A!)}`, `B pays ${R(e.goodwillCompensation.B!.neg())}, C pays ${R(e.goodwillCompensation.C!.neg())}`],
-        distractors: [{ part: 1, value: ans(e.goodwillCompensation.A!.mulRatio(1n, 2n, 'HALF_UP')), mistake: 'You split A\'s goodwill equally between B and C.', fix: 'Use the gaining ratio, not equal shares.' }],
+        distractors: [
+          { part: 1, value: ans(e.goodwillCompensation.A!.mulRatio(1n, 2n, 'HALF_UP')), mistake: "You split A's goodwill equally between B and C.", fix: 'Use the gaining ratio, not equal shares.' },
+        ],
+        hi: {
+          stem: `A, B और C लाभ ${w.join(':')} के अनुपात में बाँटते हैं। A सेवानिवृत्त होता है और B तथा C अपने पुराने अनुपात में व्यवसाय जारी रखते हैं। फर्म की ख्याति ${R(M(gw))} है। A को ख्याति का कितना भाग देय है, और B कितना चुकाता है?`,
+          parts: ['A को देय ख्याति', 'B द्वारा भुगतान'],
+          hints: ['A को ख्याति में उसके हिस्से की क्षतिपूर्ति मिलती है: उसका पुराना भिन्न × कुल ख्याति।', 'B और C इसे अपने अभिलाभ अनुपात में चुकाते हैं। चूँकि वे पुराने अनुपात में जारी रखते हैं, अभिलाभ अनुपात = उनका पुराना अनुपात।'],
+          working: [
+            `A का हिस्सा = ${os.A!.toString()} × ${R(M(gw))} = ${R(e.goodwillCompensation.A!)}`,
+            `B चुकाता है ${R(e.goodwillCompensation.B!.neg())}, C चुकाता है ${R(e.goodwillCompensation.C!.neg())}`,
+          ],
+        },
       };
     },
   },
   {
-    skill: 'dissolution', clause: 'XII.1.dissolution', title: 'Dissolution — realisation', typology: 'AP',
+    skill: 'dissolution',
+    clause: 'XII.1.dissolution',
+    title: 'Dissolution — realisation',
+    typology: 'AP',
     make: r => {
-      const book = r.multiple(200000, 400000, 20000), loss = r.multiple(10000, 40000, 10000), w = r.pick([[3, 2], [1, 1], [2, 1]]);
+      const book = r.multiple(200000, 400000, 20000),
+        loss = r.multiple(10000, 40000, 10000),
+        w = r.pick([
+          [3, 2],
+          [1, 1],
+          [2, 1],
+        ]);
       const cap = { A: M(150000), B: M(100000) };
-      const d = dissolve({ partners: [{ id: 'A', name: 'A' }, { id: 'B', name: 'B' }], shares: { A: Fraction.fromRatio(w)[0]!, B: Fraction.fromRatio(w)[1]! }, capitals: cap, cashAtStart: M(0), assets: [{ name: 'Assets', book: M(book), realised: M(book - loss), tangible: true }], liabilities: [] });
+      const d = dissolve({
+        partners: [
+          { id: 'A', name: 'A' },
+          { id: 'B', name: 'B' },
+        ],
+        shares: { A: Fraction.fromRatio(w)[0]!, B: Fraction.fromRatio(w)[1]! },
+        capitals: cap,
+        cashAtStart: M(0),
+        assets: [{ name: 'Assets', book: M(book), realised: M(book - loss), tangible: true }],
+        liabilities: [],
+      });
       return {
         stem: `A and B share profits ${w.join(':')}. On dissolution, assets with a book value of ${R(M(book))} realised ${R(M(book - loss))}; there were no outside liabilities. Capitals were A ${R(cap.A)} and B ${R(cap.B)}. Find the loss on realisation and the final amount paid to A.`,
         parts: [part('Loss on realisation', ans(d.profitOnRealisation.neg())), part('Final payment to A', ans(d.finalCapital.A!))],
-        hints: ['Loss on realisation = book value of assets − amount realised.', 'The loss is shared in the profit-sharing ratio and deducted from each partner\'s capital; what is left is paid to him.'],
-        working: [`Loss = ${R(M(book))} − ${R(M(book - loss))} = ${R(d.profitOnRealisation.neg())}`, `A's share of loss = ${R(d.profitShare.A!.neg())}`, `Paid to A = ${R(cap.A)} − ${R(d.profitShare.A!.neg())} = ${R(d.finalCapital.A!)}`],
+        hints: [
+          'Loss on realisation = book value of assets − amount realised.',
+          "The loss is shared in the profit-sharing ratio and deducted from each partner's capital; what is left is paid to him.",
+        ],
+        working: [
+          `Loss = ${R(M(book))} − ${R(M(book - loss))} = ${R(d.profitOnRealisation.neg())}`,
+          `A's share of loss = ${R(d.profitShare.A!.neg())}`,
+          `Paid to A = ${R(cap.A)} − ${R(d.profitShare.A!.neg())} = ${R(d.finalCapital.A!)}`,
+        ],
         distractors: [],
+        hi: {
+          stem: `A और B लाभ ${w.join(':')} के अनुपात में बाँटते हैं। विघटन पर ${R(M(book))} पुस्तक मूल्य की परिसंपत्तियों से ${R(M(book - loss))} वसूल हुए; कोई बाहरी देयता नहीं थी। पूँजी A ${R(cap.A)} और B ${R(cap.B)} थी। वसूली पर हानि और A को किया गया अंतिम भुगतान ज्ञात कीजिए।`,
+          parts: ['वसूली पर हानि', 'A को अंतिम भुगतान'],
+          hints: ['वसूली पर हानि = परिसंपत्तियों का पुस्तक मूल्य − वसूल राशि।', 'हानि लाभ-विभाजन अनुपात में बँटती है और हर साझेदार की पूँजी से घटाई जाती है; जो बचता है वह उसे चुकाया जाता है।'],
+          working: [
+            `हानि = ${R(M(book))} − ${R(M(book - loss))} = ${R(d.profitOnRealisation.neg())}`,
+            `हानि में A का हिस्सा = ${R(d.profitShare.A!.neg())}`,
+            `A को भुगतान = ${R(cap.A)} − ${R(d.profitShare.A!.neg())} = ${R(d.finalCapital.A!)}`,
+          ],
+        },
       };
     },
   },
   // ───────────────────────────── Class XII · Companies ─────────────────────────────
   {
-    skill: 'pro-rata', clause: 'XII.2.issue', title: 'Pro-rata allotment', typology: 'AP',
+    skill: 'pro-rata',
+    clause: 'XII.2.issue',
+    title: 'Pro-rata allotment',
+    typology: 'AP',
     make: r => {
       // choose numbers that give WHOLE shares: ratio = offered ÷ pro-rata applications, applicant applies for a multiple of its denominator
-      const [offered, pro] = r.pick([[50000, 60000], [80000, 100000], [30000, 40000], [60000, 80000]] as const);
-      const reject = r.pick([5000, 10000]), app = r.pick([2, 3]), allot = r.pick([3, 4, 5]);
-      const plan = allotmentPlan(BigInt(offered), [{ label: 'rejected', applied: BigInt(reject), treatment: 'REJECT' }, { label: 'rest', applied: BigInt(pro), treatment: 'PRORATA' }]);
+      const [offered, pro] = r.pick([
+        [50000, 60000],
+        [80000, 100000],
+        [30000, 40000],
+        [60000, 80000],
+      ] as const);
+      const reject = r.pick([5000, 10000]),
+        app = r.pick([2, 3]),
+        allot = r.pick([3, 4, 5]);
+      const plan = allotmentPlan(BigInt(offered), [
+        { label: 'rejected', applied: BigInt(reject), treatment: 'REJECT' },
+        { label: 'rest', applied: BigInt(pro), treatment: 'PRORATA' },
+      ]);
       const applied = Number(plan.proRataRatio.den) * r.int(100, 600);
       const q = allotmentPayable(BigInt(applied), plan.proRataRatio, M(app), M(allot));
       const due = M(allot).mulRatio(q.allotted, 1n, 'HALF_UP');
       return {
         stem: `A company offered ${offered} shares of ₹10 each. Applications for ${reject} shares were rejected outright. The remaining applicants, who had applied for ${pro} shares in all, were allotted ${offered} shares on a pro-rata basis. Application money was ₹${app} and allotment money ₹${allot} per share. One applicant had applied for ${applied} shares. How many shares is he allotted, and how much must he pay on allotment?`,
         parts: [part('Shares allotted', q.allotted.toString(), 1, 'TEXT'), part('Amount payable on allotment', ans(q.payable))],
-        hints: [`The pro-rata ratio is shares available ÷ shares applied for = ${offered} : ${pro}, i.e. ${plan.proRataRatio.toString()}.`, 'Excess application money (paid on shares NOT allotted) is adjusted against the allotment money due.'],
-        working: [`Ratio = ${offered} : ${pro} = ${plan.proRataRatio.toString()}`, `Shares allotted = ${applied} × ${plan.proRataRatio.toString()} = ${q.allotted}`, `Allotment due = ${q.allotted} × ₹${allot} = ${R(due)}`, `Less excess application money (${applied} − ${q.allotted} shares × ₹${app}) = ${R(q.excessApplication)}`, `Payable = ${R(q.payable)}`],
+        hints: [
+          `The pro-rata ratio is shares available ÷ shares applied for = ${offered} : ${pro}, i.e. ${plan.proRataRatio.toString()}.`,
+          'Excess application money (paid on shares NOT allotted) is adjusted against the allotment money due.',
+        ],
+        working: [
+          `Ratio = ${offered} : ${pro} = ${plan.proRataRatio.toString()}`,
+          `Shares allotted = ${applied} × ${plan.proRataRatio.toString()} = ${q.allotted}`,
+          `Allotment due = ${q.allotted} × ₹${allot} = ${R(due)}`,
+          `Less excess application money (${applied} − ${q.allotted} shares × ₹${app}) = ${R(q.excessApplication)}`,
+          `Payable = ${R(q.payable)}`,
+        ],
         distractors: [{ part: 1, value: ans(due), mistake: 'You ignored the excess application money.', fix: 'Deduct the application money paid on shares that were not allotted.' }],
+        hi: {
+          stem: `एक कंपनी ने ₹10 प्रत्येक के ${offered} अंश प्रस्तावित किए। ${reject} अंशों के आवेदन सीधे अस्वीकार कर दिए गए। शेष आवेदकों ने कुल ${pro} अंशों के लिए आवेदन किया था, उन्हें आनुपातिक आधार पर ${offered} अंश आवंटित किए गए। आवेदन राशि ₹${app} और आवंटन राशि ₹${allot} प्रति अंश थी। एक आवेदक ने ${applied} अंशों के लिए आवेदन किया था। उसे कितने अंश आवंटित होते हैं, और आवंटन पर उसे कितना चुकाना होगा?`,
+          parts: ['आवंटित अंश', 'आवंटन पर देय राशि'],
+          hints: [
+            `आनुपातिक अनुपात = उपलब्ध अंश ÷ आवेदित अंश = ${offered} : ${pro}, अर्थात् ${plan.proRataRatio.toString()}।`,
+            'अतिरिक्त आवेदन राशि (जो अंश आवंटित नहीं हुए उन पर चुकाई गई) आवंटन पर देय राशि में समायोजित होती है।',
+          ],
+          working: [
+            `अनुपात = ${offered} : ${pro} = ${plan.proRataRatio.toString()}`,
+            `आवंटित अंश = ${applied} × ${plan.proRataRatio.toString()} = ${q.allotted}`,
+            `आवंटन पर देय = ${q.allotted} × ₹${allot} = ${R(due)}`,
+            `घटाइए अतिरिक्त आवेदन राशि (${applied} − ${q.allotted} अंश × ₹${app}) = ${R(q.excessApplication)}`,
+            `देय = ${R(q.payable)}`,
+          ],
+        },
       };
     },
   },
   {
-    skill: 'forfeit', clause: 'XII.2.forfeiture', title: 'Forfeiture of shares', typology: 'AP',
+    skill: 'forfeit',
+    clause: 'XII.2.forfeiture',
+    title: 'Forfeiture of shares',
+    typology: 'AP',
     make: r => {
-      const n = r.pick([100, 200, 500, 1000]), prem = r.pick([1, 2]), appPer = r.pick([3, 4]);
-      const called = [{ name: 'Application', face: M(appPer), premium: M(prem) }, { name: 'Allotment', face: M(4), premium: M(0) }];
+      const n = r.pick([100, 200, 500, 1000]),
+        prem = r.pick([1, 2]),
+        appPer = r.pick([3, 4]);
+      const called = [
+        { name: 'Application', face: M(appPer), premium: M(prem) },
+        { name: 'Allotment', face: M(4), premium: M(0) },
+      ];
       const f = forfeit({ shares: BigInt(n), called, receivedByInstalment: [M(appPer + prem).mulRatio(BigInt(n), 1n, 'HALF_UP'), M(0)] });
       return {
         stem: `${n} shares of ₹10 each (issued at a premium of ₹${prem}) are forfeited because the holder did not pay the allotment money of ₹4. He had paid only the application money of ₹${appPer + prem} per share (including the ₹${prem} premium). What amount is credited to the Share Forfeited account?`,
@@ -339,57 +795,135 @@ export const GENERATORS: readonly Gen[] = [
         hints: ['Only the amount received on SHARE CAPITAL is credited to Share Forfeited.', 'Premium already received stays in the Securities Premium account — do not forfeit it.'],
         working: [`Received per share on application = ₹${appPer + prem}, of which premium ₹${prem}`, `Credited to Share Forfeited = ${n} × ₹${appPer} = ${R(f.forfeitedCredit)}`],
         distractors: [{ part: 0, value: ans(M(appPer + prem).mulRatio(BigInt(n), 1n, 'HALF_UP')), mistake: 'You included the premium received.', fix: 'Premium received is not forfeited.' }],
+        hi: {
+          stem: `₹10 प्रत्येक के ${n} अंश (₹${prem} के प्रीमियम पर निर्गमित) हरण कर लिए गए, क्योंकि धारक ने ₹4 की आवंटन राशि नहीं चुकाई। उसने केवल ₹${appPer + prem} प्रति अंश की आवेदन राशि (₹${prem} प्रीमियम सहित) चुकाई थी। अंश हरण खाते में कितनी राशि जमा की जाएगी?`,
+          parts: ['अंश हरण खाते में जमा'],
+          hints: ['अंश हरण खाते में केवल अंश पूँजी पर प्राप्त राशि जमा होती है।', 'पहले से प्राप्त प्रीमियम प्रतिभूति प्रीमियम खाते में ही रहता है; उसका हरण नहीं होता।'],
+          working: [`आवेदन पर प्रति अंश प्राप्त = ₹${appPer + prem}, जिसमें प्रीमियम ₹${prem}`, `अंश हरण खाते में जमा = ${n} × ₹${appPer} = ${R(f.forfeitedCredit)}`],
+        },
       };
     },
   },
   {
-    skill: 'reissue', clause: 'XII.2.forfeiture', title: 'Re-issue of forfeited shares', typology: 'AP',
+    skill: 'reissue',
+    clause: 'XII.2.forfeiture',
+    title: 'Re-issue of forfeited shares',
+    typology: 'AP',
     make: r => {
-      const n = r.pick([2000, 3000, 4000]), re = n / 2, forf = r.pick([3, 4, 5]), price = r.pick([8, 9]);
+      const n = r.pick([2000, 3000, 4000]),
+        re = n / 2,
+        forf = r.pick([3, 4, 5]),
+        price = r.pick([8, 9]);
       const x = reissue({ reissued: BigInt(re), price: M(price), faceValue: M(10), forfeitedPerShare: M(forf) });
       return {
         stem: `${n} shares of ₹10, on which ₹${forf} per share had been received, were forfeited. Of these, ${re} shares were re-issued as fully paid at ₹${price} per share. What amount is transferred to Capital Reserve?`,
         parts: [part('Discount allowed on re-issue', ans(x.discount)), part('Capital Reserve', ans(x.capitalReserve))],
         hints: ['Discount on re-issue = face value − price received (per share × shares re-issued).', 'Capital reserve = forfeited amount on the shares re-issued − discount allowed.'],
-        working: [`Discount = (₹10 − ₹${price}) × ${re} = ${R(x.discount)}`, `Forfeited amount on these shares = ${re} × ₹${forf} = ${R(M(forf).mulRatio(BigInt(re), 1n, 'HALF_UP'))}`, `Capital reserve = ${R(M(forf).mulRatio(BigInt(re), 1n, 'HALF_UP'))} − ${R(x.discount)} = ${R(x.capitalReserve)}`],
-        distractors: [{ part: 1, value: ans(M(forf).mulRatio(BigInt(n), 1n, 'HALF_UP').sub(x.discount)), mistake: 'You used the forfeiture on ALL the shares, not just those re-issued.', fix: 'Only the forfeiture relating to the re-issued shares can be transferred.' }],
+        working: [
+          `Discount = (₹10 − ₹${price}) × ${re} = ${R(x.discount)}`,
+          `Forfeited amount on these shares = ${re} × ₹${forf} = ${R(M(forf).mulRatio(BigInt(re), 1n, 'HALF_UP'))}`,
+          `Capital reserve = ${R(M(forf).mulRatio(BigInt(re), 1n, 'HALF_UP'))} − ${R(x.discount)} = ${R(x.capitalReserve)}`,
+        ],
+        distractors: [
+          {
+            part: 1,
+            value: ans(M(forf).mulRatio(BigInt(n), 1n, 'HALF_UP').sub(x.discount)),
+            mistake: 'You used the forfeiture on ALL the shares, not just those re-issued.',
+            fix: 'Only the forfeiture relating to the re-issued shares can be transferred.',
+          },
+        ],
+        hi: {
+          stem: `₹10 के ${n} अंश, जिन पर ₹${forf} प्रति अंश प्राप्त हुए थे, हरण कर लिए गए। इनमें से ${re} अंश ₹${price} प्रति अंश पर पूर्ण प्रदत्त के रूप में पुनः निर्गमित किए गए। पूँजी संचय में कितनी राशि हस्तांतरित होगी?`,
+          parts: ['पुनर्निर्गमन पर दी गई छूट', 'पूँजी संचय'],
+          hints: ['पुनर्निर्गमन पर छूट = अंकित मूल्य − प्राप्त मूल्य (प्रति अंश × पुनर्निर्गमित अंश)।', 'पूँजी संचय = पुनर्निर्गमित अंशों पर हरण की गई राशि − दी गई छूट।'],
+          working: [
+            `छूट = (₹10 − ₹${price}) × ${re} = ${R(x.discount)}`,
+            `इन अंशों पर हरण की गई राशि = ${re} × ₹${forf} = ${R(M(forf).mulRatio(BigInt(re), 1n, 'HALF_UP'))}`,
+            `पूँजी संचय = ${R(M(forf).mulRatio(BigInt(re), 1n, 'HALF_UP'))} − ${R(x.discount)} = ${R(x.capitalReserve)}`,
+          ],
+        },
       };
     },
   },
   {
-    skill: 'debenture-issue', clause: 'XII.2.debentures', title: 'Issue of debentures with terms of redemption', typology: 'AP',
+    skill: 'debenture-issue',
+    clause: 'XII.2.debentures',
+    title: 'Issue of debentures with terms of redemption',
+    typology: 'AP',
     make: r => {
-      const n = r.pick([500, 750, 1000]), disc = r.pick([5, 10]), rp = disc === 5 ? 10 : r.pick([5, 15]);   // discount ≠ redemption premium, so the two answers differ
+      const n = r.pick([500, 750, 1000]),
+        disc = r.pick([5, 10]),
+        rp = disc === 5 ? 10 : r.pick([5, 15]); // discount ≠ redemption premium, so the two answers differ
       const d = issueDebentures({ rate: '10%', count: BigInt(n), face: M(100), issuePrice: M(100 - disc), redemptionPrice: M(100 + rp) });
       return {
         stem: `A company issues ${n} 10% debentures of ₹100 each at a discount of ${disc}%, redeemable at a premium of ${rp}%. Find the discount on issue and the loss on issue of debentures.`,
         parts: [part('Discount on issue', ans(d.discountOnIssue)), part('Loss on issue of debentures', ans(d.lossOnIssue))],
-        hints: ['Discount on issue = (face − issue price) × number of debentures.', 'The premium payable on redemption is a loss now: it is debited as "Loss on issue of debentures" and credited as "Premium on redemption of debentures".'],
+        hints: [
+          'Discount on issue = (face − issue price) × number of debentures.',
+          'The premium payable on redemption is a loss now: it is debited as "Loss on issue of debentures" and credited as "Premium on redemption of debentures".',
+        ],
         working: [`Discount = ₹${disc} × ${n} = ${R(d.discountOnIssue)}`, `Premium on redemption = ₹${rp} × ${n} = ${R(d.premiumOnRedemption)} (= loss on issue)`],
-        distractors: [{ part: 1, value: ans(d.discountOnIssue), mistake: 'You called the discount the "loss on issue".', fix: 'Discount and loss are separate: the loss equals the premium on redemption.' }],
+        distractors: [
+          { part: 1, value: ans(d.discountOnIssue), mistake: 'You called the discount the "loss on issue".', fix: 'Discount and loss are separate: the loss equals the premium on redemption.' },
+        ],
+        hi: {
+          stem: `एक कंपनी ₹100 प्रत्येक के ${n} 10% ऋणपत्र ${disc}% की छूट पर निर्गमित करती है, जिनका शोधन ${rp}% प्रीमियम पर होगा। निर्गमन पर छूट और ऋणपत्रों के निर्गमन पर हानि ज्ञात कीजिए।`,
+          parts: ['निर्गमन पर छूट', 'ऋणपत्रों के निर्गमन पर हानि'],
+          hints: ['निर्गमन पर छूट = (अंकित मूल्य − निर्गमन मूल्य) × ऋणपत्रों की संख्या।', 'शोधन पर देय प्रीमियम अभी की हानि है: इसे "ऋणपत्रों के निर्गमन पर हानि" में नाम और "ऋणपत्रों के शोधन पर प्रीमियम" में जमा किया जाता है।'],
+          working: [`छूट = ₹${disc} × ${n} = ${R(d.discountOnIssue)}`, `शोधन पर प्रीमियम = ₹${rp} × ${n} = ${R(d.premiumOnRedemption)} (= निर्गमन पर हानि)`],
+        },
       };
     },
   },
   // ───────────────────────────── Class XII · Analysis & cash flow ─────────────────────────────
   {
-    skill: 'ratio-liquidity', clause: 'XII.3.liquidity', title: 'Current and quick ratio', typology: 'AP',
+    skill: 'ratio-liquidity',
+    clause: 'XII.3.liquidity',
+    title: 'Current and quick ratio',
+    typology: 'AP',
     make: r => {
-      const cl = r.multiple(40000, 120000, 10000), inv = r.multiple(20000, 80000, 10000), pre = r.multiple(2000, 8000, 1000), liquid = r.multiple(60000, 200000, 10000);
+      const cl = r.multiple(40000, 120000, 10000),
+        inv = r.multiple(20000, 80000, 10000),
+        pre = r.multiple(2000, 8000, 1000),
+        liquid = r.multiple(60000, 200000, 10000);
       const ca = liquid + inv + pre;
-      const c = currentRatio(M(ca), M(cl)), q = quickRatio(M(ca), M(inv), M(pre), M(cl));
+      const c = currentRatio(M(ca), M(cl)),
+        q = quickRatio(M(ca), M(inv), M(pre), M(cl));
       return {
         stem: `Current liabilities are ${R(M(cl))}. Current assets are ${R(M(ca))}, including inventory ${R(M(inv))} and prepaid expenses ${R(M(pre))}. Calculate the current ratio and the quick ratio (to 2 decimal places, as x : 1).`,
         parts: [part('Current ratio (x : 1)', c.display.replace(' : 1', ''), 1, 'TEXT'), part('Quick ratio (x : 1)', q.display.replace(' : 1', ''), 1, 'TEXT')],
         hints: ['Current ratio = current assets ÷ current liabilities.', 'Quick assets exclude inventory AND prepaid expenses.'],
         working: [c.working, q.working, c.reading],
-        distractors: [{ part: 1, value: quickRatio(M(ca), M(inv), M(0), M(cl)).display.replace(' : 1', ''), mistake: 'You left the prepaid expenses in the quick assets.', fix: 'Quick assets = current assets − inventory − prepaid expenses.' }],
+        distractors: [
+          {
+            part: 1,
+            value: quickRatio(M(ca), M(inv), M(0), M(cl)).display.replace(' : 1', ''),
+            mistake: 'You left the prepaid expenses in the quick assets.',
+            fix: 'Quick assets = current assets − inventory − prepaid expenses.',
+          },
+        ],
+        hi: {
+          stem: `चालू देयताएँ ${R(M(cl))} हैं। चालू परिसंपत्तियाँ ${R(M(ca))} हैं, जिनमें मालसूची ${R(M(inv))} और पूर्वदत्त व्यय ${R(M(pre))} शामिल हैं। चालू अनुपात और तरल अनुपात (दशमलव के 2 स्थानों तक, x : 1 के रूप में) की गणना कीजिए।`,
+          parts: ['चालू अनुपात (x : 1)', 'तरल अनुपात (x : 1)'],
+          hints: ['चालू अनुपात = चालू परिसंपत्तियाँ ÷ चालू देयताएँ।', 'तरल परिसंपत्तियों में मालसूची और पूर्वदत्त व्यय दोनों शामिल नहीं होते।'],
+          working: [
+            `चालू अनुपात = ${R(M(ca))} ÷ ${R(M(cl))} = ${c.display}`,
+            `तरल परिसंपत्तियाँ = ${R(M(ca))} − ${R(M(inv))} − ${R(M(pre))} = ${R(M(liquid))}; तरल अनुपात = ${R(M(liquid))} ÷ ${R(M(cl))} = ${q.display}`,
+          ],
+        },
       };
     },
   },
   {
-    skill: 'ratio-activity', clause: 'XII.3.activity', title: 'Inventory turnover', typology: 'AP',
+    skill: 'ratio-activity',
+    clause: 'XII.3.activity',
+    title: 'Inventory turnover',
+    typology: 'AP',
     make: r => {
-      const open = r.multiple(10000, 40000, 5000), close = open + r.multiple(5000, 20000, 5000), purchases = r.multiple(200000, 500000, 50000), direct = r.multiple(10000, 50000, 10000);
+      const open = r.multiple(10000, 40000, 5000),
+        close = open + r.multiple(5000, 20000, 5000),
+        purchases = r.multiple(200000, 500000, 50000),
+        direct = r.multiple(10000, 50000, 10000);
       const cost = costOfRevenueFromOperations({ openingInventory: M(open), purchases: M(purchases), directExpenses: M(direct), closingInventory: M(close) });
       const t = inventoryTurnoverRatio(cost, M(open), M(close));
       return {
@@ -398,77 +932,209 @@ export const GENERATORS: readonly Gen[] = [
         hints: ['Cost of revenue = opening inventory + purchases + direct expenses − closing inventory.', 'Turnover = cost of revenue ÷ AVERAGE inventory (average of opening and closing).'],
         working: [`Cost of revenue = ${R(cost)}`, t.working, t.reading],
         distractors: [],
+        hi: {
+          stem: `प्रारंभिक मालसूची ${R(M(open))}, अंतिम मालसूची ${R(M(close))}, क्रय ${R(M(purchases))}, प्रत्यक्ष व्यय ${R(M(direct))}। प्रचालन से आगम की लागत और मालसूची आवर्त अनुपात (2 दशमलव) ज्ञात कीजिए।`,
+          parts: ['प्रचालन से आगम की लागत', 'मालसूची आवर्त (बार)'],
+          hints: ['आगम की लागत = प्रारंभिक मालसूची + क्रय + प्रत्यक्ष व्यय − अंतिम मालसूची।', 'आवर्त = आगम की लागत ÷ औसत मालसूची (प्रारंभिक और अंतिम का औसत)।'],
+          working: [`आगम की लागत = ${R(cost)}`, `औसत मालसूची = (${R(M(open))} + ${R(M(close))}) ÷ 2`, `मालसूची आवर्त = ${t.display.replace(' times', ' बार')}`],
+        },
       };
     },
   },
   {
-    skill: 'ratio-solvency', clause: 'XII.3.solvency', title: 'Debt-equity and interest coverage', typology: 'AP',
+    skill: 'ratio-solvency',
+    clause: 'XII.3.solvency',
+    title: 'Debt-equity and interest coverage',
+    typology: 'AP',
     make: r => {
-      const debt = r.multiple(200000, 600000, 50000), eq = r.multiple(400000, 1000000, 100000), pbit = r.multiple(100000, 300000, 20000), int = r.multiple(20000, 60000, 10000);
-      const de = debtEquityRatio(M(debt), M(eq)), ic = interestCoverageRatio(M(pbit), M(int));
+      const debt = r.multiple(200000, 600000, 50000),
+        eq = r.multiple(400000, 1000000, 100000),
+        pbit = r.multiple(100000, 300000, 20000),
+        int = r.multiple(20000, 60000, 10000);
+      const de = debtEquityRatio(M(debt), M(eq)),
+        ic = interestCoverageRatio(M(pbit), M(int));
       return {
         stem: `Long-term debt is ${R(M(debt))} and shareholders' funds are ${R(M(eq))}. Profit before interest and tax is ${R(M(pbit))} and interest on long-term borrowings is ${R(M(int))}. Find the debt-equity ratio (x : 1) and the interest coverage ratio (times).`,
         parts: [part('Debt-equity ratio (x : 1)', de.display.replace(' : 1', ''), 1, 'TEXT'), part('Interest coverage (times)', ic.display.replace(' times', ''), 1, 'TEXT')],
-        hints: ['Debt-equity = long-term debt ÷ shareholders\' funds.', 'Interest coverage = profit BEFORE interest and tax ÷ interest.'],
+        hints: ["Debt-equity = long-term debt ÷ shareholders' funds.", 'Interest coverage = profit BEFORE interest and tax ÷ interest.'],
         working: [de.working, ic.working, ic.reading],
         distractors: [],
+        hi: {
+          stem: `दीर्घकालीन ऋण ${R(M(debt))} है और अंशधारकों की निधि ${R(M(eq))} है। ब्याज और कर से पूर्व लाभ ${R(M(pbit))} है और दीर्घकालीन उधार पर ब्याज ${R(M(int))} है। ऋण-समता अनुपात (x : 1) और ब्याज आवरण अनुपात (बार) ज्ञात कीजिए।`,
+          parts: ['ऋण-समता अनुपात (x : 1)', 'ब्याज आवरण (बार)'],
+          hints: ['ऋण-समता = दीर्घकालीन ऋण ÷ अंशधारकों की निधि।', 'ब्याज आवरण = ब्याज और कर से पूर्व लाभ ÷ ब्याज।'],
+          working: [`ऋण-समता अनुपात = ${R(M(debt))} ÷ ${R(M(eq))} = ${de.display}`, `ब्याज आवरण = ${R(M(pbit))} ÷ ${R(M(int))} = ${ic.display.replace(' times', ' बार')}`],
+        },
       };
     },
   },
   {
-    skill: 'cfo', clause: 'XII.4.preparation', title: 'Cash from operating activities (indirect method)', typology: 'AP',
+    skill: 'cfo',
+    clause: 'XII.4.preparation',
+    title: 'Cash from operating activities (indirect method)',
+    typology: 'AP',
     make: r => {
-      const pbt = r.multiple(100000, 300000, 10000), dep = r.multiple(10000, 40000, 5000), gain = r.multiple(5000, 20000, 5000), rec = r.multiple(5000, 25000, 5000), tax = r.multiple(10000, 40000, 5000);
+      const pbt = r.multiple(100000, 300000, 10000),
+        dep = r.multiple(10000, 40000, 5000),
+        gain = r.multiple(5000, 20000, 5000),
+        rec = r.multiple(5000, 25000, 5000),
+        tax = r.multiple(10000, 40000, 5000);
       const c = cashFlowStatement({
-        netProfitBeforeTaxAndExtraordinary: M(pbt), adjustments: [{ label: 'Depreciation', amount: M(dep) }, { label: 'Gain on sale of machinery', amount: M(gain).neg() }],
-        workingCapitalChanges: [{ label: 'Increase in receivables', amount: M(rec).neg() }], taxPaid: M(tax), investing: [], financing: [], openingCashEquivalents: M(0),
+        netProfitBeforeTaxAndExtraordinary: M(pbt),
+        adjustments: [
+          { label: 'Depreciation', amount: M(dep) },
+          { label: 'Gain on sale of machinery', amount: M(gain).neg() },
+        ],
+        workingCapitalChanges: [{ label: 'Increase in receivables', amount: M(rec).neg() }],
+        taxPaid: M(tax),
+        investing: [],
+        financing: [],
+        openingCashEquivalents: M(0),
       });
       return {
         stem: `Net profit before tax is ${R(M(pbt))} after charging depreciation of ${R(M(dep))} and crediting a gain on sale of machinery of ${R(M(gain))}. Trade receivables increased by ${R(M(rec))}. Tax paid was ${R(M(tax))}. Find the cash flow from operating activities (indirect method).`,
         parts: [part('Operating profit before working capital changes', ans(c.operatingProfitBeforeWorkingCapital)), part('Cash flow from operating activities', ans(c.cashFromOperating))],
-        hints: ['Add back non-cash expenses (depreciation). Deduct gains that belong to INVESTING (sale of machinery).', 'An INCREASE in receivables means cash was tied up — deduct it. Then deduct tax paid.'],
-        working: [`Operating profit before WC changes = ${R(M(pbt))} + ${R(M(dep))} − ${R(M(gain))} = ${R(c.operatingProfitBeforeWorkingCapital)}`, `Cash generated = ${R(c.cashGeneratedFromOperations)}`, `Less tax ${R(M(tax))} ⇒ ${R(c.cashFromOperating)}`],
-        distractors: [{ part: 1, value: ans(c.cashFromOperating.add(M(gain).mulRatio(2n, 1n, 'HALF_UP'))), mistake: 'You ADDED the gain on sale instead of deducting it.', fix: 'A gain is already inside profit but its cash belongs to investing, so it is deducted here.' }],
+        hints: [
+          'Add back non-cash expenses (depreciation). Deduct gains that belong to INVESTING (sale of machinery).',
+          'An INCREASE in receivables means cash was tied up — deduct it. Then deduct tax paid.',
+        ],
+        working: [
+          `Operating profit before WC changes = ${R(M(pbt))} + ${R(M(dep))} − ${R(M(gain))} = ${R(c.operatingProfitBeforeWorkingCapital)}`,
+          `Cash generated = ${R(c.cashGeneratedFromOperations)}`,
+          `Less tax ${R(M(tax))} ⇒ ${R(c.cashFromOperating)}`,
+        ],
+        distractors: [
+          {
+            part: 1,
+            value: ans(c.cashFromOperating.add(M(gain).mulRatio(2n, 1n, 'HALF_UP'))),
+            mistake: 'You ADDED the gain on sale instead of deducting it.',
+            fix: 'A gain is already inside profit but its cash belongs to investing, so it is deducted here.',
+          },
+        ],
+        hi: {
+          stem: `कर से पूर्व शुद्ध लाभ ${R(M(pbt))} है, जो ${R(M(dep))} मूल्यह्रास घटाने और मशीनरी की बिक्री पर ${R(M(gain))} का लाभ जोड़ने के बाद है। व्यापारिक प्राप्य ${R(M(rec))} से बढ़े। चुकाया गया कर ${R(M(tax))} था। प्रचालन गतिविधियों से रोकड़ प्रवाह (अप्रत्यक्ष विधि) ज्ञात कीजिए।`,
+          parts: ['कार्यशील पूँजी परिवर्तनों से पूर्व प्रचालन लाभ', 'प्रचालन गतिविधियों से रोकड़ प्रवाह'],
+          hints: ['गैर-रोकड़ व्यय (मूल्यह्रास) वापस जोड़िए। निवेश गतिविधि से जुड़े लाभ (मशीनरी की बिक्री) घटाइए।', 'प्राप्यों में वृद्धि का अर्थ है रोकड़ फँसी है: इसे घटाइए। फिर चुकाया गया कर घटाइए।'],
+          working: [
+            `कार्यशील पूँजी परिवर्तनों से पूर्व प्रचालन लाभ = ${R(M(pbt))} + ${R(M(dep))} − ${R(M(gain))} = ${R(c.operatingProfitBeforeWorkingCapital)}`,
+            `प्रचालन से सृजित रोकड़ = ${R(c.cashGeneratedFromOperations)}`,
+            `घटाइए कर ${R(M(tax))} ⇒ ${R(c.cashFromOperating)}`,
+          ],
+        },
       };
     },
   },
   // ───────────────────────────── added: remaining practice skills ─────────────────────────────
   {
-    skill: 'pdd-provision', clause: 'XI.2.provisions', title: 'Provision for doubtful debts', typology: 'AP',
+    skill: 'pdd-provision',
+    clause: 'XI.2.provisions',
+    title: 'Provision for doubtful debts',
+    typology: 'AP',
     make: r => {
-      const debtors = r.multiple(100000, 500000, 10000), bad = r.multiple(2000, 10000, 1000), rate = r.pick([5, 10]), old = r.multiple(2000, 9000, 1000);
+      const debtors = r.multiple(100000, 500000, 10000),
+        bad = r.multiple(2000, 10000, 1000),
+        rate = r.pick([5, 10]),
+        old = r.multiple(2000, 9000, 1000);
       const res = provisionDoubtful({ debtors: M(debtors), additionalBadDebts: M(bad), pddPercent: BigInt(rate), oldPdd: M(old) });
       const wrong = M(debtors).mulRatio(BigInt(rate), 100n, 'HALF_UP');
       return {
         stem: `Debtors at the end of the year are ${R(M(debtors))}. Further bad debts of ${R(M(bad))} are to be written off, and a provision for doubtful debts of ${rate}% is to be maintained. The existing provision is ${R(M(old))}. Find (a) the new provision and (b) the total charge to the Profit and Loss Account for bad debts and provision (the bad debts account has no other balance).`,
         parts: [part('(a) New provision', ans(res.newPdd)), part('(b) Total charge to P&L', ans(res.totalCharge))],
-        hints: ['Write off the further bad debts FIRST; the provision is a percentage of the debtors that are left.', 'The P&L is charged with the new bad debts plus the INCREASE in provision (new provision minus the old one still in the books).'],
-        working: [`Debtors after bad debts = ${R(M(debtors))} − ${R(M(bad))} = ${R(res.debtorsAfterBadDebts)}`, `New provision = ${rate}% × ${R(res.debtorsAfterBadDebts)} = ${R(res.newPdd)}`, `Increase = ${R(res.newPdd)} − ${R(M(old))} = ${R(res.pddCharge)}`, `Charge = ${R(M(bad))} + (${R(res.pddCharge)}) = ${R(res.totalCharge)}`],
-        distractors: [{ part: 0, value: ans(wrong), mistake: 'You took the provision on the debtors BEFORE writing off the further bad debts.', fix: 'Deduct further bad debts first, then apply the percentage.' }],
+        hints: [
+          'Write off the further bad debts FIRST; the provision is a percentage of the debtors that are left.',
+          'The P&L is charged with the new bad debts plus the INCREASE in provision (new provision minus the old one still in the books).',
+        ],
+        working: [
+          `Debtors after bad debts = ${R(M(debtors))} − ${R(M(bad))} = ${R(res.debtorsAfterBadDebts)}`,
+          `New provision = ${rate}% × ${R(res.debtorsAfterBadDebts)} = ${R(res.newPdd)}`,
+          `Increase = ${R(res.newPdd)} − ${R(M(old))} = ${R(res.pddCharge)}`,
+          `Charge = ${R(M(bad))} + (${R(res.pddCharge)}) = ${R(res.totalCharge)}`,
+        ],
+        distractors: [
+          { part: 0, value: ans(wrong), mistake: 'You took the provision on the debtors BEFORE writing off the further bad debts.', fix: 'Deduct further bad debts first, then apply the percentage.' },
+        ],
+        hi: {
+          stem: `वर्ष के अंत में देनदार ${R(M(debtors))} हैं। ${R(M(bad))} के अतिरिक्त डूबत ऋण अपलिखित करने हैं, और ${rate}% संदिग्ध ऋण प्रावधान रखना है। मौजूदा प्रावधान ${R(M(old))} है। (a) नया प्रावधान और (b) डूबत ऋण व प्रावधान के लिए लाभ-हानि खाते पर कुल भार ज्ञात कीजिए (डूबत ऋण खाते में कोई अन्य शेष नहीं है)।`,
+          parts: ['(a) नया प्रावधान', '(b) लाभ-हानि खाते पर कुल भार'],
+          hints: ['पहले अतिरिक्त डूबत ऋण अपलिखित कीजिए; प्रावधान बचे हुए देनदारों का प्रतिशत है।', 'लाभ-हानि खाते पर नए डूबत ऋण और प्रावधान में वृद्धि (नया प्रावधान − पुस्तकों में पुराना प्रावधान) का भार आता है।'],
+          working: [
+            `डूबत ऋण के बाद देनदार = ${R(M(debtors))} − ${R(M(bad))} = ${R(res.debtorsAfterBadDebts)}`,
+            `नया प्रावधान = ${rate}% × ${R(res.debtorsAfterBadDebts)} = ${R(res.newPdd)}`,
+            `वृद्धि = ${R(res.newPdd)} − ${R(M(old))} = ${R(res.pddCharge)}`,
+            `भार = ${R(M(bad))} + (${R(res.pddCharge)}) = ${R(res.totalCharge)}`,
+          ],
+        },
       };
     },
   },
   {
-    skill: 'cashbook', clause: 'XI.2.cashbook', title: 'Cash book with bank column', typology: 'AP',
+    skill: 'cashbook',
+    clause: 'XI.2.cashbook',
+    title: 'Cash book with bank column',
+    typology: 'AP',
     make: r => {
-      const cash = r.multiple(20000, 50000, 5000), bank = r.multiple(30000, 90000, 5000), recv = r.multiple(5000, 20000, 5000), dep = r.multiple(5000, 15000, 5000), pay = r.multiple(10000, 40000, 5000), wd = r.multiple(2000, 6000, 1000);
+      const cash = r.multiple(20000, 50000, 5000),
+        bank = r.multiple(30000, 90000, 5000),
+        recv = r.multiple(5000, 20000, 5000),
+        dep = r.multiple(5000, 15000, 5000),
+        pay = r.multiple(10000, 40000, 5000),
+        wd = r.multiple(2000, 6000, 1000);
       const cb = cashBook({ cash: M(cash), bank: M(bank) }, [
-        { particulars: 'Cash sales', kind: 'RECEIPT_CASH', amount: M(recv) }, { particulars: 'Deposited into bank', kind: 'DEPOSIT', amount: M(dep) },
-        { particulars: 'Supplier paid by cheque', kind: 'PAYMENT_BANK', amount: M(pay) }, { particulars: 'Cash withdrawn from bank', kind: 'WITHDRAWAL', amount: M(wd) }]);
+        { particulars: 'Cash sales', kind: 'RECEIPT_CASH', amount: M(recv) },
+        { particulars: 'Deposited into bank', kind: 'DEPOSIT', amount: M(dep) },
+        { particulars: 'Supplier paid by cheque', kind: 'PAYMENT_BANK', amount: M(pay) },
+        { particulars: 'Cash withdrawn from bank', kind: 'WITHDRAWAL', amount: M(wd) },
+      ]);
       return {
         stem: `A trader starts with cash ${R(M(cash))} and a bank balance of ${R(M(bank))}. During the month: cash sales ${R(M(recv))}; cash deposited into the bank ${R(M(dep))}; a supplier paid by cheque ${R(M(pay))}; cash withdrawn from the bank ${R(M(wd))}. Find the closing balances in the cash and bank columns (a negative bank balance means an overdraft).`,
         parts: [part('Closing cash', ans(cb.closingCash)), part('Closing bank', ans(cb.closingBank))],
-        hints: ['Depositing and withdrawing are CONTRA entries: each one appears in both columns, on opposite sides.', 'Cash column: add receipts and withdrawals, subtract payments and deposits. Bank column does the opposite for deposits and withdrawals.'],
+        hints: [
+          'Depositing and withdrawing are CONTRA entries: each one appears in both columns, on opposite sides.',
+          'Cash column: add receipts and withdrawals, subtract payments and deposits. Bank column does the opposite for deposits and withdrawals.',
+        ],
         working: cb.rows.map(x => `${x.txn.particulars}: cash ${R(x.cashBalance)}, bank ${R(x.bankBalance)}`),
-        distractors: [{ part: 1, value: ans(cb.closingBank.sub(M(dep))), mistake: 'You forgot the contra entry: a deposit raises the bank column as well as lowering the cash column.', fix: 'Record every contra entry on both sides (cash and bank).' }],
+        distractors: [
+          {
+            part: 1,
+            value: ans(cb.closingBank.sub(M(dep))),
+            mistake: 'You forgot the contra entry: a deposit raises the bank column as well as lowering the cash column.',
+            fix: 'Record every contra entry on both sides (cash and bank).',
+          },
+        ],
+        hi: {
+          stem: `एक व्यापारी रोकड़ ${R(M(cash))} और बैंक शेष ${R(M(bank))} से शुरू करता है। महीने में: नकद विक्रय ${R(M(recv))}; बैंक में नकद जमा ${R(M(dep))}; आपूर्तिकर्ता को चेक से भुगतान ${R(M(pay))}; बैंक से नकद निकाला ${R(M(wd))}। रोकड़ और बैंक खानों का अंतिम शेष ज्ञात कीजिए (ऋणात्मक बैंक शेष का अर्थ अधिविकर्ष है)।`,
+          parts: ['अंतिम रोकड़', 'अंतिम बैंक'],
+          hints: [
+            'जमा करना और निकालना विपरीत (contra) प्रविष्टियाँ हैं: हर एक दोनों खानों में, विपरीत पक्षों पर आती है।',
+            'रोकड़ खाना: प्राप्तियाँ और निकासी जोड़िए, भुगतान और जमा घटाइए। बैंक खाना जमा और निकासी के लिए उल्टा करता है।',
+          ],
+          working: cb.rows.map(x => `${CASHBOOK_HI[x.txn.particulars] ?? x.txn.particulars}: रोकड़ ${R(x.cashBalance)}, बैंक ${R(x.bankBalance)}`),
+        },
       };
     },
   },
   {
-    skill: 'opening-capital', clause: 'XI.3.concepts', title: 'Opening entry and capital', typology: 'AP',
+    skill: 'opening-capital',
+    clause: 'XI.3.concepts',
+    title: 'Opening entry and capital',
+    typology: 'AP',
     make: r => {
-      const cash = r.multiple(10000, 60000, 5000), stock = r.multiple(40000, 150000, 10000), furn = r.multiple(20000, 80000, 10000), cred = r.multiple(10000, 60000, 5000), loan = r.multiple(20000, 90000, 10000);
-      const o = openingEntry({ assets: [{ name: 'Cash', amount: M(cash) }, { name: 'Stock', amount: M(stock) }, { name: 'Furniture', amount: M(furn) }], liabilities: [{ name: 'Creditors', amount: M(cred) }, { name: 'Bank Loan', amount: M(loan) }] });
+      const cash = r.multiple(10000, 60000, 5000),
+        stock = r.multiple(40000, 150000, 10000),
+        furn = r.multiple(20000, 80000, 10000),
+        cred = r.multiple(10000, 60000, 5000),
+        loan = r.multiple(20000, 90000, 10000);
+      const o = openingEntry({
+        assets: [
+          { name: 'Cash', amount: M(cash) },
+          { name: 'Stock', amount: M(stock) },
+          { name: 'Furniture', amount: M(furn) },
+        ],
+        liabilities: [
+          { name: 'Creditors', amount: M(cred) },
+          { name: 'Bank Loan', amount: M(loan) },
+        ],
+      });
       const total = M(cash).add(M(stock)).add(M(furn));
       return {
         stem: `On 1 April a trader has: cash ${R(M(cash))}, stock ${R(M(stock))}, furniture ${R(M(furn))}; creditors ${R(M(cred))} and a bank loan of ${R(M(loan))}. Find the capital that goes in the opening entry.`,
@@ -476,58 +1142,139 @@ export const GENERATORS: readonly Gen[] = [
         hints: ['Capital is the owner’s claim: Assets − Liabilities (the accounting equation rearranged).', 'Add all the assets, add all the outside liabilities, then subtract.'],
         working: [`Assets = ${R(total)}`, `Liabilities = ${R(M(cred).add(M(loan)))}`, `Capital = ${R(total)} − ${R(M(cred).add(M(loan)))} = ${R(o.capital)}`],
         distractors: [{ part: 0, value: ans(total), mistake: 'You took total assets as capital and ignored what the business owes outsiders.', fix: 'Capital = Assets − Liabilities.' }],
+        hi: {
+          stem: `1 अप्रैल को एक व्यापारी के पास: रोकड़ ${R(M(cash))}, स्टॉक ${R(M(stock))}, फ़र्नीचर ${R(M(furn))}; लेनदार ${R(M(cred))} और ${R(M(loan))} का बैंक ऋण है। प्रारंभिक प्रविष्टि में जाने वाली पूँजी ज्ञात कीजिए।`,
+          parts: ['पूँजी'],
+          hints: ['पूँजी स्वामी का दावा है: परिसंपत्तियाँ − देयताएँ (लेखांकन समीकरण को पुनर्व्यवस्थित करके)।', 'सभी परिसंपत्तियाँ जोड़िए, सभी बाहरी देयताएँ जोड़िए, फिर घटाइए।'],
+          working: [`परिसंपत्तियाँ = ${R(total)}`, `देयताएँ = ${R(M(cred).add(M(loan)))}`, `पूँजी = ${R(total)} − ${R(M(cred).add(M(loan)))} = ${R(o.capital)}`],
+        },
       };
     },
   },
   {
-    skill: 'revaluation', clause: 'XII.1.ratio-change', title: 'Revaluation account', typology: 'AP',
+    skill: 'revaluation',
+    clause: 'XII.1.ratio-change',
+    title: 'Revaluation account',
+    typology: 'AP',
     make: r => {
-      const stockDown = r.multiple(2000, 9000, 1000), buildUp = r.multiple(10000, 30000, 5000), owing = r.multiple(1000, 4000, 1000), a = r.pick([3, 2, 5]), b = r.pick([2, 1, 3]);
-      const rv = revaluation([{ name: 'Stock', kind: 'ASSET', before: M(60000), after: M(60000 - stockDown) }, { name: 'Building', kind: 'ASSET', before: M(200000), after: M(200000 + buildUp) }, { name: 'Outstanding expenses', kind: 'LIABILITY', before: M(0), after: M(owing) }], { A: Fraction.of(a, a + b), B: Fraction.of(b, a + b) });
+      const stockDown = r.multiple(2000, 9000, 1000),
+        buildUp = r.multiple(10000, 30000, 5000),
+        owing = r.multiple(1000, 4000, 1000),
+        a = r.pick([3, 2, 5]),
+        b = r.pick([2, 1, 3]);
+      const rv = revaluation(
+        [
+          { name: 'Stock', kind: 'ASSET', before: M(60000), after: M(60000 - stockDown) },
+          { name: 'Building', kind: 'ASSET', before: M(200000), after: M(200000 + buildUp) },
+          { name: 'Outstanding expenses', kind: 'LIABILITY', before: M(0), after: M(owing) },
+        ],
+        { A: Fraction.of(a, a + b), B: Fraction.of(b, a + b) },
+      );
       const noLiab = M(buildUp).sub(M(stockDown));
       return {
         stem: `At a change in the firm, stock is reduced by ${R(M(stockDown))}, the building is revalued upward by ${R(M(buildUp))} and an unrecorded expense of ${R(M(owing))} is brought into the books as a liability. Partners A and B share profits ${a}:${b}. Find (a) the profit or loss on revaluation (write a loss with a minus sign) and (b) A’s share of it.`,
         parts: [part('(a) Profit (+) or loss (−)', ans(rv.profit)), part('(b) A’s share', ans(rv.partnerShare.A!))],
-        hints: ['A fall in an asset and a NEW liability are both losses; a rise in an asset is a gain. Net them.', 'The net amount is shared in the OLD profit-sharing ratio. Share with the largest-remainder rule so no paisa is lost.'],
+        hints: [
+          'A fall in an asset and a NEW liability are both losses; a rise in an asset is a gain. Net them.',
+          'The net amount is shared in the OLD profit-sharing ratio. Share with the largest-remainder rule so no paisa is lost.',
+        ],
         working: rv.rows.map(x => `${x.item.name}: ${x.effect.isNegative() ? 'loss' : 'gain'} ${R(x.effect.abs())}`).concat([`Net = ${R(rv.profit)}`, `A’s share = ${R(rv.partnerShare.A!)}`]),
-        distractors: [{ part: 0, value: ans(noLiab), mistake: 'You left out the newly recorded liability, which is a loss on revaluation.', fix: 'An increase in a liability is debited to Revaluation Account.' }],
+        distractors: [
+          { part: 0, value: ans(noLiab), mistake: 'You left out the newly recorded liability, which is a loss on revaluation.', fix: 'An increase in a liability is debited to Revaluation Account.' },
+        ],
+        hi: {
+          stem: `फर्म में परिवर्तन पर स्टॉक ${R(M(stockDown))} से घटाया जाता है, भवन का मूल्य ${R(M(buildUp))} से बढ़ाया जाता है और ${R(M(owing))} का एक अलिखित व्यय देयता के रूप में पुस्तकों में लाया जाता है। साझेदार A और B लाभ ${a}:${b} के अनुपात में बाँटते हैं। ज्ञात कीजिए (a) पुनर्मूल्यांकन पर लाभ या हानि (हानि को ऋण चिह्न के साथ लिखिए) और (b) उसमें A का हिस्सा।`,
+          parts: ['(a) लाभ (+) या हानि (−)', '(b) A का हिस्सा'],
+          hints: ['परिसंपत्ति में कमी और नई देयता दोनों हानि हैं; परिसंपत्ति में वृद्धि लाभ है। इन्हें आपस में समायोजित कीजिए।', 'शुद्ध राशि पुराने लाभ-विभाजन अनुपात में बँटती है। सबसे बड़े शेष के नियम से बाँटिए ताकि कोई पैसा न छूटे।'],
+          working: rv.rows
+            .map(x => `${x.item.name === 'Stock' ? 'स्टॉक' : x.item.name === 'Building' ? 'भवन' : 'बकाया व्यय'}: ${x.effect.isNegative() ? 'हानि' : 'लाभ'} ${R(x.effect.abs())}`)
+            .concat([`शुद्ध = ${R(rv.profit)}`, `A का हिस्सा = ${R(rv.partnerShare.A!)}`]),
+        },
       };
     },
   },
   {
-    skill: 'loan-emi', clause: 'XII.C.spreadsheet', title: 'Loan instalment (EMI)', typology: 'AP',
+    skill: 'loan-emi',
+    clause: 'XII.C.spreadsheet',
+    title: 'Loan instalment (EMI)',
+    typology: 'AP',
     make: r => {
-      const principal = r.multiple(100000, 1000000, 50000), rate = r.pick([6, 9, 12]), months = r.pick([12, 24]);
+      const principal = r.multiple(100000, 1000000, 50000),
+        rate = r.pick([6, 9, 12]),
+        months = r.pick([12, 24]);
       const ls = loanSchedule({ principal: M(principal), ratePercent: Fraction.of(rate), months });
-      const simple = M(principal).add(M(principal).mulRatio(BigInt(rate * months), 1200n, 'HALF_UP')).mulRatio(1n, BigInt(months), 'HALF_UP');
+      const simple = M(principal)
+        .add(M(principal).mulRatio(BigInt(rate * months), 1200n, 'HALF_UP'))
+        .mulRatio(1n, BigInt(months), 'HALF_UP');
       return {
         stem: `A loan of ${R(M(principal))} at ${rate}% per annum is repaid in ${months} equal monthly instalments (reducing balance). In a spreadsheet you would use PMT. Find (a) the monthly instalment and (b) the interest part of the FIRST instalment.`,
         parts: [part('(a) Monthly instalment', ans(ls.emi)), part('(b) Interest in month 1', ans(ls.rows[0]!.interest))],
-        hints: ['Interest each month is the monthly rate (annual rate ÷ 12) on the balance at the start of that month.', 'The instalment is the same every month and is worked out so that the balance ends at exactly zero (PMT).'],
+        hints: [
+          'Interest each month is the monthly rate (annual rate ÷ 12) on the balance at the start of that month.',
+          'The instalment is the same every month and is worked out so that the balance ends at exactly zero (PMT).',
+        ],
         working: [`Monthly rate = ${rate}% ÷ 12`, `Instalment (PMT) = ${R(ls.emi)}`, `Month 1 interest = ${R(M(principal))} × ${rate}% ÷ 12 = ${R(ls.rows[0]!.interest)}`],
-        distractors: [{ part: 0, value: ans(simple), mistake: 'You used simple interest on the full loan for the whole period.', fix: 'On a reducing-balance loan interest falls as the principal is repaid.' }],
+        distractors: [
+          { part: 0, value: ans(simple), mistake: 'You used simple interest on the full loan for the whole period.', fix: 'On a reducing-balance loan interest falls as the principal is repaid.' },
+        ],
+        hi: {
+          stem: `${R(M(principal))} का ऋण ${rate}% प्रति वर्ष पर ${months} बराबर मासिक किस्तों (घटते शेष पर) में चुकाया जाता है। स्प्रेडशीट में आप PMT का उपयोग करेंगे। ज्ञात कीजिए (a) मासिक किस्त और (b) पहली किस्त में ब्याज का भाग।`,
+          parts: ['(a) मासिक किस्त', '(b) पहले माह का ब्याज'],
+          hints: ['हर माह का ब्याज = उस माह के आरंभ के शेष पर मासिक दर (वार्षिक दर ÷ 12)।', 'किस्त हर माह समान रहती है और इस तरह निकाली जाती है कि शेष ठीक शून्य पर समाप्त हो (PMT)।'],
+          working: [`मासिक दर = ${rate}% ÷ 12`, `किस्त (PMT) = ${R(ls.emi)}`, `पहले माह का ब्याज = ${R(M(principal))} × ${rate}% ÷ 12 = ${R(ls.rows[0]!.interest)}`],
+        },
       };
     },
   },
   {
-    skill: 'calls-advance', clause: 'XII.2.issue', title: 'Calls in advance', typology: 'AP',
+    skill: 'calls-advance',
+    clause: 'XII.2.issue',
+    title: 'Calls in advance',
+    typology: 'AP',
     make: r => {
-      const shares = r.multiple(2000, 10000, 1000), call = r.pick([3, 4, 5]), advShares = r.multiple(200, 1000, 100), advPer = r.pick([1, 2]);
+      const shares = r.multiple(2000, 10000, 1000),
+        call = r.pick([3, 4, 5]),
+        advShares = r.multiple(200, 1000, 100),
+        advPer = r.pick([1, 2]);
       const ca = callsInAdvance({ shares: BigInt(advShares), advancePerShare: M(advPer) });
       const total = M(call).mulRatio(BigInt(shares), 1n, 'HALF_UP');
       return {
         stem: `A company has ${shares} shares on which a final call of ₹${call} per share is due. Shareholders holding ${advShares} shares pay ₹${advPer} per share in advance, before the call is made. (No interest is allowed on calls in advance.) Find (a) the amount of Calls in Advance and (b) the cash still to be collected when the call falls due, assuming every other shareholder pays in full.`,
         parts: [part('(a) Calls in Advance', ans(ca.received)), part('(b) Cash still due on the call', ans(total.sub(ca.received)))],
-        hints: ['Money received before it is due is a liability — it sits in Calls in Advance until the call is made.', 'When the call falls due, the advance is adjusted against what those holders owe; only the remainder is collected in cash.'],
-        working: [`Calls in Advance = ${advShares} × ₹${advPer} = ${R(ca.received)}`, `Total call due = ${shares} × ₹${call} = ${R(total)}`, `Cash still due = ${R(total)} − ${R(ca.received)} = ${R(total.sub(ca.received))}`],
-        distractors: [{ part: 1, value: ans(total), mistake: 'You collected the full call again, forgetting that part of it was already received in advance.', fix: 'Adjust the advance against the call before working out the cash due.' }],
+        hints: [
+          'Money received before it is due is a liability — it sits in Calls in Advance until the call is made.',
+          'When the call falls due, the advance is adjusted against what those holders owe; only the remainder is collected in cash.',
+        ],
+        working: [
+          `Calls in Advance = ${advShares} × ₹${advPer} = ${R(ca.received)}`,
+          `Total call due = ${shares} × ₹${call} = ${R(total)}`,
+          `Cash still due = ${R(total)} − ${R(ca.received)} = ${R(total.sub(ca.received))}`,
+        ],
+        distractors: [
+          {
+            part: 1,
+            value: ans(total),
+            mistake: 'You collected the full call again, forgetting that part of it was already received in advance.',
+            fix: 'Adjust the advance against the call before working out the cash due.',
+          },
+        ],
+        hi: {
+          stem: `एक कंपनी के ${shares} अंशों पर ₹${call} प्रति अंश की अंतिम याचना देय है। ${advShares} अंशों के धारक याचना माँगे जाने से पहले ₹${advPer} प्रति अंश अग्रिम चुका देते हैं। (अग्रिम याचना पर कोई ब्याज नहीं दिया जाता।) ज्ञात कीजिए (a) अग्रिम याचना की राशि और (b) याचना देय होने पर अभी वसूल की जाने वाली रोकड़, यह मानते हुए कि बाकी सभी अंशधारक पूरी राशि चुकाते हैं।`,
+          parts: ['(a) अग्रिम याचना', '(b) याचना पर अभी देय रोकड़'],
+          hints: ['देय होने से पहले मिली राशि एक देयता है: याचना माँगे जाने तक यह अग्रिम याचना खाते में रहती है।', 'याचना देय होने पर अग्रिम राशि उन धारकों के देय में समायोजित होती है; केवल शेष रोकड़ में वसूल होता है।'],
+          working: [
+            `अग्रिम याचना = ${advShares} × ₹${advPer} = ${R(ca.received)}`,
+            `कुल देय याचना = ${shares} × ₹${call} = ${R(total)}`,
+            `अभी देय रोकड़ = ${R(total)} − ${R(ca.received)} = ${R(total.sub(ca.received))}`,
+          ],
+        },
       };
     },
   },
 ];
 
-export const ALL_GENERATORS: readonly Gen[] = [...GENERATORS, ...V1_GENERATORS, ...V2_GENERATORS, ...V3_GENERATORS, ...V4_GENERATORS, ...V5_GENERATORS, ...BLOOM_GENERATORS];
-export const SKILLS = ALL_GENERATORS.map(g => ({ skill: g.skill, clause: g.clause, title: g.title, typology: g.typology }));
+export const ALL_GENERATORS: readonly Gen[] = [...GENERATORS, ...V1_GENERATORS, ...V2_GENERATORS, ...V3_GENERATORS, ...V4_GENERATORS, ...V5_GENERATORS, ...JOURNAL_GENERATORS, ...BLOOM_GENERATORS];
+export type { SkillMeta } from './skills';
 
 /** The generator's output exactly as written (no safety filtering) — used by tests to keep the generators themselves honest. */
 export function makeQuestionUnfiltered(skill: string, seed: number): Question {
@@ -543,23 +1290,49 @@ export function makeQuestion(skill: string, seed: number): Question {
   return { ...q, distractors: q.distractors.filter(d => d.value !== q.parts[d.part]?.answer) };
 }
 
+/** Marks earned on one part from the text in its box: journal and ledger parts earn step marks (halves), every other kind all or nothing. */
+export function partMarks(p: Part, input: string): number {
+  if (isEntryPart(p)) return input.trim() ? markJournal(p, parseEntryText(input, p.kind as 'JOURNAL' | 'LEDGER')).marks : 0;
+  return checkAnswer(p, input) ? p.marks : 0;
+}
+
 /** Compare a student's text with an expected answer: money ignores ₹, commas and spacing; fractions are compared in lowest terms. */
 export function checkAnswer(p: Part, input: string): boolean {
   const t = input.trim();
   if (!t) return false;
-  if (p.kind === 'CHOICE') { const norm = (x: string) => x.trim().replace(/\s+/g, ' ').toLowerCase(); return (p.options ?? []).some(o => norm(o) === norm(t)) && norm(t) === norm(p.answer); }
+  if (isEntryPart(p)) return markJournal(p, parseEntryText(t, p.kind as 'JOURNAL' | 'LEDGER')).marks === p.marks;
+  if (p.kind === 'CHOICE') {
+    const norm = (x: string) => x.trim().replace(/\s+/g, ' ').toLowerCase();
+    return (p.options ?? []).some(o => norm(o) === norm(t)) && norm(t) === norm(p.answer);
+  }
   if (p.kind === 'TEXT') {
-    const a = t.replace(/[,\s₹]/g, '').toLowerCase(), b = p.answer.replace(/[,\s₹]/g, '').toLowerCase();
+    const a = t.replace(/[,\s₹]/g, '').toLowerCase(),
+      b = p.answer.replace(/[,\s₹]/g, '').toLowerCase();
     if (a === b) return true;
     // plain numbers ("2", "2.0", "2.00" are the same ratio): compare as decimal text, never as floats
-    const num = (x: string) => (/^-?\d+(\.\d+)?$/.test(x) ? x.replace(/^(-?)0+(?=\d)/, '$1').replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '') : null);
-    const na = num(a), nb = num(b);
+    const num = (x: string) =>
+      /^-?\d+(\.\d+)?$/.test(x)
+        ? x
+            .replace(/^(-?)0+(?=\d)/, '$1')
+            .replace(/(\.\d*?)0+$/, '$1')
+            .replace(/\.$/, '')
+        : null;
+    const na = num(a),
+      nb = num(b);
     return na !== null && nb !== null && na === nb;
   }
   if (p.kind === 'FRACTION') {
     const m = /^(-?\d+)\s*\/\s*(\d+)$/.exec(t) ?? /^(-?\d+)$/.exec(t);
     if (!m) return false;
-    try { return Fraction.of(BigInt(m[1]!), BigInt(m[2] ?? 1)).toString() === p.answer; } catch { return false; }
+    try {
+      return Fraction.of(BigInt(m[1]!), BigInt(m[2] ?? 1)).toString() === p.answer;
+    } catch {
+      return false;
+    }
   }
-  try { return Money.parse(t.replace(/[₹,\s]/g, '')).toString() === Money.parse(p.answer).toString(); } catch { return false; }
+  try {
+    return Money.parse(t.replace(/[₹,\s]/g, '')).toString() === Money.parse(p.answer).toString();
+  } catch {
+    return false;
+  }
 }

@@ -29,6 +29,8 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
   page.on('console', m => {
     if (m.type() === 'error') errors.push('console: ' + m.text());
   });
+  // Home's four groups start folded except Simulate; today's run and the voucher live in Practise
+  const openHomeFolds = () => page.evaluate(() => [...document.querySelectorAll('.home-acc-btn[aria-expanded="false"]')].forEach(b => b.click()));
   const go = async hash => {
     await page.goto(BASE + '#/');
     await page.goto(BASE + hash);
@@ -58,6 +60,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     };
     // Home: the run is the first thing on the Today strip
     await go('#/');
+    await openHomeFolds();
     await page.waitForSelector('[data-run-card]');
     ok((await page.getAttribute('[data-run-card]', 'data-run-card')) === 'todo', 'home: today’s run card is shown, not yet done');
     await shot('run-home-card');
@@ -114,6 +117,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     ok(/Extra round 1/.test(await page.textContent('.labhead')), 'one more round starts an extra round');
     // home now shows the run as done
     await go('#/');
+    await openHomeFolds();
     await page.waitForSelector('[data-run-card]');
     ok((await page.getAttribute('[data-run-card]', 'data-run-card')) === 'done', 'home: run card says today’s run is done');
     await page.setViewportSize({ width: 390, height: 800 });
@@ -126,7 +130,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     await page.click('[data-lang-toggle]');
     await page.waitForSelector('html[lang="hi"]');
     await page.waitForSelector('[data-machine="daily-run"][data-state="WARMUP"]');
-    ok(/दैनिक खाता रन/.test(await page.textContent('main h2')) && /वार्म-अप/.test(await page.textContent('.run-steps')), 'Hindi: title and steps in Hindi');
+    ok(/दैनिक खाता रन/.test(await page.textContent('main h1')) && /वार्म-अप/.test(await page.textContent('.run-steps')), 'Hindi: title and steps in Hindi');
     await page.click('[data-run-next]');
     ok(/पहले इस चरण का उत्तर दीजिए/.test(await page.textContent('.run-stage')), 'Hindi: skipping is refused in Hindi');
     const stemHi = await page.$eval('.run-q .stem', el => ({ t: el.textContent, en: !!el.querySelector('[lang="en"]') }));
@@ -160,9 +164,9 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     await page.waitForFunction(() => document.getAnimations().every(a => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity), null, { timeout: 3000 }).catch(() => {});
     await axe('progress (Hindi)');
     const qb = await page.textContent('[data-quest]');
-    ok(/क्वेस्ट बोर्ड/.test(qb) && /आज का लक्ष्य/.test(qb) && /दक्षता मानचित्र · कक्षा XI/.test(qb) && /बैज · /.test(qb), 'Hindi: quest board headings and stats in Hindi');
+    ok(/क्वेस्ट बोर्ड/.test(qb) && /आज का लक्ष्य/.test(qb) && /दक्षता मानचित्र, कक्षा XI/.test(qb) && /बैज · /.test(qb), 'Hindi: quest board headings and stats in Hindi');
     const kg = await page.textContent('[data-kingdom]');
-    ok(/खाता साम्राज्य · कक्षा XI/.test(kg) && /लेखांकन प्रक्रिया/.test(kg) && /अध्याय बॉस|बॉस से फिर लड़ें/.test(kg), 'Hindi: kingdom panel, unit titles and boss links in Hindi');
+    ok(/खाता साम्राज्य, कक्षा XI/.test(kg) && /लेखांकन प्रक्रिया/.test(kg) && /अध्याय बॉस|बॉस से फिर लड़ें/.test(kg), 'Hindi: kingdom panel, unit titles and boss links in Hindi');
     const fog = await page.$$eval('.island-fog', e => e.map(x => x.textContent));
     ok(
       fog.every(f => /इसे रोशन कीजिए/.test(f) && !/[A-Za-z]{3,}/.test(f)),
@@ -172,7 +176,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pat
     ok(!/[A-Za-z]{4,}/.test(chrome.replace(/\bXP\b|\bLv\b|\bXII?\b/g, '')), 'Hindi: no English left in the panel chrome');
     await go('#/rescue');
     await page.waitForSelector('.rescue .labhead');
-    ok(/कहाँ से शुरू करें/.test(await page.textContent('main h2')), 'Hindi: rescue index');
+    ok(/कहाँ से शुरू करें/.test(await page.textContent('main h1')), 'Hindi: rescue index');
     await go('#/rescue/XI.2.journal');
     await page.waitForSelector('.rescue-steps');
     const steps = await page.textContent('.rescue-steps');

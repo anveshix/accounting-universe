@@ -13,7 +13,7 @@
  * No floats touch money: this file only counts days and scores, never rupees.
  */
 import type { Attempt } from './progress';
-import { SKILLS } from './questions';
+import { SKILLS } from './skills';
 import { fsrsInterval, fsrsStep, type FsrsGrade, type MemoryState } from './fsrs';
 
 export const DAY_MS = 86_400_000;

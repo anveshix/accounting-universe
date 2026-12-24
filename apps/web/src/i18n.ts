@@ -17,6 +17,7 @@ export const HINDI_PAGES: ReadonlySet<string> = new Set([
   'home',
   'class',
   'labs',
+  'adjust',
   'practice',
   'crisis',
   'study',
@@ -31,7 +32,10 @@ export const HINDI_PAGES: ReadonlySet<string> = new Set([
   'voucher',
   'boss',
   'rescue',
+  'weak',
+  'check',
   'progress',
+  'teacher',
 ]);
 
 /** The one "Hindi is a draft" notice for the whole app (decision D10: a qualified reviewer must sign the Hindi off before it goes). */
@@ -48,3 +52,6 @@ export function hindiBanner(): HTMLElement {
 export const topicTitle = (id: string): string => (state.lang === 'hi' && titleHiOf(id)) || (clauseById(id)?.title ?? id);
 /** Syllabus unit title in the page language. */
 export const unitTitle = (u: { id: string; title: string }): string => (state.lang === 'hi' ? t('hi', `unit.${u.id}` as Key) : u.title);
+
+/** A syllabus topic's title as page content: Hindi where it exists, otherwise the English title marked lang="en". */
+export const topicText = (id: string): HTMLElement | string => (state.lang === 'hi' && titleHiOf(id)) || en(clauseById(id)?.title ?? id);
