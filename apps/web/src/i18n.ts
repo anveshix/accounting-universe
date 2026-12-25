@@ -16,6 +16,7 @@ export const en = (text: string): HTMLElement | string => (state.lang === 'hi' ?
 export const HINDI_PAGES: ReadonlySet<string> = new Set([
   'home',
   'class',
+  'map',
   'labs',
   'adjust',
   'practice',

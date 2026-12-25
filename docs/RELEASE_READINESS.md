@@ -412,3 +412,8 @@ A question part can now be answered the way the board asks: a journal entry or a
 |---|---|---|
 | Luca Pacioli coach answers syllabus questions in Bloom order (definition, example, check question), English or Hindi; below a confidence limit, or when asked to solve the learner's own figures, it says so and offers a pre-filled `mailto:` report | `packages/curriculum/test/bot.test.ts`, `e2e/web-app-bot.cjs` | Verified in code and Chromium. Topic matching is keyword-based, tried on a small question set; notes not teacher-reviewed (D11); the developer address is empty until the `DEVELOPER_EMAIL` repository variable is set |
 | Voice input in the coach (Web Speech API); nothing listens until pressed; the browser may send audio to its maker, said on screen | `e2e/web-app-bot.cjs` (speech engine faked) | Not tried on a real microphone |
+
+## Topic mind maps and flash cards (Dec 2026)
+| Feature | Test | Status |
+|---|---|---|
+| `#/map`: every one of the 54 syllabus topics has a coloured tree mind map and 15 flash cards (Remember 3, Understand 3, Apply 3, Analyse 3, Evaluate 2, Create 1), English and Hindi; "known" marks stay on the device | `packages/curriculum/test/flash.test.ts`, `e2e/web-app-map.cjs` | Verified in code and Chromium. Content is re-used from the study notes and Bloom bank, not teacher-reviewed (D11); Hindi is a draft (D10) |

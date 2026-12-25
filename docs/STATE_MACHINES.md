@@ -762,4 +762,25 @@ stateDiagram-v2
 | `IDLE` | Microphone off. | `SPEAK`→`LISTENING` |
 | `LISTENING` | The browser is turning speech into text. | `END`→`IDLE` |
 
+### `flash-card` — UI
+
+One flash card: try to answer, turn it over, then say whether you knew it.
+
+Implemented in: `apps/web/src/pages/map.ts`
+
+```mermaid
+stateDiagram-v2
+  [*] --> FRONT
+  FRONT --> BACK: FLIP
+  FRONT --> FRONT: MOVE
+  BACK --> FRONT: FLIP
+  BACK --> BACK: MARK
+  BACK --> FRONT: MOVE
+```
+
+| State | Meaning | Events |
+|---|---|---|
+| `FRONT` | Question showing. | `FLIP`→`BACK`, `MOVE`→`FRONT` |
+| `BACK` | Answer showing. | `FLIP`→`FRONT`, `MARK`→`BACK`, `MOVE`→`FRONT` |
+
 <!-- END GENERATED -->

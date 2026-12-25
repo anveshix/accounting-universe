@@ -256,6 +256,7 @@ const PAGE_MODULES = {
   lab: () => import('./pages/lab'),
   league: () => import('./pages/league'),
   ledger: () => import('./pages/ledger'),
+  map: () => import('./pages/map'),
   materials: () => import('./pages/materials'),
   notes: () => import('./pages/notes'),
   paper: () => import('./pages/paper'),
@@ -374,6 +375,8 @@ function pageFor(r: Resolved): Sync<HTMLElement> {
       return use('league', m => m.leaguePage());
     case 'erp':
       return use('erp', m => m.erpPage());
+    case 'map':
+      return use('map', m => m.mapPage(a));
     case 'explain':
       return use('peer', m => m.explainPage());
     case 'tutor':
