@@ -12,6 +12,8 @@ export interface FlashCard {
   readonly id: string;
   readonly level: BloomLevel;
   readonly front: string;
+  /** the four choices, for cards that come from the question bank: many stems ("Which of these …") cannot be answered without them */
+  readonly options?: readonly string[];
   /** the answer, one line each */
   readonly back: readonly string[];
 }
@@ -30,14 +32,15 @@ function noteCard(clause: string, level: BloomLevel, title: string, lang: FlashL
   if (level === 'REMEMBER') return { level, front: hi ? `“${title}” की ${n.mustKnow.length} ज़रूरी बातें बताइए।` : `Say the ${n.mustKnow.length} must-know points of “${title}”.`, back: n.mustKnow };
   if (level === 'UNDERSTAND') return { level, front: hi ? `“${title}” को अपने शब्दों में समझाइए।` : `Explain “${title}” in your own words.`, back: [n.summary] };
   if (level === 'APPLY') return { level, front: ex.q, back: [ex.a] };
-  return { level, front: hi ? `“${title}” में अंक कटवाने वाली आम गलतियाँ कौन-सी हैं? क्यों?` : `Which common mistakes lose marks in “${title}”, and why?`, back: n.mistakes };
+  return { level, front: hi ? `“${title}” में अंक कटवाने वाली आम गलतियाँ कौन-सी हैं?` : `Which common mistakes lose marks in “${title}”?`, back: n.mistakes };
 }
 
 /** The 15 cards of one topic, Remember first. Empty for an unknown topic. */
 export function flashCards(clause: string, lang: FlashLang = 'en'): FlashCard[] {
   const c = clauseById(clause);
   if (!c || !studyOf(clause)) return [];
-  const title = (lang === 'hi' ? titleHiOf(clause) : undefined) ?? c.title;
+  // the bracketed list in a syllabus title makes a card hard to read
+  const title = ((lang === 'hi' ? titleHiOf(clause) : undefined) ?? c.title).replace(/\s*\([^)]*\)/g, '');
   const bank = BLOOM_BANK[clause] ?? [];
   const out: Omit<FlashCard, 'id'>[] = [];
   for (const level of ORDER) {
@@ -49,7 +52,9 @@ export function flashCards(clause: string, lang: FlashLang = 'en'): FlashCard[] 
       .slice(0, FLASH_MIX[level] - notes)
       .forEach(({ item, i }) => {
         const h = lang === 'hi' ? bloomHindi(clause, i) : undefined;
-        out.push({ level, front: h?.[0] ?? item[1], back: [h?.[1] ?? item[2], h?.[3] ?? item[4]] });
+        const options = [h?.[1] ?? item[2], ...(h?.[2] ?? item[3])];
+        const turn = i % options.length; // a fixed rotation, so the answer is not always first
+        out.push({ level, front: h?.[0] ?? item[1], options: [...options.slice(turn), ...options.slice(0, turn)], back: [h?.[1] ?? item[2], h?.[3] ?? item[4]] });
       });
   }
   return out.map((card, i) => ({ id: `${clause}:${i + 1}`, ...card }));

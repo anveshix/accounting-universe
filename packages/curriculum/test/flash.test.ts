@@ -15,6 +15,15 @@ describe('flash cards', () => {
         for (const card of cards) expect(card.front && card.back.length && card.back.every(Boolean), card.id).toBeTruthy();
       }
   });
+  it('bank cards show four choices that include the answer, and the answer is not always first', () => {
+    const cards = CLAUSES.flatMap(c => flashCards(c.id)).filter(x => x.options);
+    expect(cards).toHaveLength(54 * 11);
+    for (const x of cards) {
+      expect(new Set(x.options).size, x.id).toBe(4);
+      expect(x.options, x.id).toContain(x.back[0]);
+    }
+    expect(cards.filter(x => x.options![0] === x.back[0]).length).toBeLessThan(cards.length / 2);
+  });
   it('unknown topics get nothing', () => {
     expect(flashCards('XI.9.none')).toEqual([]);
     expect(mindTree('XI.9.none')).toBeUndefined();

@@ -34,6 +34,9 @@ const ok = (c, m) => {
   await page.waitForSelector('[data-flash]');
   ok((await page.$$('[data-mindtree] .tm-branches > li')).length >= 4, 'tree has branches');
   const side = () => page.getAttribute('[data-flash]', 'data-side');
+  await page.click('[data-flash-next]');
+  ok((await page.$$('.fc-options li')).length === 4, 'a bank card shows its four choices');
+  await page.click('[data-flash-prev]');
   await page.click('[data-flash-know]');
   ok((await page.textContent('.mappage')).includes('Turn the card over'), 'cannot mark before turning');
   const levels = [];

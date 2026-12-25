@@ -11233,3 +11233,9 @@ body[data-print] .luca {
 .tm-unit {
   border-top: 5px solid var(--tm);
 }
+
+.fc-options {
+  margin: 0.6rem 0 0;
+  padding-left: 1.25rem;
+  font-size: 1rem;
+}

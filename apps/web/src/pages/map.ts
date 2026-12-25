@@ -113,7 +113,9 @@ function deck(id: string): HTMLElement {
         'div',
         { class: `fc fc-${card.level.toLowerCase()}`, 'data-flash': card.id, 'data-level': card.level, 'data-side': back ? 'back' : 'front' },
         h('p', { class: 'fc-top' }, h('span', { class: 'fc-level' }, level), h('span', {}, `${at + 1} / ${all.length}`)),
-        back ? h('div', { class: 'fc-face', 'aria-live': 'polite' }, ...card.back.map(l => h('p', {}, l))) : h('p', { class: 'fc-face fc-q' }, card.front),
+        back
+          ? h('div', { class: 'fc-face', 'aria-live': 'polite' }, ...card.back.map(l => h('p', {}, l)))
+          : h('div', { class: 'fc-face' }, h('p', { class: 'fc-q' }, card.front), card.options ? h('ul', { class: 'fc-options' }, ...card.options.map(o => h('li', {}, o))) : null),
       ),
       h(
         'div',
@@ -154,6 +156,7 @@ function deck(id: string): HTMLElement {
     else mine.delete(all[at]!.id);
     remember(mine);
     go(at + 1);
+    stage.querySelector<HTMLElement>('[data-flash-flip]')?.focus();
   };
 
   const section = h('section', { class: 'panel', 'aria-labelledby': 'fc-h' }, h('h3', { id: 'fc-h' }, say('15 flash cards, Bloom order', '15 फ़्लैश कार्ड, ब्लूम के क्रम में')), stage, note, score);
