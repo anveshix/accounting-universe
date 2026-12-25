@@ -49,3 +49,4 @@ export * from './journal-answer';
 export * from './class-files';
 export * from './own-questions';
 export * from './worksheet';
+export * from './flash';

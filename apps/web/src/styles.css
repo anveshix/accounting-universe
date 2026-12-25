@@ -11080,3 +11080,162 @@ body[data-print] .luca {
   text-align: left;
   min-height: 2.75rem;
 }
+
+/* ── Tree mind map and Bloom flash cards (#/map). Six branch hues; text stays on the theme surface for contrast. ── */
+.tm-c0 {
+  --tm: #2563eb;
+}
+.tm-c1 {
+  --tm: #0f9d58;
+}
+.tm-c2 {
+  --tm: #d97706;
+}
+.tm-c3 {
+  --tm: #db2777;
+}
+.tm-c4 {
+  --tm: #7c3aed;
+}
+.tm-c5 {
+  --tm: #0891b2;
+}
+.tm-root {
+  display: inline-block;
+  margin: 0;
+  padding: 0.75rem 1.25rem;
+  border-radius: 999px;
+  background: linear-gradient(120deg, #1d4ed8, #7c3aed);
+  color: #fff;
+  font-weight: 700;
+}
+.tm ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tm-branches {
+  margin-left: 1.25rem !important;
+}
+/* the trunk and the elbows of the tree */
+.tm-branches > li,
+.tm details li {
+  position: relative;
+  padding: 0.6rem 0 0 1.4rem;
+  border-left: 3px solid var(--tm);
+}
+.tm-branches > li::before,
+.tm details li::before {
+  content: '';
+  position: absolute;
+  top: 1.7rem;
+  left: 0;
+  width: 1.1rem;
+  border-top: 3px solid var(--tm);
+}
+.tm-branches > li:last-child,
+.tm details li:last-child {
+  border-left-color: transparent;
+}
+.tm-branches > li:last-child::after,
+.tm details li:last-child::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -3px;
+  height: 1.7rem;
+  border-left: 3px solid var(--tm);
+}
+.tm summary {
+  min-height: 2.75rem;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.4rem 0.9rem;
+  border-radius: 12px;
+  border: 2px solid var(--tm);
+  background: var(--surface);
+  background: color-mix(in srgb, var(--tm) 16%, var(--surface));
+  font-weight: 700;
+  cursor: pointer;
+}
+.tm details ul {
+  margin-left: 1.25rem;
+}
+.tm details li > *,
+.tm details li {
+  overflow-wrap: anywhere;
+}
+.tm-count {
+  margin-left: auto;
+  font-weight: 600;
+}
+.fc {
+  --tm: #2563eb;
+  border: 3px solid var(--tm);
+  border-radius: 18px;
+  padding: 1rem 1.25rem;
+  min-height: 14rem;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  background: color-mix(in srgb, var(--tm) 8%, var(--surface));
+}
+.fc-understand {
+  --tm: #0f9d58;
+}
+.fc-apply {
+  --tm: #d97706;
+}
+.fc-analyse {
+  --tm: #db2777;
+}
+.fc-evaluate {
+  --tm: #7c3aed;
+}
+.fc-create {
+  --tm: #0891b2;
+}
+.fc-top {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-weight: 700;
+}
+.fc-face {
+  margin: auto 0;
+  padding: 0.75rem 0;
+  font-size: 1.15rem;
+  white-space: pre-line;
+}
+.fc-q {
+  font-weight: 600;
+}
+.tm-topics {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+}
+.tm-topics li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  border-left: 5px solid var(--tm);
+  padding-left: 0.6rem;
+}
+.tm-topics a {
+  display: inline-block;
+  min-height: 2.75rem;
+  align-content: center;
+}
+.tm-unit {
+  border-top: 5px solid var(--tm);
+}
+
+.fc-options {
+  margin: 0.6rem 0 0;
+  padding-left: 1.25rem;
+  font-size: 1rem;
+}

@@ -194,6 +194,7 @@ function topicPage(id: string): HTMLElement {
         'div',
         { class: 'actions no-print' },
         skills[0] ? h('a', { class: 'button primary', href: `#/practice/${skills[0].skill}` }, icon('target', 16), ' ', tr('study.practise')) : null,
+        h('a', { class: 'button', href: `#/map/${clause.id}`, 'data-study-map': '' }, hi() ? 'माइंड मैप और 15 फ़्लैश कार्ड' : 'Mind map and 15 flash cards'),
         h('button', { type: 'button', 'data-print': '', onclick: () => window.print() }, tr('study.print')),
       ),
       progress,

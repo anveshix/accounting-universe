@@ -929,6 +929,7 @@ export function homePage(rerender: () => void): HTMLElement {
         children: [
           launchList(
             [
+              { href: '#/map', hook: 'data-home-flash', icon: 'layers', title: () => tr('home.flash.t'), sub: () => tr('home.flash.d') },
               { href: `#/class/${cls}`, hook: 'data-home-map', icon: 'compass', title: () => tr('home.map', { cls }), sub: () => tr('home.map.d') },
               { href: `#/chapter/${cls}`, hook: 'data-home-chapters', icon: 'layers', title: () => tr('home.chapters.t'), sub: () => tr('home.chapters.d') },
               { href: '#/cards', hook: 'data-home-cards', icon: 'lightbulb', title: () => tr('home.cards'), sub: () => tr('home.cards.d') },

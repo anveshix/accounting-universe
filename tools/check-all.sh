@@ -28,6 +28,7 @@ echo "== browser: progress backup and restore"; node e2e/web-app-restore.cjs
 echo "== browser: Bloom practice"; node e2e/web-app-bloom.cjs
 echo "== browser: weak-topic practice"; node e2e/web-app-weak.cjs
 echo "== browser: accounting coach"; node e2e/web-app-coach.cjs
+echo "== browser: mind maps and flash cards"; node e2e/web-app-map.cjs
 echo "== browser: Accountant's Desk and credits"; node e2e/web-app-desk.cjs
 echo "== browser: Past Adjustments simulator"; node e2e/web-app-adjust.cjs
 echo "== browser: gap fixes batch 1"; node e2e/web-app-gaps-batch1.cjs

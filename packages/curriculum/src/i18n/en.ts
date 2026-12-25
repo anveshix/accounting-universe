@@ -735,6 +735,8 @@ export const EN = {
   'home.business.d': 'Run a shop for a month and keep its books.',
   'home.arcs.d': 'Follow one firm through the Class XII chapters.',
   'home.countdown.d': 'Days left to your board paper and one practice paper a week.',
+  'home.flash.t': 'Mind maps and flash cards',
+  'home.flash.d': 'Every topic: a coloured tree map and 15 Bloom cards',
   'home.peer.t': 'Explain in 60 seconds',
   'home.peer.d': 'Teach one idea in a short clip; a classmate checks it on a fixed rubric.',
   'home.league.d': 'Race your own last week; share a league card with your teacher.',

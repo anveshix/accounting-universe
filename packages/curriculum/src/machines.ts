@@ -360,6 +360,17 @@ export const TLM_STAGE: MachineSpec<TlmStageState, TlmStageEvent> = {
 };
 
 /** Registry used by tests and by the generated documentation. */
+// ───────────────────────── Flash cards ─────────────────────────
+export type FlashState = 'FRONT' | 'BACK';
+export type FlashEvent = 'FLIP' | 'MARK' | 'MOVE';
+export const FLASH_CARD: MachineSpec<FlashState, FlashEvent> = {
+  id: 'flash-card', doc: 'One flash card: try to answer, turn it over, then say whether you knew it.', initial: 'FRONT',
+  states: {
+    FRONT: { doc: 'Question showing.', on: { FLIP: 'BACK', MOVE: 'FRONT' }, blocked: { MARK: 'Turn the card over and compare your answer first.' } },
+    BACK: { doc: 'Answer showing.', on: { FLIP: 'FRONT', MARK: 'BACK', MOVE: 'FRONT' } },
+  },
+};
+
 // ───────────────────────── Tutor: the microphone ─────────────────────────
 export const TUTOR_MIC: MachineSpec<'IDLE' | 'LISTENING', 'SPEAK' | 'END'> = {
   id: 'tutor-mic', doc: 'Voice input for the guide. The words go into the question box; nothing is asked until the learner presses Ask.', initial: 'IDLE',
@@ -467,4 +478,5 @@ export const MACHINES = [
   { spec: CHAPTER_QUIZ, where: 'apps/web/src/pages/chapters.ts', kind: 'UI' },
   { spec: PAPER_TIMER, where: 'apps/web/src/pages/paper.ts', kind: 'UI' },
   { spec: TUTOR_MIC, where: 'apps/web/src/coach/ui.ts', kind: 'UI' },
+  { spec: FLASH_CARD, where: 'apps/web/src/pages/map.ts', kind: 'UI' },
 ] as const;

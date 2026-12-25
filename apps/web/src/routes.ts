@@ -2,7 +2,7 @@
  * The single source of truth for navigation. Pure (no DOM): the router renders from it, the header highlights from it,
  * tests and docs read it. Adding a page = one row here + one factory in main.ts.
  */
-export type RouteId = 'explain' | 'home' | 'class' | 'labs' | 'lab' | 'sims' | 'sim' | 'sim-lab' | 'build' | 'ledger' | 'practice' | 'cards' | 'trainer' | 'crisis' | 'study' | 'paper' | 'about' | 'cas' | 'project' | 'detective' | 'tlm' | 'run' | 'voucher' | 'boss' | 'escape' | 'business' | 'arc' | 'countdown' | 'league' | 'erp' | 'rescue' | 'weak' | 'desk' | 'adjust' | 'chapter' | 'check' | 'assignment' | 'tutor' | 'progress' | 'teacher' | 'notes' | 'materials' | 'notfound';
+export type RouteId = 'explain' | 'map' | 'home' | 'class' | 'labs' | 'lab' | 'sims' | 'sim' | 'sim-lab' | 'build' | 'ledger' | 'practice' | 'cards' | 'trainer' | 'crisis' | 'study' | 'paper' | 'about' | 'cas' | 'project' | 'detective' | 'tlm' | 'run' | 'voucher' | 'boss' | 'escape' | 'business' | 'arc' | 'countdown' | 'league' | 'erp' | 'rescue' | 'weak' | 'desk' | 'adjust' | 'chapter' | 'check' | 'assignment' | 'tutor' | 'progress' | 'teacher' | 'notes' | 'materials' | 'notfound';
 export type NavKey = 'Home' | 'Learn' | 'Explore' | 'Challenge' | 'My progress' | 'Classroom TLM';
 export const NAV: readonly { key: NavKey; hash: string }[] = [
   { key: 'Home', hash: '#/' }, { key: 'Learn', hash: '#/class/XI' }, { key: 'Explore', hash: '#/labs' }, { key: 'Challenge', hash: '#/practice' },
@@ -14,6 +14,7 @@ const ROUTES: readonly { head: string; id: RouteId; nav: NavKey; valid?: (rest: 
   // study guide: #/study (my class), #/study/XI, #/study/XII, #/study/<topic id such as XI.2.journal>; it lives under the nav item of its class
   // practice paper: #/paper (set-up), #/paper/XII/I/<seed> (Class XII, Option I), #/paper/XII/II/<seed>, #/paper/XI/<seed>
   { head: 'paper', id: 'paper', nav: 'Challenge', valid: r => r.length === 0 || (r[0] === 'XI' && r.length === 2 && /^\d{1,9}$/.test(r[1]!)) || (r[0] === 'XII' && r.length === 3 && (r[1] === 'I' || r[1] === 'II') && /^\d{1,9}$/.test(r[2]!)) },
+  { head: 'map', id: 'map', nav: 'Learn', valid: r => r.length <= 1 && (r[0] === undefined || /^(XI|XII)(\.[A-Za-z0-9-]+){2}$/.test(r[0])) },
   { head: 'study', id: 'study', nav: 'Learn', valid: r => r.length <= 1 && (r[0] === undefined || /^(XI|XII)(\.[A-Za-z0-9-]+){0,2}$/.test(r[0])) },
   { head: 'labs', id: 'labs', nav: 'Explore' }, { head: 'lab', id: 'lab', nav: 'Explore', valid: r => !!r[0] }, { head: 'build', id: 'build', nav: 'Explore', valid: r => r.length === 0 }, { head: 'ledger', id: 'ledger', nav: 'Explore' },
   { head: 'sims', id: 'sims', nav: 'Explore', valid: r => r.length === 0 }, { head: 'sim', id: 'sim', nav: 'Explore', valid: r => r.length === 1 && !!r[0] }, { head: 'sim-lab', id: 'sim-lab', nav: 'Explore', valid: r => r.length === 1 && !!r[0] },

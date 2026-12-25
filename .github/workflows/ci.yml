@@ -69,6 +69,8 @@ jobs:
         run: NODE_PATH="$(npm root -g)" node e2e/web-app-weak.cjs
       - name: Browser - accounting coach
         run: NODE_PATH="$(npm root -g)" node e2e/web-app-coach.cjs
+      - name: Browser - mind maps and flash cards
+        run: NODE_PATH="$(npm root -g)" node e2e/web-app-map.cjs
       - name: Browser - Accountant's Desk and credits
         run: NODE_PATH="$(npm root -g)" node e2e/web-app-desk.cjs
       - name: Browser - Past Adjustments simulator (phone and laptop)
@@ -107,6 +109,8 @@ jobs:
         run: NODE_PATH="$(npm root -g)" node e2e/web-app-bot.cjs
       - name: Browser - accounting coach
         run: NODE_PATH="$(npm root -g)" node e2e/web-app-coach.cjs
+      - name: Browser - mind maps and flash cards
+        run: NODE_PATH="$(npm root -g)" node e2e/web-app-map.cjs
       - name: Browser - visual simulators (chapter-wise)
         run: NODE_PATH="$(npm root -g)" node e2e/web-app-sims.cjs
       - name: Browser - ledger accounts (search, own accounts)
