@@ -3,7 +3,7 @@ import type { LegacyV1 } from './legacy-types';
 export const LEGACY_V1: LegacyV1 = {
  "source": {
   "file": "index.html",
-  "sha256": "aa098e2169f2c150d8e2447581737456cab3da196729c94987163cd87e24e4ce",
+  "sha256": "a260510fa0228b9271f66a646bf3da8159f6b09a7a53650f632a5868503464a0",
   "extractedBy": "tools/extract-legacy-banks.mjs",
   "arrays": {
    "TPL": 2290,
