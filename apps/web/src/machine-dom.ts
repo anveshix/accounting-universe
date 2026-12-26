@@ -26,9 +26,26 @@ export function track(el: Element, m: AnyMachine): () => void { register(m); sta
 
 // ───────── page lifecycle ─────────
 const disposers: (() => void)[] = [];
+let sink: (() => void)[] | null = null;
 /** Register cleanup for the page being built; it runs when the router leaves the page. */
-export function onDispose(fn: () => void): void { disposers.push(fn); }
+export function onDispose(fn: () => void): void { (sink ?? disposers).push(fn); }
 export function runDisposers(): void { for (const fn of disposers.splice(0)) { try { fn(); } catch { /* cleanup must never block navigation */ } } }
+/**
+ * Build a page while holding back the cleanup it registers. `keep()` hands that cleanup to the router as usual;
+ * `drop()` runs it at once, for a page that finished loading after the student had already moved on, so its
+ * machines and timers do not stay live beside the page that is actually shown.
+ */
+export function holdDisposers<T>(build: () => T): { value: T; keep: () => void; drop: () => void } {
+  const prev = sink, mine: (() => void)[] = [];
+  sink = mine;
+  let value: T;
+  try { value = build(); } finally { sink = prev; }
+  return {
+    value,
+    keep: () => { disposers.push(...mine.splice(0)); },
+    drop: () => { for (const fn of mine.splice(0)) { try { fn(); } catch { /* cleanup must never block navigation */ } } },
+  };
+}
 
 /** Mark a button that is unavailable RIGHT NOW without disabling it: it stays clickable so the click can explain why (disabled buttons cannot). */
 export function setAvailability(btn: HTMLElement, reason: string | null): void {
