@@ -121,3 +121,10 @@ test('moderate: only a category word ever comes back, and anything else is UNSUR
     assert.equal(sent.length, 2);
   } finally { srv.close(); }
 });
+
+test('a mistyped cost limit keeps the default instead of switching the limit off', async () => {
+  const { limit } = await import('./server.mjs');
+  for (const bad of ['20/hr', '5OO', '-1', '', undefined]) assert.equal(limit(bad, 20), 20, String(bad));
+  assert.equal(limit('0', 20), 0);
+  assert.equal(limit(' 50 ', 20), 50);
+});

@@ -34,10 +34,23 @@ const ok = (c, m) => {
   await page.waitForSelector('[data-flash]');
   ok((await page.$$('[data-mindtree] .tm-branches > li')).length >= 4, 'tree has branches');
   const side = () => page.getAttribute('[data-flash]', 'data-side');
+  const focused = () => page.evaluate(() => Object.keys(document.activeElement.dataset)[0]);
+  for (const [hook, key] of [
+    ['data-flash-next', 'flashNext'],
+    ['data-flash-prev', 'flashPrev'],
+  ]) {
+    await page.focus(`[${hook}]`);
+    await page.keyboard.press('Enter');
+    ok((await focused()) === key, `keyboard focus stays on ${hook}`);
+  }
+  ok((await page.getAttribute('[data-flash-know]', 'aria-disabled')) === 'true', 'marking is announced as unavailable on the front');
+  await page.click('[data-flash-flip]');
+  ok((await page.textContent('[data-flash-spoken]')).length > 10 && (await page.getAttribute('[data-flash-know]', 'aria-disabled')) === null, 'the answer goes to the live region');
+  await page.click('[data-flash-flip]');
   await page.click('[data-flash-next]');
   ok((await page.$$('.fc-options li')).length === 4, 'a bank card shows its four choices');
   await page.click('[data-flash-prev]');
-  await page.click('[data-flash-know]');
+  await page.click('[data-flash-know]', { force: true }); // aria-disabled, yet clickable to show the reason
   ok((await page.textContent('.mappage')).includes('Turn the card over'), 'cannot mark before turning');
   const levels = [];
   for (let i = 0; i < 15; i++) {
