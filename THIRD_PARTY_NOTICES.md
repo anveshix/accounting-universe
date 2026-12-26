@@ -1,6 +1,6 @@
 # Third-party notices
 
-The web app bundles the following third-party code. It keeps its own licence. The project's own code has no licence yet (see README → _License_).
+The web app bundles the following third-party code. It keeps its own licence. The project's own code is under the proprietary licence in `LICENSE` (all rights reserved).
 
 | Component                                            | Version                                                                                                                                | Used in                                                                                                                                                                                                                       | Licence                                                                                               | Copyright                                   |
 | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------- |
