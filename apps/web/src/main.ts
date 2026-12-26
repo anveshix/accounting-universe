@@ -9,7 +9,7 @@ import { APP_BOOT, NETWORK } from '@accounting-universe/curriculum';
 import { icon } from './icons';
 import { HINDI_PAGES, hindiBanner, tr } from './i18n';
 import type { Key } from '@accounting-universe/curriculum/i18n';
-import { register, runDisposers } from './machine-dom';
+import { holdDisposers, register, runDisposers } from './machine-dom';
 import { state } from './state';
 import { t } from '@accounting-universe/curriculum/i18n';
 import { getProfile, ready, setProfile, storage, storageMode } from './store';
@@ -283,9 +283,15 @@ const loaded = new Map<keyof PageModules, unknown>();
 function use<K extends keyof PageModules, U>(key: K, draw: (m: Awaited<ReturnType<PageModules[K]>>) => U): Sync<U> {
   type M = Awaited<ReturnType<PageModules[K]>>;
   if (loaded.has(key)) return draw(loaded.get(key) as M);
+  const token = renderToken;
   return (PAGE_MODULES[key]() as Promise<M>).then(m => {
     loaded.set(key, m);
-    return draw(m);
+    // A first visit draws when its module arrives. If the student has navigated again meanwhile, this page is never
+    // mounted, so release what it registered instead of leaving its machines live until the next navigation.
+    const built = holdDisposers(() => draw(m));
+    if (token === renderToken) built.keep();
+    else built.drop();
+    return built.value;
   });
 }
 
