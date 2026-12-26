@@ -48,10 +48,13 @@ export function validateModeration(body) {
   return null;
 }
 
+/** A limit from the environment. A typo must not switch the limit off (NaN compares false with everything), so it falls back. */
+export const limit = (value, fallback) => (/^\d+$/.test(String(value ?? '').trim()) ? Number(value) : fallback);
+
 export function createServer(env = process.env, fetchImpl = fetch) {
-  const key = env.ANTHROPIC_API_KEY, model = env.TUTOR_MODEL || 'claude-haiku-5-5', maxTokens = Number(env.TUTOR_MAX_TOKENS || 400);
+  const key = env.ANTHROPIC_API_KEY, model = env.TUTOR_MODEL || 'claude-haiku-5-5', maxTokens = limit(env.TUTOR_MAX_TOKENS, 400);
   const base = env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com';
-  const limiter = createLimiter({ rph: Number(env.TUTOR_RPH || 20), dailyCap: Number(env.TUTOR_DAILY_CAP || 500) });
+  const limiter = createLimiter({ rph: limit(env.TUTOR_RPH, 20), dailyCap: limit(env.TUTOR_DAILY_CAP, 500) });
   const cors = h => { if (env.TUTOR_ORIGIN) { h['access-control-allow-origin'] = env.TUTOR_ORIGIN; h['access-control-allow-headers'] = 'content-type'; h['access-control-allow-methods'] = 'POST, OPTIONS'; h['vary'] = 'origin'; } return h; };
   const send = (res, code, obj) => { res.writeHead(code, cors({ 'content-type': 'application/json', 'cache-control': 'no-store' })); res.end(JSON.stringify(obj)); };
 
